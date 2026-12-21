@@ -43,6 +43,8 @@ The loadout switch only changes the final duel. Both choices include missile, de
 
 The Windows manual opens offline in your browser. On Deck, use **X** to turn pages, **B** to return, or open **Manual.html** in Desktop Mode for the full guide. Printing uses the desktop browser. Direct DOSBox shortcuts can display the cards. Open **Controls.html** to print outside the game.
 
+[Printable controller reference (PDF)](docs/Flight-Deck-Controls.pdf) | [Analogue card](docs/controls.png) | [Digital card](docs/controls-digital.png) | [Hold L5](docs/controls-l5.png)
+
 ## How close is it to the floppy version?
 
 We compared the original F1.4 game with the patched CD edition. In a controlled flight, matching kill credit means both games credited a kill or both awarded zero. It does not guarantee identical tracking or damage.
