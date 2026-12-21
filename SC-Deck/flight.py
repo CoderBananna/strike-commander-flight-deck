@@ -1,0 +1,467 @@
+#!/usr/bin/env python3
+"""Flight Deck portable. Python 3.8+, standard library only. No client edits on launch."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parent
+PROFILE = ROOT / "profile"
+STOCK = "883270cd0038fe571376202233b8abf5efb77889e27f4f0caf97dfab7e529cb5"
+FINAL = "a29d8fbcac61436eb4b67b430886122db74cb63568790f99aa4b49d0c05d7c7f"
+RAW = "f917f6b79a906fbf187155eaa906f5cb5818551bab2c50c771f2f3ebf3eeab5e"
+COOKED = "bcdbf5aae1bf1cb29c84434b3fb5fa7f8f6304bc6c2a02293638938ef820852d"
+CD = "c16e55df4680367579c901d0e39180fa8e0b6dc5763e2a45f6c929e5d8b31365"
+HARD = "53ce4b9ad861f50fe16b90a014995f5fba268ea622f29225b1d0c92da34189ec"
+BASE = ("SCCD.EXE JEMM.OVL LILTRE.TRE MENU.EXE OPTTEST.EXE TOPTTST1.EXE "
+        "SC.CFG SCTO1.CFG DOSBOX/DOSBox.exe DOSBOX/SDL.dll DOSBOX/SDL_net.dll").split()
+EXTRA = "F1.DAT INSTALL.EXE MAURITAN.PAK MKTERR.EXE OPTDFLT.CFG OPTIONS.CFG README.TXT".split()
+TEMPLATES = ("neptune", "triton", "steamcontroller_gordon")
+TEMPLATE_FILES = ["SC_Flight_10_controller_"+m+".vdf" for m in TEMPLATES] + [
+    "SC_Flight_Analogue_controller_"+m+".vdf" for m in ("neptune","triton")]
+SUPPORT = ("DECK.COM","STICK.COM","ROUTE.COM","FLIGHT.BAT")
+OLD = {
+    "DECK.COM":"edfa41f77999f13f214f301a9eb0f54b03540677f9ac4298c28b9139e25a490f",
+    "FLIGHT.BAT":"05403e9f01efd94d1de206b214b12c7d0b69fa5f630839ea64cefd323c3dcc50",
+    "DOSBOX/dosbox.conf":"8b5799d7f7bc817a837fac6507798488c5e92acd4e23f9819c5c5ea06e807e5f"
+}
+class Issue(Exception):
+    pass
+
+def require(test, why):
+    if not test:
+        raise Issue(why)
+
+def digest(file):
+    sha = hashlib.sha256()
+    with file.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            sha.update(block)
+    return sha.hexdigest()
+
+def match(base, part):
+    for name in part.split("/"):
+        sub = base / name
+        if not sub.exists() and base.is_dir():
+            sub = next((p for p in base.iterdir() if p.name.lower() == name.lower()), sub)
+        base = sub
+    return base
+
+def clients():
+    if os.name == "nt":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+                yield Path(winreg.QueryValueEx(key, "SteamPath")[0])
+        except OSError:
+            pass
+        yield Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Steam"
+    else:
+        for rel in (".local/share/Steam", ".steam/steam", ".steam/root"):
+            yield Path.home() / rel
+
+def libraries(root):
+    yield root
+    for where in ("steamapps", "config"):
+        f = root / where / "libraryfolders.vdf"
+        if f.is_file():
+            for p in re.findall(r'"(?:path|[0-9]+)"\s+"([^"\n]+)"', f.read_text("utf-8", errors="replace"), re.I):
+                loc = Path(p.replace("\\\\", "\\"))
+                if loc.is_absolute():
+                    yield loc
+
+def detect(root=None):
+    for steam in [root] if root else clients():
+        for lib in libraries(steam):
+            apps = lib / "steamapps"
+            acf = apps / "appmanifest_3067110.acf"
+            name = "Strike Commander"
+            if acf.is_file():
+                m = re.search(r'"installdir"\s+"([^/\\"]+)"', acf.read_text("utf-8",errors="replace"), re.I)
+                if m and m[1] not in (".", ".."):
+                    name = m[1]
+            p = apps / "common" / name
+            if match(p, "STRIKE.EXE").is_file():
+                return p.resolve()
+    raise Issue('Game not found. Run setup with --game "/path/to/Strike Commander".')
+
+def patch(exe):
+    b = bytearray(exe.read_bytes())
+    require(hashlib.sha256(b).hexdigest() == STOCK, "Need the original unmodified CD STRIKE.EXE.")
+    j = 62
+    for i in range(62, 62+7524*4, 4):
+        off, seg = struct.unpack_from("<HH", b, i)
+        k = 0x8200 + off + 16*seg
+        if k in (0x41e54,0x46ed8,0x48274,0x48a82,0x48b55,0xe27f):
+            continue
+        word = struct.unpack_from("<H", b, k)[0]
+        struct.pack_into("<H", b, k, (word + 160) & 65535)
+        struct.pack_into("<HH", b, j, off, seg + 160)
+        j += 4
+    require(j == 0x75b6, "Bad relocation count.")
+    d = (ROOT / "changes.bin").read_bytes()
+    pos = 0
+    while pos < len(d):
+        require(pos+6 <= len(d), "Truncated patch.")
+        start, n = struct.unpack_from("<IH", d, pos)
+        pos += 6
+        require(pos+n <= len(d) and start+n <= len(b), "Invalid patch range.")
+        for idx in range(n):
+            b[start+idx] ^= d[pos+idx]
+        pos += n
+    require(hashlib.sha256(b).hexdigest() == FINAL, "Patched EXE did not verify.")
+    return b
+
+def discs(src, dest):
+    for name in "SC.dat SC.iso game.gog game.dat STRIKE.iso SC.bin".split():
+        f = match(src, name)
+        if f.is_file() and f.stat().st_size in (197502144,171974656):
+            kind = digest(f)
+            if kind in (RAW, COOKED):
+                break
+    else:
+        raise Issue("The original Steam-compatible CD data track was not found.")
+    if kind == RAW:
+        data = bytearray()
+        with f.open("rb") as raw:
+            for _ in range(83972):
+                s = raw.read(2352)
+                require(len(s)==2352 and s[15]==1, "Bad CD sector.")
+                data.extend(s[16:2064])
+    else:
+        data = bytearray(f.read_bytes())
+    require(hashlib.sha256(data).hexdigest() == COOKED, "CD track did not verify.")
+    for i in range(9):
+        k = 6189103+i*62
+        data[k+8:k+16] = data[k:k+8]
+        data[k:k+8] = bytes(8)
+        if i in (7,8):
+            (dest / ("CD.ISO" if i == 7 else "FLOPPY.ISO")).write_bytes(data)
+
+def saves(src, stage):
+    # First build only. Overlay slots take precedence over matching base slots.
+    for d in (src, match(src, "cloud_saves")):
+        if not d.is_dir():
+            continue
+        for p in d.iterdir():
+            name = p.name.upper()
+            if p.is_file() and not p.is_symlink() and (p.suffix.upper() in (".SAV",".TO1")
+                    or name in ("GENSAVE.TMP","TMPSAV.TMP","MISN2OP.IFF","OP2MISN.IFF")):
+                shutil.copyfile(p, stage / name)
+
+
+# A practice launch uses its own working directory and only the game's inventory interface.
+SORTIES = ('1A','1B','10C','12B','14B','15A')
+PREVIEW12 = {"DECK.COM":"f4a90a132135caff3665ac60f10081748b8a816bd3a5f6a3994bc6d7a796d02f"}
+PREV11 = {'DECK.COM':'f20c727c8fa851b37a816c7f86e11f0bab0a84c9bef8d028e17bac986d4ecf4b',
+          'FLIGHT.BAT':'0848da504a725b04de1f92cc28a4270825e54259061bda480184dd7923ede51b'}
+THASH='b7735d241116d87e3c46fe539faed4200a28e8f267e93e197db2869da8721cbe'
+def new_files(p):
+    require(digest(p/'SCCD.EXE')=='5dbfe18c528f51b9b1b0c989c1578cb297ba56c64038be7ca9d903dd88e93d01','Unknown CD loader.')
+    stock=bytearray((p/'SCCD.EXE').read_bytes())
+    turn=bytearray((p/'STRIKE.EXE').read_bytes())
+    d=(ROOT/'moves.bin').read_bytes()
+    i=0
+    while i<len(d):
+        start,n=struct.unpack_from('<IH',d,i)
+        i+=6
+        require(i+n<=len(d) and start+n<=len(turn),'Invalid pilot data.')
+        for j in range(n):
+            turn[start+j]^=d[i+j]
+        i+=n
+    require(hashlib.sha256(turn).hexdigest()==THASH, 'Pilot code failed verification.')
+    def loader(experiment,practice):
+        v=stock.copy()
+        if experiment:v[0x1096:0x10a0]=b'turn12.exe'
+        if practice:
+            v[0x9c8:0x9cb]=b'\xe9\xfd\x00'
+            v[0xad7:0xad9]=b'\xd2\x01'
+        return bytes(v)
+    folder=p/'DRILL12'
+    require(not folder.is_symlink() and (not folder.exists() or (folder/'FD12.TAG').is_file()),'Unexpected practice directory.')
+    data={p/'AI12.EXE': loader(True,False),p/'TURN12.EXE':turn,
+          folder/'FD12.TAG':b'Flight Deck practice',folder/'SORTIE.EXE':loader(False,True),
+          folder/'AI12.EXE':loader(True,True),folder/'TURN12.EXE':turn}
+    for f in ('SC.CFG','JEMM.OVL','LILTRE.TRE','SCTO1.CFG','OPTDFLT.CFG','F1.DAT','STRIKE.EXE'):
+        if (p/f).is_file():
+            data[folder/f]=(p/f).read_bytes()
+    for code in SORTIES:data[folder/(code+'.INV')]=(ROOT/(code+'.INV')).read_bytes()
+    with (p/'CD.ISO').open('rb') as f:
+        for world,off,length in [('MAURITAN',40441856,514955),('RHODEI',43720704,493137),('ANDMAL2',4448256,553538),('TURKEY',90593280,503320)]:
+            f.seek(off)
+            data[folder/(world+'.PAK')]=f.read(length)
+            require(len(data[folder/(world+'.PAK')])==length,'Terrain read failed.')
+    return data
+def install_missions(p):
+    data=new_files(p)
+    for path,b in data.items():
+        require(not path.is_symlink() and (not path.exists() or path.read_bytes()==b),'Preserving unexpected file '+path.name)
+    for path,b in data.items():
+        if not path.exists():
+            path.parent.mkdir(exist_ok=True)
+            with path.open('xb') as out:out.write(b)
+def open_manual():
+    import webbrowser
+    uri=(ROOT/'Manual.html').resolve().as_uri()
+    if os.name=='posix':
+        subprocess.run(['xdg-open',uri],check=True)
+    else:
+        require(webbrowser.open(uri),'Open Manual.html in your browser.')
+
+def open_controls(printing=False,page=0):
+    import webbrowser
+    uri=(ROOT/'Controls.html').resolve().as_uri()+('#print'+str(page) if printing else '')
+    if os.name=='posix':
+        subprocess.run(['xdg-open',uri],check=True)
+    else:
+        require(webbrowser.open(uri),'Open Controls.html in your browser.')
+
+
+def verify(p, deep=True):
+    require(p.is_dir() and not p.is_symlink() and (p / "BUILD.TXT").is_file()
+            and (p/"BUILD.TXT").read_text("ascii").strip()==FINAL, "Unknown profile. Back it up and move it aside first.")
+    for f in BASE + ["OPTIONS.CFG","DOSBOX/dosbox.conf"]:
+        require((p/f).is_file(), "Profile is missing "+f)
+    require(digest(p/"STRIKE.EXE")==FINAL, "Profile executable changed. Back up your profile.")
+    for file, val in [("CD.ISO",CD),("FLOPPY.ISO",HARD)]:
+        require((p/file).stat().st_size==171974656 and (not deep or digest(p/file)==val), "Damaged disc "+file)
+    require(digest(p/'TURN12.EXE')==THASH and digest(p/'DRILL12/TURN12.EXE')==THASH,'Check the practice files with setup.')
+    if deep:
+        for path,b in new_files(p).items():
+            require(path.read_bytes()==b,'Practice verification failed in '+path.name)
+    for file in SUPPORT:
+        require(digest(p/file)==digest(ROOT/file), "Menu version mismatch. Keep your saves and use a fresh folder.")
+
+def config(base=".."):
+    require(base.isascii() and len(base)<135 and not re.search(r'["%\r\n&<>|^]',base),
+            "Use a short plain folder name such as /home/deck/SC-Deck.")
+    return ("""[sdl]
+fullscreen=true
+fullresolution=desktop
+output=overlay
+autolock=true
+waitonerror=false
+usescancodes=true
+mapperfile=deck11.map
+[dosbox]
+machine=svga_s3
+memsize=16
+[render]
+frameskip=0
+aspect=true
+scaler=normal2x
+[cpu]
+core=auto
+cputype=auto
+cycles=fixed 26500
+[sblaster]
+sbtype=sb16
+sbbase=220
+irq=5
+dma=1
+hdma=5
+[midi]
+mididevice=default
+[joystick]
+joysticktype=2axis
+timed=false
+autofire=false
+swap34=false
+buttonwrap=false
+[dos]
+keyboardlayout=none
+[ipx]
+ipx=false
+[autoexec]
+@echo off
+mount c "%s"
+c:
+flight.bat
+exit
+""" % base).replace("\n","\r\n").encode("ascii")
+
+def update(p):
+    # Update only official portable menu files and configuration, never the pilot.
+    require(not p.is_symlink() and not (p/"DOSBOX").is_symlink() and
+            (p/"BUILD.TXT").is_file() and (p/"BUILD.TXT").read_text("ascii").strip()==FINAL
+            and digest(p/"STRIKE.EXE")==FINAL, "Unknown profile. Back it up before updating.")
+    planned = {f:(ROOT/f).read_bytes() for f in SUPPORT}
+    planned["DOSBOX/dosbox.conf"]=config()
+    changes=[]
+    for f,data in planned.items():
+        file=p/f
+        require(not file.is_symlink(), "Unexpected link at "+f)
+        if file.is_file():
+            if file.read_bytes()==data:
+                continue
+            require(digest(file) in (OLD.get(f),PREV11.get(f),PREVIEW12.get(f)), "Preserving custom "+f+". Use a new folder or restore the stock file.")
+        else:
+            require(f in ("STICK.COM","ROUTE.COM") and not file.exists(), "Missing profile file "+f)
+        changes.append((file,data))
+    if changes:
+        require(not (p/"FDJOY.BAK").exists(), "Exit the game normally before updating the menu.")
+        require(digest(p/'CD.ISO')==CD and digest(p/'FLOPPY.ISO')==HARD,'Disc check failed.')
+        install_missions(p)
+        for file,data in changes:
+            with tempfile.NamedTemporaryFile(dir=file.parent,delete=False) as temp:
+                temp.write(data)
+            os.replace(temp.name,file)
+        print("Updated portable menu and controls. Your pilot is unchanged.")
+
+def setup(src=None, steam=None, fresh=False, saves_from=None):
+    if PROFILE.exists():
+        require(not saves_from and not fresh, "Profile already exists. To initialise different saves use a fresh kit folder.")
+        update(PROFILE)
+        install_missions(PROFILE)
+        verify(PROFILE)
+        print("Existing profile verified. Saves and preferences retained.")
+        return
+    src = src.resolve() if src else detect(steam)
+    require(src.is_dir() and src != PROFILE and src not in PROFILE.parents and PROFILE not in src.parents,
+            "Keep this kit outside the game folder.")
+    print("Reading", src, flush=True)
+    exe = match(src, "STRIKE.EXE")
+    require(exe.is_file() and exe.stat().st_size == 745920, "Select the original game folder with STRIKE.EXE.")
+    if saves_from is not None:
+        require(saves_from.is_dir(), "The chosen pilot folder was not found.")
+    game = patch(exe)
+    require(shutil.disk_usage(ROOT).free > 380000000, "Free at least 380 MB.")
+    for file in BASE:
+        require(match(src,file).is_file(), "Missing "+file+". Requires the Steam-compatible CD edition.")
+    with tempfile.TemporaryDirectory(prefix=".sc-stage-", dir=ROOT) as temp:
+        stage = Path(temp) / "profile"
+        (stage/"DOSBOX").mkdir(parents=True)
+        for f in BASE+EXTRA:
+            a = match(src, f)
+            if a.is_file():
+                shutil.copyfile(a, stage/f)
+        if not (stage/"OPTIONS.CFG").exists() and (stage/"OPTDFLT.CFG").is_file():
+            shutil.copyfile(stage/"OPTDFLT.CFG",stage/"OPTIONS.CFG")
+        require((stage/"OPTIONS.CFG").is_file() and (stage/"OPTIONS.CFG").stat().st_size==50,
+                "This edition needs the 50-byte game options file.")
+        (stage/"STRIKE.EXE").write_bytes(game)
+        if not fresh:
+            saves(saves_from if saves_from is not None else src,stage)
+        for f in SUPPORT:
+            shutil.copyfile(ROOT/f,stage/f)
+        (stage/"DOSBOX/dosbox.conf").write_bytes(config())
+        discs(src,stage)
+        (stage/"BUILD.TXT").write_text(FINAL+"\n","ascii")
+        install_missions(stage)
+        verify(stage)
+        stage.rename(PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.2.", PROFILE)
+
+def templates(action,steam):
+    dirs = [s/"controller_base/templates" for s in ([steam] if steam else clients())]
+    dest = next((d for d in dirs if d.is_dir()), None)
+    require(dest, "No Steam template folder found. Use --steam with the Steam client directory.")
+    pairs = []
+    for name in TEMPLATE_FILES:
+        f = ROOT/"Layouts"/name
+        out = dest/name
+        require(f.is_file() and not out.is_symlink(), "Missing source or linked destination for "+name)
+        require(not out.exists() or out.read_bytes().replace(b"\r\n",b"\n")==f.read_bytes().replace(b"\r\n",b"\n"), "Preserving a different template at "+str(out))
+        pairs.append((f,out))
+    for f,out in pairs:
+        if action=="install" and not out.exists():
+            with out.open("xb") as w:
+                w.write(f.read_bytes())
+        elif action=="remove" and out.is_file() and out.read_bytes().replace(b"\r\n",b"\n")==f.read_bytes().replace(b"\r\n",b"\n"):
+            out.unlink()
+    print("Templates:", action, dest, "\nRestart Steam. Apply the matching layout in the game's controller settings.")
+
+def winpath(p):
+    return "Z:"+str(p).replace("/","\\")
+
+def rewritten(argv, p):
+    # Only accept a separate, recognised game token after Proton's launch verb.
+    verbs = [i for i,a in enumerate(argv) if a in ("waitforexitandrun","run") and i and
+             Path(argv[i-1]).name.lower() in ("proton","proton.py")]
+    require(len(verbs)==1, "No recognised Proton command. Enable compatibility in Steam or use the shortcut method.")
+    i = verbs[0]+1
+    require(i<len(argv) and argv[i].replace("\\","/").rsplit("/",1)[-1].lower() in
+            ("strike commander.exe","dosbox.exe"), "Unexpected game launcher. See the shortcut method.")
+    return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
+
+def play(argv):
+    require(os.name=="posix","Use Play on Windows.cmd on Windows.")
+    cmd = rewritten(argv, PROFILE)
+    conf = config(winpath(PROFILE))
+    if not PROFILE.exists():
+        setup()
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM")==PREVIEW12["DECK.COM"]:
+        update(PROFILE)
+    verify(PROFILE, False)
+    folder = PROFILE/"DOSBOX"
+    with tempfile.NamedTemporaryFile(dir=folder,delete=False) as temp:
+        temp.write(conf)
+    os.replace(temp.name,folder/"portable.conf")
+    os.chdir(folder)
+    marker=PROFILE/'FDPRINT.REQ'
+    if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24:marker.unlink()
+    result=subprocess.run(cmd)
+    if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,54)]:
+        page=marker.read_bytes().strip()[-1]-48
+        marker.unlink()
+        open_controls(True,page)
+    if result.returncode:raise Issue('DOSBox exited with code '+str(result.returncode))
+
+def main(args):
+    if args[:1]==["play"]:
+        try:
+            play(args[1:])
+        except (Issue,OSError) as e:
+            (ROOT/"launch-error.txt").write_text(time.ctime()+"\n"+str(e)+"\n","utf-8")
+            raise
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest="action",required=True)
+    build=sub.add_parser("setup",help="Build a private copy or verify an existing one")
+    build.add_argument("--game",type=Path)
+    build.add_argument("--steam",type=Path)
+    importing=build.add_mutually_exclusive_group()
+    importing.add_argument("--saves-from",type=Path,help="Initial pilot saves and session state from a private profile")
+    importing.add_argument("--fresh",action="store_true",help="Skip importing saves on initial setup")
+    cards=sub.add_parser("controls",help="Open printable reference cards")
+    cards.add_argument("--print",action="store_true")
+    cards.add_argument("--page",type=int,choices=range(6),default=0)
+    sub.add_parser("manual",help="Read the Flight Deck manual and changelog")
+    sub.add_parser("verify")
+    sub.add_parser("manuals",help="Open the source Extras folder").add_argument("--game",type=Path)
+    ctl=sub.add_parser("templates",help="Optional. Fully exit Steam first")
+    ctl.add_argument("operation",choices=["install","remove"])
+    ctl.add_argument("--steam",type=Path)
+    opts=parser.parse_args(args)
+    if opts.action=="controls":open_controls(opts.print,opts.page)
+    elif opts.action=="manual":open_manual()
+    elif opts.action=="setup":
+        setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
+    elif opts.action=="verify":
+        verify(PROFILE)
+        print("Verified Flight Deck 1.2, CD and Floppy.")
+    elif opts.action=="templates":
+        templates(opts.operation,opts.steam)
+    elif opts.action=="manuals":
+        root=opts.game or detect()
+        folder=match(root,"Extras")
+        if not folder.is_dir():
+            folder=root
+        require(folder.is_dir(),"Manuals folder unavailable.")
+        if os.name=="nt":
+            os.startfile(str(folder.resolve()))
+        else:
+            subprocess.run(["xdg-open",str(folder.resolve())],check=True)
+
+if __name__=="__main__":
+    try:
+        main(sys.argv[1:])
+    except (Issue,OSError,subprocess.CalledProcessError) as e:
+        sys.exit("Flight Deck: "+str(e))

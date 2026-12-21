@@ -1,0 +1,31 @@
+FLIGHT DECK 1.2   /   STEAM DECK
+
+1  In Desktop Mode run your Steam copy of Strike Commander once.
+   Close the game, exit Steam fully and extract SC-Deck into Home.
+
+2  Inside SC-Deck double-click Setup.sh and choose Execute.
+   Or open Konsole and enter
+   bash "$HOME/SC-Deck/Setup.sh"
+
+   Setup checks your CD files, creates a private profile, installs the
+   controller templates and saves one line in Steam launch option.txt.
+   Keep this folder where it is.
+
+3  Restart Steam. In Strike Commander > Properties > General, save your
+   previous Launch Options and paste the line from Steam launch option.txt.
+   For the default location it also works to paste this line
+
+   python3 -I "$HOME/SC-Deck/flight.py" play %command%
+
+4  Under Controller Settings > Templates choose SC Flight Analogue - Steam Deck
+   or SC Flight 1.0 - Steam Deck for digital flight. Press Play. Centre the
+   stick, move it halfway and release. Press A to start.
+
+L3 opens practice flights. R2 opens control cards. R5 opens the manual.
+Manual.html has the full changelog. Read me.txt covers Proton and the
+alternative non-Steam shortcut. A matching CD install with Windows DOSBox,
+Python 3.8+ and 400 MB free are required. Physical Steam Deck testing is
+still pending.
+
+Keep SC-Deck/profile private. Back it up with the game closed. Progress
+after setup stays here. Remove the launch option to play the original.

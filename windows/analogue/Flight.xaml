@@ -1,0 +1,140 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  Analogue" Width="1056" Height="774" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Card" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="#FFBB59"/><Setter TargetName="Card" Property="Opacity" Value=".88"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="White"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Card" Property="Opacity" Value=".65"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Card" Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="choice" TargetType="RadioButton">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#D3E1EF"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="Box" CornerRadius="4" BorderThickness="1" BorderBrush="#324456" Background="#142332" Padding="15,10">
+   <DockPanel><Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="13" Height="13" Fill="#101C28" Stroke="#728498" StrokeThickness="2" Margin="0,0,10,0"/><ContentPresenter VerticalAlignment="Center"/></DockPanel>
+   </Border><ControlTemplate.Triggers>
+    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Dot" Property="Fill" Value="#FFB548"/><Setter TargetName="Dot" Property="Stroke" Value="#724A25"/><Setter TargetName="Box" Property="Background" Value="#312B23"/><Setter TargetName="Box" Property="BorderBrush" Value="#ECAB52"/><Setter Property="Foreground" Value="#FFD397"/></Trigger>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#F4C477"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="White"/></Trigger>
+   </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="caption" TargetType="TextBlock"><Setter Property="FontFamily" Value="Consolas"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Foreground" Value="#92ACBD"/></Style>
+  <Style x:Key="book" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Height" Value="48"/><Setter Property="Margin" Value="0,0,0,7"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="14,0"/></Style>
+ </Window.Resources>
+ <Viewbox Stretch="Uniform">
+ <Grid Width="1040" Height="730" Background="#0D1925">
+  <Grid.RowDefinitions><RowDefinition Height="288"/><RowDefinition Height="333"/><RowDefinition/></Grid.RowDefinitions>
+  <Grid ClipToBounds="True">
+   <Grid.Background><LinearGradientBrush StartPoint=".55,0" EndPoint=".49,1"><GradientStop Color="#142333" Offset="0"/><GradientStop Color="#3C526A" Offset=".31"/><GradientStop Color="#BE7263" Offset=".62"/><GradientStop Color="#FDAD64" Offset=".77"/><GradientStop Color="#2B3448" Offset="1"/></LinearGradientBrush></Grid.Background>
+   <Canvas Width="1040" Height="288">
+    <Ellipse Width="650" Height="480" Canvas.Left="433" Canvas.Top="-45"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFDD8D" Offset="0"/><GradientStop Color="#7AFFA149" Offset=".41"/><GradientStop Color="#00F9A561" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+    <Ellipse Width="163" Height="163" Canvas.Left="682" Canvas.Top="112"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFF5BF"/><GradientStop Color="#FFB15C" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+    <Path Fill="#66FDCA90" Data="M390,119 L627,112 567,119 722,120 555,123 319,123Z M894,94 L1050,78 1070,89 930,99 1011,88Z M635,199 L980,198 922,202 751,203Z M701,186 L936,181 892,186 951,186 817,190Z"/>
+    <Path Fill="#8F384158" Data="M1042,20 L899,41 954,39 779,60 916,52 854,60 1045,45Z M460,74 L676,58 607,68 732,66 568,79Z M410,170 L605,164 688,167 503,175Z"/>
+    <Path Fill="#A8B25D52" Data="M217 214 L530 207 653 215 724 212 752 217 943 204 1060 205 1060 289 215 289Z"/>
+    <Path Fill="#82515A" Data="M267,268 L386,185 415,201 474,199 511,213 530,211 568,225 582,221 613,225 649,215 681,227 727,231 761,224 790,230 820,214 847,213 870,203 882,206 940,182 987,190 1052,171 1060,300 250,300Z"/>
+    <Path Fill="#44384B" Data="M0,204 L351,165 402,188 439,179 523,208 554,208 602,227 613,224 629,232 682,244 749,248 798,238 811,241 862,228 900,231 920,219 934,217 969,199 978,200 1016,182 1044,185 1060,302 0,302Z"/>
+    <Path Fill="#192435" Data="M0,155 L330,177 399,215 450,221 492,241 544,239 600,253 682,259 711,265 794,254 878,251 920,240 964,236 1014,218 1040,221 1040,300 0,290Z"/>
+    <Rectangle Width="1040" Height="288"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#EE0B1523"/><GradientStop Color="#CE0E1929" Offset=".30"/><GradientStop Color="#000E1929" Offset=".64"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Rectangle Width="1040" Height="100" Canvas.Top="188"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#000D1925"/><GradientStop Color="#0D1925" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <Canvas Canvas.Left="526" Canvas.Top="75" RenderTransformOrigin=".5,.5" Width="455" Height="146">
+     <Canvas.RenderTransform><RotateTransform Angle="-10"/></Canvas.RenderTransform>
+     <Path Data="M-115,106 L102,83 M-55,112 L110,86" Stroke="#88FEE9C9" StrokeThickness="1.25"/>
+     <Path Data="M-40,91 L114,79 117,87 Z" Fill="#BBFFB778"/>
+     <Path Data="M120,61 L85,0 112,3 193,58 216,71 138,80Z" Fill="#243344" Stroke="#14202F" StrokeThickness="2"/>
+     <Path Data="M91,3 L113,4 166,42 140,34 105,29Z" Fill="#536175"/>
+     <Path Data="M93,9 L121,11 132,19 96,15Z" Fill="#ED9954"/>
+     <Path Data="M104 31 L131 36 142 58 115 51Z" Fill="#2A3749"/>
+     <Path Data="M104,63 L173,58 253,57 302,53 381,58 423,66 451,72 426,76 371,79 348,78 328,88 260,94 154,92 105,86Z" Fill="#142030" Stroke="#101B2B" StrokeThickness="2"/>
+     <Path Data="M94,60 L193,56 239,55 310,48 366,51 421,64 451,72 386,70 266,66 204,72 129,70Z" Fill="#687583"/>
+     <Path Data="M318,52 Q333,29 362,44 L383,57 338,55Z" Fill="#121E2D" Stroke="#252C38" StrokeThickness="2"/>
+     <Path Data="M326,49 Q340,32 365,47 Q351,41 335,51Z" Fill="#FFDCA4"/>
+     <Path Data="M362,43 L373,57 M321,53 L383,58" Stroke="#1B2531" StrokeThickness="2"/>
+     <Path Data="M383,56 L430,66 452,72 392,70Z" Fill="#3B4554"/>
+     <Path Data="M247,55 L299,51 315,50 M388,56 L423,65 451,72 M99,60 L192,56" Stroke="#F3C590" StrokeThickness="1.3"/>
+     <Path Data="M101,62 L78,66 77,81 104,86 122,82 124,66Z" Fill="#283040" Stroke="#0D1824" StrokeThickness="2"/>
+     <Path Data="M81,69 L104,67 M80,73 L103,73 M81,77 L104,79" Stroke="#677080" StrokeThickness="1.6"/>
+     <Path Data="M116,65 L39,84 31,94 115,84 161,71Z" Fill="#172739" Stroke="#566071"/>
+     <Path Data="M254,75 L332,74 326,91 283,94 256,90Z" Fill="#0B1825"/>
+     <Path Data="M174,67 L308,65 191,122 86,142 105,130Z" Fill="#263747" Stroke="#0F202C" StrokeThickness="2"/>
+     <Path Data="M171,67 L295,66 177,97 111,131Z" Fill="#4D5E70"/>
+     <Path Data="M164,80 L239,78 153,110Z" Fill="#354557"/>
+     <Path Data="M175,100 L233,89 257,91 238,96 175,104 162,111 163,100 163,97Z M107,126 L184,114 195,116 176,121 106,131 98,138 98,125Z M87,140 L155,127 163,129 150,132 85,145 77,150 77,141Z" Fill="#172333" Stroke="#0F1A29"/>
+     <Path Data="M92,138 L149,128 M122,123 L181,115 M188,98 L236,91" Stroke="#D0AA84" StrokeThickness="1.2"/>
+     <Path Data="M330,64 L366,67 341,67Z M306,70 L316,68 316,71Z" Fill="#F7A951"/>
+     <Path Data="M451,72 L472,73" Stroke="#273142" StrokeThickness="1.4"/>
+    </Canvas>
+    <Image x:Name="Art" Width="402" Height="191" Canvas.Left="44" Canvas.Top="40" Stretch="Uniform"><Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="6" Opacity=".6"/></Image.Effect></Image>
+    <StackPanel x:Name="Wordmark" Canvas.Left="44" Canvas.Top="50" Visibility="Collapsed"><TextBlock Text="STRIKE" FontFamily="Arial Black" FontStyle="Italic" FontSize="91" Foreground="#FFB652"/><TextBlock Text="COMMANDER" Margin="2,-22,0,0" FontFamily="Arial Black" FontSize="52"/></StackPanel>
+    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FLIGHT DECK     /     ANALOGUE     /     1.2"/>
+    <StackPanel Orientation="Horizontal" Canvas.Right="44" Canvas.Top="225">
+     <Button x:Name="Practice" Content="Practice flights" Height="41" Foreground="#192332" FontSize="15" Background="#85DECC" BorderBrush="#A6E9D7" Padding="19,7"/>
+     <Button x:Name="Manual" Content="Manual &amp; changes" Height="41" Margin="10,0,0,0" Padding="16,7" ToolTip="Read the fixes, test results and version history offline."/>
+     <Button x:Name="Controls" Content="View controls" Margin="10,0,0,0" Height="41" Padding="19,7"/>
+     <Button x:Name="PrintCards" Content="Print…" Height="41" Margin="10,0,0,0" ToolTip="Opens the browser print dialogue for the current controller card."/>
+    </StackPanel>
+   </Canvas>
+  </Grid>
+  <Grid Grid.Row="1" Margin="44,8,44,26">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="500"/><ColumnDefinition Width="52"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <StackPanel>
+    <TextBlock Style="{StaticResource caption}" Text="CAMPAIGN SETTINGS"/>
+    <TextBlock FontSize="28" FontWeight="SemiBold" Margin="0,8,0,15" Text="Prideaux difficulty"/>
+    <Grid Height="66">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <RadioButton x:Name="CD" GroupName="Mode" Style="{StaticResource choice}" IsChecked="True"><StackPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="CD version"/><TextBlock FontSize="13" Text="Standard" Opacity=".78"/></StackPanel></RadioButton>
+     <RadioButton x:Name="Floppy" Grid.Column="2" GroupName="Mode" Style="{StaticResource choice}"><StackPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="Floppy version"/><TextBlock FontSize="13" Text="Harder" Opacity=".78"/></StackPanel></RadioButton>
+    </Grid>
+    <TextBlock x:Name="Details" TextWrapping="Wrap" Foreground="#B1C4D3" FontSize="15" LineHeight="22" Margin="0,10,5,9" Height="48"/>
+    <Button x:Name="Launch" Height="52" Foreground="#201B17" BorderBrush="#FFCF71" Background="#FFB24A" HorizontalContentAlignment="Center">
+     <StackPanel Orientation="Horizontal"><Path Fill="#221E18" Data="M0,0 L16,10 0,20Z" VerticalAlignment="Center" Margin="0,0,14,0"/><TextBlock Text="Launch game" FontWeight="Bold" FontSize="21"/></StackPanel>
+    </Button>
+    <DockPanel Margin="0,7,0,0" LastChildFill="True">
+     <CheckBox x:Name="Steady" IsChecked="True" Content="Steady centre" VerticalContentAlignment="Center" Foreground="#F7C47E" FontSize="14" FontWeight="SemiBold" Margin="0,0,12,0" ToolTip="Filters small inputs on each axis. Maximum control is 28 of 32. Untick for the original full range."/>
+     <TextBlock x:Name="PlayInfo" Text="Checking the controller…" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" Foreground="#93ABBF" HorizontalAlignment="Right"/>
+    </DockPanel>
+   </StackPanel>
+   <Border Grid.Column="1" Width="1" Background="#2A3D4E" Margin="0,3,0,0"/>
+   <StackPanel Grid.Column="2">
+    <TextBlock Style="{StaticResource caption}" Text="FLIGHT LIBRARY" Margin="0,0,0,17"/>
+    <Button x:Name="Book0" Style="{StaticResource book}"/><Button x:Name="Book1" Style="{StaticResource book}"/><Button x:Name="Book2" Style="{StaticResource book}"/><Button x:Name="Book3" Style="{StaticResource book}"/>
+    <Grid Margin="0,5,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Button x:Name="Extras" Content="Open extras" Height="37" Background="#0F1D2A"/><Button x:Name="Saves" Grid.Column="2" Content="Open saves" Height="37" Background="#0F1D2A"/>
+    </Grid>
+   </StackPanel>
+  </Grid>
+  <Border Grid.Row="2" Background="#0A1520" BorderThickness="0,1,0,0" BorderBrush="#283A4A" Padding="44,16,44,18">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,10"><TextBlock Style="{StaticResource caption}" Text="GAME FOLDER"/><Ellipse x:Name="Lamp" Width="8" Height="8" Fill="#829FB0" Margin="18,0,8,0"/><TextBlock x:Name="Status" Foreground="#A2D5C6" FontSize="13" TextTrimming="CharacterEllipsis" Text="Looking for the game…"/></DockPanel>
+    <Grid Height="40">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="115"/><ColumnDefinition Width="10"/><ColumnDefinition Width="129"/></Grid.ColumnDefinitions>
+     <Border BorderBrush="#304454" BorderThickness="1" CornerRadius="4" Background="#101F2C" Padding="11,0"><TextBox x:Name="Folder" AutomationProperties.Name="Game installation folder" FontFamily="Consolas" FontSize="14" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="#CAD9E6" CaretBrush="White" SelectionBrush="#A46C26"/></Border>
+     <Button Grid.Column="2" x:Name="Browse" Content="Browse…"/><Button Grid.Column="4" x:Name="Detect" Content="Find on Steam"/>
+    </Grid>
+   </StackPanel>
+  </Border>
+<Grid x:Name="Panel12" Visibility="Collapsed" Grid.RowSpan="3" Background="#DF07111C">
+ <Border Padding="30,23" Width="814" Height="627" Background="#0E1D29" BorderBrush="#476577" BorderThickness="1" CornerRadius="9">
+ <StackPanel><DockPanel><Button DockPanel.Dock="Right" HorizontalAlignment="Right" x:Name="Back12" Content="Back   /   Esc" Height="36"/><TextBlock Text="PRACTICE FLIGHTS" Foreground="#FFBF6A" FontFamily="Consolas" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
+ <TextBlock Text="Choose a mission" FontSize="31" FontWeight="Bold" Foreground="White" Margin="6,8,0,3"/>
+ <TextBlock Text="Start in the aircraft with a preset loadout. Practice uses a separate folder and never advances your pilot." Foreground="#B4CBDB" FontSize="15" Margin="6,0,0,13" TextWrapping="Wrap"/>
+ <UniformGrid Columns="2"><Button x:Name="Fly0" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
+ <StackPanel><DockPanel><TextBlock Text="1A   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Mauritania"/></DockPanel>
+ <TextBlock Text="Escort the C-130   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly1" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
+ <StackPanel><DockPanel><TextBlock Text="1B   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Mauritania"/></DockPanel>
+ <TextBlock Text="Ground strike   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly2" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
+ <StackPanel><DockPanel><TextBlock Text="10C   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="A-10 encounter"/></DockPanel>
+ <TextBlock Text="Rhode Island   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly3" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
+ <StackPanel><DockPanel><TextBlock Text="12B   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Turkey"/></DockPanel>
+ <TextBlock Text="Su-27 intercept   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly4" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
+ <StackPanel><DockPanel><TextBlock Text="14B   /   F-22" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Turkey"/></DockPanel>
+ <TextBlock Text="MiG-29 encounter   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly5" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
+ <StackPanel><DockPanel><TextBlock Text="15A   /   F-22" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Mallorca"/></DockPanel>
+ <TextBlock Text="Final sortie   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button></UniformGrid>
+ <Border Margin="6,10,6,0" Background="#172C39" CornerRadius="5" Padding="15,12">
+ <DockPanel><Button x:Name="TrialCampaign" DockPanel.Dock="Right" Height="40" Content="Play campaign" ToolTip="Launch your regular local pilot with the selected AI option."/>
+ <StackPanel><CheckBox x:Name="TrialAI" Foreground="#FFCF80" Content="Experimental manoeuvres    /    Next launch" VerticalContentAlignment="Center" FontSize="17" FontWeight="Bold" Margin="0,0,0,5"/>
+ <TextBlock FontSize="14" Foreground="#C6D6E2" Text="1 kill in 17 escort tests. Leave off for normal play. Campaign uses your saves."/></StackPanel></DockPanel></Border>
+ <TextBlock Text="Alt+O opens game options. Use End Game to leave a practice flight." Foreground="#AAC4D3" FontSize="14" Margin="7,13,0,0"/>
+ </StackPanel></Border></Grid>
+ </Grid>
+ </Viewbox>
+</Window>

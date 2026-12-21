@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Deck • Strike Commander controls • 1.2</title>
+<style>
+*{box-sizing:border-box}body{--amber:#ffb458;--aqua:#65ddcf;--mute:#a4b6c7;--line:#344657;--ink:#f3f6f8;background:#09131e;color:var(--ink);margin:0;font:15px/1.42 system-ui,sans-serif}main{max-width:1270px;padding:22px 32px 32px;margin:auto}
+header,nav,.modes,footer,section>div,.headline{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand,.eyebrow,h2,footer,.tag{font:700 12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:15px;font-size:14px;color:var(--amber)}
+.brand span{color:var(--mute);font-weight:500;border-left:1px solid var(--line);padding-left:15px}
+svg{width:45px;height:32px}select,button{font:600 14px/1.4 system-ui;background:#152636;color:#edf4fa;border:1px solid #45596b;padding:8px 14px;border-radius:6px;cursor:pointer}select:hover,button:hover{border-color:var(--aqua)}
+.headline{margin:22px 0 17px;flex-wrap:wrap}h1{font-size:clamp(28px,3.2vw,44px);letter-spacing:-.045em;margin:0;line-height:1.13}.eyebrow{color:var(--aqua);margin-bottom:6px}.modes{gap:6px}.modes button{padding:10px 19px}button[aria-pressed=true]{background:var(--amber);color:#101922;border-color:var(--amber)}
+#quick{background:linear-gradient(90deg,#12343b,#102533);padding:13px 17px;border-left:3px solid var(--aqua);margin-bottom:19px;color:#dff6f7}#quick b{color:var(--aqua)}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 24px;align-items:start}
+section{padding:0 2px}h2{margin:0 0 3px;display:flex;align-items:baseline;gap:9px;color:var(--amber);letter-spacing:.1em;padding-bottom:7px;border-bottom:1px solid #495866;font-size:13px}
+h2 small{color:var(--mute);font-size:11px;letter-spacing:0;font-weight:400}
+section>div{min-height:33px;padding:4px 0;gap:8px;border-bottom:1px solid #203141;font-size:14px}section>div:last-child{border-bottom:0}
+section>div>span:first-child{color:#cad7e3;min-width:47px;display:inline-block;font-weight:600}
+section>div strong{font-weight:500;flex:1}kbd{font:600 13px/1.45 ui-monospace,Consolas,monospace;color:#c3e8ed;border:1px solid #3d5467;border-bottom-width:2px;border-radius:4px;background:#162b3b;padding:1px 7px;text-align:center;min-width:28px;white-space:nowrap}
+footer{margin-top:20px;padding-top:15px;border-top:1px solid var(--line);color:var(--mute);font-size:11px;letter-spacing:.05em;flex-wrap:wrap}footer b{color:var(--aqua)}details{color:#c2d2df;margin:15px 0 0;border:1px solid var(--line);border-radius:6px;padding:10px 16px}summary{color:var(--ink);font-weight:600;cursor:pointer}p{margin:8px 0}li{margin:7px 0}code{color:var(--aqua);overflow-wrap:anywhere}a{color:var(--aqua)}
+@media(max-width:920px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:15px}.brand span{display:none}}
+@media(max-width:620px){#grid{grid-template-columns:1fr}header,nav{flex-wrap:wrap}.modes{flex-wrap:wrap;gap:6px}.modes button{font-size:13px;padding:8px 12px}.brand{font-size:12px}}
+@media(min-width:921px) and (max-height:850px){main{padding-top:13px}header{padding-bottom:10px}.headline{margin:13px 0}h1{font-size:32px}#quick{padding:9px 14px;margin-bottom:14px}section>div{min-height:29px;padding:3px 0}#grid{row-gap:12px}footer{margin-top:12px;padding-top:10px}}@media print{body{--ink:#000;--mute:#364452;--line:#333;--aqua:#085861;--amber:#834111;background:white;color:#000}main{padding:0}section>div,section>div>span:first-child,kbd,#quick{background:white;color:#000;font-size:11px;min-height:24px}details,button,select{display:none}#grid{grid-template-columns:repeat(3,1fr);gap:10px}section{break-inside:avoid}h1{font-size:24px}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 90 56" aria-hidden="true"><path fill="#ffb458" d="M0 46 28 7H43L22 36H40L32 46ZM38 46 65 7H82L54 46Z"/><path fill="#67dbcc" d="M57 46 65 35 87 35 79 46Z"/></svg>FLIGHT DECK<span>STRIKE COMMANDER</span></div>
+<nav><select id="scheme" aria-label="Stick profile"><option value="analog">Analogue</option><option value="keys">Digital</option></select><select id="device" aria-label="Controller model"><option value="neptune">Steam Deck</option><option value="triton">Steam Controller · 4 grips</option><option value="steamcontroller_gordon">Original Controller · 2 grips</option></select></nav></header>
+<div class="headline"><div><div class="eyebrow" id="kicker">01 &nbsp; / &nbsp; PILOT REFERENCE</div><h1>Flight controls</h1></div>
+<div class="modes"><button id="base" aria-pressed="true">Flight</button><button id="hold" aria-pressed="false">Hold L5</button><button id="print">Print card</button></div></div>
+<div id="quick"></div>
+<div id="grid"></div>
+<footer><span id="status"></span><span>Steam + X &nbsp; / &nbsp; on-screen keyboard</span><span id="mode"></span></footer>
+<details><summary>Set up Steam Input and check the controller</summary>
+<p>Use the template for the Steam entry that actually launches DOSBox. A separate shortcut has its own layout.</p>
+<ol><li>With Steam closed, copy both matching VDFs from <b>Layouts</b> to <code>controller_base/templates</code> inside the Steam client folder. The kit also has an optional templates installer.</li>
+<li>Start Steam, open the game's controller settings and enable Steam Input. Open the current layout, choose Templates, select <b id="title"></b> and apply it.</li>
+<li>In the portable menu, let the stick centre, then move it past halfway. Confirm ANALOGUE or DIGITAL. Analogue moves the two bars. Tap L2 for Input Test. Check X for W, R2 for Space, then test both rear countermeasures. Hold the modifier and tap X for Q. B returns. In analogue mode, Y toggles Steady centre (default, maximum 28/32) and Full range (32/32). X switches CD or Floppy. Press A to launch.</li>
+<li>Use the right pad to point and click in menus. Flight Deck selects the matching flight mode for this session. To switch profiles, exit the game, change the Steam layout and relaunch. Check Smart Targeting under Options → Cockpit to skip friendlies.</li></ol>
+<p>When flying, a right pad click can fire a weapon. Keep your thumb off it. Use Steam + X for text and infrequent keys. Leave the capacitive grips and gyro unassigned to avoid accidental commands.</p>
+</details>
+<details><summary>Install on Steam Deck</summary>
+<p>Extract SC-Deck to your Home folder. In Desktop Mode, fully exit Steam. Open Konsole and run the two lines below.</p>
+<p><code>bash "$HOME/SC-Deck/Setup.sh"<br>python3 -I "$HOME/SC-Deck/flight.py" templates install</code></p>
+<p>Start Steam and paste this into Strike Commander's Launch Options. Use Proton compatibility. The game and the new pilot profile stay separate.</p>
+<p><code>python3 -I "$HOME/SC-Deck/flight.py" play %command%</code></p>
+<p>If Python is unavailable, prepare the kit on Windows, copy the prepared folder privately and use a non-Steam Proton shortcut. See Read me.txt for details and rollback.</p>
+</details>
+</main>
+<script>
+const controls={"neptune":[["button_diamond","button_a","ENTER","Confirm",false],["button_diamond","button_b","ESCAPE","Back",false],["button_diamond","button_x","W","Next weapon",false],["button_diamond","button_y","G","Guns",false],["button_diamond","button_a","C","Radio",true],["button_diamond","button_b","LEFT_CONTROL+T","Clear target",true],["button_diamond","button_x","Q","Previous weapon",true],["button_diamond","button_y","LEFT_SHIFT+T","Closer target",true],["joystick","dpad_north","UP_ARROW","Pitch forward",false],["joystick","dpad_east","RIGHT_ARROW","Roll right",false],["joystick","dpad_south","DOWN_ARROW","Pull up",false],["joystick","dpad_west","LEFT_ARROW","Roll left",false],["joystick","click","B","Brakes",false],["right_trackpad","click","MOUSE","Select",false],["left_trigger","edge","T","Next target",false],["right_trigger","edge","SPACE","Fire selected weapon",false],["dpad","dpad_north","EQUALS","Power up",false],["dpad","dpad_east","0","Full afterburner",false],["dpad","dpad_south","DASH","Power down",false],["dpad","dpad_west","5","Military power",false],["dpad","dpad_north","1","Radio choice 1",true],["dpad","dpad_east","2","Radio choice 2",true],["dpad","dpad_south","3","Radio choice 3",true],["dpad","dpad_west","4","Radio choice 4",true],["right_joystick","dpad_north","F1","Forward",false],["right_joystick","dpad_east","F4","Look right",false],["right_joystick","dpad_south","F5","Rear",false],["right_joystick","dpad_west","F3","Look left",false],["right_joystick","click","Y","Track target",false],["right_joystick","dpad_north","F2","Chase",true],["right_joystick","dpad_east","F6","External",true],["right_joystick","dpad_south","F10","Weapon camera",true],["right_joystick","dpad_west","F7","Player and target",true],["right_joystick","click","H","HUD",true],["left_trackpad","dpad_north","A","Autopilot",false],["left_trackpad","dpad_east","R","Radar mode",false],["left_trackpad","dpad_south","L","Gear",false],["left_trackpad","dpad_west","F","Flaps",false],["left_trackpad","dpad_north","N","Map",true],["left_trackpad","dpad_east","RIGHT_BRACKET","Zoom out",true],["left_trackpad","dpad_south","D","Damage and fuel",true],["left_trackpad","dpad_west","LEFT_BRACKET","Zoom in",true],["switch","button_escape","LEFT_ALT+O","Options",false],["switch","button_menu","LEFT_ALT+P","Pause",false],["switch","left_bumper","COMMA","Left rudder",false],["switch","right_bumper","PERIOD","Right rudder",false],["switch","button_back_left_upper","SINGLE_QUOTE","Flare",false],["switch","button_back_right_upper","SEMICOLON","Chaff",false],["switch","button_back_right","K","Single target track",false]],"triton":[["button_diamond","button_a","ENTER","Confirm",false],["button_diamond","button_b","ESCAPE","Back",false],["button_diamond","button_x","W","Next weapon",false],["button_diamond","button_y","G","Guns",false],["button_diamond","button_a","C","Radio",true],["button_diamond","button_b","LEFT_CONTROL+T","Clear target",true],["button_diamond","button_x","Q","Previous weapon",true],["button_diamond","button_y","LEFT_SHIFT+T","Closer target",true],["joystick","dpad_north","UP_ARROW","Pitch forward",false],["joystick","dpad_east","RIGHT_ARROW","Roll right",false],["joystick","dpad_south","DOWN_ARROW","Pull up",false],["joystick","dpad_west","LEFT_ARROW","Roll left",false],["joystick","click","B","Brakes",false],["right_trackpad","click","MOUSE","Select",false],["left_trigger","edge","T","Next target",false],["right_trigger","edge","SPACE","Fire selected weapon",false],["dpad","dpad_north","EQUALS","Power up",false],["dpad","dpad_east","0","Full afterburner",false],["dpad","dpad_south","DASH","Power down",false],["dpad","dpad_west","5","Military power",false],["dpad","dpad_north","1","Radio choice 1",true],["dpad","dpad_east","2","Radio choice 2",true],["dpad","dpad_south","3","Radio choice 3",true],["dpad","dpad_west","4","Radio choice 4",true],["right_joystick","dpad_north","F1","Forward",false],["right_joystick","dpad_east","F4","Look right",false],["right_joystick","dpad_south","F5","Rear",false],["right_joystick","dpad_west","F3","Look left",false],["right_joystick","click","Y","Track target",false],["right_joystick","dpad_north","F2","Chase",true],["right_joystick","dpad_east","F6","External",true],["right_joystick","dpad_south","F10","Weapon camera",true],["right_joystick","dpad_west","F7","Player and target",true],["right_joystick","click","H","HUD",true],["left_trackpad","dpad_north","A","Autopilot",false],["left_trackpad","dpad_east","R","Radar mode",false],["left_trackpad","dpad_south","L","Gear",false],["left_trackpad","dpad_west","F","Flaps",false],["left_trackpad","dpad_north","N","Map",true],["left_trackpad","dpad_east","RIGHT_BRACKET","Zoom out",true],["left_trackpad","dpad_south","D","Damage and fuel",true],["left_trackpad","dpad_west","LEFT_BRACKET","Zoom in",true],["switch","button_escape","LEFT_ALT+O","Options",false],["switch","button_menu","LEFT_ALT+P","Pause",false],["switch","left_bumper","COMMA","Left rudder",false],["switch","right_bumper","PERIOD","Right rudder",false],["switch","button_back_left_upper","SINGLE_QUOTE","Flare",false],["switch","button_back_right_upper","SEMICOLON","Chaff",false],["switch","button_back_right","K","Single target track",false]],"steamcontroller_gordon":[["button_diamond","button_a","ENTER","Confirm",false],["button_diamond","button_b","ESCAPE","Back",false],["button_diamond","button_x","W","Next weapon",false],["button_diamond","button_y","G","Guns",false],["button_diamond","button_a","C","Radio",true],["button_diamond","button_b","D","Damage and fuel",true],["button_diamond","button_x","Q","Previous weapon",true],["button_diamond","button_y","K","Single target track",true],["joystick","dpad_north","UP_ARROW","Pitch forward",false],["joystick","dpad_east","RIGHT_ARROW","Roll right",false],["joystick","dpad_south","DOWN_ARROW","Pull up",false],["joystick","dpad_west","LEFT_ARROW","Roll left",false],["joystick","click","B","Brakes",false],["right_trackpad","click","MOUSE","Select",false],["left_trigger","edge","T","Next target",false],["right_trigger","edge","SPACE","Fire selected weapon",false],["left_trackpad","dpad_north","EQUALS","Power up",false],["left_trackpad","dpad_east","0","Full afterburner",false],["left_trackpad","dpad_south","DASH","Power down",false],["left_trackpad","dpad_west","5","Military power",false],["left_trackpad","dpad_north","A","Autopilot",true],["left_trackpad","dpad_east","R","Radar mode",true],["left_trackpad","dpad_south","L","Gear",true],["left_trackpad","dpad_west","F","Flaps",true],["switch","button_escape","LEFT_ALT+O","Options",false],["switch","left_bumper","COMMA","Left rudder",false],["switch","right_bumper","PERIOD","Right rudder",false],["switch","button_back_left","SINGLE_QUOTE","Flare",false],["switch","button_back_right","SEMICOLON","Chaff",false]]};
+const $=s=>document.getElementById(s);
+const pretty={UP_ARROW:'↑',LEFT_ARROW:'←',RIGHT_ARROW:'→',DOWN_ARROW:'↓',EQUALS:'=',DASH:'−',COMMA:',',PERIOD:'.',SINGLE_QUOTE:"'",SEMICOLON:';',MOUSE:'Left click',LEFT_BRACKET:'[',RIGHT_BRACKET:']',ESCAPE:'Esc',SPACE:'Space',ENTER:'Enter','LEFT_ALT+P':'Alt+P','LEFT_ALT+O':'Alt+O','LEFT_CONTROL+T':'Ctrl+T','LEFT_SHIFT+T':'Shift+T'};
+const buttons={button_a:'A',button_b:'B',button_x:'X',button_y:'Y',left_bumper:'L1',right_bumper:'R1',button_escape:'Menu',button_menu:'View',button_back_left_upper:'L4',button_back_right_upper:'R4',button_back_left:'Left',button_back_right:'R5',dpad_north:'↑',dpad_south:'↓',dpad_west:'←',dpad_east:'→',click:'Press'};
+let shift=false;
+function draw(){
+ const d=$('device').value, old=d.includes('gordon'), mod=old?'View':'L5', all=controls[d], names={neptune:'Steam Deck',triton:'Steam Controller',steamcontroller_gordon:'Original Controller'};
+ const analog=!old&&$('scheme').value==='analog';
+ $('scheme').disabled=old;
+ if(old)$('scheme').value='keys';
+ $('mode').textContent='Gyro off   ·   '+(analog?'Analogue':'Digital')+' flight';
+ $('title').textContent=(analog?'SC Flight Analogue - ':'SC Flight 1.0 - ')+names[d];
+ $('kicker').textContent=names[d]+'   /   '+(shift?'Secondary commands':'Pilot reference');
+ $('base').setAttribute('aria-pressed',!shift);$('hold').textContent='Hold '+mod;$('hold').setAttribute('aria-pressed',shift);
+ $('quick').innerHTML=shift?'<b>Hold '+mod+' first.</b> Press one of the commands below, release it, then let go of '+mod+'. Flight and fire stay available.':'<b>First intercept</b> &nbsp; X selects a missile &nbsp; → &nbsp; L2 cycles targets &nbsp; → &nbsp; Check the lock and range &nbsp; → &nbsp; R2 fires.';
+ const grid=$('grid');grid.replaceChildren();
+ function group(title,sub,entries){
+ if (!entries.length)return;
+ const area=document.createElement('section'), h=document.createElement('h2');h.textContent=title;
+ const sm=document.createElement('small');sm.textContent=sub;h.append(sm);area.append(h);
+ for(const [control,action,key] of entries){
+  const row=document.createElement('div');
+  for(const [kind,txt] of [['span',control],['strong',action],['kbd',pretty[key]||key]]){
+  const e=document.createElement(kind);e.textContent=txt;row.append(e)}
+  area.append(row)}
+ grid.append(area)}
+ function take(src,keys){
+  return all.filter(([s,b,c,t,alt])=>s===src&&alt===shift&&(!keys||keys.includes(b))).map(([s,b,c,t])=>[s==='left_trigger'?'L2':s==='right_trigger'?'R2':old&&b==='button_back_right'?'Right':buttons[b],t,c])}
+ const grips=take('switch',['button_back_left_upper','button_back_right_upper','button_back_left','button_back_right']);
+ if(!shift){
+ group('Left stick',analog?'Analogue':'Digital',analog?[[ '↑','Lower nose','Y−' ],['→','Roll right','X+'],['↓','Pull up','Y+'],['←','Roll left','X−'],['Press','Brakes','B']]:take('joystick'));
+ group('Shoulders','Combat',[...take('left_trigger'),...take('right_trigger'),...take('switch',['left_bumper','right_bumper'])]);
+ group('Rear grips','Defence',[...grips,...(old?[]:[['L5','Hold for more','Shift layer']])])}
+ group('Face buttons',shift?'Commands':'Weapons & menus',take('button_diamond'));
+ group('D-pad',shift?'Radio replies':'Power',take('dpad'));
+ group('Right stick',shift?'Cameras':'Views',take('right_joystick'));
+ group('Left pad',old&&!shift?'Click for power':'Click a direction',take('left_trackpad'));
+ if(!shift){
+ group('Right pad','Menus',[['Swipe','Move pointer','Mouse'],...take('right_trackpad')]);
+ group('System','In game',[...take('switch',['button_menu','button_escape']),...(old?[['View','Hold for more','Shift layer']]:[])])}
+ $('status').textContent=shift?'Only changed controls shown':'Hold '+mod+' for more commands';
+}
+$('scheme').onchange=draw;$('device').onchange=draw;$('base').onclick=()=>{shift=false;draw()};$('hold').onclick=()=>{shift=true;draw()};$('print').onclick=()=>window.print();draw();
+/*INITIAL*/
+const job=location.hash.match(/^#print([0-5]?)$/);
+if(job){
+ const page=Number(job[1]);
+ if(page>=3)$('scheme').value='keys';
+ if(page%3===2)$('device').value='steamcontroller_gordon';
+ shift=page%3===1;draw();
+ setTimeout(()=>window.print(),400);
+}
+</script></html>

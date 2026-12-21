@@ -1,0 +1,15 @@
+﻿case,weapon,target,removed,stock_credit,prior_credit,preview_credit,credit_matches_stock,same_as_Seeker
+G1,AGM-65D,40MMAA,40MMAA,1,1,1,True,True
+G2,AGM-65D,OFFC10,,1,0,0,False,True
+G3,AGM-65D,OILTANKR,,0,0,0,True,True
+G4,GBU-15G,40MMAA,40MMAA,1,1,1,True,True
+G5,GBU-15G,OFFC10,SFB20,1,1,1,True,True
+G6,Mk 82,,,0,0,0,True,True
+G7,Mk 20,,,0,0,0,True,True
+G8,M261,,,0,0,0,True,True
+G9,Durandal,,,0,0,0,True,True
+G10,20 mm,,,0,0,0,True,True
+G11,AGM-65D,OFFC10,,0,0,0,True,True
+G12,AGM-65D,OFFC10,,0,0,0,True,True
+G13,AGM-65D,OFFC10,,0,0,0,True,True
+G14,AGM-65D,OFFC10,OFFC10,0,1,1,False,True

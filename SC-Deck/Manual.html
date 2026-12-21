@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight Deck 1.2 | Pilot's guide and changes</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f7fb;--text:#c3d2dd;--night:#0b1520;--panel:#112330;--line:#2d4556;--a:#83dfcc;--b:#ffb750}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--night);font:16px/1.6 'Segoe UI',system-ui,sans-serif}
+main,.bar{max-width:1100px;margin:auto;padding:0 28px}.bar,.row,nav,.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.bar{justify-content:space-between;min-height:72px}
+.bar div,small,.number,th{font:600 13px/1.5 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--b)}
+.bar strong{color:var(--ink);margin-right:14px}button,kbd,.button{border:1px solid var(--line);padding:7px 12px;border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+button,.button{text-decoration:none;font-size:14px}button:hover,.button:hover{border-color:var(--a)}kbd{display:inline-block;padding:0 6px;font:600 .93em Consolas,monospace;cursor:auto}
+header{border-block:1px solid var(--line);background:linear-gradient(108deg,#172d40,#102232 75%,#183348);overflow:hidden}
+.hero{position:relative;max-width:1100px;margin:auto;padding:38px 28px 45px}.hero p{position:relative;max-width:min(645px,64vw);margin:14px 0 0;font-size:18px;color:#d9e5eb}
+.logo{position:absolute;right:28px;top:50%;width:30%;height:auto;transform:translateY(-50%);filter:drop-shadow(0 8px 16px #070e18)}
+h1,h2,h3{line-height:1.14;letter-spacing:-.03em}h1{font-size:clamp(35px,5vw,54px);margin:12px 0}h2{font-size:clamp(24px,3vw,32px);margin:0 0 20px}h3{font-size:20px;letter-spacing:-.014em;margin:0 0 9px}
+a{color:var(--a);text-underline-offset:4px}a:hover{color:var(--ink)}nav{gap:12px 24px;padding:19px 0;font-size:15px}nav a{text-decoration:none}
+article{padding:34px 0;border-top:1px solid var(--line)}.row{align-items:stretch}.row>section{flex:1 1 300px;padding:22px 24px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.number{display:block;margin-bottom:10px;color:var(--a)}p,li{color:var(--text);max-width:82ch}p:first-child{margin-top:0}p:last-child{margin-bottom:0}strong,b{color:var(--ink)}li+li{margin-top:7px}ol,ul{padding-left:21px}
+aside{border-left:3px solid var(--b);background:var(--panel);padding:16px 20px;margin-top:20px;color:var(--text)}
+code{font-size:.93em;color:var(--a);overflow-wrap:anywhere}.table{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{background:var(--panel)}td{color:var(--text)}td:first-child{color:var(--ink);font-weight:600}tr:last-child td{border:none}
+.actions{margin-top:16px;gap:10px}.button.primary{background:var(--a);color:#0c1924;font-weight:bold}
+footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);font-size:14px}.rev{display:grid;grid-template-columns:75px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.rev p{margin:4px 0}.rev small{font-size:17px}
+@media(max-width:940px){.logo{display:none}.bar,main,.hero{padding-inline:16px}.bar{padding-block:10px}.hero{padding-block:27px}nav{gap:8px 18px}.row>section{padding:18px}td,th{padding:8px}}
+@media print{@page{size:auto;margin:14mm}:root{color-scheme:light;--ink:#081523;--text:#243b4b;--night:white;--panel:white;--line:#afbcc8;--b:#824c08;--a:#006354}body{font-size:10.5pt}.hero,main,.bar{padding:0}.bar{min-height:auto}header{background:white;border:0}.hero p{color:var(--text);font-size:12pt}.hero h1{font-size:27pt}nav,button,.actions,.logo{display:none}article{padding:16px 0}article h2{font-size:17pt}h3{font-size:13pt}.row{display:block}.row>section{padding:10px 0;border:0}section,tr,aside,.rev{break-inside:avoid}.table{overflow:visible}h2,h3{break-after:avoid}td,th{padding:6px}}
+</style></head>
+<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.2</div><button onclick="window.print()">Print or save PDF</button></div>
+<header><div class="hero">
+<img class="logo" alt="Strike Commander" width="1280" height="606" src="StrikeCommander.png">
+<small>Unofficial community patch</small>
+<h1>Flight manual &amp; changes</h1>
+<p>Fly the CD edition with fixes informed by the original F1.4 floppy game. Learn what happens between picking a target and seeing a kill on the debrief screen.</p>
+</div></header>
+<main><nav aria-label="Sections"><a href="#start">First flight</a><a href="#missions">Practice</a><a href="#fixes">What changed</a><a href="#testing">Floppy vs CD</a><a href="#ai">AI trial</a><a href="#saves">Saves &amp; help</a><a href="#history">Changelog</a></nav>
+<article id="start"><h2>First flight</h2>
+<div class="row"><section><span class="number">Windows</span><h3>Launch from the extracted folder</h3>
+<p>Run <strong>Flight Deck.exe</strong> for a keyboard or a digital Steam Input layout. Use <strong>Flight Deck Analogue.exe</strong> for a joystick or the analogue layout. Confirm the detected game folder or browse to the one containing STRIKE.EXE.</p>
+<p>Choose <strong>Launch game</strong>. For Steam Input, add your chosen launcher to Steam as a non-Steam game, apply its matching layout and launch through that entry.</p></section>
+<section><span class="number">Steam Deck</span><h3>Check the stick before launch</h3>
+<p>Follow the kit's Start Here instructions once in Desktop Mode. At the Flight Deck screen, centre the stick, move it past halfway and release. Look for <strong>Analogue</strong> or <strong>Digital</strong>. Press <kbd>L2</kbd> to test input, <kbd>B</kbd> to return and <kbd>A</kbd> to launch.</p>
+<p><kbd>R2</kbd> opens control cards. <kbd>R5</kbd> or keyboard <kbd>K</kbd> opens the seven-page manual. <kbd>X</kbd> turns the page. <kbd>B</kbd> returns.</p></section></div>
+<p><strong>Start with standard AI and the CD loadout.</strong> The CD and Floppy choices affect the last duel. Either choice keeps the missile and aircraft fixes active. Enemy Intelligence is a separate option under <kbd>Alt</kbd> + <kbd>O</kbd> → Gameplay.</p>
+<p>On analogue, Steady centre filters each axis independently to reduce stray pitch during a roll. Full range reaches maximum deflection with a more sensitive centre. Keep the supplied calibration. If the cursor keeps moving in menus, try Input Test or switch to the digital layout.</p>
+<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.2</a></div></article>
+<article id="missions"><h2>Jump straight into the cockpit</h2>
+<p>Choose <strong>Practice flights</strong> on Windows. On Deck, click <kbd>L3</kbd> or press the keyboard <kbd>B</kbd>, cycle with <kbd>X</kbd>, accept with <kbd>A</kbd> and press <kbd>A</kbd> again to fly. The six missions use preset weapons and a separate pilot. End a practice flight with <kbd>Alt</kbd> + <kbd>O</kbd> → End Game.</p>
+<div class="table"><table><thead><tr><th>Mission</th><th>Aircraft</th><th>What to try</th></tr></thead><tbody>
+<tr><td>1A</td><td>F-16</td><td>Escort the C-130. Check each target before firing an AIM-9J.</td></tr>
+<tr><td>1B</td><td>F-16</td><td>Practice a ground strike with Mavericks and bombs.</td></tr>
+<tr><td>10C</td><td>F-16</td><td>Meet the A-10s over Rhode Island.</td></tr>
+<tr><td>12B</td><td>F-16</td><td>Intercept Su-27s over Turkey.</td></tr>
+<tr><td>14B</td><td>F-22</td><td>Find the MiG-29s in formation.</td></tr>
+<tr><td>15A</td><td>F-22</td><td>Try the final duel with each loadout. Contains story spoilers.</td></tr>
+</tbody></table></div>
+<aside><strong>Practice is isolated.</strong> Choosing Play campaign from the same menu uses your real Flight Deck pilot. The experimental AI option applies to that launch too.</aside></article>
+<article id="fixes"><h2>From a radar contact to a kill</h2>
+<div class="row">
+<section><span class="number">01 &nbsp; / &nbsp; Acquisition</span><h3>What did the missile see?</h3>
+<p><kbd>T</kbd> cycles eligible radar contacts. A friendly can be selected. Try Smart Targeting under Cockpit and check the aircraft name. The AIM-9J independently evaluates infrared candidates using alignment, velocity and engine power. Get behind the target, check range and wait for a solid lock.</p>
+<p>The patch corrects engine data and preserves the desert C-130’s cruise setting in a specific AI state observed on floppy. The seeker can still choose a different aircraft or leave the rail without a target.</p></section>
+<section><span class="number">02 &nbsp; / &nbsp; Threat response</span><h3>Did the pilot notice?</h3>
+<p>Flight Deck changes how AI pilots check a missile threat, when they evade and how soon they can deploy another decoy. A flare is only part of the story. The seeker can continue tracking its aircraft or follow the decoy.</p>
+<p>Some pilot updates now draw random numbers in floppy order. A live clock drives each flight. The Windows and portable launchers use 26,500 fixed DOSBox cycles. Changing that setting can alter the results.</p></section>
+<section><span class="number">03 &nbsp; / &nbsp; Impact</span><h3>Did the paths intersect?</h3>
+<p>A missile and aircraft can pass close together between simulation updates. The proximity changes account for the movement of both objects. Flight Deck also corrects which component a missile blast affects. The original fuse limits and blast strength remain in use.</p>
+<p>Ground weapons deserve separate checks. Of 14 ground tests, 12 matched unmodified CD kill credit. In two Maverick tests credit changed in opposite directions.</p></section>
+<section><span class="number">04 &nbsp; / &nbsp; Damage</span><h3>Which system took the hit?</h3>
+<p>The CD loader could put the engine and flight controls into one slot. That gave the F-16 engine a cockpit location and five points of strength. Flight Deck restores its 15-point fuselage record. The F-22 and A-10 each have a 20-point engine.</p>
+<p>Excess damage follows the aircraft’s component order within the impact zone. These changes apply to player, enemy and friendly aircraft, including damage from guns.</p></section></div>
+<aside><strong>Final encounter spoilers.</strong> Both loadout choices restore eight Su-27 weapon entries. Floppy also restores Prideaux’s YF-23 weapons and countermeasures. In six paired tests, the CD loadout produced three kills and no observed decoy releases. With the floppy loadout he used countermeasures in all six and survived every shot.</aside></article>
+<article id="testing"><h2>How we compared the editions</h2>
+<p>We ran separate copies of the original F1.4 floppy game and the modified CD game in a DOSBox test environment. F1.4 ran at 25,000 fixed cycles and Flight Deck at 26,500. Both used live clocks. The scripts repeated the controls and starting conditions as closely as each game allowed.</p>
+<ol><li><strong>Set up the shot.</strong> For mission 1A, we used one merge and 16 controlled approaches behind the third MiG. The harness varied the starting distance, number of target cycles and firing delay. That positioning code only runs in the lab.</li>
+<li><strong>Follow the missile.</strong> Record its initial target, target retention, pilot awareness and decoy response. Aircraft can already be in different positions before the player fires.</li>
+<li><strong>Read the debrief.</strong> An outcome matches if both games agree on player kill credit. Two misses count as a match. A damaged but surviving target earns no kill.</li></ol>
+<div class="table"><table><thead><tr><th>Test</th><th>F1.4 kills</th><th>Standard kills</th><th>Matching credit</th></tr></thead>
+<tbody><tr><td>Training</td><td>26</td><td>25</td><td>29 / 32</td></tr><tr><td>1A · AIM-9J</td><td>8</td><td>6</td><td>11 / 17</td></tr>
+<tr><td>14B · MiG-29</td><td>1</td><td>1</td><td>2 / 4</td></tr><tr><td>15A · Floppy loadout</td><td>0</td><td>0</td><td>10 / 10</td></tr></tbody></table></div>
+<p>These are controlled comparisons. Actual campaign odds depend on the engagement. The final duel is a useful example. All ten credits agreed while only eight tracking outcomes agreed.</p>
+<p><strong>We also tested damage in isolation.</strong> The F-16 and F-22 routines received identical impact zones, component choices, hit strengths and prior damage. Component damage and percentages agreed in all 858 F-16 and 702 F-22 cases. The live F-16 tests still produced different impacts because the aircraft reached different positions.</p></article>
+<article id="ai"><h2>Why the AI trial is off by default</h2>
+<p>In 1A, the floppy MiGs had 13 manoeuvre entries and their CD counterparts had eight. Both versions score eligible moves, add a pilot preference and a random adjustment, then keep the earlier candidate on a tie. The experiment changes the order, adjusts low-skill scoring and approximates a missing move with a timed CD follow manoeuvre.</p>
+<p>We checked 1,200 isolated choices between moves 7 and 16. They agreed when the tests supplied equivalent angles, distance and random draws. Live flight adds other choices, target changes and timing differences.</p>
+<p>For the full comparison we ran 17 shots on each of three builds at Ace, Veteran and Rookie. That gave 153 scored flights. Each build repeated its results across these settings in this encounter. The experiment brought the MiG’s angle closer in all 16 tail setups, yet 13 missiles launched without a target. It earned just one kill. All eight matches with floppy were zero-credit shots.</p>
+<div class="actions"><a class="button primary" href="Campaign%20comparison.html">Read the shot-by-shot report</a><a class="button" href="Campaign%20shots.csv" download>Save 51 comparisons as CSV</a></div></article>
+<article id="saves"><h2>Saves, updates and recovery</h2>
+<p><strong>Back up your pilot with the game closed.</strong> On Windows, use Open saves or open <code>%LOCALAPPDATA%\Strike Commander Missile Fix\Flight Deck 1</code>. On Steam Deck, keep the entire <code>SC-Deck/profile</code> directory. Each platform uses a separate local copy. Later Flight Deck progress does not sync back to Steam Cloud.</p>
+<p>Setup imports available save files once. On Windows a matching pilot from an earlier Flight Deck test profile can take priority. Both Windows launchers share one pilot. Close one before opening the other. Keep the portable profile in place during an upgrade and rerun Setup.sh.</p>
+<p>If detection fails, browse to the original CD folder on Windows. On Deck, run Setup.sh with <code>--game "/path/to/Strike Commander"</code>. Verification requires matching game files. Independent GOG installations and a complete campaign playthrough remain unverified.</p>
+<p>After an interrupted portable flight, keep <code>FDJOY.BAK</code> in place. The menu attempts recovery next time. To play the original game, start its normal Steam entry without the Flight Deck launch option. Retain your local profile for future flights.</p></article>
+<article id="history"><h2>Changelog</h2>
+<div class="rev"><small>1.2</small><div><h3>Practice and documentation</h3><p>Six direct mission starts, separate practice pilot, in-launcher guides, printable controller cards, shot-by-shot results and an optional manoeuvre experiment. The standard campaign keeps the established fixes.</p></div></div>
+<div class="rev"><small>1.1</small><div><h3>Analogue flight</h3><p>Proportional pitch and roll, Steady centre and Full range, portable input checks and the original digital profiles.</p></div></div>
+<div class="rev"><small>1.0</small><div><h3>Flight Deck preview</h3><p>Combined awareness, decoy, proximity, flight timing, aircraft, evasion, update order, live clock, seeker and damage changes. Added Steam detection, a manual folder picker and the final duel loadout choice.</p></div></div></article>
+<footer>Flight Deck is an unofficial community project. It requires a compatible copy of Strike Commander. &nbsp; <a href="#top">Back to top</a></footer>
+</main></body></html>

@@ -1,0 +1,30 @@
+Model,Input data,Player,Compared,Matched
+F-16DES,F1.4 data,True,858,858
+F-22,F1.4 data,True,702,702
+747,F1.4 data,False,234,234
+A-10,F1.4 data,False,360,360
+AWACS,F1.4 data,False,234,234
+C130DES,F1.4 data,False,216,216
+C130GRN,F1.4 data,False,216,216
+F-15,F1.4 data,False,324,324
+F-16GRAY,F1.4 data,False,396,396
+F-18,F1.4 data,False,396,396
+LEARJET,F1.4 data,False,252,252
+MIG21,F1.4 data,False,306,306
+MIG29,F1.4 data,False,324,324
+MIG29GRA,F1.4 data,False,324,324
+MIRAGE,F1.4 data,False,324,324
+SU27,F1.4 data,False,324,324
+TORNCG,F1.4 data,False,360,360
+TU-20,F1.4 data,False,414,414
+YF23,F1.4 data,False,324,324
+B-1B,CD data in both routines,False,360,360
+B1TYPE,CD data in both routines,False,360,360
+F-117,CD data in both routines,False,324,324
+F-22B,CD data in both routines,True,702,702
+F-4,CD data in both routines,False,306,306
+F117TYPE,CD data in both routines,False,324,324
+F22TYPE2,CD data in both routines,False,324,324
+F4TYPE,CD data in both routines,False,306,306
+TOMAHAWK,CD data in both routines,False,360,360
+TOMATYPE,CD data in both routines,False,360,360

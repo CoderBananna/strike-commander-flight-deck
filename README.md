@@ -1,0 +1,70 @@
+# Strike Commander • Flight Deck
+
+A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also fly six campaign missions in practice mode without spending your pilot’s money or advancing the story.
+
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.2.0/Flight-Deck-1.2.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.2.0/Flight-Deck-1.2.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+
+Bring your own [Steam copy of Strike Commander](https://store.steampowered.com/app/3067110/). Run the original once and close it. Allow about 400 MB of free space. A matching CD installation can be selected manually. Other editions, including GOG, remain unverified. You don’t need floppy disks.
+
+![Flight Deck launcher with Practice flights, Manual and changes, and printable controls](docs/launcher.png)
+
+## Windows
+
+1. Extract the Windows ZIP somewhere outside the game folder.
+2. Double-click **Flight Deck.exe**. It finds your Steam library. Use **Browse** if the path is missing.
+3. Press **Launch game**. Start with the default CD loadout and standard AI.
+
+For a proportional joystick, use **Flight Deck Analogue.exe**. Both launchers share your Flight Deck pilot. Windows needs .NET Framework 4.8. The launchers are unsigned. No Python or administrator access is required.
+
+**Using Steam Input on Windows?** Exit Steam, copy the matching files in `Layouts` into your Steam client’s `controller_base\templates` directory, then restart Steam. Add the launcher you use as a non-Steam game and apply the matching template to that entry.
+
+## Steam Deck
+
+1. In Desktop Mode, exit Steam fully. Extract the Steam Deck ZIP into Home.
+2. Open **SC-Deck** and run **Setup.sh**. It builds a local game copy and installs controller templates. If double-clicking opens an editor, run `bash "$HOME/SC-Deck/Setup.sh"` in Konsole.
+3. Restart Steam. Save any previous launch options. Paste the line in **Steam launch option.txt** into **Strike Commander → Properties → General → Launch Options**.
+4. In **Controller Settings → Templates**, choose **SC Flight Analogue** or **SC Flight 1.0** for digital control. Press **Play**. Move the stick past halfway, release it and press **A**.
+
+The kit uses Python 3.8+, Proton and the DOSBox supplied with your game. Keep SC-Deck in place after setup. [Alternate shortcut and Windows preparation](SC-Deck/Read%20me.txt) are available. Tested with DOSBox and simulated controller input. Physical Steam Deck and SteamOS testing are still pending.
+
+![Flight Deck on DOSBox showing the input check and main menu](docs/portable.png)
+
+## What’s in the launcher?
+
+| Feature | Windows | Steam Deck |
+| --- | --- | --- |
+| Campaign | Launch game | A |
+| Six isolated practice missions | Practice flights | L3 |
+| Controls and printing | View controls or Print | R2 |
+| Manual, changes and results | Manual & changes | R5 or K |
+| Final opponent’s loadout | CD or Floppy | X |
+
+The loadout switch only changes the final duel. Both choices include missile, decoy, proximity, live clock and damage fixes. Use **Alt+O → Gameplay** for Enemy Intelligence.
+
+The Windows manual opens offline in your browser. On Deck, use **X** to turn pages, **B** to return, or open **Manual.html** in Desktop Mode for the full guide. Printing uses the desktop browser. Direct DOSBox shortcuts can display the cards. Open **Controls.html** to print outside the game.
+
+## How close is it to the floppy version?
+
+We compared the original F1.4 game with the patched CD edition. In a controlled flight, matching kill credit means both games credited a kill or both awarded zero. It does not guarantee identical tracking or damage.
+
+| Comparison | Standard Flight Deck |
+| --- | ---: |
+| Training flights with matching kill credit | 29 / 32 |
+| Opening campaign shots with matching kill credit | 11 / 17 |
+| Opening shots with the same initial target or absence of lock | 9 / 17 |
+| F-16 and F-22 damage calculations with identical inputs | 1,560 / 1,560 |
+
+**Leave Experimental manoeuvres off for normal play.** In the 17-shot escort comparison, floppy earned eight kills, standard Flight Deck earned six and the optional AI experiment earned one. The test ran at Rookie, Veteran and Ace. Each build repeated its results in this encounter. The original game can still select friendly contacts. Confirm the target and the missile lock before firing.
+
+[How we tested](results/README.md) · [51 comparisons as CSV](SC-Deck/Campaign%20shots.csv) · [Changelog](CHANGELOG.md) · [Build instructions](BUILDING.md)
+
+## Saves and rollback
+
+Flight Deck verifies the original files, prepares a separate copy and imports available saves once. **Later progress stays local to Flight Deck.** Back up the whole profile with the game closed.
+
+- Windows uses **Open saves** or `%LOCALAPPDATA%\Strike Commander Missile Fix\Flight Deck 1`.
+- The portable kit uses `SC-Deck/profile`. Preserve this folder when upgrading. Never upload a prepared profile.
+
+To return to stock, use the original Steam entry and restore its previous launch options. If you encounter a problem, [open an issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new) with your platform, build, mission, weapon and steps to reproduce it. Leave personal saves, account information and game files out of the report.
+
+This is an unofficial fan project. Strike Commander and its marks belong to their respective owners. The downloads include the community launcher, project artwork, patch data and documentation. They exclude the original game, installed PDFs, DOSBox and player profiles.

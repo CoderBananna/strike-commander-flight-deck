@@ -1,0 +1,758 @@
+"""Build original real-mode menu with Python + keystone-engine 0.9.2. No game data."""
+from pathlib import Path
+from keystone import Ks,KS_ARCH_X86,KS_MODE_16
+import struct
+out=Path(__file__).resolve().parent.parent
+ks=Ks(KS_ARCH_X86, KS_MODE_16)
+data=bytearray()
+def buf(v):
+    addr=0x100+len(data)+3
+    data.extend(v)
+    return addr
+
+def panel(mode):
+    rows=[]
+    def line(y,x,txt,c=0x1f):
+        assert x+len(txt)<=80 and y<25,(x,txt)
+        rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
+    line(1,4,'FLIGHT DECK',0x1f)
+    line(1,18,'/   STRIKE COMMANDER',0x1b)
+    line(1,62,'PORTABLE   1.2',0x17)
+    line(2,4,'─'*72,0x19)
+    line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
+    line(5,7,' '*66,0x30)
+    line(7,7,'ROLL',0x1b)
+    line(7,43,'PITCH',0x1b)
+    line(7,14,'[                     ]',0x17)
+    line(7,50,'[                     ]',0x17)
+    if mode<2:
+        line(9,7,'Move the stick to choose digital or analogue control.',0x17)
+        line(11,7,'PRIDEAUX    /    FINAL ENCOUNTER',0x1e)
+        for i,(name,desc) in enumerate([('CD','Original CD difficulty'),('FLOPPY','Tougher last duel with the YF-23')]):
+            line(13+i*2,7,(('  >  ' if mode==i else '     ')+name.ljust(15)+desc).ljust(66),0x30 if mode==i else 0x1f)
+        line(17,7,'X / W   Change duel      L2 / T    Input test',0x1b)
+        line(18,7,'L3 / B  Mission menu     R2 / Space   Controls and print',0x1e)
+        line(19,7,'R5 / K  Manual and changes',0x1b)
+        line(20,7,'Practice is separate from your campaign saves.',0x17)
+        line(23,6,'A / Enter   Launch                                  B / Esc   Exit',0x1b)
+    else:
+        line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
+        line(11,7,'    Waiting for input ...'.ljust(66),0x30)
+        line(13,7,'L2  T         Next target          R2  Space   Fire',0x1f)
+        line(14,7,'X   W         Next weapon          Y   G       Guns',0x1f)
+        line(15,7,"L4  '         Flare                R4  ;       Chaff",0x1f)
+        line(16,7,'L5 + X        Previous weapon      R5  K       Radar track',0x1f)
+        line(18,7,'Analogue moves the bars. Digital sends arrow keys.',0x17)
+        line(19,7,'To switch, change the Steam layout and move the stick again.',0x17)
+        line(20,7,'On the original two-grip controller, hold View for shift.',0x17)
+        line(23,6,'B / Esc   Return to the launch screen',0x1b)
+    line(22,4,'─'*72,0x19)
+    return buf(b''.join(rows)+b'\xff\xff')
+screens=[panel(i) for i in range(3)]
+missions=['Campaign  /  local saves','1A    F-16   C-130 escort','1B    F-16   Ground strike','10C   F-16   Rhode Island','12B   F-16   Su-27 intercept','14B   F-22   MiG-29 encounter','15A   F-22   Final sortie']
+def page(title,rows):
+    line=lambda y,x,t,c:struct.pack('<HBB',160*y+2*x,c,len(t))+t.encode('cp437')
+    text=line(1,5,'FLIGHT DECK    /    '+title,0x1e)+line(2,5,'─'*70,0x19)
+    for i,txt in enumerate(rows):
+        assert len(txt)<=68
+        text+=line(i+4,7,txt or " ",0x1b if txt.startswith('>') else 0x1f)
+    return buf(text+line(22,5,'─'*70,0x19)+line(23,6,'X / W   Next       L5+X / Q   Previous       B / Esc   Back',0x1b)+b'\xff\xff')
+screens += [page('FLIGHT CONTROLS    1/3',[
+'> STEAM DECK  /  FOUR-GRIP CONTROLLER','','Left stick     Pitch and roll        L3        Brakes',
+'Right stick    Forward / side / rear R3        Track target',
+'LB / RB        Rudder left / right   D-pad     Power up / down',
+'D-pad left     Military power        Right     Full afterburner','',
+'L2             Next target           R2        Fire selected',
+'X              Next weapon           Y         Guns',
+'L4             Flare                 R4        Chaff',
+'R5             Single target track   L5        Hold for more','',
+'Left pad       Up autopilot, right radar, down gear, left flaps',
+'Right pad      Mouse and click       A / B     Confirm / back',
+'Menu           Options               View      Pause','',
+'> A / Enter   Print via desktop launcher  (closes DOSBox)']),
+page('HOLD L5    2/3',[
+'> SECONDARY COMMANDS','','A              Radio                 B         Clear target',
+'X              Previous weapon       Y         Closer target',
+'D-pad          Radio choices 1 / 2 / 3 / 4 clockwise from up','',
+'Right stick    Up chase              Right     External',
+'               Down weapon view      Left      Player and target',
+'R3             HUD','',
+'Left pad       Up map                Right     Zoom out',
+'               Down damage / fuel    Left      Zoom in','',
+'Use the right pad as a mouse to select cockpit options.',
+'For analogue flight, move the stick once before launching.','',
+'> A / Enter   Print via desktop launcher  (closes DOSBox)']),
+page('ORIGINAL STEAM CONTROLLER    3/3',[
+'> TWO GRIPS  /  DIGITAL','','Left stick     Pitch / roll          Click     Brakes',
+'Left pad       Power up / down       Left      Military power',
+'               Right afterburner     Right pad Mouse / select',
+'L2 / R2        Next target / fire    LB / RB   Rudder',
+'Left grip      Flare                 Right     Chaff',
+'A / B          Confirm / back        X / Y     Weapon / guns','',
+'> HOLD VIEW','A              Radio                 B         Damage and fuel',
+'X              Previous weapon       Y         Single target track',
+'Left pad       Up autopilot, right radar, down gear, left flaps','',
+'Open Controls.html in Desktop Mode to choose a print layout.',
+'Direct DOSBox shortcuts cannot open the OS print dialogue.','',
+'> A / Enter   Print via desktop launcher  (closes DOSBox)']),
+page('MISSION MENU',[
+'> SELECT A FLIGHT','','','','','','','','','',
+'Campaign uses your pilot. Practice starts in a separate folder.',
+'Preset weapons. No campaign progress. Alt+O to end the flight.','',
+'Y / G   Toggle experimental AI    1 kill in 17 tests. Default off.',
+'A / Enter   Accept and return to the launch screen.','',
+'X / W   Next mission       D-pad up / down also works.'])]
+# Each page lives in the DOS menu and works offline, including direct shortcuts.
+book=[
+("FIRST FLIGHT", """> GET AIRBORNE
+Move the stick past halfway, release and check the input type.
+Analogue uses the DOS joystick. Digital sends arrow keys.
+Use L2 / T to test input and B / Esc to return.
+Y switches the analogue response. Steady centre filters drift.
+Full range allows larger inputs and needs a clean centre.
+
+> CHOOSE YOUR FLIGHT
+A / Enter starts the campaign with your local saves.
+L3 / B opens six practice flights. X cycles, A accepts.
+Press A again to launch. End a flight with Menu / Alt+O
+and End Game. Practice uses a separate pilot and preset weapons.
+
+> IN THE COCKPIT
+X selects a weapon, L2 cycles targets and R2 fires.
+Check the target name. T can select a friendly aircraft.
+The AIM-9J needs a rear view of the target and its own lock."""),
+("WHAT THE PATCH CHANGES", """> WHY DID SO MANY MISSILES MISS?
+A pilot noticing a launch, a decoy being ready and the missile
+following that decoy are separate events. The CD and floppy
+versions differ in several of these steps.
+
+> FLIGHT AND COUNTERMEASURES
+Flight Deck adjusts threat awareness, decoy timing and evasion.
+It also changes flight timing, the order of selected updates
+and random draws. The clock runs live at 26,500 DOSBox cycles.
+The launcher never plays back a list of successful shots.
+
+> PROXIMITY AND TRACKING
+The impact test accounts for both aircraft and missile motion.
+Fuse size and blast strength stay unchanged. Infrared tracking
+also depends on the target's engine state. A radar box alone
+does not guarantee a Sidewinder lock. Flares can still work."""),
+("DAMAGE AND ENCOUNTERS", """> TWO SYSTEMS HAD ONE SLOT
+The CD loader put ENGINE and FLCS in the same damage slot.
+Flight Deck separates the engine from the flight controls.
+Damage follows aircraft component order within the struck zone.
+
+> WHY THAT MATTERS
+An F-16 engine now has 15 points in the fuselage. The F-22
+engine has 20. Their flight controls have 5 in the cockpit.
+The same repair applies to enemy and friendly aircraft.
+
+> FINAL DUEL   /   SPOILERS
+Both modes restore eight Su-27 weapon entries. X / W changes
+only Prideaux's final loadout. Floppy restores the YF-23's
+countermeasures. CD keeps the original CD loadout.
+Enemy Intelligence in Alt+O is a separate setting."""),
+("HOW WE TESTED", """> TWO GAMES, MATCHED INPUTS
+We compared an original F1.4 floppy installation at 25,000
+cycles with the CD patch at 26,500. Each used a live clock.
+The scripts held the mission, weapon and key presses constant.
+
+> WHAT COUNTS AS A MATCH?
+We checked the initial target, decoys and final kill credit.
+Two zero-credit shots count as one outcome match. A missile
+can damage a target without earning a kill.
+Training agreed on 29 of 32 credits. The first campaign
+escort agreed on 11 of 17. These are controlled test cases.
+
+> A SECOND CHECK
+With identical inputs, 1,560 F-16 and F-22 component damage
+calculations agreed. In a live flight, differences in position
+can still send the same shot into a different part of the jet."""),
+("THE AI EXPERIMENT", """> KEEP STANDARD AI FOR CAMPAIGN PLAY
+The floppy MiGs use 13 manoeuvre entries. The CD list has 8.
+The optional test reorders shared choices and uses a timed
+substitute for one missing move. It is a partial reconstruction.
+
+> OPENING ESCORT   /   17 AIM-9J SHOTS PER BUILD AND DIFFICULTY
+                      Kills      Credit matches      Target matches
+Floppy F1.4                 8          reference           reference
+Standard                    6            11 / 17              9 / 17
+Experiment                  1             8 / 17              2 / 17
+
+Each build repeated its results at Ace, Veteran and Rookie.
+All eight experimental matches were zero-credit outcomes.
+The angle to the MiG improved but 13 launches had no target.
+
+Use Y / G inside the mission menu to try it. Restarting the
+launcher returns to standard AI. See Manual.html for the data."""),
+("PILOTS AND RECOVERY", """> KEEP YOUR PROGRESS
+The portable pilot lives in SC-Deck/profile. Setup imports
+available saves once. Later progress stays on this device.
+Back up the entire profile with the game closed.
+
+> RETURN TO THE ORIGINAL
+Remove the Flight Deck launch option from the Steam game or
+launch the original entry instead of the separate shortcut.
+Keep the profile if you want to continue your Flight Deck pilot.
+
+> IF SOMETHING GOES WRONG
+After a forced exit leave FDJOY.BAK intact. The launcher tries
+to restore your control settings on the next start.
+For a missing game folder, rerun Setup.sh with --game and the
+folder containing STRIKE.EXE. Only matching CD files work.
+Open Manual.html in Desktop Mode for more help and printing."""),
+("CHANGELOG", """> 1.2   /   MISSIONS AND DOCUMENTATION
+Six direct practice starts with an isolated pilot.
+Built-in manual, test results, changelog and control cards.
+Optional experimental manoeuvres. Standard AI remains default.
+Use R2 / Space on the main screen to view the control cards.
+
+> 1.1   /   ANALOGUE FLIGHT
+Proportional pitch and roll, Steady centre and Full range.
+The original digital layout remains available.
+
+> 1.0   /   FLIGHT DECK
+Combined flight timing, awareness, countermeasures, proximity,
+seeker and damage fixes. CD or floppy final duel loadout.
+
+> FULL MANUAL
+Open Manual.html in the SC-Deck folder for all 51 paired cases,
+the changelog, setup instructions and known limitations.""")]
+for i,(title,body) in enumerate(book,1):
+    rows=body.splitlines()
+    assert len(rows)<=18 and max(map(len,rows))<=68,(title,len(rows),max(rows,key=len))
+    screens.append(page(f'{title}    {i}/{len(book)}',rows))
+
+
+missiontexts=buf(b''.join(('   '+name).ljust(62).encode() for name in missions))
+routes=buf(b''.join(('   '+name.ljust(36)+('Experimental AI' if flag else 'Standard AI')).ljust(66).encode() for flag in (0,1) for name in missions))
+pick=buf(b'\0')
+variant=buf(b'\0')
+savepick=buf(b'\0')
+savevar=buf(b'\0')
+route=buf(b'\0')
+fn=buf(b'FD12.SEL\0')
+
+labels={0x1c:"ENTER     Confirm",0x39:"SPACE     Fire selected weapon",0x48:"UP        Push forward",0x50:"DOWN      Pull back",
+        0x4b:"LEFT      Roll left",0x4d:"RIGHT     Roll right",0x33:",         Left rudder",0x34:".         Right rudder",
+        0x28:"'         Flare",0x27:";         Chaff",0xc:"-         Power down",0xd:"=         Power up",
+        0x1a:"[         Zoom in",0x1b:"]         Zoom out",0x0b:"0         Full afterburner",0x0f:"TAB       Time burst",
+        0x68:"ALT+P     Pause",0x69:"ALT+O     Options",0x6a:"CTRL+T    Clear target",0x6b:"SHIFT+T   Closer target",
+        0xfc:"MOUSE     Movement",0xfd:"MOUSE     Left click",0xfe:"KEY       No assigned action"}
+for i in range(1,6):
+    labels[i+1]=str(i)+"         "+("Military power" if i==5 else "Power / radio choice")
+for i,(k,desc) in enumerate(zip([0x1e,0x30,0x2e,0x20,0x21,0x22,0x23,0x25,0x26,0x31,0x10,0x13,0x14,0x11,0x15],
+        ["Autopilot","Brakes","Communications","Damage / fuel","Flaps","Guns","HUD","Single target track","Landing gear","Map","Previous weapon","Radar","Next target","Next weapon","Track target"])):
+    labels[k]='ABCDFGHKLNQRTWY'[i].ljust(10)+desc
+for i,n in enumerate(["Forward","Chase","Look left","Look right","Look back","External","Player / target","Gun","Victim","Weapon"]):
+    labels[59+i]=('F'+str(i+1)).ljust(10)+n
+names=buf(b''.join(bytes([k])+('    '+v).ljust(66).encode() for k,v in sorted(labels.items()))+b'\x00')
+sel=buf(b'\x00')
+last=buf(b'\x00')
+
+screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
+response=buf(b'\x00')
+tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
+ 'Practice is separate from your campaign saves.',
+ 'Y / G    Steady centre    Less drift and cleaner rolls    28/32',
+ 'Y / G    Full range       Original sensitive centre       32/32']))
+choice=buf(b'\x00')
+style=buf(b'\x00')
+latch=buf(b'\x00')
+xraw=buf(b'\x40')
+yraw=buf(b'\x40')
+info=buf(b''.join(('   '+txt).ljust(66).encode('ascii') for txt in [
+ 'MOVE STICK    Waiting for axes or arrow keys',
+ 'DIGITAL       Arrow keys detected',
+ 'ANALOGUE      Proportional pitch and roll detected',
+ 'MOVE STICK    Move past halfway or press an arrow key first']))
+# VGA text mode maps bright colours to DAC 56-63. INT 10h mode set restores the default on exit.
+palette = ""
+for index,rr,gg,bb in [(0,3,5,8),(1,3,6,10),(3,63,42,14),(7,38,44,50),(57,15,22,28),(59,19,55,54),(62,63,46,19),(63,58,60,61)]:
+    palette+=f"mov ax,0x1010\n mov bx,{index}\n mov dh,{rr}\n mov cx,{gg*256+bb}\n int 0x10\n"
+asm=f"""
+start:
+ mov ax,3
+ int 0x10
+ {palette}
+ mov ah,1
+ mov cx,0x2000
+ int 0x10
+ mov ax,0xB800
+ mov es,ax
+ xor di,di
+ mov ax,0x1120
+ mov cx,2000
+ cld
+ rep stosw
+ xor bx,bx
+ mov bl,byte ptr [{sel}]
+ shl bx,1
+ mov si,word ptr [bx+{screenptr}]
+draw:
+ lodsw
+ cmp ax,0xffff
+ je drawn
+ mov di,ax
+ lodsb
+ mov ah,al
+ lodsb
+ xor cx,cx
+ mov cl,al
+chars:
+ lodsb
+ stosw
+ loop chars
+ jmp draw
+
+drawn:
+ cmp byte ptr [{sel}],3
+ jb normalpage
+ cmp byte ptr [{sel}],6
+ je chooseflight
+ ja bookkeys
+ jmp guidekeys
+bookkeys:
+ xor ah,ah
+ int 0x16
+ cmp ah,1
+ je back
+ cmp ah,0x10
+ je bookprev
+ cmp ah,0x48
+ je bookprev
+ cmp ah,0x0d
+ je bookprev
+ cmp ah,0x11
+ je booknext
+ cmp ah,0x50
+ je booknext
+ cmp ah,0x1c
+ je booknext
+ cmp ah,0x0c
+ jne bookkeys
+booknext:
+ inc byte ptr [{sel}]
+ cmp byte ptr [{sel}],{len(screens)}
+ jb start
+ mov byte ptr [{sel}],7
+ jmp start
+bookprev:
+ dec byte ptr [{sel}]
+ cmp byte ptr [{sel}],7
+ jae start
+ mov byte ptr [{sel}],{len(screens)-1}
+ jmp start
+guidekeys:
+ xor ah,ah
+ int 0x16
+ cmp ah,1
+ je back
+ cmp ah,0x1c
+ je printpage
+ cmp ah,0x10
+ je pgprev
+ cmp ah,0x11
+ jne guidekeys
+ inc byte ptr [{sel}]
+ cmp byte ptr [{sel}],6
+ jb start
+ mov byte ptr [{sel}],3
+ jmp start
+pgprev:
+ dec byte ptr [{sel}]
+ cmp byte ptr [{sel}],3
+ jae start
+ mov byte ptr [{sel}],5
+ jmp start
+printpage:
+ mov ax,3
+ int 0x10
+ mov al,[{sel}]
+ add al,5
+ cmp byte ptr [{style}],1
+ jne marker
+ add al,3
+marker:
+ mov ah,0x4c
+ int 0x21
+chooseflight:
+ mov si,{missiontexts}
+ mov di,814
+ xor bx,bx
+row:
+ mov ah,0x1f
+ cmp bl,byte ptr [{pick}]
+ jne unselected
+ mov ah,0x30
+unselected:
+ mov cx,62
+nextchar:
+ lodsb
+ stosw
+ loop nextchar
+ add di,36
+ inc bl
+ cmp bl,7
+ jb row
+ mov di,2094
+ call status12
+waitkey:
+ xor ah,ah
+ int 0x16
+ cmp ah,1
+ je cancel12
+ cmp ah,0x1c
+ je back
+ cmp ah,0x22
+ je toggleai
+ cmp ah,0x10
+ je prev12
+ cmp ah,0x48
+ je prev12
+ cmp ah,0x0d
+ je prev12
+ cmp ah,0x11
+ je next12
+ cmp ah,0x50
+ je next12
+ cmp ah,0x0c
+ jne waitkey
+next12:
+ inc byte ptr [{pick}]
+ cmp byte ptr [{pick}],7
+ jb chooseflight
+ mov byte ptr [{pick}],0
+ jmp chooseflight
+prev12:
+ dec byte ptr [{pick}]
+ cmp byte ptr [{pick}],7
+ jb chooseflight
+ mov byte ptr [{pick}],6
+ jmp chooseflight
+toggleai:
+ xor byte ptr [{variant}],1
+ jmp chooseflight
+cancel12:
+ mov al,[{savepick}]
+ mov [{pick}],al
+ mov al,[{savevar}]
+ mov [{variant}],al
+ jmp back
+status12:
+ mov al,[{variant}]
+ mov ah,7
+ mul ah
+ add al,[{pick}]
+ mov [{route}],al
+ mov ah,66
+ mul ah
+ mov si,{routes}
+ add si,ax
+ mov ah,0x1e
+ mov cx,66
+show12:
+ lodsb
+ stosw
+ loop show12
+ .byte 0x66,0xc3
+normalpage:
+ cmp byte ptr [{sel}],2
+ je regular
+ mov di,2574
+ call status12
+regular:
+ mov byte ptr [{latch}],0
+ cmp byte ptr [{sel}],2
+ jne poll
+ xor ax,ax
+ int 0x33
+poll:
+ mov dx,0x201
+ xor bx,bx
+ mov cx,135
+ cli
+ out dx,al
+sample:
+ in al,dx
+ test al,1
+ jz sy
+ inc bl
+sy:
+ test al,2
+ jz step
+ inc bh
+step:
+ loop sample
+ sti
+ cmp bl,128
+ ja invalid
+ cmp bh,128
+ ja invalid
+ mov byte ptr [{xraw}],bl
+ mov byte ptr [{yraw}],bh
+ cmp bl,40
+ jb excursion
+ cmp bl,88
+ ja excursion
+ cmp bh,40
+ jb excursion
+ cmp bh,88
+ ja excursion
+ cmp bl,54
+ jb status
+ cmp bl,74
+ ja status
+ cmp bh,54
+ jb status
+ cmp bh,74
+ ja status
+ mov byte ptr [{latch}],1
+ jmp status
+invalid:
+ mov byte ptr [{xraw}],64
+ mov byte ptr [{yraw}],64
+ jmp status
+excursion:
+ cmp byte ptr [{latch}],1
+ jne status
+ mov byte ptr [{style}],2
+status:
+ mov ax,0xb800
+ mov es,ax
+ cld
+ mov al,byte ptr [{style}]
+ mov ah,66
+ mul ah
+ add ax,{info}
+ mov si,ax
+ mov di,814
+ mov ah,0x30
+ cmp byte ptr [{style}],1
+ je tint
+ cmp byte ptr [{style}],2
+ jne words
+tint:
+ mov ah,0x1b
+words:
+ mov cx,66
+wordloop:
+ lodsb
+ stosw
+ loop wordloop
+ cmp byte ptr [{sel}],2
+ je bars
+ mov si,{tip}
+ cmp byte ptr [{style}],2
+ jne tipline
+ add si,66
+ cmp byte ptr [{response}],0
+ je tipline
+ add si,66
+tipline:
+ mov di,3214
+ mov ah,0x17
+ mov cx,66
+tiploop:
+ lodsb
+ stosw
+ loop tiploop
+bars:
+ mov si,{xraw}
+ mov di,1150
+ mov bp,2
+meter:
+ push di
+ mov cx,21
+ mov ax,0x19c4
+ rep stosw
+ pop di
+ mov word ptr es:[di+20],0x1bb3
+ lodsb
+ mov ah,20
+ mul ah
+ add ax,64
+ shr ax,7
+ shl ax,1
+ mov bx,ax
+ mov word ptr es:[bx+di],0x1edb
+ add di,72
+ dec bp
+ jnz meter
+ mov ah,1
+ int 0x16
+ jnz getkey
+ cmp byte ptr [{sel}],2
+ jne idle
+ mov ax,3
+ int 0x33
+ test bl,1
+ jnz mouse_click
+ mov ax,11
+ int 0x33
+ or cx,dx
+ jnz motion
+idle:
+ int 0x28
+ jmp poll
+mouse_click:
+ mov ah,0xfd
+ jmp show
+motion:
+ mov ah,0xfc
+ jmp show
+getkey:
+ xor ah,ah
+ int 0x16
+ cmp ah,0x48
+ je arrow
+ cmp ah,0x4b
+ je arrow
+ cmp ah,0x50
+ je arrow
+ cmp ah,0x4d
+ jne other
+arrow:
+ mov byte ptr [{style}],1
+other:
+ cmp byte ptr [{sel}],2
+ je intest
+ cmp ah,1
+ je quit
+ cmp ah,0x25
+ je openbook
+ cmp ah,0x39
+ je opencards
+ cmp ah,0x30
+ je openmission
+ cmp ah,0x22
+ je shape
+ cmp ah,0x11
+ je cycle
+ cmp ah,0x14
+ je testpage
+ cmp ah,0x1c
+ jne poll
+ cmp byte ptr [{style}],1
+ je begin
+ cmp byte ptr [{style}],2
+ je begin
+ mov byte ptr [{style}],3
+ jmp poll
+openbook:
+ mov byte ptr [{sel}],7
+ jmp start
+opencards:
+ mov byte ptr [{sel}],3
+ jmp start
+openmission:
+ mov al,[{pick}]
+ mov [{savepick}],al
+ mov al,[{variant}]
+ mov [{savevar}],al
+ mov byte ptr [{sel}],6
+ jmp start
+shape:
+ cmp byte ptr [{style}],2
+ jne poll
+ xor byte ptr [{response}],1
+ jmp poll
+cycle:
+ xor byte ptr [{choice}],1
+back:
+ mov al,byte ptr [{choice}]
+ mov byte ptr [{sel}],al
+ jmp start
+testpage:
+ mov byte ptr [{sel}],2
+ jmp start
+quit:
+ mov ax,3
+ int 0x10
+ mov ax,0x4c07
+ int 0x21
+begin:
+ mov ah,0x3c
+ xor cx,cx
+ mov dx,{fn}
+ int 0x21
+ jc quit
+ mov bx,ax
+ mov dx,{route}
+ mov cx,1
+ mov ah,0x40
+ int 0x21
+ jc quit
+ cmp ax,1
+ jne quit
+ mov ah,0x3e
+ int 0x21
+ jc quit
+ mov ax,3
+ int 0x10
+ mov al,byte ptr [{style}]
+ add al,al
+ dec al
+ cmp al,3
+ jne addchoice
+ cmp byte ptr [{response}],0
+ je addchoice
+ add al,2
+addchoice:
+ add al,byte ptr [{choice}]
+ mov ah,0x4c
+ int 0x21
+intest:
+ cmp ah,1
+ je back
+special:
+ cmp ah,0x19
+ jne checko
+ cmp al,0
+ jne show
+ mov ah,0x68
+ jmp show
+checko:
+ cmp ah,0x18
+ jne checkt
+ cmp al,0
+ jne show
+ mov ah,0x69
+ jmp show
+checkt:
+ cmp ah,0x14
+ jne show
+ cmp al,0x14
+ jne cap
+ mov ah,0x6a
+ jmp show
+cap:
+ cmp al,0x54
+ jne show
+ mov ah,0x6b
+show:
+ mov byte ptr [{last}],ah
+ mov si,{names}
+scan:
+ lodsb
+ cmp al,byte ptr [{last}]
+ je matched
+ cmp al,0xfe
+ je matched
+ add si,66
+ jmp scan
+matched:
+ mov ax,0xb800
+ mov es,ax
+ mov ah,0x30
+ mov cx,66
+ mov di,1774
+print:
+ lodsb
+ stosw
+ loop print
+ jmp poll
+"""
+code=bytes(ks.asm(asm,addr=0x103+len(data))[0])
+(out/'DECK.COM').write_bytes(b'\xe9'+struct.pack('<H',len(data))+data+code)
+print('DECK.COM',len(data)+len(code)+3)

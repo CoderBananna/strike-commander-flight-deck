@@ -1,0 +1,78 @@
+﻿Flight Deck Portable 1.2   /   Verification notes
+
+The standard game patch retains the Flight Deck 1.0 changes.
+Setup verifies these local file hashes with SHA-256.
+
+Original STRIKE.EXE
+883270cd0038fe571376202233b8abf5efb77889e27f4f0caf97dfab7e529cb5
+Patched STRIKE.EXE
+a29d8fbcac61436eb4b67b430886122db74cb63568790f99aa4b49d0c05d7c7f
+CD.ISO
+c16e55df4680367579c901d0e39180fa8e0b6dc5763e2a45f6c929e5d8b31365
+FLOPPY.ISO
+53ce4b9ad861f50fe16b90a014995f5fba268ea622f29225b1d0c92da34189ec
+
+Optional TURN12.EXE
+b7735d241116d87e3c46fe539faed4200a28e8f267e93e197db2869da8721cbe
+
+Version 1.2 checks
+
+* Upgraded a test 1.1 folder and repeated setup. Compared the existing
+  pilot fixtures, options and disc digests. Verified the practice loaders.
+* Confirmed entry to six missions and both aircraft in the DOSBox harness.
+  Tested the digital 1A and experimental analogue 15A routes via the menu.
+  Checked the live code signature, control mode and normal shutdown.
+* Verified three printable pages and their digital and analogue requests
+  with synthetic input and browser API tests. Real SteamOS, controller
+  hardware and printer behaviour still require testing.
+* The comparison covers mission 1A at Ace, Veteran and Rookie. Selected
+  AI rules are experimental. Keep the normal campaign setting for play.
+
+Earlier 1.1 Windows and DOSBox control checks
+
+* Reused a prepared 1.0 profile. Verified both disc images, the game EXE,
+  retained pilot fixtures, secondary Steam library lookup and repeat setup.
+* Verified the three original digital layouts, both analogue layouts and
+  template installation, conflicts and removal in a test Steam folder.
+  Only the left stick's movement changes between matching layouts.
+* In the bundled Windows DOSBox 0.74-2, exercised the launcher's six play
+  paths and quit with simulated menu return codes. Checked disc mounting,
+  flight mode, joystick calibration, exit restoration, interrupted session
+  recovery, and retention of other preferences.
+* Started the patched game from the new menu in a DOSBox core. Flew both
+  Prideaux selections in digital, Steady centre and Full range modes. These
+  were training flights, not a replay of the campaign or the final fight.
+* Measured both axes after simulated input at four magnitudes in both
+  directions. Counts depend on emulator and controller processing.
+
+  Applied travel          25%    50%    75%   100%   Released
+  Steady centre             2     11     20     28       0
+  Full range                5     14     23     32       0
+
+* On repeated taps followed by true centre, both modes stopped reading
+  input within three emulation frames. A simulated residual signal of
+  minus 6,000 on the signed 16-bit axis gave minus 3 pitch units in Full
+  range and zero in Steady centre. At a fixed roll input of 23,600 plus a
+  pitch offset of 6,400 the respective pitch inputs were 3 and 0.
+  With a small residual signal, the original menu cursor kept moving.
+  The Steady centre cursor stayed still in the same test.
+
+About the controls
+
+The launcher detects actual arrow keys or movement on DOS joystick 1.
+The gauges show gameport movement before the neutral zone is applied.
+The game uses joystick mode 2 or keyboard mode 0. Steady centre treats
+DOS counts 56 through 71 as neutral on each axis. Full range uses 63 to 64.
+The two-axis, untimed DOSBox configuration and 26,500 fixed cycles are
+intentional. Changing timing or joystick emulation can invalidate calibration.
+
+Remaining verification
+
+A real Steam Deck was not attached. SteamOS input routing, Proton, suspend
+and resume, audio and physical stick feel still need testing. Input filtering
+can suppress a small residual signal. It cannot correct a controller or
+driver that reports a large held position after release.
+
+Source/menu.py and Source/stick.py build the original DOS helpers using
+keystone-engine. Source/layouts.py generates the Steam Input templates.
+The portable installer uses Python 3.8+ and its standard library only.

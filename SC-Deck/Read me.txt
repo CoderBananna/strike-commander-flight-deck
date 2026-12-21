@@ -1,0 +1,204 @@
+FLIGHT DECK   /   STRIKE COMMANDER
+Portable 1.2   •   Steam Deck preview
+
+One shortcut, two ways to fly. Choose your Steam Input layout before launch.
+
+  SC Flight Analogue - Steam Deck    Proportional joystick pitch and roll
+  SC Flight 1.0 - Steam Deck         Original digital arrow-key flight
+
+The two layouts share your portable pilot, saves and all other buttons.
+Only left-stick movement changes. Clicking the stick still operates the brakes.
+Open Controls.html and use the Analogue / Digital selector to see each map.
+
+MANUAL AND CHANGES
+
+Press R5 or the K key at the launch screen for the seven-page guide.
+On a two-grip Steam Controller, hold View and press Y. X / W advances.
+L5+X / Q goes back. B / Esc returns to the main screen.
+For the full illustrated manual, changelog and 51 comparisons, open
+Manual.html in Desktop Mode. It works offline.
+
+AT EVERY LAUNCH
+
+1. Let the left stick centre. Move it past halfway and release it. Flight
+   Deck looks for movement from the DOS joystick port or the arrow keys.
+   Check the word ANALOGUE or DIGITAL above the two live axis indicators.
+   You can also press an arrow on a keyboard for digital flight.
+
+2. L2 opens Input Test. Check the two bars in analogue mode or look for the
+   arrow keys in digital mode. The right pad moves the mouse. B goes back.
+   If neither input registers, check the template on the exact Steam entry
+   being launched. Use the built-in Deck controls as the first active pad.
+
+3. In ANALOGUE mode, press Y to choose the stick response. Steady centre
+   is the default. It ignores small signals independently on each axis.
+   In DOSBox it peaks at 28 of 32. Full range gives the original 32 of 32
+   and is more sensitive near centre. Both retain proportional movement.
+   The bars show raw input. Small movement can be visible inside the neutral
+   zone. Y selects guns in flight. In the mission menu, Y tests a different AI.
+
+4. Press X to toggle Prideaux's final fight between CD and Floppy. A launches
+   the game. B exits. Keyboard equivalents are W, Enter and Esc. T tests input.
+   Both difficulties include the same Flight Deck 1.0 missile and aircraft
+   fixes. Floppy changes Prideaux's loadout for a harder last encounter.
+
+5. Use the right pad to move and click in menus. Steam + X opens the keyboard.
+   In flight, X cycles weapons, L2 cycles targets and R2 fires. L4 drops a
+   flare and R4 drops chaff. Hold L5 for the second set of commands. Switch
+   on Smart Targeting in Options → Cockpit if you want to skip friendlies.
+
+To change the stick profile, exit the game, apply the other layout to the
+same Steam entry and relaunch. The launcher reads the stick every time.
+No manual joystick calibration is needed. Avoid Alt+J or recalibrating
+inside the game. Input Test is available before launching a mission.
+
+PRACTICE AND CONTROLS
+
+Click L3 or press the B key for the mission menu. Press X or W for the
+next flight. The D-pad also moves through the list. A or Enter accepts,
+then A launches. B on the controller or Esc cancels. The top item loads
+your local campaign. The other six launch practice missions with preset
+weapons and a separate pilot. Choose 1A for the C-130 escort, 1B for a
+ground strike, 10C for the A-10 encounter, 12B for a Su-27 intercept or
+14B and 15A for the F-22. The final sortie contains spoilers.
+
+Choose Options with Menu or Alt+O and select End Game to finish. Practice
+starts in profile/DRILL12. The campaign pilot, inventory, mission progress
+and saves are separate. Practice options reset from your pilot at launch.
+
+Y / G in the mission menu toggles experimental manoeuvres. Leave this off
+for normal play. The test changes hostile air-to-air selection. It matches
+fewer of the original floppy results in our 17-shot escort test. The
+campaign entry uses your real local saves even with this option enabled.
+Each new launcher session starts with the standard AI.
+
+At the main menu R2 / Space opens the three control cards. Use X / W to
+cycle, L5+X / Q to go back a page and B / Esc to return. A / Enter requests
+printing and closes DOSBox. The flight.py play wrapper or Play on Windows.cmd
+opens the chosen page in your desktop browser. Confirm in the print dialogue.
+For a direct DOSBox shortcut there is no connection to your desktop printer.
+In Desktop Mode open Controls.html for the full device and page selector
+or use the following command. Print each page you want separately.
+
+   python3 -I "$HOME/SC-Deck/flight.py" controls --print
+
+UPGRADING PORTABLE 1.0 OR 1.1
+
+Close the game and back up SC-Deck. Merge the new kit into SC-Deck without
+deleting your existing profile. Run Setup.sh in Desktop Mode as below, or
+Prepare on Windows.cmd on a Windows copy. The installer checks both discs,
+upgrades known launch files and derives new practice data from your game.
+It stops on an unrecognised launcher configuration. Keep the same shortcut
+and layouts. If Python is unavailable on your Deck, prepare a copy of your
+current folder on Windows before transferring the upgraded folder back.
+
+STEAM DECK   /   ALREADY PREPARED PRIVATE FOLDER
+
+If your SC-Deck/profile already contains CD.ISO and FLOPPY.ISO, you can use
+the non-Steam shortcut method below. No Python is required on the Deck.
+The prepared game belongs to you. Do not publish or share a prepared folder.
+
+STEAM DECK   /   NEW INSTALL FROM THE COMMUNITY KIT
+
+You need your own unmodified Steam-compatible CD edition, its Windows DOSBox
+files and about 380 MB free. No downloaded game data or extra emulator is
+required. Run the original game once, then close it. In Desktop Mode exit
+Steam completely. Extract the kit to Home so it contains ~/SC-Deck/flight.py.
+Keep this separate from Steam's installation. Use a short plain folder name.
+
+Double-click Setup.sh and select Execute. Or run this in Konsole.
+
+   bash "$HOME/SC-Deck/Setup.sh"
+
+Setup finds Steam library folders, including mounted SD libraries. If needed,
+append --game "/path/to/Strike Commander" to the command. Select the
+folder that contains STRIKE.EXE. GOG compatibility depends on identical CD
+files and is untested. Setup.sh installs the five templates.
+To skip the templates, run python3 -I flight.py setup in the SC-Deck folder.
+You can copy just the two Deck templates by hand as described below.
+
+Start Steam. In the original game's Properties → General, record any existing
+launch options, then paste the line from Steam launch option.txt. For the default folder, use
+
+   python3 -I "$HOME/SC-Deck/flight.py" play %command%
+
+The wrapper expects a Proton launch and the original Steam DOSBox launcher.
+If necessary, select Proton under Properties → Compatibility. If launch fails,
+read SC-Deck/launch-error.txt and use the non-Steam method if necessary.
+Verify a prepared profile with this command.
+
+   python3 -I "$HOME/SC-Deck/flight.py" verify
+
+ALTERNATIVE   /   PREPARE ON WINDOWS
+
+Extract the kit outside your game directory. Exit the game. With Python 3.8+
+installed, run Prepare on Windows.cmd, or run this from the extracted folder.
+
+   py -3 -I flight.py setup
+
+Before your first setup you can choose a fresh pilot with --fresh or import
+another existing pilot. To import the Windows Flight Deck pilot, use Command
+Prompt in the extracted folder and run the following instead of normal setup.
+
+   py -3 -I flight.py setup --saves-from "%LOCALAPPDATA%\Strike Commander Missile Fix\Flight Deck 1"
+
+Preparation copies saves only once. Play on Windows.cmd checks keyboard
+controls outside Steam. For Steam Input, launch the game via a Steam entry.
+Copy the entire prepared folder privately to your Deck, including profile.
+
+NON-STEAM SHORTCUT   /   NO PYTHON AT LAUNCH
+
+On the Deck add SC-Deck/profile/DOSBOX/DOSBox.exe as a non-Steam game.
+Set Start In to its DOSBOX directory and force Proton under Compatibility.
+With the default Deck account and the kit in Home, use these values.
+
+   Target          "/home/deck/SC-Deck/profile/DOSBOX/DOSBox.exe"
+   Start In        "/home/deck/SC-Deck/profile/DOSBOX"
+   Launch Options  -conf dosbox.conf -noconsole
+
+Finish naming the shortcut before applying a layout. On a Windows PC use
+the same DOSBOX executable with the Windows folder paths and no Proton.
+
+INSTALL AND SELECT THE LAYOUT
+
+Fully exit Steam before copying templates. Inside SC-Deck/Layouts copy both
+
+   SC_Flight_Analogue_controller_neptune.vdf
+   SC_Flight_10_controller_neptune.vdf
+
+into the Steam client template directory, normally
+
+   ~/.local/share/Steam/controller_base/templates/
+
+Use Ctrl+H in Dolphin to see hidden folders. Restart Steam. Open the controller
+settings for the entry you launch. Enable Steam Input. Open the current layout,
+choose Templates and apply the desired SC Flight layout. A separate shortcut
+has its own controller configuration. The four-grip Steam Controller uses
+the two triton files. The original two-grip controller has a digital template
+ending in steamcontroller_gordon.vdf and uses View for its shift layer.
+
+SAVE BEHAVIOUR AND RECOVERY
+
+This portable pilot is local to SC-Deck/profile, separate from the Windows
+launcher and Steam Cloud. Initial setup imports .SAV, .TO1 and session data
+from the selected source, with cloud_saves taking precedence. Do not run two
+instances against one profile. Keep a backup of that folder with the game shut.
+
+At launch STICK.COM temporarily selects the flight control field in OPTIONS.CFG
+and supplies calibration for DOSBox's two-axis, untimed joystick. Normal exit
+restores the previous input setting and calibration. If the game is closed
+abruptly, keep FDJOY.BAK intact. The launcher tries recovery on its next start.
+Other game preferences remain in place. For manuals, open Extras in the source
+game directory. Desktop Mode also supports this command.
+
+   python3 -I "$HOME/SC-Deck/flight.py" manuals
+
+To revert, restore the previous launch options, controller layout and any
+compatibility setting you changed, or remove the non-Steam shortcut. Keep
+your pilot backup. To remove unchanged templates installed by this kit,
+exit Steam and run the following. The selected layout remains a Steam setting.
+
+   python3 -I "$HOME/SC-Deck/flight.py" templates remove
+
+Only share the original kit zip. The kit excludes the game,
+DOSBox, manuals, account details and saves. See Checks.txt for testing limits.

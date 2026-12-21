@@ -1,0 +1,29 @@
+# Keep private game copies and user settings out of Git.
+/SC-Deck/profile/
+/SC-Deck/.sc-stage-*/
+/SC-Deck/launch-error.txt
+Build/
+dist/
+*.log
+*.zip
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+*.[eE][xX][eE]
+*.[tT][rR][eE]
+*.[oO][vV][lL]
+*.[iI][sS][oO]
+*.[dD][aA][tT]
+*.[pP][aA][kK]
+*.[sS][aA][vV]
+*.[tT][oO]1
+*.[cC][fF][gG]
+*.[iI][fF][fF]
+*.[dD][lL][lL]
+*.pdf
+.env*
+.DS_Store
+Thumbs.db
+
+/SC-Deck/Steam launch option.txt

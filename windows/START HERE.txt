@@ -1,0 +1,26 @@
+FLIGHT DECK 1.2   /   WINDOWS
+
+1  Install your Steam copy of Strike Commander. Run it once, then close it.
+2  Extract the ZIP into a folder outside the game installation.
+3  Double-click Flight Deck.exe and press Launch game.
+
+Use Flight Deck Analogue.exe instead for a proportional joystick or analogue
+Steam Input layout. Both launchers share your Flight Deck saves. Close one
+before opening the other. Steam is detected automatically. Browse can select
+another folder containing the same supported CD files.
+
+For Steam Input, fully exit Steam, copy the matching files from Layouts to
+Steam's controller_base\templates folder, restart Steam, add the launcher
+as a non-Steam game and select an SC Flight template on that entry.
+
+Open Manual & changes in the launcher for the fixes, test results, controls,
+practice missions and save locations. Standard AI is recommended.
+The CD / Floppy setting changes the final opponent's loadout only.
+
+A compatible CD installation and .NET Framework 4.8 are required. These are
+unsigned community launchers. No Python, administrator access or floppy
+disks are required. Allow 400 MB free.
+
+Progress after first launch stays in your local Flight Deck profile.
+Use Open saves to find it. Back it up with the game closed. Start the
+original game in Steam to return to your original installation.
