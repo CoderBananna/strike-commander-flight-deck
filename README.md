@@ -4,6 +4,8 @@ A community patch and launcher for the CD edition of *Strike Commander*. It adju
 
 **[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.2.0/Flight-Deck-1.2.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.2.0/Flight-Deck-1.2.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
 
+**Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
+
 Bring your own [Steam copy of Strike Commander](https://store.steampowered.com/app/3067110/). Run the original once and close it. Allow about 400 MB of free space. A matching CD installation can be selected manually. Other editions, including GOG, remain unverified. You don’t need floppy disks.
 
 ![Flight Deck launcher with Practice flights, Manual and changes, and printable controls](docs/launcher.png)
@@ -45,6 +47,37 @@ The Windows manual opens offline in your browser. On Deck, use **X** to turn pag
 
 [Printable controller reference (PDF)](docs/Flight-Deck-Controls.pdf) | [Analogue card](docs/controls.png) | [Digital card](docs/controls-digital.png) | [Hold L5](docs/controls-l5.png)
 
+## Experimental manoeuvres
+
+**The goal is to get enemy pilots to make the same turns they would in the original floppy game.** Why does that matter for missiles? If a MiG turns earlier, your AIM-9J sees it from a different angle and distance. The same shot might lock onto another aircraft or leave the rail without a target.
+
+In the opening C-130 escort, the MiGs have **13 manoeuvre entries on floppy and eight on CD**. The experiment partially recreates the floppy decision process. It changes the order in which pilots consider moves, adjusts how less skilled pilots score them and uses a timed follow manoeuvre to approximate one missing move.
+
+Both modes keep the CD firing rules and all standard Flight Deck fixes. **Enemy Intelligence** and **Prideaux’s loadout** are separate settings.
+
+### What happened in the opening escort?
+
+In the 16 approaches from behind, the experiment matched the floppy game’s angles more closely on average, but the distances were less accurate. Across the full test, the AIM-9J had **no initial target on 13 of 17 shots**. On shot 5, for example, the floppy and standard builds both locked onto the same MiG and scored a kill. With the experiment on, the missile had no target.
+
+| Opening escort (17 shots) | Player kills | Same initial target as floppy | Same kill credit as floppy |
+| --- | ---: | ---: | ---: |
+| Original floppy F1.4 | 8 | Reference | Reference |
+| **Standard Flight Deck (recommended)** | **6** | **9 / 17** | **11 / 17** |
+| Experimental manoeuvres | 1 | 2 / 17 | 8 / 17 |
+
+Both experimental target matches were cases where neither missile found a target. All eight matches on kill credit were shots where neither game awarded a kill. **The experiment reproduced none of the eight floppy kills.** These results repeated on Rookie, Veteran and Ace in this encounter.
+
+### Try it without spending campaign money
+
+Fly **1A · Escort the C-130** once with standard AI, then repeat it with the experiment on. Watch how the MiGs turn and check which aircraft the missile locks onto.
+
+- **Windows** — Open **Practice flights**, tick **Experimental manoeuvres** and select **1A**. The checkbox applies to the next launch.
+- **Steam Deck** — Click **L3** to open the mission menu, press **Y** (**G** on a keyboard) to toggle the experiment and choose **1A**. Restarting the launcher restores standard AI.
+
+Practice uses a separate pilot. Choosing **Play campaign** with the experiment on uses your normal Flight Deck saves.
+
+[See the mission menu](docs/missions.png) · [How the AI test works](results/README.md#ai-selection) · [See all 51 comparisons](SC-Deck/Campaign%20shots.csv)
+
 ## How close is it to the floppy version?
 
 We compared the original F1.4 game with the patched CD edition. In a controlled flight, matching kill credit means both games credited a kill or both awarded zero. It does not guarantee identical tracking or damage.
@@ -56,9 +89,9 @@ We compared the original F1.4 game with the patched CD edition. In a controlled 
 | Opening shots with the same initial target or absence of lock | 9 / 17 |
 | F-16 and F-22 damage calculations with identical inputs | 1,560 / 1,560 |
 
-**Leave Experimental manoeuvres off for normal play.** In the 17-shot escort comparison, floppy earned eight kills, standard Flight Deck earned six and the optional AI experiment earned one. The test ran at Rookie, Veteran and Ace. Each build repeated its results in this encounter. The original game can still select friendly contacts. Confirm the target and the missile lock before firing.
+The original game can still select friendly contacts. Confirm the target and the missile lock before firing.
 
-[How we tested](results/README.md) · [51 comparisons as CSV](SC-Deck/Campaign%20shots.csv) · [Changelog](CHANGELOG.md) · [Build instructions](BUILDING.md)
+[How we tested](results/README.md) · [Changelog](CHANGELOG.md) · [Build instructions](BUILDING.md)
 
 ## Saves and rollback
 
