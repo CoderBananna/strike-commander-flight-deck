@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Linq;
@@ -12,11 +12,11 @@ static class Analogue {
  static string Cfg {get{return Path.Combine(Engine.Profile,"OPTIONS.CFG");}}
  static string Joy {get{return Path.Combine(Engine.Profile,"JOYA.DAT");}}
  public static bool Steady=true;
- static byte[] Calibration(){
+ static byte[] Calibration(bool? steady=null){
   // DOSBox 0.74 with timed=false returns counts 0..127. Leave the neutral pair
   // silent and scale two counts per game step. Steam Input handles stick drift.
   Int16[] fields={0,0,64,64,127,127,32,32,2,2,2,2,64,64,63,63,139};
-  if(Steady){
+  if(steady??Steady){
    fields[12]=fields[13]=71;
    fields[14]=fields[15]=56;
   }
@@ -54,7 +54,7 @@ static class Analogue {
   if(File.Exists(saved))Write(Joy,File.ReadAllBytes(saved));
   else if(File.Exists(Joy)){
    var bytes=File.ReadAllBytes(Joy);
-   if(!bytes.SequenceEqual(Calibration()))Write(Path.Combine(Folder,"last-custom-joystick.dat"),bytes);
+   if(!bytes.SequenceEqual(Calibration()) && !bytes.SequenceEqual(Calibration(false)))Write(Path.Combine(Folder,"last-custom-joystick.dat"),bytes);
    File.Delete(Joy);
   }
   string last=Path.Combine(Folder,"last");
@@ -82,7 +82,9 @@ static class Analogue {
   }catch{Restore();throw;}
  }
  // Check the actual SDL joystick list from the same Steam process tree without starting the game.
- public static string Probe(){
+ static readonly object ProbeLock=new object();
+ public static string Probe(){lock(ProbeLock)return ProbeOnce();}
+ static string ProbeOnce(){
   string app=Path.Combine(Engine.Profile,"DOSBOX","DOSBox.exe");
   if(!File.Exists(app))return "";
   if(Engine.Hash(Path.Combine(Path.GetDirectoryName(app),"DOSBox.exe"))!="8a7a7fedd222bf985b51191000557f9ee2ffb033be02c6c59594dbbec013cd41") return "";

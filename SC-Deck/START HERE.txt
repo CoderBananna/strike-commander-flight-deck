@@ -1,4 +1,4 @@
-FLIGHT DECK 1.2   /   STEAM DECK
+FLIGHT DECK 1.3   /   STEAM DECK
 
 1  In Desktop Mode run your Steam copy of Strike Commander once.
    Close the game, exit Steam fully and extract SC-Deck into Home.
@@ -11,7 +11,30 @@ FLIGHT DECK 1.2   /   STEAM DECK
    controller templates and saves one line in Steam launch option.txt.
    Keep this folder where it is.
 
-3  Restart Steam. In Strike Commander > Properties > General, save your
+STEAM INTEGRATION   /   OPTIONAL
+
+Run Setup.sh with Steam closed. Choose automatic integration in the setup
+dialogue or run bash Integrate.sh in Desktop Mode. Select Digital or Analogue.
+The original Strike Commander entry launches Flight Deck through Proton.
+Custom launch options are preserved. If they conflict, use the manual
+instructions below. A saved custom controller layout takes priority.
+Choose the matching SC Flight layout in Steam if needed.
+
+Choose No at the artwork prompt to use Steam art. For optional SteamGridDB
+art, supply your personal API key in the password field. It is never saved.
+Run Integrate.sh again with Steam closed to change layout or remove the
+integration. This leaves the profile, saves and setup templates in place.
+Backups remain private under ~/.local/state/strike-commander-flight-deck.
+The portable in-game menu still displays 1.2. The installer is version 1.3.
+
+Without the desktop dialogue, run one of these from the SC-Deck directory.
+   bash Integrate.sh analogue
+   bash Integrate.sh digital
+   bash Integrate.sh remove
+Use --art to request community artwork. For multiple Steam accounts use
+--user ACCOUNT_NUMBER. To set the Steam client directory use --steam PATH.
+
+3  Manual setup only. Restart Steam. In Strike Commander > Properties > General, save your
    previous Launch Options and paste the line from Steam launch option.txt.
    For the default location it also works to paste this line
 

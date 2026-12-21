@@ -5,13 +5,13 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 GUIDES = ["StrikeCommander.png", "Manual.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_10_controller_{name}.vdf" for name in MODELS] + [
     f"Layouts/SC_Flight_Analogue_controller_{name}.vdf" for name in MODELS[:2]]
 KIT = [
-    "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Controls.sh", "flight.py",
+    "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Integrate.sh", "steam_setup.py", "Controls.sh", "flight.py",
     "changes.bin", "moves.bin", "FLIGHT.BAT", "STICK.COM", "DECK.COM", "ROUTE.COM",
     "Prepare on Windows.cmd", "Play on Windows.cmd", "1A.INV", "1B.INV", "10C.INV",
     "12B.INV", "14B.INV", "15A.INV"
@@ -38,7 +38,7 @@ def archive(name, folder, assets):
     print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
 
 def main():
-    windows = {name: ROOT / "Build" / name for name in ("Flight Deck.exe", "Flight Deck Analogue.exe")}
+    windows = {"Flight Deck.exe": ROOT / "Build" / "Flight Deck.exe"}
     windows["START HERE.txt"] = ROOT / "windows" / "START HERE.txt"
     windows.update({name: DECK / name for name in LAYOUTS})
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})

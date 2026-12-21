@@ -1,5 +1,5 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 1.2   •   Steam Deck preview
+Portable 1.3   •   Steam Deck preview
 
 One shortcut, two ways to fly. Choose your Steam Input layout before launch.
 
@@ -116,6 +116,31 @@ folder that contains STRIKE.EXE. GOG compatibility depends on identical CD
 files and is untested. Setup.sh installs the five templates.
 To skip the templates, run python3 -I flight.py setup in the SC-Deck folder.
 You can copy just the two Deck templates by hand as described below.
+
+STEAM INTEGRATION   /   OPTIONAL
+
+Run Setup.sh with Steam closed. Choose automatic integration in the setup
+dialogue or run bash Integrate.sh in Desktop Mode. Select Digital or Analogue.
+The original Strike Commander entry launches Flight Deck through Proton.
+Custom launch options are preserved. If they conflict, use the manual
+instructions below. A saved custom controller layout takes priority.
+Choose the matching SC Flight layout in Steam if needed.
+
+Choose No at the artwork prompt to use Steam art. For optional SteamGridDB
+art, supply your personal API key in the password field. It is never saved.
+Run Integrate.sh again with Steam closed to change layout or remove the
+integration. This leaves the profile, saves and setup templates in place.
+Backups remain private under ~/.local/state/strike-commander-flight-deck.
+The portable in-game menu still displays 1.2. The installer is version 1.3.
+
+Without the desktop dialogue, run one of these from the SC-Deck directory.
+   bash Integrate.sh analogue
+   bash Integrate.sh digital
+   bash Integrate.sh remove
+Use --art to request community artwork. For multiple Steam accounts use
+--user ACCOUNT_NUMBER. To set the Steam client directory use --steam PATH.
+
+MANUAL SETUP ONLY
 
 Start Steam. In the original game's Properties → General, record any existing
 launch options, then paste the line from Steam launch option.txt. For the default folder, use

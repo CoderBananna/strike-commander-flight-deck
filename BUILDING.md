@@ -12,9 +12,13 @@ py -3 -I tests/check_results.py
 py -3 -I tools/package.py
 ```
 
-Build.ps1 compiles the digital and analogue WPF applications into Build. Each embeds the manual, results, logo, patch data and mission presets. The packaging script writes two ZIPs under dist using explicit file lists and prints the SHA-256 digest of each archive. It checks the extracted bytes against the build inputs.
+Build.ps1 compiles a single WPF launcher into Build. It embeds the Steam layouts, the manual, results, logo, patch data and mission presets. The packaging script writes two ZIPs under dist using explicit file lists and prints the SHA-256 digest of each archive. It checks the extracted bytes against the build inputs.
 
 The standard patch is distributed as a prebuilt delta in SC-Deck/changes.bin. The portable Python and Windows C# implementations adjust relocations, apply XOR records and verify the resulting executable. SC-Deck/moves.bin contains the optional selector changes. The local game data track supplies both disc variants during setup. Installation fingerprints are in [Checks.txt](SC-Deck/Checks.txt).
+
+## Integration checks
+
+Run .\Build.ps1 -TestIntegration and py -3 -I tests/steam_setup.py for isolated tests of install, refresh, removal and rollback. These use synthetic Steam files and simulated artwork responses.
 
 ## Optional developer checks
 
@@ -38,4 +42,4 @@ The first script assembles the experimental selector in memory and checks the sh
 
 ## Private testing
 
-Windows launchers accept `--render DIRECTORY` and `--verify DIRECTORY` for a separate local QA profile. They expect a compatible Steam installation with its Extras PDFs. Use an empty scratch directory **outside this repository**. Verification builds private game copies and may import local pilot files. Never publish the resulting directory or a configured SC-Deck/profile. On a configured portable copy run `python3 -I flight.py verify` to check both discs and the launch files.
+The Windows launcher accepts `--render DIRECTORY` and `--verify DIRECTORY` for a separate local QA profile. They expect a compatible Steam installation with its Extras PDFs. Use an empty scratch directory **outside this repository**. Verification builds private game copies and may import local pilot files. Never publish the resulting directory or a configured SC-Deck/profile. On a configured portable copy run `python3 -I flight.py verify` to check both discs and the launch files.

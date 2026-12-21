@@ -357,7 +357,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 1.2.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.3.", PROFILE)
 
 def templates(action,steam):
     dirs = [s/"controller_base/templates" for s in ([steam] if steam else clients())]
@@ -446,7 +446,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 1.2, CD and Floppy.")
+        print("Verified Flight Deck 1.3, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

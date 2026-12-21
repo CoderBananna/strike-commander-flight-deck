@@ -1,5 +1,14 @@
 # Flight Deck changelog
 
+## 1.3.0 · One Windows launcher and Steam integration
+
+- Choose Digital or Analogue in **Flight Deck.exe**. Your existing Flight Deck pilot works in both modes.
+- Add or update one or both Steam shortcuts from Windows. Each preset opens the same executable with a matching Steam Input layout.
+- Connect the Steam Deck kit to the installed Strike Commander entry from Desktop Mode. Run **Integrate.sh** again to change modes or undo setup.
+- Use local Steam artwork or request SteamGridDB artwork with your own API key. Keep existing custom artwork and controller layouts.
+- Back up changed Steam files and offer a way to remove the integration with Steam closed.
+- The gameplay patch, standard AI and optional manoeuvre experiment are unchanged from 1.2.
+
 ## 1.2.0 · First public release
 
 - Start six practice missions from the cockpit using a separate practice pilot.

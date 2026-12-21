@@ -1,26 +1,40 @@
-FLIGHT DECK 1.2   /   WINDOWS
+FLIGHT DECK 1.3   /   WINDOWS
 
-1  Install your Steam copy of Strike Commander. Run it once, then close it.
-2  Extract the ZIP into a folder outside the game installation.
-3  Double-click Flight Deck.exe and press Launch game.
+1  Run the original game once and close it. Back up your pilot.
+2  Extract this ZIP to a permanent folder outside the game installation.
+3  Open Flight Deck.exe. Choose Digital for arrow keys or Analogue for a
+   proportional stick. Both modes share the same pilot and saves.
+4  Press Launch game. Keep standard AI for normal play.
 
-Use Flight Deck Analogue.exe instead for a proportional joystick or analogue
-Steam Input layout. Both launchers share your Flight Deck saves. Close one
-before opening the other. Steam is detected automatically. Browse can select
-another folder containing the same supported CD files.
+STEAM LIBRARY   /   OPTIONAL
 
-For Steam Input, fully exit Steam, copy the matching files from Layouts to
-Steam's controller_base\templates folder, restart Steam, add the launcher
-as a non-Steam game and select an SC Flight template on that entry.
+Exit Steam fully. Start Flight Deck.exe directly and click Integrate with
+Steam. Check your account. Keep both presets for separate Steam Input
+layouts or untick the box to add only your selected mode. Apply integration
+and restart Steam. The shortcuts both point to the same executable.
 
-Open Manual & changes in the launcher for the fixes, test results, controls,
-practice missions and save locations. Standard AI is recommended.
-The CD / Floppy setting changes the final opponent's loadout only.
+The Flight Deck shortcut starts digital. Flight Deck Analogue starts with
+proportional controls. Start the matching entry. Changing the toggle in the
+launcher cannot change a running Steam Input layout. If a custom layout was
+preserved, select SC Flight 1.0 or SC Flight Analogue in Steam. Use Digital
+on the original two-grip Steam Controller.
 
-A compatible CD installation and .NET Framework 4.8 are required. These are
-unsigned community launchers. No Python, administrator access or floppy
-disks are required. Allow 400 MB free.
+The launcher checks Steam's local artwork cache. To fetch community art,
+enter a personal SteamGridDB API key in the integration panel. It is used
+only for this setup session. Existing custom images take priority. For
+missing art, view Strike Commander in Steam, exit and refresh integration.
 
-Progress after first launch stays in your local Flight Deck profile.
-Use Open saves to find it. Back it up with the game closed. Start the
-original game in Steam to return to your original installation.
+Choose Remove integration with Steam closed to restore upgraded shortcuts
+and remove managed entries. Do this before moving the launcher. Keep old
+launcher files if you may want to restore them. Backups are in the Steam
+integration folder under %LOCALAPPDATA%\Strike Commander Missile Fix.
+
+SAVES AND MANUAL
+
+Use Browse for a manual CD location. Flight Deck imports saves once.
+Progress stays in the local profile. Open saves shows the folder to back up.
+Manual & changes covers practice flights, controls and the experimental AI.
+The Prideaux choice affects his final loadout only.
+
+Requires .NET Framework 4.8 and about 400 MB free. The launcher is unsigned.
+No game files or floppy disks are included.

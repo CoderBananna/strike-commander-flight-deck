@@ -25,9 +25,12 @@ fi
 printf '%s\n' "$result"
 line=$(python3 -I -c 'import pathlib,shlex; print("python3 -I "+shlex.quote(str(pathlib.Path("flight.py").resolve()))+" play %command%")')
 printf '%s\n' "$line" > 'Steam launch option.txt'
-printf '\nPaste this line in Strike Commander > Properties > General > Launch Options\n%s\n\nSelect SC Flight Analogue or SC Flight 1.0 in Controller Settings > Templates.\n' "$line"
+printf '\nRun bash Integrate.sh for automatic setup or use this manual Steam launch option.\n%s\n\nSelect SC Flight Analogue or SC Flight 1.0 in Controller Settings > Templates.\n' "$line"
 if command -v kdialog >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-    kdialog --title 'Flight Deck is ready' --inputbox 'Copy this line into Strike Commander > Properties > General > Launch Options.
+    if kdialog --title 'Flight Deck' --yesno 'Connect Flight Deck to your existing Strike Commander entry now? Choose No for manual setup.'; then
+        exec bash ./Integrate.sh
+    fi
+    kdialog --title 'Manual setup' --inputbox 'Copy this line into Strike Commander > Properties > General > Launch Options.
 Choose an SC Flight template in Controller Settings, then press Play.
 The line is also saved in Steam launch option.txt.' "$line" >/dev/null || true
 fi

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.2 | Pilot's guide and changes</title>
+<title>Flight Deck 1.3 | Pilot's guide and changes</title>
 <style>
 :root{color-scheme:dark;--ink:#f4f7fb;--text:#c3d2dd;--night:#0b1520;--panel:#112330;--line:#2d4556;--a:#83dfcc;--b:#ffb750}
 *{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--night);font:16px/1.6 'Segoe UI',system-ui,sans-serif}
@@ -23,7 +23,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 @media(max-width:940px){.logo{display:none}.bar,main,.hero{padding-inline:16px}.bar{padding-block:10px}.hero{padding-block:27px}nav{gap:8px 18px}.row>section{padding:18px}td,th{padding:8px}}
 @media print{@page{size:auto;margin:14mm}:root{color-scheme:light;--ink:#081523;--text:#243b4b;--night:white;--panel:white;--line:#afbcc8;--b:#824c08;--a:#006354}body{font-size:10.5pt}.hero,main,.bar{padding:0}.bar{min-height:auto}header{background:white;border:0}.hero p{color:var(--text);font-size:12pt}.hero h1{font-size:27pt}nav,button,.actions,.logo{display:none}article{padding:16px 0}article h2{font-size:17pt}h3{font-size:13pt}.row{display:block}.row>section{padding:10px 0;border:0}section,tr,aside,.rev{break-inside:avoid}.table{overflow:visible}h2,h3{break-after:avoid}td,th{padding:6px}}
 </style></head>
-<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.2</div><button onclick="window.print()">Print or save PDF</button></div>
+<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.3</div><button onclick="window.print()">Print or save PDF</button></div>
 <header><div class="hero">
 <img class="logo" alt="Strike Commander" width="1280" height="606" src="StrikeCommander.png">
 <small>Unofficial community patch</small>
@@ -33,14 +33,14 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <main><nav aria-label="Sections"><a href="#start">First flight</a><a href="#missions">Practice</a><a href="#fixes">What changed</a><a href="#testing">Floppy vs CD</a><a href="#ai">AI trial</a><a href="#saves">Saves &amp; help</a><a href="#history">Changelog</a></nav>
 <article id="start"><h2>First flight</h2>
 <div class="row"><section><span class="number">Windows</span><h3>Launch from the extracted folder</h3>
-<p>Run <strong>Flight Deck.exe</strong> for a keyboard or a digital Steam Input layout. Use <strong>Flight Deck Analogue.exe</strong> for a joystick or the analogue layout. Confirm the detected game folder or browse to the one containing STRIKE.EXE.</p>
-<p>Choose <strong>Launch game</strong>. For Steam Input, add your chosen launcher to Steam as a non-Steam game, apply its matching layout and launch through that entry.</p></section>
+<p>Run <strong>Flight Deck.exe</strong>. Choose Digital for arrow keys or Analogue for a proportional stick. The launcher remembers your choice. Confirm the detected game folder or browse to the one containing STRIKE.EXE.</p>
+<p>Choose <strong>Launch game</strong>. For Steam Input, exit Steam first. Open Flight Deck directly, choose <strong>Integrate with Steam</strong>, check the account and click Apply integration. Restart Steam and use the shortcut matching your preferred layout.</p></section>
 <section><span class="number">Steam Deck</span><h3>Check the stick before launch</h3>
 <p>Follow the kit's Start Here instructions once in Desktop Mode. At the Flight Deck screen, centre the stick, move it past halfway and release. Look for <strong>Analogue</strong> or <strong>Digital</strong>. Press <kbd>L2</kbd> to test input, <kbd>B</kbd> to return and <kbd>A</kbd> to launch.</p>
 <p><kbd>R2</kbd> opens control cards. <kbd>R5</kbd> or keyboard <kbd>K</kbd> opens the seven-page manual. <kbd>X</kbd> turns the page. <kbd>B</kbd> returns.</p></section></div>
 <p><strong>Start with standard AI and the CD loadout.</strong> The CD and Floppy choices affect the last duel. Either choice keeps the missile and aircraft fixes active. Enemy Intelligence is a separate option under <kbd>Alt</kbd> + <kbd>O</kbd> → Gameplay.</p>
 <p>On analogue, Steady centre filters each axis independently to reduce stray pitch during a roll. Full range reaches maximum deflection with a more sensitive centre. Keep the supplied calibration. If the cursor keeps moving in menus, try Input Test or switch to the digital layout.</p>
-<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.2</a></div></article>
+<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.3</a></div></article>
 <article id="missions"><h2>Jump straight into the cockpit</h2>
 <p>Choose <strong>Practice flights</strong> on Windows. On Deck, click <kbd>L3</kbd> or press the keyboard <kbd>B</kbd>, cycle with <kbd>X</kbd>, accept with <kbd>A</kbd> and press <kbd>A</kbd> again to fly. The six missions use preset weapons and a separate pilot. End a practice flight with <kbd>Alt</kbd> + <kbd>O</kbd> → End Game.</p>
 <div class="table"><table><thead><tr><th>Mission</th><th>Aircraft</th><th>What to try</th></tr></thead><tbody>
@@ -84,10 +84,11 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <div class="actions"><a class="button primary" href="Campaign%20comparison.html">Read the shot-by-shot report</a><a class="button" href="Campaign%20shots.csv" download>Save 51 comparisons as CSV</a></div></article>
 <article id="saves"><h2>Saves, updates and recovery</h2>
 <p><strong>Back up your pilot with the game closed.</strong> On Windows, use Open saves or open <code>%LOCALAPPDATA%\Strike Commander Missile Fix\Flight Deck 1</code>. On Steam Deck, keep the entire <code>SC-Deck/profile</code> directory. Each platform uses a separate local copy. Later Flight Deck progress does not sync back to Steam Cloud.</p>
-<p>Setup imports available save files once. On Windows a matching pilot from an earlier Flight Deck test profile can take priority. Both Windows launchers share one pilot. Close one before opening the other. Keep the portable profile in place during an upgrade and rerun Setup.sh.</p>
+<p>Setup imports available save files once. On Windows a matching pilot from an earlier Flight Deck test profile can take priority. Both control modes use the same Windows pilot. Keep the portable profile in place during an upgrade and rerun Setup.sh.</p>
 <p>If detection fails, browse to the original CD folder on Windows. On Deck, run Setup.sh with <code>--game "/path/to/Strike Commander"</code>. Verification requires matching game files. Independent GOG installations and a complete campaign playthrough remain unverified.</p>
 <p>After an interrupted portable flight, keep <code>FDJOY.BAK</code> in place. The menu attempts recovery next time. To play the original game, start its normal Steam entry without the Flight Deck launch option. Retain your local profile for future flights.</p></article>
 <article id="history"><h2>Changelog</h2>
+<div class="rev"><small>1.3</small><div><h3>One Windows launcher and optional Steam integration</h3><p>Choose Digital or Analogue inside Flight Deck. Windows adds one or both Steam presets. On Steam Deck, Setup.sh offers to connect the original game entry. Custom layouts and artwork take priority. The optional SteamGridDB key is used for this setup only.</p><p>Exit Steam before installing or removing integration. Use Remove integration on Windows or Integrate.sh on Steam Deck. Your campaign stays in its existing profile.</p></div></div>
 <div class="rev"><small>1.2</small><div><h3>Practice and documentation</h3><p>Six direct mission starts, separate practice pilot, in-launcher guides, printable controller cards, shot-by-shot results and an optional manoeuvre experiment. The standard campaign keeps the established fixes.</p></div></div>
 <div class="rev"><small>1.1</small><div><h3>Analogue flight</h3><p>Proportional pitch and roll, Steady centre and Full range, portable input checks and the original digital profiles.</p></div></div>
 <div class="rev"><small>1.0</small><div><h3>Flight Deck preview</h3><p>Combined awareness, decoy, proximity, flight timing, aircraft, evasion, update order, live clock, seeker and damage changes. Added Steam detection, a manual folder picker and the final duel loadout choice.</p></div></div></article>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
@@ -173,7 +173,9 @@ static class Engine {
   foreach(string file in Files.Where(f=>f.StartsWith("DOSBOX")||f.EndsWith(".EXE")||f.EndsWith(".OVL")||f=="dosboxSC.conf"||f=="LILTRE.TRE"))
    if(Hash(Path.Combine(Profile,file))!=Hash(Path.Combine(p,file)))throw new InvalidDataException("The profile copy of "+file+" differs from the source. Check your installation.");
   Disc(p,Profile,floppy);
-  string cfg=Path.Combine(Profile,"FlightAnalog.conf");
+  string cfg=Path.Combine(Profile,"Flight.conf");
+  File.WriteAllLines(cfg,new[]{"[cpu]","cycles=fixed 26500","[ipx]","ipx=false","[autoexec]","@echo off","mount c \"..\"","imgmount d -t iso -fs iso \"..\\"+(floppy?"FLOPPY":"CD")+".ISO\"","c:","sccd.exe","exit"},Encoding.ASCII);
+  cfg=Path.Combine(Profile,"FlightAnalog.conf");
   File.WriteAllLines(cfg,new[]{"[sdl]","mapperfile=analogue.map","[joystick]","joysticktype=2axis","timed=false","autofire=false","swap34=false","buttonwrap=false","[cpu]","cycles=fixed 26500","[ipx]","ipx=false","[autoexec]","@echo off","mount c \"..\"","imgmount d -t iso -fs iso \"..\\"+(floppy?"FLOPPY":"CD")+".ISO\"","c:","sccd.exe","exit"},Encoding.ASCII);
   return Path.Combine(Profile,@"DOSBOX\DOSBox.exe");
  }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-class Flight{
+partial class Flight{
  Window win;
  TextBox path;
  Button launch;
@@ -69,7 +69,7 @@ class Flight{
   Status("Checking game files…",true);
   string err=await Task.Run(()=>Engine.Check(p));
   if(n!=serial||working||p!=Folder)return;
-  if(err==null){trusted=p;launch.IsEnabled=true;ProbeStick();Status(String.Equals(p,steam,StringComparison.OrdinalIgnoreCase)?"Steam installation verified":"Compatible CD installation verified",true);
+  if(err==null){trusted=p;launch.IsEnabled=true;Status(String.Equals(p,steam,StringComparison.OrdinalIgnoreCase)?"Steam installation verified":"Compatible CD installation verified",true);
    try{Engine.Save(p,Hard);}catch(Exception e){Status(e.Message,false);}
   }else Status(err,false);
  }
@@ -91,14 +91,15 @@ class Flight{
   }
  }
  string stick="Checking the controller…";
- bool checkedStick;
+ int stickProbe;
  async void ProbeStick(){
-  if(checkedStick || test)return;
-  checkedStick=true;
+  if(test||!IsAnalog)return;
+  int which=++stickProbe;
   var line=Get<TextBlock>("PlayInfo");
   try{
    string dev=await Task.Run(()=>Analogue.Probe());
-   stick=dev=="none"?"No stick detected   •   Use Steam":
+   if(!IsAnalog||which!=stickProbe)return;
+   stick=dev=="none"?"No stick   •   Check Steam Input":
      dev==""?"Analogue flight  •  Connect your controller":"Stick ready   •   Shared pilot";
    line.ToolTip=dev=="none"?"Check that Steam Input is enabled for the Analogue shortcut.":dev;
    if(dev=="none")line.Foreground=Tint("#F6BD79");
@@ -109,11 +110,11 @@ class Flight{
  void Lock(bool value){
   working=value;
   Get<CheckBox>("Steady").IsEnabled=!value;
-  foreach(var ctrl in new Control[]{path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
+  foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
   Get<TextBlock>("PlayInfo").Text=value?"Preparing your local profile…":stick;
  }
  void Guides(bool print){
-  try{Practice.Cards(print,true);}catch(Exception e){Error(e);}
+  try{Practice.Cards(print,IsAnalog);}catch(Exception e){Error(e);}
  }
  void HideMenu(){Get<Grid>("Panel12").Visibility=Visibility.Collapsed;Get<CheckBox>("TrialAI").IsChecked=false;Get<Button>("Practice").Focus();}
  void Fly12(string code){
@@ -122,21 +123,21 @@ class Flight{
  }
  async void Play(string mission=null,bool ai=false){
   if(working||trusted==""||Folder!=trusted)return;
-  string p=trusted;bool mode=Hard;Lock(true);
+  string p=trusted;bool mode=Hard,analog=IsAnalog;Lock(true);
   try{
-   Engine.Save(p,mode);
+   Engine.Save(p,mode);SaveControls();
    string app=await Task.Run(()=>Engine.Prepare(p,mode));
-   if(mission!=null||ai)await Task.Run(()=>Practice.Configure(mission,ai,true));
+   if(mission!=null||ai)await Task.Run(()=>Practice.Configure(mission,ai,analog));
    Library(p);
    Get<TextBlock>("PlayInfo").Text="Game running  •  return here when you finish flying.";
-   var si=new ProcessStartInfo(app,(mission!=null||ai)?@"-conf ..\dosboxSC.conf -conf ..\FD12.conf -noconsole":@"-conf ..\dosboxSC.conf -conf ..\FlightAnalog.conf -noconsole"){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false};
+   var si=new ProcessStartInfo(app,(mission!=null||ai)?@"-conf ..\dosboxSC.conf -conf ..\FD12.conf -noconsole":!analog?@"-conf ..\dosboxSC.conf -conf ..\Flight.conf -noconsole":@"-conf ..\dosboxSC.conf -conf ..\FlightAnalog.conf -noconsole"){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false};
    Analogue.Steady=Get<CheckBox>("Steady").IsChecked==true;
-   Analogue.Begin();
+   if(analog)Analogue.Begin();
    try{if(mission!=null)Practice.Controls();using(var proc=Process.Start(si)){
     win.WindowState=WindowState.Minimized;
     await Task.Run(()=>proc.WaitForExit());
     win.WindowState=WindowState.Normal;win.Activate();
-   }}finally{Analogue.Restore();}
+   }}finally{if(analog)Analogue.Restore();}
    Status("Profile verified. Your progress is stored locally.",true);
   }catch(Exception e){Error(e);}
   finally{Lock(false);}
@@ -145,7 +146,7 @@ class Flight{
   Describe();
   if(trusted.Length>0&&!test)try{Engine.Save(trusted,Hard);}catch(Exception e){Status(e.Message,false);}
  }
- public Flight(bool selfTest){
+ public Flight(bool selfTest,string preset){
   test=selfTest;
   using(var s=Engine.Resource("Flight.xaml"))win=(Window)XamlReader.Load(s);
   path=Get<TextBox>("Folder");cd=Get<RadioButton>("CD");floppy=Get<RadioButton>("Floppy");launch=Get<Button>("Launch");
@@ -157,6 +158,7 @@ class Flight{
    }
    Get<Image>("Art").Source=bmp;
   }catch{Get<StackPanel>("Wordmark").Visibility=Visibility.Visible;}
+  InitPanel();InitModes(preset);
   var settings=Engine.Settings();
   steam=Engine.FindSteam().FirstOrDefault()??"";
   path.Text=Directory.Exists(settings[0])?settings[0]:steam;
@@ -185,12 +187,13 @@ class Flight{
   var bounds=SystemParameters.WorkArea;
   win.MinWidth=Math.Min(win.MinWidth,bounds.Width);win.MinHeight=Math.Min(win.MinHeight,bounds.Height);
   win.Width=Math.Min(win.Width,bounds.Width);win.Height=Math.Min(win.Height,bounds.Height);
-  if(!test)win.Loaded+=(o,e)=>Check();
+  // Start asynchronous probes only once the WPF dispatcher is running.
+  if(!test)win.Loaded+=(o,e)=>{Check();ControlsChanged();};
  }
  void Render(string filename){
   var pane=(FrameworkElement)((Viewbox)win.Content).Child;
-  pane.Measure(new Size(1040,730));pane.Arrange(new Rect(0,0,1040,730));pane.UpdateLayout();
-  var image=new RenderTargetBitmap(1040,730,96,96,PixelFormats.Pbgra32);image.Render(pane);
+  pane.Measure(new Size(1040,772));pane.Arrange(new Rect(0,0,1040,772));pane.UpdateLayout();
+  var image=new RenderTargetBitmap(1040,772,96,96,PixelFormats.Pbgra32);image.Render(pane);
   var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(image));using(var s=File.Create(filename))enc.Save(s);
  }
  void Test(string folder,bool prepare){
@@ -207,24 +210,33 @@ class Flight{
    if((Engine.Settings()[1]=="Floppy")!=hard)throw new Exception("Choice not saved");
    if(prepare){
     Engine.Prepare(steam,hard);
-    string cfg=File.ReadAllText(Path.Combine(Engine.Profile,"FlightAnalog.conf"));
-    if(!cfg.Contains(hard?"FLOPPY.ISO":"CD.ISO"))throw new Exception("Incorrect mount");
+    foreach(bool analog in new[]{false,true}){
+    string cfg=File.ReadAllText(Path.Combine(Engine.Profile,analog?"FlightAnalog.conf":"Flight.conf"));
+    if(!cfg.Contains(hard?"FLOPPY.ISO":"CD.ISO")||cfg.Contains("joysticktype=2axis")!=analog)throw new Exception("Incorrect mount or mode");
     log.Add(cfg);
+    Get<RadioButton>(analog?"Digital":"Analog").IsChecked=true;Get<RadioButton>(analog?"Analog":"Digital").IsChecked=true;
+    if(IsAnalog!=analog||File.ReadAllLines(preferences)[0]!=(analog?"analogue":"digital"))throw new Exception("Mode persistence failed");
     foreach(bool trial in new[]{true,false}){
      foreach(string code in Practice.Codes){
-      string practice=Practice.Configure(code,trial,true);
+      string practice=Practice.Configure(code,trial,analog);
+      if(File.ReadAllText(practice).Contains("joysticktype=2axis")!=analog)throw new Exception("Wrong flight mode");
       string dir=Path.Combine(Engine.Profile,"DRILL12");
       if(!File.ReadAllText(practice).Contains("cd DRILL12") || !System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(dir,"OP2MISN.IFF"))).Contains("MISN-"+code))throw new Exception("Bad route "+code);
       if(Engine.Hash(Path.Combine(dir,"STRIKE.EXE"))!=(trial?Practice.PilotHash:Engine.Hash(Path.Combine(Engine.Profile,"STRIKE.EXE"))))throw new Exception("Practice executable mismatch");
-      log.Add("OK "+code+" trial "+trial);
+      log.Add("OK "+code+" trial "+trial+" analogue "+analog);
      }
     }
-    if(!File.ReadAllText(Practice.Configure(null,true,true)).Contains("ai12.exe"))throw new Exception("Experiment not selected");
+    if(!File.ReadAllText(Practice.Configure(null,true,analog)).Contains("ai12.exe"))throw new Exception("Experiment not selected");
     log.Add("OK campaign");
+    }
+    Get<RadioButton>("Digital").IsChecked=true;
    }
    Library(steam);Status("Steam installation verified",true);
    Render(Path.Combine(folder,hard?"Floppy.png":"Deck.png"));
   }
+  Get<RadioButton>("Analog").IsChecked=true;
+  Render(Path.Combine(folder,"Analogue.png"));
+  ShowSteam();Render(Path.Combine(folder,"Steam.png"));HideSteam();
   Get<Grid>("Panel12").Visibility=Visibility.Visible;
   Render(Path.Combine(folder,"Practice.png"));
   Practice.Manual(false);
@@ -237,9 +249,9 @@ class Flight{
    if(qa){Directory.CreateDirectory(dest);Engine.Root=dest;}
    bool granted;
    using(var guard=new Mutex(true,qa?"Local\\SCFlightTest"+Guid.NewGuid().ToString("N"):"Local\\SCFlightDeck_v1",out granted)){
-    if(!granted){MessageBox.Show("Close the other Flight Deck launcher before switching profiles.","Strike Commander");return 1;}
+    if(!granted){MessageBox.Show("Flight Deck is already open. Use its flight controls selector to change modes.","Strike Commander");return 1;}
     if(!qa)Analogue.Restore();
-    var app=new Application();var f=new Flight(qa);
+    var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital")?args[0]:null);
     if(qa)f.Test(dest,args[0]=="--verify");
     else app.Run(f.win);
     return 0;

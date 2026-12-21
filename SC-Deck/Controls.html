@@ -29,7 +29,7 @@ footer{margin-top:20px;padding-top:15px;border-top:1px solid var(--line);color:v
 <div id="grid"></div>
 <footer><span id="status"></span><span>Steam + X &nbsp; / &nbsp; on-screen keyboard</span><span id="mode"></span></footer>
 <details><summary>Set up Steam Input and check the controller</summary>
-<p>Use the template for the Steam entry that actually launches DOSBox. A separate shortcut has its own layout.</p>
+<p>With Steam closed, choose <b>Integrate with Steam</b> in Flight Deck on Windows or run <b>Integrate.sh</b> on Steam Deck. Launch the matching preset. For manual setup, follow these steps.</p>
 <ol><li>With Steam closed, copy both matching VDFs from <b>Layouts</b> to <code>controller_base/templates</code> inside the Steam client folder. The kit also has an optional templates installer.</li>
 <li>Start Steam, open the game's controller settings and enable Steam Input. Open the current layout, choose Templates, select <b id="title"></b> and apply it.</li>
 <li>In the portable menu, let the stick centre, then move it past halfway. Confirm ANALOGUE or DIGITAL. Analogue moves the two bars. Tap L2 for Input Test. Check X for W, R2 for Space, then test both rear countermeasures. Hold the modifier and tap X for Q. B returns. In analogue mode, Y toggles Steady centre (default, maximum 28/32) and Full range (32/32). X switches CD or Floppy. Press A to launch.</li>
@@ -38,8 +38,8 @@ footer{margin-top:20px;padding-top:15px;border-top:1px solid var(--line);color:v
 </details>
 <details><summary>Install on Steam Deck</summary>
 <p>Extract SC-Deck to your Home folder. In Desktop Mode, fully exit Steam. Open Konsole and run the two lines below.</p>
-<p><code>bash "$HOME/SC-Deck/Setup.sh"<br>python3 -I "$HOME/SC-Deck/flight.py" templates install</code></p>
-<p>Start Steam and paste this into Strike Commander's Launch Options. Use Proton compatibility. The game and the new pilot profile stay separate.</p>
+<p><code>bash "$HOME/SC-Deck/Setup.sh"</code></p>
+<p>For manual setup, start Steam and paste this into Strike Commander's Launch Options. Use Proton compatibility. The game and the new pilot profile stay separate.</p>
 <p><code>python3 -I "$HOME/SC-Deck/flight.py" play %command%</code></p>
 <p>If Python is unavailable, prepare the kit on Windows, copy the prepared folder privately and use a non-Steam Proton shortcut. See Read me.txt for details and rollback.</p>
 </details>
