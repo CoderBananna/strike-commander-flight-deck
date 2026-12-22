@@ -1,0 +1,148 @@
+suite,difficulty,shot,weapon,control_credit,r3_credit,scene_credit,control_ticks,r3_ticks,scene_ticks,track_match,damage_match,all_fields,r3_track_match,r3_damage_match,r3_fields,r3_render_counters_match,views,external,unfinished,invalid,observer_queue_skips
+Training,Rookie,1,AIM-120,1,1,1,1099,1099,1099,True,True,True,True,True,True,True,618,0,0,0,0
+Training,Rookie,2,AIM-120,1,1,1,1509,1509,1509,True,True,True,True,True,True,True,658,0,0,0,0
+Training,Rookie,3,AIM-9M,1,1,1,3789,3789,3789,True,True,True,True,True,True,True,868,0,1,0,0
+Training,Rookie,4,AIM-9M,0,0,0,2889,2889,2889,True,True,True,True,True,True,True,792,0,1,0,0
+Training,Rookie,5,AIM-120,1,1,1,2419,2419,2419,True,True,True,True,True,True,True,729,0,0,0,0
+Training,Rookie,6,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,686,0,1,0,0
+Training,Rookie,7,AIM-9M,1,1,1,4589,4589,4589,True,True,True,True,True,True,True,947,0,2,0,0
+Training,Rookie,8,AIM-9M,1,1,1,5329,5329,5329,True,True,True,True,True,True,True,1017,0,1,0,0
+Training,Rookie,9,AIM-120,1,1,1,1969,1969,1969,True,True,True,True,True,True,True,702,0,0,0,0
+Training,Rookie,10,AIM-120,1,1,1,2719,2719,2719,True,True,True,True,True,True,True,769,0,1,0,0
+Training,Rookie,11,AIM-9M,0,0,0,4169,4169,4169,True,True,True,True,True,True,True,919,0,1,0,0
+Training,Rookie,12,AIM-9M,1,1,1,5009,5009,5009,True,True,True,True,True,True,True,987,0,1,0,0
+Training,Rookie,13,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,685,0,0,0,0
+Training,Rookie,14,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,782,0,1,0,0
+Training,Rookie,15,AIM-120,1,1,1,1809,1809,1809,True,True,True,True,True,True,True,601,280,0,0,0
+Training,Rookie,16,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,700,356,0,0,0
+Training,Rookie,17,AIM-120,1,1,1,1719,1719,1719,True,True,True,True,True,True,True,570,57,0,0,0
+Training,Rookie,18,AIM-9M,0,0,0,2829,2829,2829,True,True,True,True,True,True,True,759,215,0,0,0
+Training,Rookie,19,AIM-120,1,1,1,1819,1819,1819,True,True,True,True,True,True,True,599,278,0,0,0
+Training,Rookie,20,AIM-9M,1,1,1,2919,2919,2919,True,True,True,True,True,True,True,726,381,1,0,0
+Training,Rookie,21,AIM-120,1,1,1,1799,1799,1799,True,True,True,True,True,True,True,689,0,0,0,0
+Training,Rookie,22,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,783,0,0,0,0
+Training,Rookie,23,AIM-120,1,1,1,1769,1769,1769,True,True,True,True,True,True,True,618,297,0,0,0
+Training,Rookie,24,AIM-9M,1,1,1,2879,2879,2879,True,True,True,True,True,True,True,700,356,0,0,0
+Training,Rookie,25,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,686,0,1,0,0
+Training,Rookie,26,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,779,0,0,0,0
+Training,Rookie,27,AIM-120,1,1,1,1809,1809,1809,True,True,True,True,True,True,True,683,0,0,0,0
+Training,Rookie,28,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,790,0,0,0,0
+Training,Rookie,29,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,686,0,0,0,0
+Training,Rookie,30,AIM-9M,0,0,0,2889,2889,2889,True,True,True,True,True,True,True,792,0,1,0,0
+Training,Rookie,31,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,616,295,1,0,0
+Training,Rookie,32,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,719,194,0,0,0
+Training,Veteran,1,AIM-120,0,0,0,1099,1099,1099,True,True,True,True,True,True,True,618,0,0,0,0
+Training,Veteran,2,AIM-120,0,0,0,1509,1509,1509,True,True,True,True,True,True,True,658,0,1,0,0
+Training,Veteran,3,AIM-9M,1,1,1,3789,3789,3789,True,True,True,True,True,True,True,849,0,1,0,0
+Training,Veteran,4,AIM-9M,0,0,0,2889,2889,2889,True,True,True,True,True,True,True,792,0,1,0,0
+Training,Veteran,5,AIM-120,0,0,0,2419,2419,2419,True,True,True,True,True,True,True,749,0,0,0,0
+Training,Veteran,6,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,685,0,0,0,0
+Training,Veteran,7,AIM-9M,1,1,1,4589,4589,4589,True,True,True,True,True,True,True,964,0,1,0,0
+Training,Veteran,8,AIM-9M,1,1,1,5329,5329,5329,True,True,True,True,True,True,True,1035,0,1,0,0
+Training,Veteran,9,AIM-120,1,1,1,1969,1969,1969,True,True,True,True,True,True,True,703,0,1,0,0
+Training,Veteran,10,AIM-120,1,1,1,2719,2719,2719,True,True,True,True,True,True,True,751,0,0,0,0
+Training,Veteran,11,AIM-9M,1,1,1,4169,4169,4169,True,True,True,True,True,True,True,905,0,1,0,0
+Training,Veteran,12,AIM-9M,1,1,1,5009,5009,5009,True,True,True,True,True,True,True,973,0,1,0,0
+Training,Veteran,13,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,686,0,0,0,0
+Training,Veteran,14,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,781,0,1,0,0
+Training,Veteran,15,AIM-120,1,1,1,1809,1809,1809,True,True,True,True,True,True,True,616,85,1,0,0
+Training,Veteran,16,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,718,373,0,0,0
+Training,Veteran,17,AIM-120,1,1,1,1719,1719,1719,True,True,True,True,True,True,True,606,339,0,0,0
+Training,Veteran,18,AIM-9M,0,0,0,2829,2829,2829,True,True,True,True,True,True,True,756,210,1,0,0
+Training,Veteran,19,AIM-120,1,1,1,1819,1819,1819,True,True,True,True,True,True,True,617,296,0,0,0
+Training,Veteran,20,AIM-9M,1,1,1,2919,2919,2919,True,True,True,True,True,True,True,739,394,1,0,0
+Training,Veteran,21,AIM-120,1,1,1,1799,1799,1799,True,True,True,True,True,True,True,683,0,0,0,0
+Training,Veteran,22,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,784,0,1,0,0
+Training,Veteran,23,AIM-120,1,1,1,1769,1769,1769,True,True,True,True,True,True,True,634,0,0,0,0
+Training,Veteran,24,AIM-9M,1,1,1,2879,2879,2879,True,True,True,True,True,True,True,700,357,0,0,0
+Training,Veteran,25,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,686,0,1,0,0
+Training,Veteran,26,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,792,0,0,0,0
+Training,Veteran,27,AIM-120,1,1,1,1809,1809,1809,True,True,True,True,True,True,True,670,0,0,0,0
+Training,Veteran,28,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,773,0,0,0,0
+Training,Veteran,29,AIM-120,1,1,1,1779,1779,1779,True,True,True,True,True,True,True,679,0,0,0,0
+Training,Veteran,30,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,761,0,0,0,0
+Training,Veteran,31,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,618,296,1,0,0
+Training,Veteran,32,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,720,376,0,0,0
+Training,Ace,1,AIM-120,1,1,1,1099,1099,1099,True,True,True,True,True,True,True,618,0,0,0,0
+Training,Ace,2,AIM-120,0,0,0,1509,1509,1509,True,True,True,True,True,True,True,658,0,0,0,0
+Training,Ace,3,AIM-9M,1,1,1,3789,3789,3789,True,True,True,True,True,True,True,848,0,2,0,0
+Training,Ace,4,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,759,0,1,0,0
+Training,Ace,5,AIM-120,0,0,0,2419,2419,2419,True,True,True,True,True,True,True,749,0,0,0,0
+Training,Ace,6,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,685,0,0,0,0
+Training,Ace,7,AIM-9M,0,0,0,4589,4589,4589,True,True,True,True,True,True,True,963,0,1,0,0
+Training,Ace,8,AIM-9M,0,0,0,5329,5329,5329,True,True,True,True,True,True,True,1034,0,2,0,0
+Training,Ace,9,AIM-120,0,0,0,1969,1969,1969,True,True,True,True,True,True,True,703,0,1,0,0
+Training,Ace,10,AIM-120,1,1,1,2719,2719,2719,True,True,True,True,True,True,True,769,0,0,0,0
+Training,Ace,11,AIM-9M,1,1,1,4169,4169,4169,True,True,True,True,True,True,True,906,0,1,0,0
+Training,Ace,12,AIM-9M,1,1,1,5009,5009,5009,True,True,True,True,True,True,True,989,0,1,0,0
+Training,Ace,13,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,685,0,0,0,0
+Training,Ace,14,AIM-9M,0,0,0,2889,2889,2889,True,True,True,True,True,True,True,792,0,1,0,0
+Training,Ace,15,AIM-120,0,0,0,1809,1809,1809,True,True,True,True,True,True,True,619,298,0,0,0
+Training,Ace,16,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,734,389,1,0,0
+Training,Ace,17,AIM-120,1,1,1,1719,1719,1719,True,True,True,True,True,True,True,605,338,0,0,0
+Training,Ace,18,AIM-9M,0,0,0,2829,2829,2829,True,True,True,True,True,True,True,756,210,1,0,0
+Training,Ace,19,AIM-120,0,0,0,1819,1819,1819,True,True,True,True,True,True,True,628,307,0,0,0
+Training,Ace,20,AIM-9M,1,1,1,2919,2919,2919,True,True,True,True,True,True,True,735,390,2,0,0
+Training,Ace,21,AIM-120,1,1,1,1799,1799,1799,True,True,True,True,True,True,True,689,0,0,0,0
+Training,Ace,22,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,788,0,0,0,0
+Training,Ace,23,AIM-120,0,0,0,1769,1769,1769,True,True,True,True,True,True,True,634,0,2,0,0
+Training,Ace,24,AIM-9M,1,1,1,2879,2879,2879,True,True,True,True,True,True,True,717,374,0,0,0
+Training,Ace,25,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,685,0,1,0,0
+Training,Ace,26,AIM-9M,1,1,1,2889,2889,2889,True,True,True,True,True,True,True,793,0,2,0,0
+Training,Ace,27,AIM-120,0,0,0,1809,1809,1809,True,True,True,True,True,True,True,688,0,0,0,0
+Training,Ace,28,AIM-9M,1,1,1,2909,2909,2909,True,True,True,True,True,True,True,795,0,0,0,0
+Training,Ace,29,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,686,0,0,0,0
+Training,Ace,30,AIM-9M,0,0,0,2889,2889,2889,True,True,True,True,True,True,True,791,0,0,0,0
+Training,Ace,31,AIM-120,0,0,0,1779,1779,1779,True,True,True,True,True,True,True,611,290,1,0,0
+Training,Ace,32,AIM-9M,0,0,0,2889,2889,2889,True,True,True,True,True,True,True,723,379,0,0,0
+Mission 1A,Rookie,1,AIM-9J,0,0,0,1418,1418,1418,True,True,True,True,True,True,True,1821,0,0,0,0
+Mission 1A,Rookie,2,AIM-9J,0,0,0,2040,2040,2040,True,True,True,True,True,True,True,2468,0,1,0,0
+Mission 1A,Rookie,3,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2426,0,1,0,0
+Mission 1A,Rookie,4,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2241,0,0,0,0
+Mission 1A,Rookie,5,AIM-9J,1,1,1,2044,2044,2044,True,True,True,True,True,True,True,2243,0,0,0,0
+Mission 1A,Rookie,6,AIM-9J,0,0,0,2043,2043,2043,True,True,True,True,True,True,True,2500,0,0,0,0
+Mission 1A,Rookie,7,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2490,0,0,0,0
+Mission 1A,Rookie,8,AIM-9J,0,0,0,2046,2046,2046,True,True,True,True,True,True,True,2488,0,0,0,0
+Mission 1A,Rookie,9,AIM-9J,1,1,1,2045,2045,2045,True,True,True,True,True,True,True,2253,0,0,0,0
+Mission 1A,Rookie,10,AIM-9J,0,0,0,2043,2043,2043,True,True,True,True,True,True,True,2315,0,0,0,0
+Mission 1A,Rookie,11,AIM-9J,0,0,0,2018,2018,2018,True,True,True,True,True,True,True,2480,0,0,0,0
+Mission 1A,Rookie,12,AIM-9J,0,0,0,2031,2031,2031,True,True,True,True,True,True,True,2492,0,1,0,0
+Mission 1A,Rookie,13,AIM-9J,0,0,0,2037,2037,2037,True,True,True,True,True,True,True,2407,0,0,0,0
+Mission 1A,Rookie,14,AIM-9J,1,1,1,2037,2037,2037,True,True,True,True,True,True,True,2233,0,0,0,0
+Mission 1A,Rookie,15,AIM-9J,1,1,1,2054,2054,2054,True,True,True,True,True,True,True,2248,0,0,0,0
+Mission 1A,Rookie,16,AIM-9J,1,1,1,2037,2037,2037,True,True,True,True,True,True,True,2246,0,1,0,0
+Mission 1A,Rookie,17,AIM-9J,1,1,1,2055,2055,2055,True,True,True,True,True,True,True,2265,0,0,0,0
+Mission 1A,Veteran,1,AIM-9J,0,0,0,1418,1418,1418,True,True,True,True,True,True,True,1821,0,0,0,0
+Mission 1A,Veteran,2,AIM-9J,0,0,0,2040,2040,2040,True,True,True,True,True,True,True,2468,0,1,0,0
+Mission 1A,Veteran,3,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2426,0,1,0,0
+Mission 1A,Veteran,4,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2241,0,0,0,0
+Mission 1A,Veteran,5,AIM-9J,1,1,1,2044,2044,2044,True,True,True,True,True,True,True,2243,0,0,0,0
+Mission 1A,Veteran,6,AIM-9J,0,0,0,2043,2043,2043,True,True,True,True,True,True,True,2500,0,0,0,0
+Mission 1A,Veteran,7,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2490,0,0,0,0
+Mission 1A,Veteran,8,AIM-9J,0,0,0,2046,2046,2046,True,True,True,True,True,True,True,2488,0,0,0,0
+Mission 1A,Veteran,9,AIM-9J,1,1,1,2045,2045,2045,True,True,True,True,True,True,True,2253,0,0,0,0
+Mission 1A,Veteran,10,AIM-9J,0,0,0,2043,2043,2043,True,True,True,True,True,True,True,2315,0,0,0,0
+Mission 1A,Veteran,11,AIM-9J,0,0,0,2018,2018,2018,True,True,True,True,True,True,True,2480,0,0,0,0
+Mission 1A,Veteran,12,AIM-9J,0,0,0,2031,2031,2031,True,True,True,True,True,True,True,2492,0,1,0,0
+Mission 1A,Veteran,13,AIM-9J,0,0,0,2037,2037,2037,True,True,True,True,True,True,True,2407,0,0,0,0
+Mission 1A,Veteran,14,AIM-9J,1,1,1,2037,2037,2037,True,True,True,True,True,True,True,2233,0,0,0,0
+Mission 1A,Veteran,15,AIM-9J,1,1,1,2054,2054,2054,True,True,True,True,True,True,True,2248,0,0,0,0
+Mission 1A,Veteran,16,AIM-9J,1,1,1,2037,2037,2037,True,True,True,True,True,True,True,2246,0,1,0,0
+Mission 1A,Veteran,17,AIM-9J,1,1,1,2055,2055,2055,True,True,True,True,True,True,True,2265,0,0,0,0
+Mission 1A,Ace,1,AIM-9J,0,0,0,1418,1418,1418,True,True,True,True,True,True,True,1821,0,0,0,0
+Mission 1A,Ace,2,AIM-9J,0,0,0,2040,2040,2040,True,True,True,True,True,True,True,2468,0,1,0,0
+Mission 1A,Ace,3,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2426,0,1,0,0
+Mission 1A,Ace,4,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2241,0,0,0,0
+Mission 1A,Ace,5,AIM-9J,1,1,1,2044,2044,2044,True,True,True,True,True,True,True,2243,0,0,0,0
+Mission 1A,Ace,6,AIM-9J,0,0,0,2043,2043,2043,True,True,True,True,True,True,True,2500,0,0,0,0
+Mission 1A,Ace,7,AIM-9J,0,0,0,2044,2044,2044,True,True,True,True,True,True,True,2490,0,0,0,0
+Mission 1A,Ace,8,AIM-9J,0,0,0,2046,2046,2046,True,True,True,True,True,True,True,2488,0,0,0,0
+Mission 1A,Ace,9,AIM-9J,1,1,1,2045,2045,2045,True,True,True,True,True,True,True,2253,0,0,0,0
+Mission 1A,Ace,10,AIM-9J,0,0,0,2043,2043,2043,True,True,True,True,True,True,True,2315,0,0,0,0
+Mission 1A,Ace,11,AIM-9J,0,0,0,2018,2018,2018,True,True,True,True,True,True,True,2480,0,0,0,0
+Mission 1A,Ace,12,AIM-9J,0,0,0,2031,2031,2031,True,True,True,True,True,True,True,2492,0,1,0,0
+Mission 1A,Ace,13,AIM-9J,0,0,0,2037,2037,2037,True,True,True,True,True,True,True,2407,0,0,0,0
+Mission 1A,Ace,14,AIM-9J,1,1,1,2037,2037,2037,True,True,True,True,True,True,True,2233,0,0,0,0
+Mission 1A,Ace,15,AIM-9J,1,1,1,2054,2054,2054,True,True,True,True,True,True,True,2248,0,0,0,0
+Mission 1A,Ace,16,AIM-9J,1,1,1,2037,2037,2037,True,True,True,True,True,True,True,2246,0,1,0,0
+Mission 1A,Ace,17,AIM-9J,1,1,1,2055,2055,2055,True,True,True,True,True,True,True,2265,0,0,0,0
