@@ -57,6 +57,10 @@ A separate two-axis gameport run compared a baseline DOSBox core with the observ
 
 These tests ran in a headless lab. The physical Steam controller path, hotplug, desktop or Steam Deck presentation, audio pacing, overlays, screen transitions and sustained play remain unverified. Avoid carrying the last flight snapshot into a menu. A release needs a safe fallback to native output when the active map, palette or view is uncertain.
 
+## Follow-up on foreground rendering
+
+[The next experiment](foreground.md) followed both drawing pages and the external return path. It repeated all 147 cases with foreground geometry and ran separate camera tests. The earlier coverage limits above describe the first renderer.
+
 ## Reading the data
 
 - Each difficulty has 32 training launches and 17 opening escort launches. The first 12 training cases use the F-18, followed by ten more airframes with two shots each. Training uses AIM-120 and AIM-9M. Mission 1A uses AIM-9J at the initial merge and in 16 controlled approaches. [The earlier methods](../../results/README.md) explain how the player was placed. The settings are paired regression cases. The opening pilots shared a skill value, so the 51 campaign rows do not represent 51 independent encounters.

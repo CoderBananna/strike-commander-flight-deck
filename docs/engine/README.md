@@ -7,6 +7,7 @@ These are observations from running and inspecting legally installed copies of t
 | [Flight executable and objects](#locating-the-flight-code) | Translate an MZ address and walk the live aircraft and weapon lists |
 | [Saves and mission handoff](saves.md) | Identify campaign records, inventory, funds and mission results |
 | [Frame clock, terrain and DRW](graphics.md) | Locate a terrain triangle before sorting, then identify the same command while drawing |
+| [Foreground and cameras](foreground.md) | Follow both drawing pages, read projected triangles and handle the external camera |
 | [Paired shot experiments](testing.md) | Compare changes to grid size, elapsed time, DOSBox accounting and a second renderer |
 | [Read-only field checker](inspect_sc.py) | Inspect your own files locally with Python 3.10 or newer |
 
