@@ -1,6 +1,7 @@
 [
  {
   "code": "1A",
+  "checkpoint": {"stage": 0, "after": 1, "room": 20, "days": 1, "flags": [], "wins": []},
   "world": "Mauritania",
   "title": "Escort the C-130",
   "brief": "Protect the relief flight until Cargo Destination. Three rookie MiG-21s have guns only. Stay high behind the transport and get behind each MiG before firing a 9J.",
@@ -26,6 +27,7 @@
  },
  {
   "code": "1B",
+  "checkpoint": {"stage": 1, "after": 2, "room": 20, "days": 1, "flags": [], "wins": []},
   "world": "Mauritania",
   "title": "Raid the outpost",
   "brief": "Score 10 ground points. The command post is worth three, radar and hangars two each. Keep two Sidewinders for the Mirages.",
@@ -51,6 +53,7 @@
  },
  {
   "code": "1C",
+  "checkpoint": {"stage": 2, "after": 2, "room": 20, "days": 1, "flags": [], "wins": []},
   "world": "Mauritania",
   "title": "Recover the weapons",
   "brief": "Open a route into the weapons store and protect the Wildcats\u2019 loaded C-130 all the way home. Check for a second interception.",
@@ -76,6 +79,7 @@
  },
  {
   "code": "2A",
+  "checkpoint": {"stage": 4, "after": 5, "room": 11, "days": 2, "flags": [0], "wins": []},
   "world": "Turkey",
   "title": "Stop the Learjet",
   "brief": "Intercept the Learjet before it can land. Identify the business jet early and keep a missile in reserve when the escorts turn in.",
@@ -101,6 +105,7 @@
  },
  {
   "code": "3A",
+  "checkpoint": {"stage": 6, "after": 7, "room": 20, "days": 3, "flags": [], "wins": []},
   "world": "Peru",
   "title": "Break the column",
   "brief": "Score 10 points against the armoured column. The opening ZSUs do not count. Prioritise the mobile SAM and vehicles in the target area.",
@@ -126,6 +131,7 @@
  },
  {
   "code": "3B",
+  "checkpoint": {"stage": 7, "after": 8, "room": 20, "days": 3, "flags": [], "wins": []},
   "world": "Peru",
   "title": "Split the patrol",
   "brief": "Down four MiG-21s, two in each area. Check your tally before leaving the first group and reserve missiles for the second.",
@@ -151,6 +157,7 @@
  },
  {
   "code": "3C",
+  "checkpoint": {"stage": 8, "after": 8, "room": 20, "days": 3, "flags": [], "wins": []},
   "world": "Peru",
   "title": "Strike the reactor",
   "brief": "Earn nine points at the nuclear site. The dome counts for three and cooling towers for two each. Watch the flak on the exit run.",
@@ -176,6 +183,7 @@
  },
  {
   "code": "4A",
+  "checkpoint": {"stage": 10, "after": 11, "room": 20, "days": 4, "flags": [30, 33], "wins": []},
   "world": "Quebec",
   "title": "Challenge the patrol",
   "brief": "Defeat four hostile fighters. Watch for Su-27s at the first nav point. Extra kills pay a bonus, but check fuel before extending the fight.",
@@ -201,6 +209,7 @@
  },
  {
   "code": "4B",
+  "checkpoint": {"stage": 11, "after": 12, "room": 20, "days": 4, "flags": [30, 33], "wins": []},
   "world": "Quebec",
   "title": "Hit Hammerhead Base",
   "brief": "Earn five points at the base. Make the first pass count, then decide whether another pass is worth the extra exposure.",
@@ -226,6 +235,7 @@
  },
  {
   "code": "4C",
+  "checkpoint": {"stage": 12, "after": 12, "room": 20, "days": 4, "flags": [30, 33], "wins": []},
   "world": "Quebec",
   "title": "Intercept the transports",
   "brief": "Identify and down the three Hammerhead cargo aircraft. The civilian Learjet costs a million if you shoot it down.",
@@ -251,6 +261,7 @@
  },
  {
   "code": "6A",
+  "checkpoint": {"stage": 17, "after": 18, "room": 20, "days": 4, "flags": [32, 33], "wins": []},
   "world": "Alaska",
   "title": "Hunt the Sentry",
   "brief": "Take out the E-3 and at least three ground units. The Sentry\u2019s survival determines which version of the next runway raid you face.",
@@ -276,6 +287,7 @@
  },
  {
   "code": "6B",
+  "checkpoint": {"stage": 18, "after": 19, "room": 20, "days": 4, "flags": [32, 33, 214], "wins": []},
   "world": "Alaska",
   "title": "Crater the runway",
   "brief": "Sentry down. Destroy the runway and earn 15 points across the airfield and its defenders. Carry runway weapons for the first pass.",
@@ -301,6 +313,7 @@
  },
  {
   "code": "6X",
+  "checkpoint": {"stage": 18, "after": 19, "room": 20, "days": 4, "flags": [32, 33], "wins": []},
   "world": "Alaska",
   "title": "Runway under watch",
   "brief": "Sentry still up. Break the runway and reach 20 points. Expect more fighters and save enough ordnance to hit the base.",
@@ -326,6 +339,7 @@
  },
  {
   "code": "6C",
+  "checkpoint": {"stage": 19, "after": 20, "room": 20, "days": 4, "flags": [32, 33], "wins": []},
   "world": "Alaska",
   "title": "Offshore strike",
   "brief": "Destroy the oil rig. Four patrol boats guard the area. Confirm the rig is down before pursuing bonus targets.",
@@ -351,6 +365,7 @@
  },
  {
   "code": "6D",
+  "checkpoint": {"stage": 20, "after": 20, "room": 20, "days": 4, "flags": [32, 33], "wins": []},
   "world": "Alaska",
   "title": "Hold the armour line",
   "brief": "Reach 18 points with at least four from tanks. Losing five friendly tanks ends the mission. Identify the vehicles before you fire.",
@@ -376,6 +391,7 @@
  },
  {
   "code": "5A",
+  "checkpoint": {"stage": 13, "after": 14, "room": 11, "days": 2, "flags": [31, 33], "wins": []},
   "world": "Egypt",
   "title": "Stop the bombers",
   "brief": "Shoot down all three bombers. The MiG-21s can pull you away from the formation. Watch the bombers\u2019 heading.",
@@ -401,6 +417,7 @@
  },
  {
   "code": "5B",
+  "checkpoint": {"stage": 14, "after": 15, "room": 20, "days": 2, "flags": [31, 33], "wins": []},
   "world": "Egypt",
   "title": "Guard the monuments",
   "brief": "Protect the four artefacts. Losing two fails the mission. Intercept the bombers before chasing the fighter escorts.",
@@ -426,6 +443,7 @@
  },
  {
   "code": "5BB",
+  "checkpoint": {"stage": 15, "after": 16, "room": 20, "days": 2, "flags": [31, 33], "wins": []},
   "world": "Egypt",
   "title": "Armoured assault",
   "brief": "Stop the four tanks and two ZSUs. Keep outside the gun envelope and use guided weapons on the lead vehicles.",
@@ -451,6 +469,7 @@
  },
  {
   "code": "5C",
+  "checkpoint": {"stage": 16, "after": 16, "room": 20, "days": 2, "flags": [31, 33], "wins": []},
   "world": "Egypt",
   "title": "Breach the fort",
   "brief": "Earn nine points at the Libyan fort. Plan an exit away from the guns and save air-to-air weapons for the interceptors.",
@@ -476,6 +495,7 @@
  },
  {
   "code": "7A",
+  "checkpoint": {"stage": 21, "after": 22, "room": 20, "days": 4, "flags": [], "wins": []},
   "world": "California",
   "title": "Tanker run",
   "brief": "Destroy the oil tanker. Identify the ship before committing. The defenders include shore batteries and fighters.",
@@ -501,6 +521,7 @@
  },
  {
   "code": "7B",
+  "checkpoint": {"stage": 22, "after": 23, "room": 20, "days": 4, "flags": [], "wins": []},
   "world": "California",
   "title": "Tanker and escort",
   "brief": "Sink the tanker despite its naval escort. Use the approach to line up the target and leave room to break away.",
@@ -526,6 +547,7 @@
  },
  {
   "code": "7C",
+  "checkpoint": {"stage": 23, "after": 24, "room": 20, "days": 4, "flags": [201], "wins": []},
   "world": "California",
   "title": "TransAmerica strike",
   "brief": "Bomb the TransAmerica building. Confirm the landmark before releasing. Keep the fighters occupied on the way out.",
@@ -551,6 +573,7 @@
  },
  {
   "code": "7D",
+  "checkpoint": {"stage": 24, "after": 24, "room": 20, "days": 4, "flags": [], "wins": []},
   "world": "California",
   "title": "Refinery strike",
   "brief": "Destroy the refinery. Expect F-15s and short-range ground fire around the industrial site.",
@@ -576,6 +599,7 @@
  },
  {
   "code": "8A",
+  "checkpoint": {"stage": 25, "after": 26, "room": 20, "days": 4, "flags": [], "wins": []},
   "world": "Arizona",
   "title": "Blind the radar net",
   "brief": "Earn 13 points from the Sentry, fighters and radar sites. Killing the Sentry changes the opposition on the next sortie.",
@@ -601,6 +625,7 @@
  },
  {
   "code": "8B",
+  "checkpoint": {"stage": 26, "after": 27, "room": 20, "days": 4, "flags": [201, 211], "wins": []},
   "world": "Arizona",
   "title": "Airfield raid",
   "brief": "Sentry down. Earn 14 points at the base. Pick a line through the runway and buildings before entering the SAM zone.",
@@ -626,6 +651,7 @@
  },
  {
   "code": "8X",
+  "checkpoint": {"stage": 26, "after": 27, "room": 20, "days": 4, "flags": [201], "wins": []},
   "world": "Arizona",
   "title": "Reinforced airfield",
   "brief": "Sentry still up. Reach 16 points at the defended base. Expect additional fighter cover over the missile sites.",
@@ -651,6 +677,7 @@
  },
  {
   "code": "8C",
+  "checkpoint": {"stage": 27, "after": 27, "room": 20, "days": 4, "flags": [], "wins": []},
   "world": "Arizona",
   "title": "Final desert strike",
   "brief": "Earn 10 points from the base. Watch for the A-10s and F-18s. Confirm each hit before repeating a pass.",
@@ -676,6 +703,7 @@
  },
  {
   "code": "11A",
+  "checkpoint": {"stage": 36, "after": 37, "room": 20, "days": 4, "flags": [37, 38], "wins": []},
   "world": "California",
   "title": "Defend the Sentry",
   "brief": "Protect the E-3 and down six enemy aircraft. Stay close enough to turn back when a new attacker appears.",
@@ -701,6 +729,7 @@
  },
  {
   "code": "11B",
+  "checkpoint": {"stage": 37, "after": 38, "room": 20, "days": 4, "flags": [37, 38], "wins": [32]},
   "world": "California",
   "title": "Cover the raid",
   "brief": "Sentry survived. Score 14 points on the strike and protect the E-3. Losing it costs half a million.",
@@ -726,6 +755,7 @@
  },
  {
   "code": "11X",
+  "checkpoint": {"stage": 37, "after": 38, "room": 20, "days": 4, "flags": [37, 38], "wins": []},
   "world": "California",
   "title": "Fly without warning",
   "brief": "Sentry lost. Reach 16 points at the base without airborne warning. Check your rear view between attack runs.",
@@ -751,6 +781,7 @@
  },
  {
   "code": "11C",
+  "checkpoint": {"stage": 38, "after": 38, "room": 20, "days": 4, "flags": [37, 38], "wins": []},
   "world": "California",
   "title": "Carrier strike",
   "brief": "Sink the carrier. Patrol boats and destroyers are bonus targets. Leave enough weapons to finish the carrier.",
@@ -776,6 +807,7 @@
  },
  {
   "code": "9AA",
+  "checkpoint": {"stage": 29, "after": 30, "room": 20, "days": 5, "flags": [35, 38], "wins": []},
   "world": "Germany",
   "title": "Tornado patrol",
   "brief": "Score six points in air combat or earn two points and visit all three nav points. Check fuel before chasing another Tornado.",
@@ -801,6 +833,7 @@
  },
  {
   "code": "9A",
+  "checkpoint": {"stage": 30, "after": 31, "room": 20, "days": 5, "flags": [35, 38], "wins": []},
   "world": "Germany",
   "title": "Cut the bridge",
   "brief": "Bomb the bridge. Expect two pairs of Tornadoes near Nav 2 and ZSUs beyond the crossing. Keep the bridge in sight.",
@@ -826,6 +859,7 @@
  },
  {
   "code": "9B",
+  "checkpoint": {"stage": 31, "after": 31, "room": 20, "days": 5, "flags": [35, 38], "wins": []},
   "world": "Germany",
   "title": "Silence the castle guns",
   "brief": "Suppress the defensive batteries around the castle. Break off between waves to watch for Tornadoes and protect the friendly strike aircraft.",
@@ -851,6 +885,7 @@
  },
  {
   "code": "10A",
+  "checkpoint": {"stage": 32, "after": 33, "room": 20, "days": 4, "flags": [36, 38], "wins": []},
   "world": "Rhode Island",
   "title": "Two airfields",
   "brief": "Earn four points at Base 1 and five at Base 2, or take out both runways. Runway damage determines the next mission.",
@@ -876,6 +911,7 @@
  },
  {
   "code": "10B",
+  "checkpoint": {"stage": 33, "after": 34, "room": 20, "days": 4, "flags": [36, 38, 213], "wins": []},
   "world": "Rhode Island",
   "title": "Fleet interception",
   "brief": "Both runways hit. Sink two destroyers and two patrol boats. Deal with the first pair of Hornets before attacking the ships.",
@@ -901,6 +937,7 @@
  },
  {
   "code": "10X",
+  "checkpoint": {"stage": 33, "after": 34, "room": 20, "days": 4, "flags": [36, 38], "wins": []},
   "world": "Rhode Island",
   "title": "Fleet under cover",
   "brief": "Runways still active. Sink two destroyers and two patrol boats. Expect extra fighter cover on the approach.",
@@ -926,6 +963,7 @@
  },
  {
   "code": "10C",
+  "checkpoint": {"stage": 34, "after": 35, "room": 20, "days": 4, "flags": [36, 38], "wins": []},
   "world": "Rhode Island",
   "title": "Strike the armour",
   "brief": "Earn seven points from the target group. Watch for the A-10s and separate the ZSUs from the armour before the bomb run.",
@@ -951,6 +989,7 @@
  },
  {
   "code": "10D",
+  "checkpoint": {"stage": 35, "after": 35, "room": 20, "days": 4, "flags": [10, 36, 38], "wins": []},
   "world": "Rhode Island",
   "title": "Intercept the 747",
   "brief": "Identify and destroy the IRS 747. The escort includes F-15s. Keep the large aircraft in sight when you turn to defend.",
@@ -976,6 +1015,7 @@
  },
  {
   "code": "12A",
+  "checkpoint": {"stage": 40, "after": 41, "room": 11, "days": 2, "flags": [11], "wins": []},
   "world": "Turkey",
   "title": "Learjet ambush",
   "brief": "Intercept the Learjet. Expect Su-27 and MiG-29 cover. Check the target identity before committing your missiles.",
@@ -1001,6 +1041,7 @@
  },
  {
   "code": "12B",
+  "checkpoint": {"stage": 41, "after": 41, "room": 11, "days": 2, "flags": [12], "wins": []},
   "world": "Turkey",
   "title": "Defend the base",
   "brief": "Defeat 14 enemy aircraft. Help the friendly fighters and use the base guns. Save missiles for the hardest shots.",
@@ -1025,6 +1066,7 @@
  },
  {
   "code": "13A",
+  "checkpoint": {"stage": 42, "after": 43, "room": 20, "days": 3, "flags": [], "wins": []},
   "world": "Peru",
   "title": "Twin base raid",
   "brief": "Score 10 points across two bases. Each has gun defences, so reserve ammunition and a second attack run for the far target.",
@@ -1050,6 +1092,7 @@
  },
  {
   "code": "13B",
+  "checkpoint": {"stage": 43, "after": 44, "room": 20, "days": 3, "flags": [], "wins": []},
   "world": "Peru",
   "title": "Base takeover",
   "brief": "Bomb the enemy base and survive the takeover on your return. Keep missiles and fuel in reserve for the flight home.",
@@ -1075,6 +1118,7 @@
  },
  {
   "code": "14A",
+  "checkpoint": {"stage": 45, "after": 46, "room": 11, "days": 2, "flags": [14], "wins": []},
   "world": "Turkey",
   "title": "Land at the IRS base",
   "brief": "Reach the IRS runway and land. Prioritise a clean approach over chasing the fighters. This is the last F-16 sortie.",
@@ -1125,6 +1169,7 @@
  },
  {
   "code": "15A",
+  "checkpoint": {"stage": 47, "after": 48, "room": 20, "days": 3, "flags": [], "wins": []},
   "world": "Peru",
   "title": "The final duel",
   "brief": "Find Mendez among the nav points, then survive Prideaux on the return leg. Reserve guns and countermeasures for the YF-23.",
@@ -1150,6 +1195,7 @@
  },
  {
   "code": "A1",
+  "checkpoint": {"stage": 0, "after": 1, "room": 20, "days": 2, "flags": [], "wins": []},
   "world": "Syria",
   "title": "Locate the training base",
   "brief": "Find the training airfield and watch for Mirage training flights. Check the target identity as each formation joins.",
@@ -1199,6 +1245,7 @@
  },
  {
   "code": "A2",
+  "checkpoint": {"stage": 1, "after": 1, "room": 20, "days": 2, "flags": [], "wins": []},
   "world": "Syria",
   "title": "Patrol and intercept",
   "brief": "Patrol the training area and intercept the cargo flights. Watch for escorts before committing to the transports.",
@@ -1233,6 +1280,7 @@
  },
  {
   "code": "B1",
+  "checkpoint": {"stage": 2, "after": 3, "room": 20, "days": 1, "flags": [], "wins": []},
   "world": "South Africa",
   "title": "Defend the column",
   "brief": "Cover the armoured column on the way to the waypoint. Stay within reach of the vehicles while engaging incoming aircraft.",
@@ -1272,6 +1320,7 @@
  },
  {
   "code": "BW",
+  "checkpoint": {"stage": 2, "after": 3, "room": 20, "days": 1, "flags": [0], "wins": []},
   "world": "South Africa",
   "title": "Column defence \u00b7 alternate",
   "brief": "Fly the alternate column defence in the F-16. Watch the armour and keep a reserve for the next pass.",
@@ -1311,6 +1360,7 @@
  },
  {
   "code": "B2",
+  "checkpoint": {"stage": 3, "after": 4, "room": 20, "days": 1, "flags": [2], "wins": []},
   "world": "South Africa",
   "title": "Meet Lyle",
   "brief": "Rendezvous with Lyle, then attack the enemy base. Identify the Jackal airfield before releasing.",
@@ -1345,6 +1395,7 @@
  },
  {
   "code": "B3",
+  "checkpoint": {"stage": 4, "after": 5, "room": 20, "days": 1, "flags": [2], "wins": []},
   "world": "South Africa",
   "title": "Jackal Base",
   "brief": "Strike the Jackal base. Watch for ZSUs and mobile missile launchers between the defended installations.",
@@ -1374,6 +1425,7 @@
  },
  {
   "code": "B4",
+  "checkpoint": {"stage": 5, "after": 5, "room": 20, "days": 1, "flags": [2], "wins": []},
   "world": "South Africa",
   "title": "Zimbabwe strike",
   "brief": "Attack the Zimbabwe base. Find the airfield and suppress its defences before a second run.",
@@ -1403,6 +1455,7 @@
  },
  {
   "code": "C1",
+  "checkpoint": {"stage": 6, "after": 7, "room": 20, "days": 4, "flags": [2, 3], "wins": []},
   "world": "Siberia",
   "title": "Alaskan intercept",
   "brief": "Intercept the Alaskan fighters. Check the friendly aircraft closely as you approach the engagement.",
@@ -1432,6 +1485,7 @@
  },
  {
   "code": "CW",
+  "checkpoint": {"stage": 6, "after": 7, "room": 20, "days": 4, "flags": [0, 2, 3], "wins": []},
   "world": "Siberia",
   "title": "Alaskan intercept \u00b7 alternate",
   "brief": "Intercept the incoming fighters in the F-16. Keep track of the allied aircraft as the formations merge.",
@@ -1461,6 +1515,7 @@
  },
  {
   "code": "C2",
+  "checkpoint": {"stage": 7, "after": 8, "room": 20, "days": 4, "flags": [2, 3], "wins": []},
   "world": "Siberia",
   "title": "Repel the attack",
   "brief": "Intercept the incoming attack force. Watch for low-observable aircraft and check the rear sector between engagements.",
@@ -1490,6 +1545,7 @@
  },
  {
   "code": "C3",
+  "checkpoint": {"stage": 8, "after": 9, "room": 20, "days": 4, "flags": [2, 3, 87], "wins": []},
   "world": "Siberia",
   "title": "Cross the patrols",
   "brief": "Join your wingman and bomb the Alaskan base. Avoid the patrols on the way in and check your wingman before returning.",
@@ -1534,6 +1590,7 @@
  },
  {
   "code": "CY",
+  "checkpoint": {"stage": 8, "after": 9, "room": 20, "days": 4, "flags": [2, 3], "wins": []},
   "world": "Siberia",
   "title": "Base raid \u00b7 alternate",
   "brief": "Rendezvous and strike the Alaskan base in this alternate encounter. Keep track of the patrols on the way out.",
@@ -1578,6 +1635,7 @@
  },
  {
   "code": "C4",
+  "checkpoint": {"stage": 9, "after": 9, "room": 20, "days": 4, "flags": [2, 3], "wins": []},
   "world": "Siberia",
   "title": "Transport intercept",
   "brief": "Intercept the Alaskan transports in the F-22. Find the cargo formation before taking on its escorts.",
@@ -1607,6 +1665,7 @@
  },
  {
   "code": "CZ",
+  "checkpoint": {"stage": 9, "after": 9, "room": 20, "days": 4, "flags": [0, 2, 3], "wins": []},
   "world": "Siberia",
   "title": "Transport hunt \u00b7 alternate",
   "brief": "Fly the transport intercept in the F-16. Check the additional fighters around the cargo group.",
@@ -1636,6 +1695,7 @@
  },
  {
   "code": "D1",
+  "checkpoint": {"stage": 10, "after": 11, "room": 20, "days": 2, "flags": [2, 3, 4], "wins": []},
   "world": "Syria",
   "title": "Patrol the frontier",
   "brief": "Fly the patrol route and stay alert for Tornado formations. Break contact in time to reach the next patrol area.",
@@ -1680,6 +1740,7 @@
  },
  {
   "code": "DW",
+  "checkpoint": {"stage": 10, "after": 11, "room": 20, "days": 2, "flags": [0, 2, 3, 4], "wins": []},
   "world": "Syria",
   "title": "Frontier patrol \u00b7 alternate",
   "brief": "Cover the patrol area in the F-16. Watch fuel as the Tornado flights converge.",
@@ -1724,6 +1785,7 @@
  },
  {
   "code": "D2",
+  "checkpoint": {"stage": 11, "after": 11, "room": 20, "days": 2, "flags": [2, 3, 4], "wins": []},
   "world": "Syria",
   "title": "Training facility",
   "brief": "Patrol the area and destroy the training facility. Keep air-to-ground weapons for the installation.",
@@ -1763,6 +1825,7 @@
  },
  {
   "code": "E1",
+  "checkpoint": {"stage": 12, "after": 13, "room": 20, "days": 3, "flags": [2, 3, 4], "wins": []},
   "world": "Nicaragua",
   "title": "Protect the settlement",
   "brief": "Defend the settlement and headquarters. Watch both positions when leaving a patrol area.",
@@ -1812,6 +1875,7 @@
  },
  {
   "code": "E2",
+  "checkpoint": {"stage": 13, "after": 14, "room": 20, "days": 3, "flags": [2, 3, 4], "wins": []},
   "world": "Nicaragua",
   "title": "Headquarters defence",
   "brief": "Patrol the assigned point and defend headquarters. Keep the base within reach as fighters approach.",
@@ -1861,6 +1925,7 @@
  },
  {
   "code": "E3",
+  "checkpoint": {"stage": 14, "after": 15, "room": 20, "days": 3, "flags": [2, 3, 4, 5], "wins": []},
   "world": "Nicaragua",
   "title": "Minister\u2019s office",
   "brief": "Bomb the minister\u2019s office. Identify the building before committing to the attack.",
@@ -1895,6 +1960,7 @@
  },
  {
   "code": "E4",
+  "checkpoint": {"stage": 15, "after": 15, "room": 20, "days": 3, "flags": [2, 3, 4, 5], "wins": []},
   "world": "Nicaragua",
   "title": "Find the yacht",
   "brief": "Destroy the minister\u2019s yacht. Confirm your maritime target before firing and watch for fighter cover.",
@@ -1924,6 +1990,7 @@
  },
  {
   "code": "F1",
+  "checkpoint": {"stage": 16, "after": 17, "room": 20, "days": 3, "flags": [2, 3, 4, 5], "wins": []},
   "world": "Hawaii",
   "title": "Island airfield",
   "brief": "Adjust heading for the base and bomb it. Be ready for carrier aircraft on your approach.",
@@ -1963,6 +2030,7 @@
  },
  {
   "code": "F2",
+  "checkpoint": {"stage": 17, "after": 18, "room": 20, "days": 3, "flags": [2, 3, 4, 5], "wins": []},
   "world": "Hawaii",
   "title": "Clear the carrier screen",
   "brief": "Destroy the aircraft protecting the carrier. Avoid the outer patrols until you have a firing position.",
@@ -2007,6 +2075,7 @@
  },
  {
   "code": "FX",
+  "checkpoint": {"stage": 17, "after": 18, "room": 20, "days": 3, "flags": [0, 2, 3, 4, 5], "wins": []},
   "world": "Hawaii",
   "title": "Carrier screen \u00b7 alternate",
   "brief": "Fly the alternate interception in the F-16. Watch for patrols around the carrier.",
@@ -2051,6 +2120,7 @@
  },
  {
   "code": "F3",
+  "checkpoint": {"stage": 18, "after": 19, "room": 20, "days": 3, "flags": [2, 3, 4, 5, 6], "wins": []},
   "world": "Hawaii",
   "title": "Fleet encounter",
   "brief": "The mission file lists a carrier group and Hornets but gives no explicit objective message. Check your in-flight orders.",
@@ -2075,6 +2145,7 @@
  },
  {
   "code": "F4",
+  "checkpoint": {"stage": 19, "after": 19, "room": 20, "days": 3, "flags": [2, 3, 4, 5, 6], "wins": []},
   "world": "Hawaii",
   "title": "Hit the carrier",
   "brief": "Watch for patrols and attack the carrier. Keep your strike load intact until you reach the fleet.",
@@ -2114,6 +2185,7 @@
  },
  {
   "code": "G1",
+  "checkpoint": {"stage": 20, "after": 21, "room": 20, "days": 3, "flags": [2, 3, 4, 5, 6], "wins": []},
   "world": "Nicaragua",
   "title": "Patrol sweep",
   "brief": "Watch for enemy patrols across the six navigation points. Check the next heading after each engagement.",
@@ -2168,6 +2240,7 @@
  },
  {
   "code": "G2",
+  "checkpoint": {"stage": 21, "after": 22, "room": 20, "days": 3, "flags": [2, 3, 4, 5, 6], "wins": []},
   "world": "Nicaragua",
   "title": "Rhino Base",
   "brief": "Reach and destroy Rhino Base. Avoid enemy patrols and keep enough weapons for the airfield.",
@@ -2207,6 +2280,7 @@
  },
  {
   "code": "G3",
+  "checkpoint": {"stage": 22, "after": 22, "room": 20, "days": 3, "flags": [2, 3, 4, 5, 6, 7], "wins": []},
   "world": "Nicaragua",
   "title": "Landing site",
   "brief": "Attack the enemy vehicles near the landing site. Check for interceptors before starting the ground run.",
@@ -2246,6 +2320,7 @@
  },
  {
   "code": "H1",
+  "checkpoint": {"stage": 23, "after": 26, "room": 139, "days": 4, "flags": [2, 3, 4, 5, 6, 7], "wins": []},
   "world": "Ireland",
   "title": "Dublin intercept",
   "brief": "Intercept the incoming bomber. Keep the Dublin and Kells approaches in view and watch for cruise missiles.",

@@ -2,7 +2,7 @@
 
 A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also jump into all 76 missions across the original campaign and Tactical Operations without spending your pilot’s money or advancing the story.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.5.0/Flight-Deck-1.5.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.5.0/Flight-Deck-1.5.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.0/Flight-Deck-1.6.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.0/Flight-Deck-1.6.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
 
 **Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
 
@@ -29,7 +29,7 @@ Exit Steam fully, open **Flight Deck.exe** directly and click **Integrate with S
 
 Both entries use the same app. The original two-grip Steam Controller uses Keyboard. **Joystick** provides proportional steering with optional steering assist. Open **Calibrate stick** to measure your own centre, deadzone and travel or restore recommended defaults.
 
-**Upgrading from 1.4.4?** Close the game and launcher and extract the complete ZIP over your existing launcher in the same folder. You can keep the existing Steam shortcuts.
+**Upgrading from 1.4.4 or 1.5.0?** Close the game and launcher and extract the complete ZIP over your existing launcher in the same folder. You can keep the existing Steam shortcuts.
 
 **For earlier versions**, with Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering folder beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile** beneath **Launch game**. To undo managed changes, use **Remove integration** with Steam closed.
 
@@ -76,9 +76,16 @@ The briefing shows your aircraft, loadout, tactical advice, known payment and sc
 
 ## Save Game Generator
 
-Start a new pilot in Mauritania or make a customised copy of a compatible main campaign save. Name it, enter pilot details and choose six inventory counts. Existing saves are preserved. Choose **Load Game** in Strike Commander and look for the short DOS filename shown by the generator. The full name stays alongside the save in Flight Deck. Tactical Operations saves are a separate format.
+Choose **Strike Commander** (.SAV) or **Tactical Operations** (.TO1). On Windows open **Save Game Generator**. On Deck run **Save Game Generator.sh** in Desktop Mode after setup.
 
-![Save Game Generator showing pilot details, stores and DOS filename](docs/generator.png)
+1. Start a pilot or copy a compatible save. Name it and choose a callsign.
+2. Enter cash in dollars, from $0 to $999,999,000 in steps of $1,000. Set the nine weapon counts as needed.
+3. To change just your funds or supplies, choose **Keep saved progress and story choices**. Picking a mission creates a fresh checkpoint with the pilot details, money and stores you entered. Previous outcomes, roster changes and story flags are reset.
+4. Choose **Create new save**. Open the matching campaign and use **Load Game** with the short DOS filename shown. Your original stays intact. Keep the .fdname file with the save to retain its full label.
+
+There are **45 main campaign checkpoints and 30 Tactical Operations checkpoints**. 14B starts automatically after a successful 14A. For 14B alone, use Jump to Mission. On 5A select the truck to leave for the strike base. Some briefings ask you to select a wingman.
+
+![Tactical Operations save generator with campaign cash, mission and inventory controls](docs/generator-to.png)
 
 ## Controller diagrams
 

@@ -92,8 +92,27 @@ class IntegrationTests {
   try{PilotFile.Create(fdFolder,"Wildcat",slotName,fresh);}catch(IOException){collision=true;}
   Check(collision&&File.ReadAllBytes(Path.Combine(fdFolder,slotName)).SequenceEqual(altered)&&PilotFile.Alias(fdFolder,"Wildcat")=="WILDCAT1.SAV","No save collisions");
   Check(PilotFile.Read(fresh,477)=="Alex"&&PilotFile.Read(altered,497)=="Falcon"&&altered[367]==61&&altered[381]==28,"Pilot fields");
+  var toPilot=PilotFile.NewPilot(true);
+  Check(toPilot.Length==598&&PilotFile.Dollars(toPilot)=="23,000,000"&&toPilot[593]==2,"TO1 defaults");
+  var allPoints=Practice.All.Where(m=>m.checkpoint!=null).ToList();
+  Check(allPoints.Count==75&&allPoints.Count(m=>m.page==0)==30,"Campaign checkpoint coverage");
+  foreach(var m in allPoints){
+   var startData=m.page==0?toPilot:fresh;
+   var generated=PilotFile.Progress(startData,m,"$45,678,000");
+   Check(generated.Length==startData.Length&&generated[8]==m.checkpoint.stage&&generated[10]==m.checkpoint.room&&PilotFile.Dollars(generated)=="45,678,000","Checkpoint "+m.code);
+  }
+  var toSave=PilotFile.Progress(toPilot,Practice.All.Single(x=>x.code=="C3"),"0");
+  Check(toSave[11+87]==1&&PilotFile.Progress(toSave,null,"0").SequenceEqual(toSave),"Keep TO1 branch");
+  var toName=PilotFile.Create(fdFolder,"Alaska","ALASKA.TO1",toSave);
+  Check(File.ReadAllBytes(Path.Combine(fdFolder,toName)).SequenceEqual(toSave),"Native TO1 file");
+  foreach(string bad in new[]{"","$1,230","-1000","1,0,00","1,000,000,000"}){
+   bool rejected=false;
+   try{PilotFile.Cash(toPilot,bad);}catch(InvalidDataException){rejected=true;}
+   Check(rejected,"Reject invalid funds");
+  }
+  File.Delete(Path.Combine(fdFolder,toName));
   File.Delete(Path.Combine(fdFolder,slotName));Directory.Delete(fdFolder);
-  Console.WriteLine("OK  76 unique missions, pad identification, custom campaign saves and overwrite protection");
+  Console.WriteLine("OK  76 missions, 75 save checkpoints, both formats, cash validation and copy protection");
 
   string login="\"76561197960265729\" { \"MostRecent\" \"1\" } \"76561197960265730\" { \"AccountName\" \"Pilot\" }";
   Check(SteamIntegration.LastLogin(login,"pilot")=="2","Offline login selection failed.");

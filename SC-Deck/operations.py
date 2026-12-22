@@ -25,11 +25,24 @@ def device():
     except (OSError,subprocess.SubprocessError):pass
     return 'triton' if os.name=='nt' else 'neptune'
 
-def create_pilot(folder,label,first,last,call,values,base=None):
-    if not folder.is_dir() or folder.is_symlink() or not (folder/'BUILD.TXT').is_file():
-        raise ValueError("Run Setup.sh first.")
-    if not label.strip() or len(label)>80: raise ValueError('Choose a save name up to 80 characters.')
-    if base is None:
+SLOTS=(367,373,375,377,379,381,369,371,383)
+DEFAULTS=((44,16,36,44,2,10,0,0,0),(48,6,22,48,4,12,20,18,12))
+EXT=('.SAV','.TO1')
+
+def campaign(to):
+    rows=json.loads((ROOT/'Missions.json').read_text('ascii'))
+    return {m['code']:m for m in rows if (not m['page'])==to and m.get('checkpoint')}
+
+def initial(to):
+    if to:
+        buf=bytearray(598)
+        buf[:11]=b'SCB1.22\xff\x00\x01\x0e'
+        for pos in range(385,392,2):buf[pos]=255
+        struct.pack_into('<II',buf,393,23000,2000)
+        struct.pack_into('<22H',buf,413,1,3,0,1,0,2,1,1,1,1,1,6,1,3,0,1,0,0,0,0,0,0)
+        buf[580:588]=b'\1'*8
+        buf[593]=2
+    else:
         buf=bytearray(597)
         buf[:11]=b'SCB1.22\x00\x01\xff\x14'
         for k in (386,388,390,392,592):buf[k]=1
@@ -38,22 +51,54 @@ def create_pilot(folder,label,first,last,call,values,base=None):
         struct.pack_into('<I',buf,397,1500)
         struct.pack_into('<22H',buf,413,1,30,6,1,11,27,1,12,18,1,22,13,1,16,17,1,19,16,1,33,48,1)
         buf[580:587]=b'\1'*7
-    else:
-        if base.is_symlink() or base.parent!=folder or base.suffix.lower()!='.sav':raise ValueError('Invalid base pilot.')
+    for pos,value in zip(SLOTS,DEFAULTS[to]):struct.pack_into('<H',buf,pos,value)
+    return buf
+
+def funds(value,old):
+    s=str(value).strip()
+    if s.startswith('$'):s=s[1:].strip()
+    if s==f'{old*1000:,}':return old
+    if re.fullmatch(r'(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)',s):
+        n=int(s.replace(',',''))
+        if 0<=n<=999999000 and n%1000==0:return n//1000
+    raise ValueError('Enter $0 to $999,999,000 in steps of $1,000.')
+
+def create_pilot(folder,label,first,last,call,values,base=None,*,to=False,mission=None,cash=None):
+    if not folder.is_dir() or folder.is_symlink() or not (folder/'BUILD.TXT').is_file():
+        raise ValueError("Run Setup.sh first.")
+    if not label.strip() or len(label)>80:raise ValueError('Choose a save name up to 80 characters.')
+    buf=initial(to)
+    if base is not None:
+        if base.is_symlink() or base.parent!=folder or base.suffix.upper()!=EXT[to] or base.stat().st_size!=len(buf):
+            raise ValueError('Choose a save from the same campaign.')
         buf=bytearray(base.read_bytes())
-        if len(buf)!=597 or buf[:7]!=b'SCB1.22':raise ValueError('Unsupported save format.')
+        if len(buf)!=597+int(to) or buf[:7]!=b'SCB1.22':raise ValueError('Unsupported save format.')
+    old=struct.unpack_from('<i',buf,393)[0]
+    if mission is not None:
+        row=campaign(to).get(mission)
+        if not row:raise ValueError('Choose an available mission in this campaign.')
+        p=row['checkpoint']
+        fresh=initial(to)
+        fresh[367:385]=buf[367:385]
+        buf=fresh
+        buf[7:11]=bytes([255,p['stage'],p['after'],p['room']])
+        for flag in p['flags']:buf[11+flag]=1
+        for win in p['wins']:buf[267+win]=1
+        buf[592+int(to)]=p['days']
+    struct.pack_into('<i',buf,393,old if cash is None else funds(cash,old))
     for pos,name in zip((457,477,497),(last,first,call)):
         if not re.fullmatch(r"[ A-Za-z0-9.'_-]{1,19}",name.strip()):raise ValueError('Use 1 to 19 ASCII letters, digits or simple punctuation per pilot field.')
         buf[pos:pos+20]=name.strip().encode().ljust(20,b'\0')
-    if len(values)!=6 or not all(0<=v<=999 for v in values):raise ValueError('Set six inventory values from 0 to 999.')
-    for pos,n in zip((367,373,375,377,379,381),values):struct.pack_into('<H',buf,pos,n)
+    if len(values) not in (6,9) or not all(0<=v<=999 for v in values):raise ValueError('Set inventory values from 0 to 999.')
+    for pos,n in zip(SLOTS,values):struct.pack_into('<H',buf,pos,n)
     stem=re.sub('[^A-Z0-9_-]','',label.upper())
     if not stem or re.fullmatch('CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]',stem):stem='PILOT'
     existing={f.name.upper() for f in folder.iterdir()}
     for i in range(10000):
         suffix=str(i) if i else ''
-        filename=stem[:8-len(suffix)]+suffix+'.SAV'
-        if filename not in existing:break
+        alias=stem[:8-len(suffix)]+suffix
+        filename=alias+EXT[to]
+        if not any(alias+ext in existing for ext in ('.SAV','.TO1','.FDNAME')):break
     else:raise ValueError('No free slot.')
     target=folder/filename
     with target.open('xb') as f:f.write(buf)
@@ -72,26 +117,41 @@ def generator():
     if not shutil.which('kdialog'):raise ValueError('Run this tool from Steam Deck Desktop Mode with kdialog.')
     if not PROFILE.is_dir() or PROFILE.is_symlink() or not (PROFILE/'BUILD.TXT').is_file():
         raise ValueError('Run Setup.sh before creating a save.')
-    items=['new','New campaign   /   Mauritania']
+    to=dialog('--menu','Choose a campaign.','sc','Strike Commander   /   .SAV','to','Tactical Operations   /   .TO1')=='to'
+    items=['new','New pilot']
     sources={}
     for f in sorted(PROFILE.iterdir()):
-        if f.suffix.lower()!='.sav' or f.is_symlink() or f.stat().st_size!=597 or f.read_bytes()[:7]!=b'SCB1.22':continue
+        if f.suffix.upper()!=EXT[to] or not f.is_file() or f.is_symlink() or f.stat().st_size!=597+int(to) or f.read_bytes()[:7]!=b'SCB1.22':continue
         key=str(len(sources))
         sources[key]=f
         alias=f.with_suffix('.fdname')
         label=alias.read_text('utf8') if alias.is_file() and not alias.is_symlink() and alias.stat().st_size<512 else ''
         items.extend([key,f.name+'   '+label])
     src=sources.get(dialog('--menu','Choose a starting point. Existing files stay unchanged.',*items))
-    b=src.read_bytes() if src else None
+    b=src.read_bytes() if src else initial(to)
     name=dialog('--inputbox','Name the new save. DOS displays a short alias.','Wildcats')
-    pilot=[dialog('--inputbox',field,b[pos:pos+20].split(b'\0')[0].decode('ascii','replace') if b else value)
+    points=['keep','Keep saved progress and choices'] if src else []
+    for code,m in campaign(to).items():
+        points.extend([code,code+'   /   '+m['world']+'   /   '+m['title']])
+    hint='Choose a mission to start with fresh story and roster data.'
+    if not to:hint+='\n14B follows a successful 14A. For 14B alone, use Jump to Mission.'
+    point=dialog('--menu',hint,*points)
+    old=struct.unpack_from('<i',b,393)[0]
+    cash=dialog('--inputbox','Campaign cash in dollars. Enter $0 to $999,999,000 in steps of $1,000.',f'{old*1000:,}')
+    amount=funds(cash,old)
+    pilot=[dialog('--inputbox',field,b[pos:pos+20].split(b'\0')[0].decode('ascii','replace') if src else value)
            for field,pos,value in [('First name',477,'Alex'),('Surname',457,'West'),('Callsign',497,'Echo')]]
-    amounts=[struct.unpack_from('<H',b,p)[0] for p in (367,373,375,377,379,381)] if b else [44,16,36,44,2,10]
-    raw=dialog('--inputbox','AIM-9J, Durandal, Mk 20, Mk 82, GBU-15, pods\nEnter six inventory counts from 0 to 999.',', '.join(map(str,amounts)))
+    amounts=[struct.unpack_from('<H',b,p)[0] for p in SLOTS]
+    raw=dialog('--inputbox','AIM-9J, Durandal, Mk 20, Mk 82, GBU-15, pods, AIM-9M, AGM-65D, AMRAAM\nEnter nine counts from 0 to 999.',', '.join(map(str,amounts)))
     values=[int(x) for x in re.split('[, ]+',raw)]
-    dialog('--yesno','Create '+name+' for '+pilot[2]+' with these stores?\n'+raw)
-    file=create_pilot(PROFILE,name,*pilot,values,src)
-    dialog('--msgbox','Created '+file.name+'. Choose Load Game in Strike Commander.')
+    if len(values)!=9:raise ValueError('Enter all nine counts.')
+    game='Tactical Operations' if to else 'Strike Commander'
+    status='Keep saved progress' if point=='keep' else 'Fresh checkpoint   /   '+point
+    dialog('--yesno',f'{game}   /   {status}\nCreate {name} for {pilot[2]} with USD {amount*1000:,}?\nStores   /   {raw}')
+    file=create_pilot(PROFILE,name,*pilot,values,src,to=to,mission=None if point=='keep' else point,cash=cash)
+    message='Created '+file.name+'. Choose Load Game in '+game+'.'
+    if point=='5A':message+='\nSelect the truck to travel to the strike base.'
+    dialog('--msgbox',message)
 
 def briefings(game=None,show=True):
     rows=json.loads((ROOT/'Missions.json').read_text('ascii'))

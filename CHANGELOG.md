@@ -1,5 +1,14 @@
 # Flight Deck changelog
 
+## 1.6.0 · Campaign saves, cash and mission selection
+
+- Create or copy native Strike Commander .SAV and Tactical Operations .TO1 pilots on Windows and in Steam Deck Desktop Mode.
+- Set campaign cash in $1,000 steps from $0 to $999,999,000. The game stores cash in thousands. The generator rejects partial thousands.
+- Choose among 45 main and 30 expansion checkpoints, or preserve the original story and roster when copying. Selecting a new checkpoint resets story state and carries over the chosen pilot details, money and stores. A successful 14A leads straight to 14B. Jump to Mission still includes all 76 flights.
+- Added AIM-9M, AGM-65D and AMRAAM controls. The generator checks for duplicate DOS names in both campaigns and keeps the original file.
+- Confirmed all 75 generated checkpoints load and hand off the requested mission in DOSBox. Compared both generators byte for byte, checked the in-game ledgers and verified the separate C3 and CY routes. Full campaign playthroughs and physical Steam Deck testing remain outstanding.
+- No changes to the missile patch, controller bindings or AI settings.
+
 ## 1.5.0 · Jump to Mission and Save Game Generator
 
 - Replaced the six practice shortcuts with all 46 main campaign flights and 30 Tactical Operations flights, including alternate branches. Each jump uses a separate pilot, terrain and preset loadout. Campaign saves, funds and progress stay separate.

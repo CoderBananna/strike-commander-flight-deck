@@ -62,5 +62,33 @@ class Operations(unittest.TestCase):
             self.assertEqual(len(list(p.glob('*.SAV'))), 2)
 
 
+    def test_both_campaigns(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            (p/'BUILD.TXT').write_text('fixture')
+            for to, expected in [(False,45),(True,30)]:
+                campaign = tools['campaign'](to)
+                self.assertEqual(len(campaign), expected)
+                for code, row in campaign.items():
+                    a = create(p, code, 'Alex','West','Echo',tools['DEFAULTS'][to],
+                               to=to, mission=code, cash='45,678,000')
+                    data = a.read_bytes()
+                    self.assertEqual(len(data), 598 if to else 597)
+                    self.assertEqual(a.suffix,'.TO1' if to else '.SAV')
+                    self.assertEqual(struct.unpack_from('<i',data,393)[0],45678)
+                    self.assertEqual(data[8],row['checkpoint']['stage'])
+                copy = create(p,'Copy','Alex','West','Echo',tools['DEFAULTS'][to],
+                              base=a,to=to,cash=0)
+                b = copy.read_bytes()
+                self.assertEqual(b[:393]+b[397:],data[:393]+data[397:])
+                self.assertEqual(a.read_bytes(),data)
+                with self.assertRaises(ValueError):
+                    create(p,'Wrong','Alex','West','Echo',counts,base=a,to=not to)
+                for value in ('-1000', '499', '1,000,000,000', '1.5', ''):
+                    with self.assertRaises(ValueError):
+                        tools['funds'](value,100)
+                self.assertEqual(tools['funds']('$999,999,000',100),999999)
+
+
 if __name__ == '__main__':
     unittest.main()

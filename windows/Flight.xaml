@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.5.0" Width="1056" Height="816" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.6.0" Width="1056" Height="816" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
@@ -81,7 +81,7 @@
     </Canvas>
     <Image x:Name="Art" Width="402" Height="191" Canvas.Left="44" Canvas.Top="40" Stretch="Uniform"><Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="6" Opacity=".6"/></Image.Effect></Image>
     <StackPanel x:Name="Wordmark" Canvas.Left="44" Canvas.Top="50" Visibility="Collapsed"><TextBlock Text="STRIKE" FontFamily="Arial Black" FontStyle="Italic" FontSize="91" Foreground="#FFB652"/><TextBlock Text="COMMANDER" Margin="2,-22,0,0" FontFamily="Arial Black" FontSize="52"/></StackPanel>
-    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.5.0"/>
+    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.6.0"/>
     <StackPanel Orientation="Horizontal" Canvas.Right="44" Canvas.Top="225">
      <Button x:Name="Integration" Content="Integrate with Steam" Height="41" Margin="0,0,10,0" Padding="11,7" Foreground="#A5E6F6" BorderBrush="#44657A" ToolTip="Install or remove Steam shortcuts, layouts and library artwork."/>
      <Button x:Name="Practice" Content="Jump to Mission" Height="41" Foreground="#192332" FontSize="15" Background="#85DECC" BorderBrush="#A6E9D7" Padding="12,7"/>
@@ -233,34 +233,39 @@
   <Grid.RowDefinitions><RowDefinition Height="115"/><RowDefinition Height="*"/><RowDefinition Height="93"/></Grid.RowDefinitions>
   <StackPanel><TextBlock Foreground="#73DBCF" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Text="FLIGHT DECK    /    CAMPAIGN"/>
    <TextBlock Text="Save Game Generator" FontWeight="SemiBold" FontSize="34" Margin="0,5"/>
-   <TextBlock Text="Start a new Strike Commander pilot or make a custom copy of an existing save." Foreground="#B5CBD9" FontSize="16"/></StackPanel>
-  <Button VerticalAlignment="Top" HorizontalAlignment="Right" x:Name="BackSave" Height="40" Content="Back   /   Esc"/>
+   <TextBlock Text="Start at a mission or make a custom copy of a saved pilot." Foreground="#B5CBD9" FontSize="16"/></StackPanel>
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,3,0,0">
+     <Button x:Name="PilotSC" Height="42" Content="Strike Commander"/>
+     <Button x:Name="PilotTO" Margin="8,0,14,0" Height="42" Content="Tactical Operations"/>
+     <Button VerticalAlignment="Top" HorizontalAlignment="Right" x:Name="BackSave" Height="40" Content="Back   /   Esc"/></StackPanel>
   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="425"/><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Background="#112332" BorderBrush="#334F62" BorderThickness="1" CornerRadius="9" Padding="25,21">
     <StackPanel>
      <TextBlock Text="01    /    PILOT FILE" FontFamily="Consolas" FontWeight="Bold" FontSize="16" Foreground="#FFBF72"/>
-     <TextBlock Margin="0,21,0,5" Foreground="#ADC8D8" Text="Starting point" FontSize="15"/>
+     <TextBlock Margin="0,14,0,5" Foreground="#ADC8D8" Text="Starting point" FontSize="15"/>
      <ComboBox x:Name="BasedOn" Height="39" Padding="10,7" FontSize="15" Foreground="#112332"/>
-     <TextBlock Margin="0,15,0,5" Foreground="#ADC8D8" Text="Save name" FontSize="15"/>
+     <TextBlock Margin="0,11,0,5" Foreground="#ADC8D8" Text="Save name" FontSize="15"/>
      <TextBox x:Name="Slot" MaxLength="80" Text="Wildcats"/>
      <TextBlock x:Name="Alias" Foreground="#75DACC" FontFamily="Consolas" Margin="1,8,0,12" FontSize="14"/>
      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <StackPanel><TextBlock Margin="0,3,0,5" Foreground="#ADC8D8" Text="First name" FontSize="15"/><TextBox x:Name="Given" MaxLength="19"/></StackPanel>
       <StackPanel Grid.Column="2"><TextBlock Margin="0,3,0,5" Foreground="#ADC8D8" Text="Surname" FontSize="15"/><TextBox x:Name="Family" MaxLength="19"/></StackPanel>
      </Grid>
-     <TextBlock Margin="0,15,0,5" Foreground="#ADC8D8" Text="Callsign" FontSize="15"/><TextBox x:Name="Callsign" MaxLength="19"/>
-     <TextBlock Margin="0,17,0,0" FontSize="14" LineHeight="20" TextWrapping="Wrap" Foreground="#AEC5D5" Text="Your full save name stays in Flight Deck. The game shows the short DOS name above. Creating a copy keeps the original save."/>
+     <TextBlock Margin="0,11,0,5" Foreground="#ADC8D8" Text="Callsign" FontSize="15"/><TextBox x:Name="Callsign" MaxLength="19"/>
+     <TextBlock Margin="0,12,0,4" Foreground="#ADC8D8" Text="Campaign cash   /   USD" FontSize="15"/>
+     <TextBox x:Name="Funds" MaxLength="18" AutomationProperties.Name="Campaign cash in dollars"/>
+     <TextBlock Margin="0,6,0,0" Foreground="#99BBCD" FontSize="13" Text="$0 to $999,999,000 in steps of $1,000."/>
     </StackPanel>
    </Border>
    <Border Grid.Column="2" Background="#112332" BorderBrush="#334F62" BorderThickness="1" CornerRadius="9" Padding="25,21">
     <StackPanel>
-     <TextBlock Text="02    /    SQUADRON STORES" FontFamily="Consolas" FontWeight="Bold" FontSize="16" Foreground="#FFBF72"/>
-     <TextBlock Text="Set inventory counts for the base armoury." FontSize="15" Foreground="#B4CBDC" Margin="0,12,0,13"/>
-     <StackPanel Orientation="Horizontal"><Button x:Name="Original" Content="As saved" Height="36"/><Button x:Name="Supply" Margin="8,0" Height="36" Content="Resupply"/><Button x:Name="FullKit" Content="Full armoury" Height="36"/></StackPanel>
-     <UniformGrid x:Name="Stocks" Columns="2" Rows="3" Margin="-5,15,-5,10" Height="250"/>
-     <Border Background="#0B1D2A" CornerRadius="6" Padding="14,12">
-      <TextBlock FontSize="14" Foreground="#A9C7D9" TextWrapping="Wrap" LineHeight="20" Text="Load from the main game menu using Load Game. Story progress and other inventory items carry over when copying a save."/>
-     </Border>
+     <TextBlock Text="02    /    CAMPAIGN PROGRESS" FontFamily="Consolas" FontWeight="Bold" FontSize="16" Foreground="#FFBF72"/>
+     <ComboBox x:Name="ProgressPoint" Height="39" Padding="10,7" FontSize="15" Margin="0,14,0,7" MaxDropDownHeight="330" Foreground="#112332" AutomationProperties.Name="Mission or saved progress"/>
+     <TextBlock x:Name="CheckpointHelp" Foreground="#B4CBDC" FontSize="14" Height="54" LineHeight="18" TextWrapping="Wrap"/>
+     <Separator Margin="0,4,0,10" Background="#334F62"/>
+     <TextBlock Text="03    /    SQUADRON STORES" FontFamily="Consolas" FontWeight="Bold" FontSize="16" Foreground="#FFBF72"/>
+     <StackPanel Orientation="Horizontal" Margin="0,13,0,6"><Button x:Name="Original" Content="As saved" Height="36"/><Button x:Name="Supply" Margin="8,0" Content="Resupply" Height="36"/><Button x:Name="FullKit" Content="Full armoury" Height="36"/></StackPanel>
+     <UniformGrid x:Name="Stocks" Columns="3" Rows="3" Margin="-5,3,-5,0" Height="222"/>
     </StackPanel>
    </Border>
   </Grid>

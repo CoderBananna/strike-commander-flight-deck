@@ -1,4 +1,4 @@
-FLIGHT DECK 1.5.0   /   WINDOWS
+FLIGHT DECK 1.6.0   /   WINDOWS
 
 1  Run the original game once and close it. Back up your pilot.
 2  Extract this ZIP to a permanent folder outside the game installation.
@@ -121,9 +121,17 @@ Search by code, location, jet or objective. Click a guide map to enlarge it.
 The maps use the Steam Playtesters' Guide in Extras. Mission 12B and the
 expansion have position plots instead. Mission jumps use a separate pilot.
 
-Save Game Generator creates a new pilot or a copy of a main campaign save.
-Name the save, choose your pilot and inventory, then click Create new save.
-Pick its short DOS name in Load Game. Keep .fdname files with your saves.
+Open Save Game Generator.
+Choose Strike Commander (.SAV) or Tactical Operations (.TO1).
+Create or copy a pilot. Enter cash in $1,000 steps up to $999,999,000.
+Set nine stores (0 to 999). Keep saved progress preserves story and roster.
+Selecting a mission creates fresh story progress with your chosen pilot
+details, cash and stores. Choose from 45 main and 30 expansion checkpoints.
+For 5A select the truck. 14B follows 14A automatically on success.
+Jump to Mission still offers 14B on its own.
+Choose Load Game in the matching campaign and use the short DOS name.
+Keep each .fdname with its .SAV or .TO1. Original saves are untouched.
+
 Manual & changes explains these features and the experimental AI.
 The Prideaux choice affects his final loadout only.
 

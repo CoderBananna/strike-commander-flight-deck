@@ -15,7 +15,12 @@ using System.Text.RegularExpressions;
 internal sealed class Waypoint {
  public string name {get;set;} public int x {get;set;} public int y {get;set;}
 }
+internal sealed class Checkpoint {
+ public byte stage {get;set;} public byte after {get;set;} public byte room {get;set;}
+ public byte days {get;set;} public int[] flags {get;set;} public int[] wins {get;set;}
+}
 internal sealed class Mission {
+ public Checkpoint checkpoint {get;set;}
  public string code {get;set;} public string title {get;set;} public string world {get;set;}
  public string brief {get;set;} public string pay {get;set;} public string jet {get;set;}
  public string stores {get;set;} public string contact {get;set;} public string pack {get;set;}
@@ -46,8 +51,8 @@ internal static class ConnectedPad {
 }
 
 internal static class PilotFile {
- internal static readonly int[] Slots={367,373,375,377,379,381};
- internal static readonly string[] Stores={"AIM-9J","Durandal","Mk 20","Mk 82","GBU-15","Pods"};
+ internal static readonly int[] Slots={367,373,375,377,379,381,369,371,383};
+ internal static readonly string[] Stores={"AIM-9J","Durandal","Mk 20","Mk 82","GBU-15","Pods","AIM-9M","AGM-65D","AMRAAM"};
  internal static byte[] Start(){
   var b=new byte[597];
   Encoding.ASCII.GetBytes("SCB1.22").CopyTo(b,0);
@@ -58,10 +63,57 @@ internal static class PilotFile {
   for(int i=580;i<587;i++)b[i]=1;b[592]=1;
   return Customize(b,"Alex","West","Echo",new int[]{44,16,36,44,2,10});
  }
- internal static bool Supported(byte[] b){return b.Length==597&&Encoding.ASCII.GetString(b,0,7)=="SCB1.22";}
+ internal static byte[] NewPilot(bool expansion){
+  if(!expansion)return Start();
+  // TO1 has one more status byte, different pilot records and its own initial stores.
+  var b=new byte[598];
+  Encoding.ASCII.GetBytes("SCB1.22").CopyTo(b,0);
+  b[7]=255;b[9]=1;b[10]=14;
+  for(int i=385;i<=391;i+=2)b[i]=255;
+  BitConverter.GetBytes(23000).CopyTo(b,393);
+  BitConverter.GetBytes(2000).CopyTo(b,397);
+  byte[] squad={1,0,3,0,0,0,1,0,0,0,2,0,1,0,1,0,1,0,1,0,1,0,6,0,1,0,3,0,0,0,1};
+  squad.CopyTo(b,413);
+  for(int i=580;i<=587;i++)b[i]=1;
+  b[593]=2;
+  return Customize(b,"Alex","West","Echo",new int[]{48,6,22,48,4,12,20,18,12});
+ }
+ internal static bool Supported(byte[] b){return (b.Length==597||b.Length==598)&&Encoding.ASCII.GetString(b,0,7)=="SCB1.22";}
+ internal static string Dollars(byte[] b){
+  return (1000L*BitConverter.ToInt32(b,393)).ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
+ }
+ internal static int Cash(byte[] template,string value){
+  string s=value.Trim().TrimStart('$').Trim();
+  if(s==Dollars(template))return BitConverter.ToInt32(template,393);
+  int amount;
+  if(!Regex.IsMatch(s,@"\A(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)\z")||
+      !Int32.TryParse(s.Replace(",",""),out amount)||amount>999999000||amount%1000!=0)
+    throw new InvalidDataException("Enter $0 to $999,999,000 in steps of $1,000.");
+  return amount/1000;
+ }
+ internal static byte[] Progress(byte[] template,Mission mission,string dollars){
+  if(!Supported(template))throw new InvalidDataException("Choose a supported CD save.");
+  bool to=template.Length==598;
+  int cash=Cash(template,dollars);
+  var b=(byte[])template.Clone();
+  if(mission!=null){
+   Checkpoint p=mission.checkpoint;
+   if(p==null||to!=(mission.page==0))throw new InvalidDataException("Choose a checkpoint in this campaign.");
+   // Start with compatible story and roster data. Never carry plot flags across branches.
+   b=NewPilot(to);
+   Buffer.BlockCopy(template,457,b,457,60);
+   Buffer.BlockCopy(template,367,b,367,18);
+   b[7]=255;b[8]=p.stage;b[9]=p.after;b[10]=p.room;
+   foreach(int f in p.flags)b[11+f]=1;
+   foreach(int w in p.wins)b[267+w]=1;
+   b[to?593:592]=p.days;
+  }
+  BitConverter.GetBytes(cash).CopyTo(b,393);
+  return b;
+ }
  internal static string Read(byte[] b,int i){return Encoding.ASCII.GetString(b,i,20).Split('\0')[0];}
  internal static byte[] Customize(byte[] input,string first,string last,string call,int[] counts){
-  if(!Supported(input)||counts.Length!=6)throw new InvalidDataException("Choose a supported CD campaign save.");
+  if(!Supported(input)||(counts.Length!=6&&counts.Length!=9))throw new InvalidDataException("Choose a supported CD save.");
   var b=(byte[])input.Clone();
   string[] names={last.Trim(),first.Trim(),call.Trim()};
   for(int i=0;i<3;i++){
@@ -74,18 +126,18 @@ internal static class PilotFile {
   }
   return b;
  }
- internal static string Alias(string folder,string label){
+ internal static string Alias(string folder,string label,bool to=false){
   string s=Regex.Replace(label.ToUpperInvariant(),"[^A-Z0-9_-]","");
   if(s==""||Regex.IsMatch(s,"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$"))s="PILOT";
   for(int i=0;i<10000;i++){
-   string suffix=i==0?"":i.ToString(),n=s.Substring(0,Math.Min(s.Length,8-suffix.Length))+suffix+".SAV";
-   if(!File.Exists(Path.Combine(folder,n))&&!Directory.Exists(Path.Combine(folder,n)))return n;
+   string suffix=i==0?"":i.ToString(),n=s.Substring(0,Math.Min(s.Length,8-suffix.Length))+suffix+(to?".TO1":".SAV");
+   if(!File.Exists(Path.Combine(folder,Path.ChangeExtension(n,to?".SAV":".TO1")))&&!File.Exists(Path.Combine(folder,Path.ChangeExtension(n,".fdname")))&&!File.Exists(Path.Combine(folder,n))&&!Directory.Exists(Path.Combine(folder,n)))return n;
   }
   throw new IOException("No free save slot. Back up and archive older saves.");
  }
  internal static string Create(string folder,string label,string expected,byte[] data){
   if(!Supported(data)||String.IsNullOrWhiteSpace(label))throw new InvalidDataException("Enter a save name.");
-  string name=Alias(folder,label);
+  string name=Alias(folder,label,data.Length==598);
   if(name!=expected)throw new IOException("The available slot changed. Check the new filename and try again.");
   string path=Path.Combine(folder,name);
   using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)){f.Write(data,0,data.Length);f.Flush(true);}
@@ -94,7 +146,7 @@ internal static class PilotFile {
  }
 }
 partial class Flight{
- bool tactical;
+ bool tactical,saveExpansion;
  Mission current;
  string guideFile;
  const string BookHash="bed059d0dceaa96af0d9a7fa62417f49d6cb5193061a42d630bd35fac7b3cf62";
@@ -207,9 +259,12 @@ partial class Flight{
    System.Windows.Automation.AutomationProperties.SetName(number,label);
    quantities.Add(number);row.Children.Add(number);Get<System.Windows.Controls.Primitives.UniformGrid>("Stocks").Children.Add(row);
   }
+  Get<Button>("PilotSC").Click+=(o,e)=>ShowGenerator(false);
+  Get<Button>("PilotTO").Click+=(o,e)=>ShowGenerator(true);
+  Get<ComboBox>("ProgressPoint").SelectionChanged+=(o,e)=>CheckpointHelp();
   Get<Button>("SaveLab").Click+=(o,e)=>{
    if(working||trusted==""||Folder!=trusted){Status("Select a verified game folder first.",false);return;}
-   try{ShowGenerator();}catch(Exception ex){Error(ex);}
+   try{ShowGenerator(tactical);}catch(Exception ex){Error(ex);}
   };
   Get<Button>("BackSave").Click+=(o,e)=>CloseGenerator();
   Get<Button>("OpenPilot").Click+=(o,e)=>{if(Directory.Exists(Engine.Profile))Open(Engine.Profile);else Notice("This folder appears when you create your first pilot.",true);};
@@ -221,12 +276,31 @@ partial class Flight{
    Get<TextBox>("Family").Text=PilotFile.Read(template,457);
    Get<TextBox>("Given").Text=PilotFile.Read(template,477);
    Get<TextBox>("Callsign").Text=PilotFile.Read(template,497);
-   SetStock(0);
+   Get<TextBox>("Funds").Text=PilotFile.Dollars(template);
+   var points=Get<ComboBox>("ProgressPoint");points.Items.Clear();
+   bool copy=Get<ComboBox>("BasedOn").SelectedIndex>0;
+   if(copy)points.Items.Add(new ComboBoxItem{Content="Keep saved progress and story choices"});
+   foreach(var m in Practice.All.Where(m=>m.checkpoint!=null&&(m.page==0)==saveExpansion)){
+    var entry=new ComboBoxItem{Content=m.code+"   /   "+m.world+"   ·   "+m.title,Tag=m};
+    points.Items.Add(entry);
+   }
+   points.SelectedIndex=0;SetStock(0);CheckpointHelp();UpdateAlias();
   };
   Get<Button>("Original").Click+=(o,e)=>SetStock(0);
   Get<Button>("Supply").Click+=(o,e)=>SetStock(1);
   Get<Button>("FullKit").Click+=(o,e)=>SetStock(2);
   Get<Button>("Generate").Click+=(o,e)=>GeneratePilot();
+ }
+ void CheckpointHelp(){
+  var item=Get<ComboBox>("ProgressPoint").SelectedItem as ComboBoxItem;
+  if(item==null)return;
+  var m=item.Tag as Mission;
+  string help=m==null?"Retains your original progress, roster and choices in the new copy.":
+   Get<ComboBox>("BasedOn").SelectedIndex>0?"Changing mission starts a fresh story checkpoint with your pilot details, cash and stores.":
+   "Load this pilot in "+(saveExpansion?"Tactical Operations":"Strike Commander")+". Select the aircraft to fly.";
+  if(m!=null&&m.code=="14A")help="14B follows a successful 14A automatically. To practise 14B on its own, use Jump to Mission.";
+  if(m!=null&&m.code=="5A")help="Select the truck to travel to the strike base. The briefing leads into 5A.";
+  Get<TextBlock>("CheckpointHelp").Text=help;
  }
  void ChooseGame(bool expansion){
   tactical=expansion;Get<TextBox>("FindSortie").Clear();RefreshList();
@@ -241,16 +315,19 @@ partial class Flight{
  }
  void UpdateAlias(){
   var name=Get<TextBox>("Slot").Text.Trim();
-  aliasName=PilotFile.Alias(Engine.Profile,name);
+  aliasName=PilotFile.Alias(Engine.Profile,name,saveExpansion);
   Get<TextBlock>("Alias").Text="IN GAME   /   "+aliasName;
   Get<Button>("Generate").IsEnabled=name!=""&&!working;
  }
- void ShowGenerator(){
+ void ShowGenerator(bool expansion=false){
+  saveExpansion=expansion;
+  Get<Button>("PilotSC").Background=Tint(expansion?"#172B3B":"#20625F");
+  Get<Button>("PilotTO").Background=Tint(!expansion?"#172B3B":"#20625F");
   var box=Get<ComboBox>("BasedOn");box.Items.Clear();
-  box.Items.Add(new ComboBoxItem{Content="New campaign   /   Mauritania",Tag=PilotFile.Start()});
+  box.Items.Add(new ComboBoxItem{Content=expansion?"New pilot   /   Tactical Operations":"New pilot   /   Strike Commander",Tag=PilotFile.NewPilot(expansion)});
   if(Directory.Exists(Engine.Profile)){
-   foreach(var file in Directory.GetFiles(Engine.Profile,"*.SAV").OrderByDescending(x=>File.GetLastWriteTimeUtc(x))){
-    if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0||new FileInfo(file).Length!=597)continue;
+   foreach(var file in Directory.GetFiles(Engine.Profile,expansion?"*.TO1":"*.SAV").OrderByDescending(x=>File.GetLastWriteTimeUtc(x))){
+    if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0||new FileInfo(file).Length!=(expansion?598:597))continue;
     var data=File.ReadAllBytes(file);if(!PilotFile.Supported(data))continue;
     var label=Path.GetFileName(file);
     string side=Path.ChangeExtension(file,".fdname");
@@ -260,7 +337,7 @@ partial class Flight{
   }
   box.SelectedIndex=0;
   Get<Grid>("SavePane").Visibility=Visibility.Visible;
-  Notice("Choose a new pilot or copy a campaign. Values range from 0 to 999.",true);
+  Notice("Creates a new file. Existing saves stay untouched.",true);
   UpdateAlias();Get<TextBox>("Slot").Focus();Get<TextBox>("Slot").SelectAll();
  }
  async void GeneratePilot(){
@@ -269,7 +346,10 @@ partial class Flight{
   try{
    var counts=quantities.Select(q=>{int n;return Int32.TryParse(q.Text,out n)?n:-1;}).ToArray();
    string label=Get<TextBox>("Slot").Text.Trim(),expected=aliasName;
-   var data=PilotFile.Customize(template,Get<TextBox>("Given").Text,Get<TextBox>("Family").Text,Get<TextBox>("Callsign").Text,counts);
+   var point=Get<ComboBox>("ProgressPoint").SelectedItem as ComboBoxItem;
+   if(point==null)throw new InvalidDataException("Choose a mission or keep your saved progress.");
+   var selected=PilotFile.Progress(template,point.Tag as Mission,Get<TextBox>("Funds").Text);
+   var data=PilotFile.Customize(selected,Get<TextBox>("Given").Text,Get<TextBox>("Family").Text,Get<TextBox>("Callsign").Text,counts);
    if(!Directory.Exists(Engine.Profile)){
     string source=trusted;bool hard=Hard;
     Lock(true);Get<Grid>("SavePane").IsEnabled=false;
@@ -277,12 +357,12 @@ partial class Flight{
    }
    if(!File.Exists(Path.Combine(Engine.Profile,"flight-deck.version")))throw new IOException("Launch Flight Deck once to initialise your profile.");
    string file=PilotFile.Create(Engine.Profile,label,expected,data);
-   string message="Created "+file+". Choose Load Game in Strike Commander.";
+   string message="Created "+file+". Choose Load Game in "+(saveExpansion?"Tactical Operations.":"Strike Commander.");
    try{
     using(var f=new FileStream(Path.Combine(Engine.Profile,Path.ChangeExtension(file,".fdname")),FileMode.CreateNew,FileAccess.Write))
     using(var w=new StreamWriter(f,new UTF8Encoding(false)))w.Write(label);
    }catch(IOException){message+=" Only the DOS name was saved.";}
-   ShowGenerator();Notice(message,true);Library(trusted);
+   ShowGenerator(saveExpansion);Notice(message,true);Library(trusted);
   }catch(Exception ex){Notice(ex.Message,false);UpdateAlias();}
  }
 }

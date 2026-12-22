@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.5.0 | Pilot's guide and changes</title>
+<title>Flight Deck 1.6.0 | Pilot's guide and changes</title>
 <style>
 :root{color-scheme:dark;--ink:#f4f7fb;--text:#c3d2dd;--night:#0b1520;--panel:#112330;--line:#2d4556;--a:#83dfcc;--b:#ffb750}
 *{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--night);font:16px/1.6 'Segoe UI',system-ui,sans-serif}
@@ -23,7 +23,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 @media(max-width:940px){.logo{display:none}.bar,main,.hero{padding-inline:16px}.bar{padding-block:10px}.hero{padding-block:27px}nav{gap:8px 18px}.row>section{padding:18px}td,th{padding:8px}}
 @media print{@page{size:auto;margin:14mm}:root{color-scheme:light;--ink:#081523;--text:#243b4b;--night:white;--panel:white;--line:#afbcc8;--b:#824c08;--a:#006354}body{font-size:10.5pt}.hero,main,.bar{padding:0}.bar{min-height:auto}header{background:white;border:0}.hero p{color:var(--text);font-size:12pt}.hero h1{font-size:27pt}nav,button,.actions,.logo{display:none}article{padding:16px 0}article h2{font-size:17pt}h3{font-size:13pt}.row{display:block}.row>section{padding:10px 0;border:0}section,tr,aside,.rev{break-inside:avoid}.table{overflow:visible}h2,h3{break-after:avoid}td,th{padding:6px}}
 </style></head>
-<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.5.0</div><button onclick="window.print()">Print or save PDF</button></div>
+<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.6.0</div><button onclick="window.print()">Print or save PDF</button></div>
 <header><div class="hero">
 <img class="logo" alt="Strike Commander" width="1280" height="606" src="StrikeCommander.png">
 <small>Unofficial community patch</small>
@@ -51,14 +51,16 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <p>Enable the Steam overlay to see these menus. To upgrade, exit Steam, open Flight Deck directly and choose Integrate with Steam → Refresh integration. Restart Steam. A custom layout may need to be switched to one of the new templates.</p>
 <p>Windows supplies calibration before startup. Choose <strong>Calibrate stick</strong> to check the first Windows joystick. To set your centre and travel, click <strong>Measure stick</strong>, rest the stick for a second, sweep the full edge and release. Choose <strong>Save calibration</strong>. Recheck the dot after changing controllers because the Windows calibration is shared.</p>
 <p>The shaded bands show the deadzone on each axis. Raise it if rolling also pitches the jet. Set 0% for the previous Full range setting. <strong>Restore recommended defaults</strong> sets the centre to 64, the range to 0–127 and the deadzone to 12.5%. Save to keep the change or cancel to discard it. On Steam Deck use Input Test or switch to the digital layout.</p>
-<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.5.0</a></div></article>
+<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.6.0</a></div></article>
 <article id="missions"><h2>Jump straight into the cockpit</h2>
 <p>Choose <strong>Jump to Mission</strong> on Windows. On Deck, click <kbd>L3</kbd> or press the keyboard <kbd>B</kbd>, cycle with <kbd>X</kbd>, accept with <kbd>A</kbd> and press <kbd>A</kbd> again to fly. All 46 main and 30 Tactical Operations missions use a separate pilot and preset weapons. End a practice flight with <kbd>Alt</kbd> + <kbd>O</kbd> → End Game.</p>
 <p>Search by mission code, area, aircraft or objective. Review your loadout, known payment and contacts from both sides, including later waves. On Deck, run <strong>Briefings.sh</strong> in Desktop Mode and match the code in the DOS menu. Left and right arrows skip seven entries.</p>
 <p>Click a map to enlarge it. The 45 guide maps require the matching Steam PDF in Extras. Mission 12B has a base marker. Tactical Operations uses navigation points. The game can launch without the PDF.</p>
 <h3>Save Game Generator</h3>
-<p>On Windows choose <strong>Save Game Generator</strong>. On Deck use <strong>Save Game Generator.sh</strong> in Desktop Mode after setup. Start a new pilot or copy a main campaign save, then choose a name, pilot details and inventory counts from 0 to 999. The copy retains campaign progress. Only main campaign SCB1.22 saves are supported.</p>
-<p>Use <strong>Load Game</strong> in Strike Commander. DOS shows a unique short name. Flight Deck stores the full name (up to 80 characters) in a companion .fdname file. Keep it with the .SAV when backing up.</p>
+<p>On Windows choose <strong>Save Game Generator</strong>. On Deck run <strong>Save Game Generator.sh</strong> in Desktop Mode after setup. Choose Strike Commander (.SAV) or Tactical Operations (.TO1). Start a new pilot or select a compatible SCB1.22 save to copy.</p>
+<p>Set cash in dollars from $0 to $999,999,000 in $1,000 steps. Set any of the nine inventory counts from 0 to 999. <strong>Keep saved progress and story choices</strong> preserves the original roster and story. Selecting another mission starts a fresh checkpoint with your chosen pilot details, money and stores.</p>
+<p>There are 45 campaign and 30 expansion checkpoints. Select the truck for 5A and choose a wingman if prompted. 14B follows a successful 14A automatically. Use Jump to Mission to practise 14B alone.</p>
+<p>Open the matching campaign and choose <strong>Load Game</strong>. DOS shows a unique short name. Keep the companion .fdname file with the .SAV or .TO1 to preserve the longer label when backing up.</p>
 <h3>Six missions to try</h3>
 <div class="table"><table><thead><tr><th>Mission</th><th>Aircraft</th><th>What to try</th></tr></thead><tbody>
 <tr><td>1A</td><td>F-16</td><td>Escort the C-130. Check each target before firing an AIM-9J.</td></tr>
@@ -105,6 +107,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <p>If detection fails, browse to the original CD folder on Windows. On Deck, run Setup.sh with <code>--game "/path/to/Strike Commander"</code>. Verification requires matching game files. Independent GOG installations and a complete campaign playthrough remain unverified.</p>
 <p>After an interrupted portable flight, keep <code>FDJOY.BAK</code> in place. The menu attempts recovery next time. To play the original game, start its normal Steam entry without the Flight Deck launch option. Retain your local profile for future flights.</p></article>
 <article id="history"><h2>Changelog</h2>
+<div class="rev"><small>1.6.0</small><div><h3>Custom saves for both campaigns</h3><p>Create or copy native .SAV and .TO1 files. Set cash, nine inventory values and a campaign checkpoint. All 75 choices loaded the expected mission in DOSBox. Windows and the portable kit generated identical test files.</p></div></div>
 <div class="rev"><small>1.5.0</small><div><h3>Every mission and custom saves</h3><p>Choose from 76 flights, read the briefings and enlarge guide maps. Create new pilots or copy main campaign saves. View and print the detected controller’s diagram. On Windows, Use matching Steam Input profile now sits below Launch game.</p></div></div>
 <div class="rev"><small>1.4.4</small><div><h3>Windows calibration, Steam Deck steering and Xbox layouts</h3><p>The assisted driver now reads each centre, deadzone and travel limit separately. In 1.4.3 the last setting could overwrite the rest, causing drift and pulling the stick to the right when pushing forward. Existing Windows calibration settings still work. Portable uses the same filter and restores both calibration files on exit. New Xbox layouts and printable controller diagrams ship in both kits.</p></div></div>
 <div class="rev"><small>1.4.3</small><div><h3>More pitch during turns on Windows</h3><p>Steering assist lets more pitch through when banking and restores full pitch travel beyond the recommended deadzone. Roll and camera bindings are unchanged. In a separate game test with the recommended calibration, the maximum pitch command rose from 28 to 32 in both directions.</p></div></div>

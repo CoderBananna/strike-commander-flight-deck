@@ -212,7 +212,7 @@ def chart(model,number):
     path('M40 1048H1560','#334b5e',1.5)
     hint='Hold View (Back on 360) first. Release it after the command. Press the right stick for forward view.' if xb else 'Touch a pad to preview the radial menu. Slide to a command and click. Hold '+layer+' first for alternate commands.'
     text(42,1081,hint,20,muted)
-    text(1558,1081,'FD   /   1.5.0',18,gold,700,'end',True)
+    text(1558,1081,'FD   /   1.6.0',18,gold,700,'end',True)
     emit('</svg>')
     return '\n'.join(out)
 charts={k:chart(k,i) for i,k in enumerate(titles,1)}

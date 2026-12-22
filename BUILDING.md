@@ -79,3 +79,5 @@ The Windows launcher accepts `--render DIRECTORY` and `--verify DIRECTORY` for a
 SC-Deck/Missions.json is shared by the Windows build, portable setup and DOS menu generator. After editing it rebuild menu.py and route.py, then the Windows executable. The pack offsets target the verified CD image. The scan records store a JPEG offset, byte count and four crop bounds in thousandths of page dimensions for the exact supported PDF. Both viewers validate the PDF before reading images. Never distribute Private briefings.html, the source PDF, pilot files or a prepared profile.
 
 Run `python tests/operations.py` for catalogue and save checks. The portable briefing viewer uses a browser, and the portable generator uses kdialog in Desktop Mode.
+
+The optional checkpoint object in Missions.json is shared by both save generators. Stage and after are campaign script IDs. Room picks the scene to resume in. Days, flags and wins select the branch. 14B has no normal interactive starting scene. The game starts it from 14A. Test a new route in the matching campaign and check the mission identifier written to OP2MISN.IFF after launch.

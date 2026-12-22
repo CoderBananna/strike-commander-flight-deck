@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.6.0.0")]
 
 partial class Flight{
  Window win;
@@ -304,7 +304,7 @@ partial class Flight{
   }
   ChooseGame(true);Get<ListBox>("Sorties").SelectedIndex=7;
   Render(Path.Combine(folder,"Tactical.png"));HideMenu();
-  ShowGenerator();Render(Path.Combine(folder,"Generator.png"));CloseGenerator();
+  ShowGenerator();Render(Path.Combine(folder,"Generator.png"));ShowGenerator(true);Get<ComboBox>("ProgressPoint").SelectedIndex=7;Render(Path.Combine(folder,"GeneratorTO.png"));CloseGenerator();
   Practice.Manual(false);
   File.WriteAllLines(Path.Combine(folder,"verified.txt"),log);
  }

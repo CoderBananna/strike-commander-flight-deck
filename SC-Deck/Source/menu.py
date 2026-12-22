@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.5.0',0x17)
+    line(1,62,'PORTABLE 1.6.0',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -217,24 +217,24 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("CHANGELOG", """> 1.5.0   /   ALL 76 MISSIONS
-Use Briefings.sh and Save Game Generator.sh in Desktop Mode.
-Xbox layouts and illustrated diagrams in Controls.html.
-Press R2 / Space on the main screen to view control cards.
+("CHANGELOG", """> 1.6.0   /   BOTH CAMPAIGNS
+Use Save Game Generator.sh in Desktop Mode for SAV and TO1.
+Set cash, nine stores and a checkpoint or keep saved progress.
+14B follows 14A. Jump to Mission can fly 14B on its own.
+
+> 1.5.0   /   ALL 76 MISSIONS
+Use Briefings.sh for maps. R2 / Space opens control cards.
 
 > 1.3   /   STEAM SETUP
 Optional integration with the original library entry.
-
-> 1.2   /   PRACTICE
-Six practice missions and optional experimental manoeuvres.
+1.2 introduced practice and experimental manoeuvres.
 
 > 1.0   /   FLIGHT DECK
 Combined flight timing, awareness, countermeasures, proximity,
 seeker and damage fixes. CD or floppy final duel loadout.
 
 > FULL MANUAL
-Open Manual.html in the SC-Deck folder for all 51 paired cases,
-the changelog, setup instructions and known limitations.""")]
+Open Manual.html for all 51 comparisons, setup and limitations.""")]
 for i,(title,body) in enumerate(book,1):
     rows=body.splitlines()
     assert len(rows)<=18 and max(map(len,rows))<=68,(title,len(rows),max(rows,key=len))

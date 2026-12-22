@@ -1,4 +1,4 @@
-FLIGHT DECK 1.5.0   /   STEAM DECK
+FLIGHT DECK 1.6.0   /   STEAM DECK
 
 1  In Desktop Mode run your Steam copy of Strike Commander once.
    Close the game, exit Steam fully and extract SC-Deck into Home.
@@ -25,7 +25,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.5.0.
+The portable menu and installer are version 1.6.0.
 
 Without the desktop dialogue, run one of these from the SC-Deck directory.
    bash Integrate.sh analogue
@@ -86,10 +86,16 @@ run bash Briefings.sh "/path/to/Strike Commander". Keep Private briefings.html
 local. It can contain images from your copy of the guide. For 12B and
 Tactical Operations the viewer plots navigation points.
 
-Save Game Generator.sh uses KDE's kdialog to start a new main campaign
-pilot or copy an SCB1.22 save. Enter a label, pilot details and six inventory
-counts. Choose the short DOS name in Load Game. Keep each .fdname file
-with its .SAV. Existing saves are never overwritten.
+Run Save Game Generator.sh in Desktop Mode with KDE kdialog.
+Choose Strike Commander (.SAV) or Tactical Operations (.TO1).
+Create or copy a pilot. Enter cash in $1,000 steps up to $999,999,000.
+Set nine stores (0 to 999). Keep saved progress preserves story and roster.
+Selecting a mission creates fresh story progress with your chosen pilot
+details, cash and stores. Choose from 45 main and 30 expansion checkpoints.
+For 5A select the truck. 14B follows 14A automatically on success.
+Jump to Mission still offers 14B on its own.
+Choose Load Game in the matching campaign and use the short DOS name.
+Keep each .fdname with its .SAV or .TO1. Original saves are untouched.
 
 Controls.sh opens the detected controller's diagram. Use Controls.sh --print
 for printing, or choose a different controller in the browser.
