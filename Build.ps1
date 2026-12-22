@@ -7,7 +7,7 @@ $bin = Join-Path $PSScriptRoot 'Build'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $fx 'WPF'
-$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
+$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','History.html','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
 $name = 'Flight Deck.exe'
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
@@ -18,11 +18,17 @@ if (Test-Path -LiteralPath "$bin\Steering\SDL.dll") {
    [IO.File]::WriteAllText("$bin\steering.sha256",$fingerprint)
    $flags += "/resource:$bin\steering.sha256,steering.sha256"
 }
+$scene=Join-Path $bin 'Scenery\Engine'
+if (Test-Path -LiteralPath "$scene\Air.exe") {
+    $parts = Get-ChildItem -LiteralPath $scene -File | Sort-Object Name | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()+' '+$_.Name }
+    [IO.File]::WriteAllLines("$bin\scenery.sha256",[string[]]$parts)
+    $flags += "/resource:$bin\scenery.sha256,scenery.sha256"
+}
 foreach ($item in $assets) { $flags += "/resource:$deck\$item,$item" }
 foreach ($layout in (Get-ChildItem -LiteralPath "$deck\Layouts" -Filter 'SC_Flight_*.vdf' -File)) {
    $flags += "/resource:$($layout.FullName),$($layout.Name)"
 }
-foreach ($file in 'Operations','Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Flight') {
+foreach ($file in 'Scenery','Operations','Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

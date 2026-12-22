@@ -60,7 +60,7 @@ partial class Flight {
   if(outlineLayer!=null){outline=new PadOutline(element);outlineLayer.Add(outline);}
  }
  static readonly string[][] homeRows=Rows("Integration Practice SaveLab Manual Controls PrintCards",
-  "Digital Analog CheckUpdates Book0","CD Floppy Book1","Launch Book2","MatchInput Book3","Calibrate Assist Extras Saves","Browse Detect");
+  "Digital Analog CheckUpdates Book0","CD Floppy Book1","Enhanced Distant","Launch Book2","MatchInput Book3","Calibrate Assist Extras Saves","Browse Detect");
  static readonly string[][] missionRows=Rows("BaseGame AddOn Back12","Sorties MapFrame","TrialAI TrialCampaign FlyChosen");
  static readonly string[][] saveRows=Rows("PilotSC PilotTO BackSave","BasedOn","ProgressPoint","Original Supply FullKit","OpenPilot Generate");
  static readonly string[][] calibrationRows=Rows("Zone","Measure","Defaults StickCancel StickSave");
@@ -151,8 +151,8 @@ partial class Flight {
   if(!vertical&&element is Slider){var s=(Slider)element;s.Value+=delta*s.SmallChange;return true;}
   if(!vertical&&combo!=null){Step(combo,delta);return true;}
   if(vertical&&rows==homeRows){
-   if(key==Key.Down&&(name=="CD"||name=="Floppy")&&launch.IsEnabled){FocusPad("Launch");return true;}
-   if(key==Key.Up&&name=="Launch"){FocusPad(Hard?"Floppy":"CD");return true;}
+   if(key==Key.Down&&(name=="CD"||name=="Floppy")&&launch.IsEnabled){FocusPad(Scenery.Available?"Enhanced":"Launch");return true;}
+   if(key==Key.Up&&name=="Launch"){FocusPad(Scenery.Available?"Enhanced":Hard?"Floppy":"CD");return true;}
    if(key==Key.Down&&name=="Book1"&&Available("Book2")){FocusPad("Book2");return true;}
    if(key==Key.Up&&name=="Book2"&&Available("Book1")){FocusPad("Book1");return true;}
   }

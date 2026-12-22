@@ -1,7 +1,25 @@
 @echo off
 stick.com R
 if errorlevel 1 goto fail
+if "%1"=="dc" goto dc
+if "%1"=="df" goto df
+if "%1"=="ac" goto ac
+if "%1"=="af" goto af
+if "%1"=="fc" goto fc
+if "%1"=="ff" goto ff
 deck.com
+if errorlevel 38 goto sendff2
+if errorlevel 37 goto sendfc2
+if errorlevel 36 goto sendaf2
+if errorlevel 35 goto sendac2
+if errorlevel 34 goto senddf2
+if errorlevel 33 goto senddc2
+if errorlevel 22 goto sendff1
+if errorlevel 21 goto sendfc1
+if errorlevel 20 goto sendaf1
+if errorlevel 19 goto sendac1
+if errorlevel 18 goto senddf1
+if errorlevel 17 goto senddc1
 if errorlevel 15 goto print7
 if errorlevel 14 goto print6
 if errorlevel 13 goto print5
@@ -127,3 +145,56 @@ echo Cannot prepare controls. Check OPTIONS.CFG and keep FDJOY.BAK for recovery.
 pause
 :done
 exit
+
+:senddc1
+if not "%1"=="HOST" goto nohost
+echo dc1>FDGO.REQ
+goto done
+:senddf1
+if not "%1"=="HOST" goto nohost
+echo df1>FDGO.REQ
+goto done
+:sendac1
+if not "%1"=="HOST" goto nohost
+echo ac1>FDGO.REQ
+goto done
+:sendaf1
+if not "%1"=="HOST" goto nohost
+echo af1>FDGO.REQ
+goto done
+:sendfc1
+if not "%1"=="HOST" goto nohost
+echo fc1>FDGO.REQ
+goto done
+:sendff1
+if not "%1"=="HOST" goto nohost
+echo ff1>FDGO.REQ
+goto done
+:senddc2
+if not "%1"=="HOST" goto nohost
+echo dc2>FDGO.REQ
+goto done
+:senddf2
+if not "%1"=="HOST" goto nohost
+echo df2>FDGO.REQ
+goto done
+:sendac2
+if not "%1"=="HOST" goto nohost
+echo ac2>FDGO.REQ
+goto done
+:sendaf2
+if not "%1"=="HOST" goto nohost
+echo af2>FDGO.REQ
+goto done
+:sendfc2
+if not "%1"=="HOST" goto nohost
+echo fc2>FDGO.REQ
+goto done
+:sendff2
+if not "%1"=="HOST" goto nohost
+echo ff2>FDGO.REQ
+goto done
+:nohost
+echo Enhanced scenery requires the Flight Deck Steam launch option.
+pause
+goto done

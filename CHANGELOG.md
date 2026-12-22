@@ -1,5 +1,27 @@
 # Flight Deck changelog
 
+## 1.7.0 · Optional enhanced scenery
+
+- Windows now offers Enhanced scenery on the home screen. Steam Deck uses L1 or comma through the Flight Deck Steam launch option. Both support the normal game and Jump to Mission. Original graphics stay selected on first use.
+- Draw the 3D world at 1280 × 800 and use the local map to fill terrain farther out. Ctrl+F12 compares views during enhanced play. Static distant buildings have a separate switch because a destroyed structure can remain visible.
+- Added a paired screenshot viewer and a shorter pilot’s manual. The original research, tests and release notes remain available in Project history.
+- The scenery experiment keeps the 1.6.2 simulation patch, pilot formats and controller layouts. It includes a separate DOSBox core and a Windows x64 frontend. The portable route is experimental and requires 64-bit Proton.
+
+### How the scenery changed
+
+1. **Try a bigger terrain grid.** We changed the original width of 15 to 17. The extra work changed the timing of combat. Stretching the clock or returning time to DOSBox couldn’t reliably preserve every shot. We kept this approach out of the launcher.
+2. **Move the horizon outside the simulator.** We captured the camera and projected terrain on the host. The original game kept its 15-wide grid and ran its own clock.
+3. **Follow the foreground.** We traced both drawing pages, captured projected triangles for nearby ground and aircraft, and followed the alternate camera return through its overlay. The host holds the last completed picture across a camera cut when the original frame stays still.
+4. **Close the white strip.** A banked controller flight exposed a gap where the near scene ended early. We overlapped the two terrain ranges and protected visible cockpit pixels.
+5. **Restore the landscape.** We decoded height tiles, map diagonals, palette shading and original texture assignments. A separate pass matches visible buildings to their meshes. The static preview extends some buildings past the normal range.
+6. **Reduce the drawing time.** The host assigns horizontal strips to CPU workers and preserves the original drawing order within each strip. On a Core i9-9900K, median automatic external draw time fell from 36.05 to 4.21 ms in a paired replay. Overall game speed depends on the machine and the simulator.
+7. **Bring it into the launchers.** The renderer now follows the active game map. We checked all 18 terrain packs and opened all 76 standalone missions. On the portable route we moved inventory preparation ahead of the DOS mount to avoid stale files when switching missions.
+
+All 147 graphics comparison shots kept the same launch tick, sampled flight track, damage history and outcome as standard Flight Deck. Tests covered 32 training and 17 opening mission cases at each difficulty. The 84 kills were on the same shots. This comparison measures the effect of rendering on Flight Deck. The historical floppy comparison is separate.
+
+A camera transition can still pause for about 0.64 seconds. The original game took 45 display refreshes to supply a new scene in one automatic external sequence. We left the simulation clock alone. Full campaigns, physical Steam Deck, SteamOS and Proton remain to be tested.
+
+
 ## 1.6.2 · Manual update checks
 
 - Select **Check for updates** beside Flight Library on Windows. Compare the installed and latest stable versions side by side, then open GitHub if you want the release.

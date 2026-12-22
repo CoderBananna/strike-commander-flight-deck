@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strike Commander Flight Deck • Compare the view</title>
+<style>
+:root{color-scheme:dark;--ice:#85e5d4;--gold:#ffbd68;--border:#365362;font-family:system-ui,sans-serif;color:#eef6fa;background:#08141e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#152f41,transparent 42%)}main{max-width:1140px;margin:auto;padding:22px 3vw 44px}a{color:var(--ice);text-underline-offset:4px}
+header,.line,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid var(--border);padding-bottom:16px;font:600 13px Consolas,monospace;letter-spacing:1px}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;margin:15px 0 4px}p{line-height:1.55;color:#bbcfda;margin:4px 0 14px}nav{justify-content:start;gap:7px;margin:15px 0}
+button{font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:6px;background:#183345;border:1px solid var(--border);color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--ice);color:#0a1c24}button:hover{border-color:white}
+#box{margin:auto;position:relative;width:100%;max-width:min(100%,100vh);aspect-ratio:4/3;overflow:hidden;border:1px solid var(--border);border-radius:9px;background:#06101a;--x:50%;cursor:ew-resize}
+img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}#old{clip-path:inset(0 calc(100% - var(--x)) 0 0);image-rendering:pixelated}
+#rule{position:absolute;inset:0 auto 0 var(--x);width:3px;transform:translateX(-50%);background:var(--ice);box-shadow:0 0 14px #06111e}
+#rule span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ice);border-radius:50%;border:2px solid #0b2d3b;color:#07303b;font:bold 24px/36px system-ui;text-align:center;width:42px;height:42px}
+#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#box:focus-within{outline:3px solid var(--gold);outline-offset:3px}strong{color:var(--ice)}
+label{position:absolute;top:12px;left:12px;pointer-events:none;display:block;padding:6px 11px;font:bold clamp(10px,1.3vw,14px) Consolas,monospace;letter-spacing:.04em;background:#061725ec;color:var(--gold);border-radius:4px}
+label+label{left:auto;right:12px;color:var(--ice)}.line{margin:14px 0}#note{font-size:15px}small{color:#a9c4d2}
+</style></head>
+<body><main><header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK</b><a href="https://coderbananna.github.io/strike-commander-flight-deck/trailer.html">Watch the trailer</a><a href="https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest">Download Flight Deck ↗</a></header>
+<h1>How far can you see?</h1>
+<p>Drag across the same instant in flight. The left side shows the original video. The right shows enhanced scenery.</p>
+<nav id="options" aria-label="Choose a location"></nav>
+<div id="box"><img id="newer" alt="Enhanced scenery"><img id="old" alt="Original DOS video"><label for="slide">ORIGINAL · 320 × 200</label><label for="slide">ENHANCED · 1280 × 800</label><div id="rule"><span>↔</span></div><input id="slide" type="range" aria-label="Original video coverage" min="0" max="100" value="50" step="0.1"></div>
+<div class="line"><div><button onclick="split(100)">Original</button> <button onclick="split(50)">Split</button> <button onclick="split(0)">Enhanced</button></div><small id="details"></small></div>
+<p id="note"></p><p>Both buffers are shown at the game’s 4:3 display ratio. Terrain and models use the higher resolution. The original cockpit, effects and interface keep their pixel art. Far buildings are enabled for these captures.</p>
+<small>GraveGambit &amp; OpenAI Codex &nbsp; / &nbsp; <a href="https://github.com/CoderBananna/strike-commander-flight-deck">Project and source</a></small>
+</main>
+<script>
+const scenes=[["Training", 3827, "Look behind the smoke. A coastline, city blocks and the ridge across the bay occupy the part of the original frame that was a flat grey band.", "views/training-original.png", "views/training-enhanced.png"], ["Mauritania", 1119, "Watch the hangar roof and the edge of the runway. The renderer uses the game’s own building textures and the triangles submitted for this view.", "views/mauritania-original.png", "views/mauritania-enhanced.png"], ["Arizona", 1990, "Look at the outline of the aircraft in chase view. The original game still determines its position and attitude.", "views/arizona-original.png", "views/arizona-enhanced.png"], ["Alaska", 1899, "Look past the runway towards the hills. Terrain detail varies with the original map and how much of the scene was already visible.", "views/alaska-original.png", "views/alaska-enhanced.png"]], $=id=>document.getElementById(id),slider=$('slide');
+function split(v){slider.value=v;$('box').style.setProperty('--x',v+'%');slider.setAttribute('aria-valuetext',Math.round(v)+'% original');let l=document.querySelectorAll('label');l[0].hidden=v==0;l[1].hidden=v==100;l[0].style.visibility=v==0?'hidden':'visible';l[1].style.visibility=v==100?'hidden':'visible'}
+slider.oninput=()=>split(slider.value);
+for(const [name,ix,note,old,enhanced]of scenes){
+ const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{
+ for(let b of $('options').children)b.setAttribute('aria-pressed',String(b===btn));
+ $('details').textContent=name+' · refresh '+ix;$('note').textContent=note;$('old').src=old;$('newer').src=enhanced;split(50)};
+ $('options').append(btn)
+}
+$('options').firstChild.click()
+</script></body></html>

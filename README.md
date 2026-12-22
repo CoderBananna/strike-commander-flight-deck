@@ -1,14 +1,40 @@
 # Strike Commander • Flight Deck
 
-A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also jump into all 76 missions across the original campaign and Tactical Operations without spending your pilot’s money or advancing the story.
+**Fly the CD edition with the community missile fix, modern controller layouts and optional longer-range scenery.** Play your campaign, practise any of the 76 missions or make a pilot for either *Strike Commander* or *Tactical Operations*.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.2/Flight-Deck-1.6.2-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.2/Flight-Deck-1.6.2-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.0/Flight-Deck-1.7.0-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.0/Flight-Deck-1.7.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
-**Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
+Community project by **GraveGambit** with **OpenAI Codex**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, Frank Savage and the original team at Origin.
 
-Bring your own [Steam copy of Strike Commander](https://store.steampowered.com/app/3067110/). Run the original once and close it. Allow about 400 MB of free space. A matching CD installation can be selected manually. Other editions, including GOG, remain unverified. You don’t need floppy disks.
+## See what changes
 
-![Flight Deck launcher with Joystick steering assist, calibration, controls and guides](docs/launcher-analogue.png)
+[![Comparison slider showing the same airborne scene with the original grey horizon and the extended textured landscape](docs/scenery.gif)](https://coderbananna.github.io/strike-commander-flight-deck/)
+
+**[Drag the comparison slider](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Watch the trailer](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
+
+- **Enhanced scenery** renders the 3D world at 1280 × 800 and draws terrain farther out using your own game files. The cockpit, menus and effects retain the original artwork. Compare in flight with **Ctrl+F12**.
+- **Missiles and damage** use fixes informed by comparisons with the original floppy game. Enemy pilots still evade missiles. You still need a good lock.
+- **Steam Input** supports keyboard steering and proportional joysticks. The downloads include nine layouts, calibration tools on Windows and printable cards for Steam Controller, Steam Deck and Xbox.
+- **Jump to Mission** opens briefings and standalone practice flights. **Save Game Generator** creates or copies pilots, with control over progress, cash and nine stores.
+- **Original graphics are the default.** The scenery experiment uses more CPU and a separate DOSBox core. It leaves the game installation and the simulation patch alone. Turn it off before launching to go back to the bundled game DOSBox.
+
+### Switch the graphics
+
+| Platform | Campaign and practice |
+| --- | --- |
+| Windows | Tick **Enhanced scenery** on the home screen, then **Launch game** or **Jump to Mission**. The launcher remembers the choice. |
+| Steam Deck | Use the Flight Deck Steam launch option and 64-bit Proton. Press **L1** or **comma** on the home screen before launching or picking a mission. Each session starts with original graphics. |
+
+**Distant buildings** is a second, optional preview. It can show a static building after the game has destroyed it. Targeting and collision distances stay the same. A short pause can remain when an external camera loads. Use **Alt+Enter** for full screen and **Ctrl+F10** to release the mouse in enhanced mode.
+
+All 147 paired graphics tests kept the same launch ticks, tracks, damage records and outcomes as standard Flight Deck. All 76 practice missions reached flight on Windows. These tests cover mission starts and selected encounters. Full campaigns and physical Steam Deck use remain unverified.
+
+## Start here
+
+Bring your own [Steam copy of Strike Commander](https://store.steampowered.com/app/3067110/). Run it once, then close it. Allow about 600 MB for the extracted launcher and profile. A matching CD installation can be selected manually. Other editions, including GOG, remain unverified. You don’t need floppy disks. Leave **Experimental manoeuvres** off for normal play.
+
+![Flight Deck with enhanced scenery selected and distant buildings off](docs/launcher-analogue.png)
+
 
 ## Windows
 
@@ -29,9 +55,9 @@ Exit Steam fully, open **Flight Deck.exe** directly and click **Integrate with S
 
 Both entries use the same app. The original two-grip Steam Controller uses Keyboard. **Joystick** provides proportional steering with optional steering assist. Open **Calibrate stick** to measure your own centre, deadzone and travel or restore recommended defaults.
 
-**Upgrading from 1.4.4 or 1.5.0?** Close the game and launcher and extract the complete ZIP over your existing launcher in the same folder. You can keep the existing Steam shortcuts.
+**Upgrading from 1.4.4 or later?** Close the game and launcher and extract the complete ZIP over your existing launcher in the same folder. You can keep the existing Steam shortcuts.
 
-**For earlier versions**, with Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering folder beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile** beneath **Launch game**. To undo managed changes, use **Remove integration** with Steam closed.
+**For earlier versions**, with Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering and Scenery folders beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile** beneath **Launch game**. To undo managed changes, use **Remove integration** with Steam closed.
 
 ## Steam Deck
 
@@ -42,7 +68,7 @@ Both entries use the same app. The original two-grip Steam Controller uses Keybo
 
 If you have custom launch options or prefer manual setup, see [the Deck instructions](SC-Deck/START%20HERE.txt). The installer preserves custom controller settings. Select **Strike Commander - Controller to Joystick - Steam Deck** or **Controller to Keyboard** in Steam if needed.
 
-The kit uses Python 3.8+, Proton and the DOSBox supplied with your game. Keep SC-Deck in place. The private DOSBox copy uses the same steering filter as Windows with fixed recommended calibration. In Joystick mode press **Y** before launch to choose Steady roll or Full roll. Both keep full pitch travel. [Alternate shortcut and Windows preparation](SC-Deck/Read%20me.txt) are available. Tested with DOSBox, simulated input and mock Steam folders. Physical Steam Deck and SteamOS testing are still pending.
+The kit uses Python 3.8+, Proton and the DOSBox supplied with your game for the menu and original graphics. Enhanced scenery starts a second Windows program through the same Proton prefix. Keep SC-Deck in place. The private DOSBox copy uses the same steering filter as Windows with fixed recommended calibration. In Joystick mode press **Y** before launch to choose Steady roll or Full roll. Both keep full pitch travel. [Alternate shortcut and Windows preparation](SC-Deck/Read%20me.txt) are available. Tested with DOSBox, simulated input and mock Steam folders. Physical Steam Deck and SteamOS testing are still pending.
 
 ### Library artwork on both platforms
 
@@ -55,6 +81,7 @@ Windows uses available local Steam artwork for the shortcuts. The Deck keeps the
 | Feature | Windows | Steam Deck |
 | --- | --- | --- |
 | Campaign | Launch game | A |
+| Graphics | Enhanced scenery and Distant buildings | L1 or comma before launch |
 | All 76 missions | Jump to Mission | L3 |
 | Full briefings and maps | In the mission browser | Briefings.sh in Desktop Mode |
 | New or copied campaign save | Save Game Generator | Save Game Generator.sh in Desktop Mode |
@@ -64,7 +91,7 @@ Windows uses available local Steam artwork for the shortcuts. The Deck keeps the
 
 The loadout switch only changes the final duel. Both choices include missile, decoy, proximity, live clock and damage fixes. Use **Alt+O → Gameplay** for Enemy Intelligence.
 
-The Windows manual opens offline in your browser. On Deck, use **X** to turn pages, **B** to return, or open **Manual.html** in Desktop Mode for the full guide. Printing uses the desktop browser. Direct DOSBox shortcuts can display the cards. Open **Controls.html** to print outside the game.
+The Windows manual includes a separate [project history](docs/JOURNEY.md) and opens offline in your browser. On Deck, use **X** to turn pages, **B** to return, or open **Manual.html** in Desktop Mode for the full guide. Printing uses the desktop browser. Direct DOSBox shortcuts can display the cards. Open **Controls.html** to print outside the game.
 
 ## Jump to Mission
 
@@ -72,7 +99,7 @@ Pick any of the **46 Strike Commander** flights or **30 Tactical Operations** fl
 
 The briefing shows your aircraft, loadout, tactical advice, known payment and scripted contacts. Counts include friendly aircraft and later waves. Windows reads 45 zoomable maps from the matching Steam Playtesters’ Guide in your game’s Extras folder. Mission 12B and the expansion use navigation plots from the game. The launcher works without the PDF. On Deck, run **Briefings.sh** in Desktop Mode to open the searchable companion and use its mission codes in the DOS menu.
 
-![Tactical Operations mission browser with navigation points and briefing](docs/missions.png)
+![Mission browser showing the Mauritania escort briefing and map](docs/missions.png)
 
 ## Save Game Generator
 
@@ -169,4 +196,15 @@ Flight Deck verifies the original files, prepares a separate copy and imports av
 
 To return to stock, use the original Steam entry and restore its previous launch options. If you encounter a problem, [open an issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new) with your platform, build, mission, weapon and steps to reproduce it. Leave personal saves, account information and game files out of the report.
 
-This is an unofficial fan project. Strike Commander and its marks belong to their respective owners. The downloads include the launcher, project artwork, patch data, documentation and a modified SDL 1.2 library with source and licence in Steering. They exclude the original game, installed PDFs, DOSBox and player profiles.
+
+## How this started
+
+I mowed about thirty lawns to buy Strike Commander as a kid. Years later, the copy I’d kept on floppy turned out to be the perfect way to answer a question about the CD game. Was it just me, or had those MiGs got very good at dodging Sidewinders?
+
+[Read the story](docs/JOURNEY.md) · [The original GOG discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) · [Fabien Sanglard interviews Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html)
+
+## For engine developers
+
+The [field notes](docs/engine/README.md) document the executable layout, saves, update clock, camera, drawing pages, textures and model records. The [scenery source](scenery/) includes the DOSBox observer, terrain and structure readers, renderer and input handling. [Build instructions](BUILDING.md) and [paired results](docs/engine/rendering.md) explain how to evaluate changes. Bring your own copy of the game. No original source code is claimed or required.
+
+This is an unofficial fan project. Strike Commander and its marks belong to their respective owners. The ZIPs include the patch, launcher, original project artwork, documentation, and the modified SDL and DOSBox components with source and notices. They exclude the original game, the installed books, extracted textures and private profiles.

@@ -18,7 +18,7 @@ After both tests pass, put `SDL.dll` and `SDL-source.zip` from Build/WinMM along
 
 ## Create both downloads
 
-Use Windows with 64-bit .NET Framework 4.8, PowerShell and Python 3.8 or later. Run these commands from the repository root.
+Use Windows with 64-bit .NET Framework 4.8, PowerShell and Python 3.8 or later. Before packaging, prepare the enhanced renderer as described below. For a launcher-only build the native host is optional. Run these commands from the repository root.
 
 ```powershell
 .\Build.ps1
@@ -87,3 +87,12 @@ The optional checkpoint object in Missions.json is shared by both save generator
 Run `Build.ps1 -TestIntegration` on Windows to exercise focus, calibration, confirmation and cancellation. Run `python tests/controls.py` to verify all nine layout files. After rebuilding `SC-Deck/DECK.COM`, run `python tests/portable_menu.py` with the Unicorn Python package to drive the DOS menu with simulated keyboard and gameport input.
 
 Run `python tests/updates.py` to test the portable update helper against simulated GitHub responses. The Windows integration tests also exercise the update panel offline. For a live check, select Check for updates on Windows or run `python -I SC-Deck/flight.py updates`.
+
+
+## Enhanced scenery
+
+Both public downloads contain a 64-bit Windows frontend, the patched DOSBox core, the CPU renderer and their corresponding source. The portable kit uses Proton. For a reproducible starting point, extract only the Scenery folder from the matching [release](https://github.com/CoderBananna/strike-commander-flight-deck/releases) into Build/Scenery. This supplies the upstream DOSBox source snapshot, runtime dependencies and licence notices. Use the current checkout’s [source and build commands](scenery/BUILD.txt) when rebuilding native components.
+
+Rebuild the launcher after changing any runtime binary. The Windows launcher embeds a hash list, and the portable kit reads the same list from the release folder. The packaging tool compares all engine files with that list, checks the upstream archive and includes only named source and runtime files. Never package a live profile, generated map caches or diagnostic frames.
+
+For the three portable DOS programs, run the corresponding Python scripts in SC-Deck/Source with keystone-engine 0.9.2. Retain previous menu and batch hashes for upgrades. Run tests/portable_menu.py with Unicorn, tests/scenery.py and the Windows integration tests. Recheck both menu modes, an expansion sortie and a main campaign launch when changing the host or DOS environment.

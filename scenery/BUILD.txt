@@ -1,0 +1,44 @@
+Enhanced scenery for Flight Deck 1.7
+
+The exact upstream snapshot from the previous DOSBox test is supplied in DOSBox-core-d38fcb5.zip, from https://github.com/libretro/dosbox-core/tree/d38fcb5013e4dca8d119a9786279cf41465757f2. See COPYING.txt and the dependency notices. The DOSBox changes and test frontend are provided under GPL-2.0-or-later. Flight Deck launches this frontend from WPF on Windows or through Proton from Python on Steam Deck.
+
+Use a separate working directory named Draw17. Put these source files inside it and expand the snapshot so that source/libretro and source/src are inside Draw17. Install the MinGW UCRT64 compiler and dependencies listed in Packages.txt under Draw17/ucrt64. Add ucrt64/bin to PATH. From inside Draw17 run the following.
+
+    git -C source apply ../DOSBox.patch
+    Copy-Item source/src/cpu/core_dyn_x86.cpp original.cpp
+    Set-Location ..
+    py -3.13 Draw17/stage.py
+    Set-Location Draw17/source/libretro
+    mingw32-make.exe -j8 -f ../../local.mk
+    Set-Location ../..
+    c++ -std=c++17 -O3 -ffp-contract=off -fno-use-linker-plugin -static-libgcc -static-libstdc++ -shared -o near2.dll near2.cpp
+    c++ -std=gnu++17 -O3 -fno-use-linker-plugin -Isource/libretro/deps/common/include Air.cpp test.dll near2.dll -lSDL2 -o Air.exe
+
+The test harness calls the compiled emulator sc3.dll. The Windows executable links the same binary under its internal name test.dll. Keep the two library names in Engine as test.dll and near2.dll. The launchers verify the engine components against scenery.sha256 before startup. An independent build will usually need new hashes after verifying the changes. Include runtime loads SDL2.dll and SDL3.dll when collecting libraries, in addition to the dependencies in the import table.
+
+The host uses a 4-slot buffer of camera, scene, palette, visible owners and submitted commands. The stage.inc addresses are pinned to the verified reference. The test build has no emulation credit. The graphics input to the rasterizer is constant, so the host has no path back into the simulator through those buffers.
+
+Headless diagnostics can be invoked from a prepared mission directory by passing --verify to the host. The frontend selects dummy SDL drivers and consumes one line of smoke.txt per emulator step. Columns are relative mouse X, Y, left mouse, key number and press flag. A key number of -1 toggles the same comparison switch used by Ctrl+F12. The test branch writes performance.csv, with optional binary frame captures only when capture.txt and the corresponding frame-number.grab files exist. A local capture may contain game data. Do not publish it.
+
+
+Entry points and data
+
+Keep the headers and .inc files beside Air.cpp and near2.cpp, including maps.inc.
+The renderer uses one immutable scene per call. The six-lane cap includes the
+caller. FD_RENDER_THREADS allows 1 to 8 for profiling. Keep -ffp-contract=off.
+
+Air.exe expects the current directory to be the private profile and the local
+launch configuration to be FDVIEW.conf. --profile is for the portable --deck
+handoff. --stick selects a controller. --raw disables steering assist. --floppy
+uses FLOPPY.ISO and --buildings adds distant static buildings.
+
+For offline checks copy CD.ISO and LILTRE.TRE from a verified profile into an
+empty temporary directory. Run Air.exe --check-maps --buildings there. Each
+map produces a local .field, .models and .surface file. Keep these private.
+No extracted data are needed in the release. During play the host stages two
+short-lived files in the profile and removes them after loading.
+
+To recreate the source bundle use the original snapshot and Notices folder
+in the release, then the current repository's scenery sources. Engine builds
+go into Build/Scenery/Engine. Run Build.ps1 after any native change to refresh
+the component fingerprints. See BUILDING.md in the main project.

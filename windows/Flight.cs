@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.6.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.7.0.0")]
 
 partial class Flight{
  Window win;
@@ -134,6 +134,8 @@ partial class Flight{
  }
  void Lock(bool value){
   working=value;
+  Get<CheckBox>("Enhanced").IsEnabled=!value&&Scenery.Available;
+  Get<CheckBox>("Distant").IsEnabled=!value&&Enhanced;
   Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
   Get<CheckBox>("MatchInput").IsEnabled=!value;Get<Button>("Calibrate").IsEnabled=!value;
   foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),Get<Button>("SaveLab"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
@@ -149,7 +151,7 @@ partial class Flight{
  }
  async void Play(string mission=null,bool ai=false){
   if(working||trusted==""||Folder!=trusted)return;
-  string p=trusted;bool mode=Hard,analog=IsAnalog;
+  string p=trusted;bool mode=Hard,analog=IsAnalog,enhanced=Enhanced,distant=Distant;
   try{
    Engine.Save(p,mode);SaveControls();
    if(!ReadyForInput(false,mission,ai))return;
@@ -159,12 +161,13 @@ partial class Flight{
    bool gl=SteamGL&&cliMode!=null;
    string app=await Task.Run(()=>Engine.Prepare(p,mode,gl));
    bool assist=analog&&Assist;
-   if(assist)app=Steering.Prepare(app);
+   if(assist&&!enhanced)app=Steering.Prepare(app);
    if(mission!=null||ai)await Task.Run(()=>Practice.Configure(mission,ai,analog));
    Library(p);
    Get<TextBlock>("PlayInfo").Text="Game running  •  return here when you finish flying.";
    var si=new ProcessStartInfo(app,(mission!=null||ai)?@"-conf ..\dosboxSC.conf -conf ..\FD12.conf -noconsole":!analog?@"-conf ..\dosboxSC.conf -conf ..\Flight.conf -noconsole":@"-conf ..\dosboxSC.conf -conf ..\FlightAnalog.conf -noconsole"){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false};
-   if(assist)Steering.Configure(si,stickSettings,gl);
+   if(enhanced)si=await Task.Run(()=>Scenery.Prepare(mode,analog,assist,mission!=null,ai,distant,stickSettings));
+   else if(assist)Steering.Configure(si,stickSettings,gl);
    int exitCode;
    Analogue.Begin(analog,stickSettings,assist);
    try{if(mission!=null)Practice.Controls();using(var proc=Process.Start(si)){
@@ -174,8 +177,8 @@ partial class Flight{
     win.WindowState=WindowState.Normal;win.Activate();
    }}finally{Analogue.Restore();}
    if(exitCode!=0){
-    Error(new Exception("DOSBox exited with code 0x"+exitCode.ToString("X8")+". Unsaved mission progress may be lost."+
-     (assist?" If this happens again, try turning off Steering assist for one flight.":"")));
+    Error(new Exception((enhanced?"Enhanced scenery exited with code 0x":"DOSBox exited with code 0x")+exitCode.ToString("X8")+". Unsaved mission progress may be lost."+
+     (enhanced?" Try original graphics or check your controller.":assist?" If this happens again, try turning off Steering assist for one flight.":"")));
    }else Status("DOSBox closed. Ready to fly again.",true);
   }catch(Exception e){Error(e);}
   finally{Lock(false);}
@@ -196,7 +199,7 @@ partial class Flight{
    }
    Get<Image>("Art").Source=bmp;
   }catch{Get<StackPanel>("Wordmark").Visibility=Visibility.Visible;}
-  InitPanel();InitModes(preset);InitCalibration();
+  InitPanel();InitModes(preset);InitCalibration();WireGraphics();
   if(!test)resume=Transfer.Take(Executable,preset);
   var settings=Engine.Settings();
   steam=Engine.FindSteam().FirstOrDefault()??"";
@@ -238,8 +241,8 @@ partial class Flight{
  }
  void Render(string filename){
   var pane=(FrameworkElement)((Viewbox)win.Content).Child;
-  pane.Measure(new Size(1040,772));pane.Arrange(new Rect(0,0,1040,772));pane.UpdateLayout();
-  var image=new RenderTargetBitmap(1040,772,96,96,PixelFormats.Pbgra32);image.Render(pane);
+  pane.Measure(new Size(1040,832));pane.Arrange(new Rect(0,0,1040,832));pane.UpdateLayout();
+  var image=new RenderTargetBitmap(1040,832,96,96,PixelFormats.Pbgra32);image.Render(pane);
   var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(image));using(var s=File.Create(filename))enc.Save(s);
  }
  void Test(string folder,bool prepare){
@@ -290,6 +293,17 @@ partial class Flight{
   }
   Get<RadioButton>("Analog").IsChecked=true;
   Render(Path.Combine(folder,"Analogue.png"));
+  if(Scenery.Available){
+   Get<CheckBox>("Enhanced").IsChecked=true;
+   Render(Path.Combine(folder,"Enhanced.png"));
+   if(prepare){
+    foreach(bool to in new[]{false,true})foreach(bool hard in new[]{false,true})foreach(bool analog in new[]{false,true})foreach(bool ai in new[]{false,true}){
+     var session=Scenery.Prepare(hard,analog,analog,to,ai,true,new Stick());
+     var cfg=File.ReadAllText(Path.Combine(Engine.Profile,"FDVIEW.conf"));
+     if(!cfg.Contains(to?"sortie.exe":ai?"ai12.exe":"sccd.exe")||!cfg.Contains(hard?"FLOPPY.ISO":"CD.ISO")||!session.Arguments.Contains("--buildings")||session.Arguments.Contains("--stick")!=analog)throw new Exception("Scenery route failed");
+    }
+   }
+  }
   ShowUpdate(ReleaseStatus.Read("{\"tag_name\":\"v"+ReleaseStatus.Installed+"\",\"draft\":false,\"prerelease\":false}",ReleaseStatus.Installed));
   Render(Path.Combine(folder,"Updates.png"));HideUpdates();
   ShowCalibration();Render(Path.Combine(folder,"Calibration.png"));HideCalibration();

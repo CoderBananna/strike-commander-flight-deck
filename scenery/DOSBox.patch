@@ -1,0 +1,38 @@
+diff --git a/src/cpu/core_dyn_x86.cpp b/src/cpu/core_dyn_x86.cpp
+index 033b826..c1730a8 100644
+--- a/src/cpu/core_dyn_x86.cpp
++++ b/src/cpu/core_dyn_x86.cpp
+@@ -251,6 +251,7 @@ static void dyn_restoreregister(DynReg * src_reg, DynReg * dst_reg) {
+ 
+ #include "core_dyn_x86/decoder.h"
+ 
++#include "sc17.inc"
+ Bits CPU_Core_Dyn_X86_Run(void) {
+ 	// helper class to auto-save DH_FPU state on function exit
+ 	class auto_dh_fpu {
+@@ -301,7 +302,11 @@ restart_core:
+ 	}
+ run_block:
+ 	cache.block.running=0;
+-	BlockReturn ret=gen_runcode(block->cache.start);
++	const PhysPt sc_ip=SegPhys(cs)+reg_eip;
++ const bool sc_measure=GCC_UNLIKELY(sc17::running || sc_ip==0x3131f) && sc17::begin_block(sc_ip);
++ const Bit32s sc_cycles=sc_measure ? CPU_Cycles+CPU_CycleLeft : 0;
++ BlockReturn ret=gen_runcode(block->cache.start);
++ if(GCC_UNLIKELY(sc_measure))sc17::finish_block(sc_cycles);
+ #if C_DEBUG
+ 	cycle_count += 32;
+ #endif
+diff --git a/src/cpu/cpu.cpp b/src/cpu/cpu.cpp
+index 5aebdfa..08db328 100644
+--- a/src/cpu/cpu.cpp
++++ b/src/cpu/cpu.cpp
+@@ -563,6 +563,8 @@ void CPU_Interrupt(Bitu num,Bitu type,Bitu oldeip) {
+ 		CPU_DebugException(0,oldeip); // DR6 bits need updating
+ 		return;
+ 	}
++	extern void sc17_pause(Bitu);
++	sc17_pause(oldeip);
+ 	lastint=num;
+ 	FillFlags();
+ #if C_DEBUG

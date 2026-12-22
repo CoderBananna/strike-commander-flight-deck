@@ -1,4 +1,14 @@
-FLIGHT DECK 1.6.2   /   STEAM DECK
+FLIGHT DECK 1.7.0   /   STEAM DECK
+
+Use the Flight Deck Steam launch option and 64-bit Proton. At the main
+menu press L1 or comma to cycle Original, Enhanced or Enhanced with
+far buildings. Choose before A or L3. Each session starts on Original.
+Direct DOSBox shortcuts only support original graphics.
+The experimental view renders the world at 1280 x 800 with longer
+terrain range. Ctrl+F12 compares views. Alt+Enter toggles full screen.
+Ctrl+F10 releases the mouse. Distant buildings can include destroyed
+objects. Keep standard AI for normal flights. Keep the complete Scenery
+folder with the launcher. Physical Steam Deck testing remains open.
 
 Tap B by itself for Escape. A selects. Click the left stick to open
 Jump to Mission. D-pad Up and Down move one mission, Left and Right
@@ -29,7 +39,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.6.2.
+The portable menu and installer are version 1.7.0.
 
 CHECK FOR UPDATES
 

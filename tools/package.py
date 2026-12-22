@@ -5,9 +5,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "1.6.2"
-DECK_VERSION = "1.6.2"
-GUIDES = ["StrikeCommander.png", "Manual.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
+WINDOWS_VERSION = "1.7.0"
+DECK_VERSION = "1.7.0"
+GUIDES = ["StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
     f"Layouts/SC_Flight_Joystick_controller_{name}.vdf" for name in MODELS[:-1]]
@@ -19,13 +19,34 @@ KIT = [
     "12B.INV", "14B.INV", "15A.INV"
 ]
 
+ENGINE = ['Air.exe', 'SDL.dll', 'SDL2.dll', 'SDL3.dll', 'SDL_net.dll', 'libdl.dll', 'libgcc_s_seh-1.dll', 'libiconv-2.dll', 'libmpg123-0.dll', 'libmt32emu-2.dll', 'libogg-0.dll', 'libopus-0.dll', 'libopusfile-0.dll', 'libstdc++-6.dll', 'libvorbis-0.dll', 'libvorbisfile-3.dll', 'libwinpthread-1.dll', 'near2.dll', 'test.dll']
+SOURCE = ['Air.cpp', 'BUILD.txt', 'COPYING.txt', 'DOSBox.patch', 'Packages.txt', 'local.mk', 'maps.inc', 'materials.inc', 'near2.cpp', 'sc17.inc', 'stage.inc', 'stage.py', 'steering.h', 'structures.inc', 'terrain.inc']
+NOTICES = ['Notices/SDL3/LICENSE.txt', 'Notices/dlfcn/LICENSE', 'Notices/gcc/COPYING.RUNTIME', 'Notices/gcc/COPYING3', 'Notices/libffi/LICENSE', 'Notices/libgcc/COPYING.RUNTIME', 'Notices/libgcc/COPYING3', 'Notices/libiconv/COPYING', 'Notices/libiconv/COPYING.LIB', 'Notices/libiconv/README', 'Notices/libiconv/libcharset/COPYING.LIB', 'Notices/libogg/COPYING', 'Notices/libstdc++/COPYING.RUNTIME', 'Notices/libstdc++/COPYING3', 'Notices/libtasn1/COPYING', 'Notices/libtasn1/COPYING.LESSERv2', 'Notices/libwinpthread/COPYING', 'Notices/mpg123/COPYING', 'Notices/munt-mt32emu/LICENSE', 'Notices/opus/COPYING', 'Notices/opusfile/LICENSE', 'Notices/sdl-net/COPYING', 'Notices/sdl12-compat/LICENSE.txt', 'Notices/sdl2-compat/LICENSE.txt', 'Notices/winpthreads/COPYING', 'Notices/zlib/LICENSE', 'Notices/zstd/LICENSE']
+
+def scenery():
+    kit = ROOT / "Build/Scenery"
+    contents = {"Scenery/Engine/"+name: kit/"Engine"/name for name in ENGINE}
+    lines = (ROOT/"Build/scenery.sha256").read_text("ascii").splitlines()
+    expected = {name:sha for sha,name in (s.split(" ",1) for s in lines)}
+    if set(expected) != set(ENGINE) or any(hashlib.sha256((kit/"Engine"/f).read_bytes()).hexdigest() != h for f,h in expected.items()):
+        raise ValueError("Rebuild with exactly the verified scenery components.")
+    contents["Scenery/scenery.sha256"] = ROOT/"Build/scenery.sha256"
+    archive = kit/"Source/DOSBox-core-d38fcb5.zip"
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != "77c6813490ad0abcb9e3ad02e888c30f725e928813d39657289037fd66a9e5bd":
+        raise ValueError("Unexpected DOSBox source archive")
+    contents["Scenery/Source/"+archive.name] = archive
+    contents.update({"Scenery/Source/"+f: ROOT/"scenery"/f for f in SOURCE})
+    contents.update({"Scenery/Source/"+f: kit/"Source"/f for f in NOTICES})
+    return contents
+
 def archive(name, folder, assets, version):
+    assets.update(scenery())
     path = ROOT / "dist" / f"Flight-Deck-{version}-{name}.zip"
     path.parent.mkdir(exist_ok=True)
     with ZipFile(path, "w", ZIP_DEFLATED) as output:
         for relative, file in sorted(assets.items()):
             file.resolve(strict=True).relative_to(ROOT)
-            if file.is_symlink() or not file.is_file() or file.stat().st_size > (3_000_000 if relative=="Steering/SDL-source.zip" else 1_500_000):
+            if file.is_symlink() or not file.is_file() or file.stat().st_size > (26_000_000 if relative.startswith("Scenery/") else 3_000_000 if relative=="Steering/SDL-source.zip" else 1_500_000):
                 raise ValueError(f"Unexpected release input {file}")
             info = ZipInfo(f"{folder}/{relative}")
             info.create_system = 3

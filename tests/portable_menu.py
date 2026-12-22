@@ -94,4 +94,7 @@ for analog in (False, True):
     check(first+[L3,down,A,0x34,B,A],1,code,analog,True)  # RB and back without losing selection
     check(first+[0x16,A,A],0,code,analog,True)            # keyboard U
     check(first+[0x34,B,A],0,code,analog)                 # direct DOSBox, no host
-print("Verified 25 DOS menu sequences, including controller and keyboard updates, offline fallback and retaining a mission.")
+    for cycles in (1,2,3):
+        check(first+[0x33]*cycles+[A],0,code+16*(cycles%3),analog)
+        check(first+[0x33]*cycles+[X,L3,right,A,A],7,code+1+16*(cycles%3),analog)
+print("Verified 37 DOS menu sequences, including controller and keyboard updates, offline fallback and retaining a mission.")

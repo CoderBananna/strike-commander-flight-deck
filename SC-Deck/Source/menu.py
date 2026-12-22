@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.6.2',0x17)
+    line(1,62,'PORTABLE 1.7.0',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -73,7 +73,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           1.6.2','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           1.7.0','','',
     'Checking GitHub...','','','','',
     '> RELEASES','','github.com/CoderBananna/strike-commander-flight-deck/releases','',
     'Check for updates.sh opens the release page in Desktop Mode.',
@@ -235,22 +235,21 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("CHANGELOG", """> 1.6.2   /   MANUAL UPDATE CHECK
-R1 / U checks GitHub from the home screen. B returns.
+("GRAPHICS AND CHANGES", """> 1.7.0   /   ENHANCED SCENERY
+Press L1 or comma on the launch screen before choosing a
+mission. Cycle Original, Enhanced or Enhanced + far buildings.
+Enhanced needs the Steam launch option and 64-bit Proton.
+Use Ctrl+F12 in flight to compare. The cockpit stays original.
+Far buildings can include targets already destroyed. The preview
+does not extend weapon range. Original is the default each time.
 
-> 1.6.1   /   CONTROLLER MENUS
-B alone sends Esc. D-pad selects a mission or skips a page.
-
-> 1.6.0   /   BOTH CAMPAIGNS
+> 1.6   /   BOTH CAMPAIGNS
 Use Save Game Generator.sh in Desktop Mode for SAV and TO1.
-Set cash, nine stores and a checkpoint or keep saved progress.
-14B follows 14A. Jump to Mission can fly 14B on its own.
+R1 / U checks GitHub only when requested.
 
-> 1.5.0   /   ALL 76 MISSIONS
-Use Briefings.sh for maps. R2 / Space opens control cards.
-
-> FULL MANUAL
-Open Manual.html for all 51 comparisons, setup and limitations.""")]
+> EARLIER WORK
+Open Manual.html in Desktop Mode for instructions and Project
+History for the missile investigation and earlier releases.""")]
 for i,(title,body) in enumerate(book,1):
     rows=body.splitlines()
     assert len(rows)<=18 and max(map(len,rows))<=68,(title,len(rows),max(rows,key=len))
@@ -289,6 +288,11 @@ sel=buf(b'\x00')
 last=buf(b'\x00')
 
 screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
+graphics=buf(b'\0')
+viewtips=buf(b''.join(x.ljust(66).encode() for x in [
+ 'L1 / comma   Original graphics          Change before launch',
+ 'L1 / comma   Enhanced scenery           Experimental / Proton',
+ 'L1 / comma   Enhanced + far buildings   Static preview / Proton']))
 response=buf(b'\x00')
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
  'Desktop tools   /   Briefings.sh and Save Game Generator.sh',
@@ -662,6 +666,18 @@ wordloop:
  loop wordloop
  cmp byte ptr [{sel}],2
  je bars
+ mov al,byte ptr [{graphics}]
+ mov ah,66
+ mul ah
+ add ax,{viewtips}
+ mov si,ax
+ mov di,1454
+ mov ah,0x1e
+ mov cx,66
+viewtext:
+ lodsb
+ stosw
+ loop viewtext
  mov si,{tip}
  cmp byte ptr [{style}],2
  jne tipline
@@ -737,6 +753,14 @@ arrow:
 other:
  cmp byte ptr [{sel}],2
  je intest
+ cmp ah,0x33
+ jne notgraphics
+ inc byte ptr [{graphics}]
+ cmp byte ptr [{graphics}],3
+ jb poll
+ mov byte ptr [{graphics}],0
+ jmp poll
+notgraphics:
  cmp ah,0x34
  je tryupdate
  cmp ah,0x16
@@ -936,6 +960,9 @@ begin:
  add al,2
 addchoice:
  add al,byte ptr [{choice}]
+ mov bl,byte ptr [{graphics}]
+ shl bl,4
+ add al,bl
  mov ah,0x4c
  int 0x21
 intest:

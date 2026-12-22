@@ -162,6 +162,7 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV162 = {'DECK.COM': '5e99f1774021fe60c65d87587315e0304f321869f6426998c9dff823421a6cec', 'FLIGHT.BAT': 'a0ef83c697658af360e8397ab99cc05631e2704ea10fe097f29fa422df255e75'}
 PREV161 = {"DECK.COM":"14f6cc139f2d381dec573932119e3d7db32b4e4c05fb59d91460d8e3a3422821"}
 PREV160 = {"DECK.COM":"a07188d9a467ff757c966f09e6558d2e1cc6d78c4f7f55e2b438255123a7c415"}
 PREV150 = {"DECK.COM":"edad06ba0575ec0101732f15224882c7658c847118c834d5be7d1a3d9fda1c6d"}
@@ -335,7 +336,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -402,7 +403,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 1.6.2.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.7.0.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -461,7 +462,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "1.6.2"
+VERSION = "1.7.0"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
 
@@ -575,13 +576,65 @@ def run_menu(cmd, directory, env):
         except (OSError, ValueError):
             pass
 
+def enhanced_command(cmd,profile,request):
+    # Consume only the 12 known choices produced by the DOS menu. Keep the
+    # game's existing Proton prefix, input layout, route and profile.
+    match = re.fullmatch(rb'(dc|df|ac|af|fc|ff)([12])',request.strip())
+    require(match, "Unexpected graphics selection.")
+    route,far = match[1].decode("ascii"),match[2]==b"2"
+    engine=ROOT/"Scenery"/"Engine"
+    require((engine/"Air.exe").is_file(), "Extract the full 64-bit Steam Deck ZIP or choose Original graphics.")
+    for row in (engine.parent/"scenery.sha256").read_text('ascii').splitlines():
+        sha,name=row.split(" ",1)
+        require(re.fullmatch(r"[\w.+-]+",name) and digest(engine/name)==sha,"Scenery component changed. Extract the complete ZIP.")
+    require(digest(profile/"CD.ISO")==CD and digest(profile/"FLOPPY.ISO")==HARD,"Check your disc images with Setup.sh.")
+    analog=route[0]!="d"
+    # A DOS SET variable changes the guest load address in this core. Keep
+    # the command environment the same as the verified Windows route.
+    selection=profile/"FD12.SEL"
+    require(not selection.is_symlink() and selection.is_file() and selection.stat().st_size==1,"Missing mission selection.")
+    choice=selection.read_bytes()[0]
+    require(choice<154, "Invalid mission selection.")
+    slot,ai=choice%77,choice>=77
+    boot=["@echo off","mount c .",'imgmount d "'+("CD" if route[1]=="c" else "FLOPPY")+'.ISO" -t iso -fs iso',
+          "c:","stick.com R","if errorlevel 1 goto failure",
+          "stick.com "+dict(d="D",a="S",f="A")[route[0]],"if errorlevel 1 goto failure"]
+    if slot:
+        # Put the complete files in place before the emulator mounts C:.
+        # Replacing an inventory from inside DOS can leave a cached old size.
+        folder=profile/"DRILL12"
+        require(folder.is_dir() and not folder.is_symlink() and (folder/"FD12.TAG").is_file(), "Missing practice folder.")
+        mission=MISSIONS[slot-1]
+        for name,data in [("OP2MISN.IFF",base64.b64decode(mission["stores"],validate=True)),
+                          ("SC.CFG",(profile/("SC.CFG" if mission["page"] else "SCTO1.CFG")).read_bytes())]:
+            with tempfile.NamedTemporaryFile(dir=folder,delete=False) as tmp:
+                tmp.write(data)
+            os.replace(tmp.name,folder/name)
+        boot+=["cd DRILL12","copy ..\\OPTIONS.CFG OPTIONS.CFG > nul",
+               "if exist ..\\JOYA.DAT copy ..\\JOYA.DAT JOYA.DAT > nul",
+               "if exist ..\\JOYB.DAT copy ..\\JOYB.DAT JOYB.DAT > nul",
+               "ai12.exe" if ai else "sortie.exe","cd .."]
+    else:
+        boot+=["ai12.exe" if ai else "sccd.exe"]
+    boot+=[":undo","stick.com R","if errorlevel 1 goto failure","exit",":failure",
+           "echo Check your Flight Deck profile. Keep FDJOY.BAK for recovery.","pause","exit"]
+    conf=("[dosbox]\nmemsize=16\nmachine=svga_s3\n[cpu]\ncore=auto\ncycles=fixed 26500\n"
+          "[sblaster]\nirq=5\n[midi]\nmididevice=none\n[joystick]\njoysticktype="+("2axis" if analog else "none")+
+          "\ntimed=false\n[autoexec]\n"+"\n".join(boot)+"\n")
+    with tempfile.NamedTemporaryFile(dir=profile,delete=False) as tmp:
+        tmp.write(conf.replace("\n","\r\n").encode("ascii"))
+    os.replace(tmp.name,profile/"FDVIEW.conf")
+    # rewritten() returns exactly four DOSBox arguments including the exe.
+    return cmd[:-4]+[str(engine/"Air.exe"),"--deck","--profile",winpath(profile)]+(["--floppy"] if route[1]=="f" else [])+(["--stick"] if analog else [])+(["--full-roll"] if route[0]=="f" else [])+(["--buildings"] if far else [])
+
+
 def play(argv):
     require(os.name=="posix","Use Play on Windows.cmd on Windows.")
     cmd = rewritten(argv, PROFILE)
-    conf = config(winpath(PROFILE))
+    conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -591,7 +644,17 @@ def play(argv):
     os.chdir(folder)
     marker=PROFILE/'FDPRINT.REQ'
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24:marker.unlink()
+    go=PROFILE/"FDGO.REQ"
+    if go.exists() or go.is_symlink():
+        require(go.is_file() and not go.is_symlink() and go.stat().st_size<16 and re.fullmatch(rb"(dc|df|ac|af|fc|ff)[12]",go.read_bytes().strip()),"Unexpected FDGO.REQ in profile.")
+        go.unlink()
     result=run_menu(cmd,PROFILE,dict(os.environ,SDL_VIDEODRIVER="windib"))
+    if not result.returncode and go.is_file():
+        require(not go.is_symlink() and go.stat().st_size<16,"Unexpected graphics request.")
+        request=go.read_bytes()
+        go.unlink()
+        enhanced=enhanced_command(cmd,PROFILE,request)
+        result=subprocess.run(enhanced,cwd=PROFILE)
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,56)]:
         page=marker.read_bytes().strip()[-1]-48
         marker.unlink()
@@ -632,7 +695,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 1.6.2, CD and Floppy.")
+        print("Verified Flight Deck 1.7.0, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

@@ -1,4 +1,4 @@
-﻿Flight Deck Portable 1.6.2   /   Verification notes
+Flight Deck Portable 1.7.0   /   Verification notes
 
 The standard game patch retains the Flight Deck 1.0 changes.
 Setup verifies these local file hashes with SHA-256.
@@ -125,3 +125,11 @@ driver that reports a large held position after release.
 Source/menu.py and Source/stick.py build the original DOS helpers using
 keystone-engine. Source/layouts.py generates the Steam Input templates.
 The portable installer uses Python 3.8+ and its standard library only.
+
+Version 1.7.0 checks
+
+The menu adds three graphics states on L1 or comma. Tests cover 37 menu
+sequences. The new host read the expected map at all 76 Windows practice
+starts. Twelve portable handoffs ran on Windows across both campaigns,
+control modes, discs and pilot settings. A separate run opened instant action
+from the game menu. These checks ran under Windows without SteamOS or Proton.
