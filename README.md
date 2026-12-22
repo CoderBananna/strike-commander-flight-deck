@@ -1,8 +1,8 @@
 # Strike Commander • Flight Deck
 
-A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also fly six campaign missions in practice mode without spending your pilot’s money or advancing the story.
+A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also jump into all 76 missions across the original campaign and Tactical Operations without spending your pilot’s money or advancing the story.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.4.4/Flight-Deck-1.4.4-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.4.4/Flight-Deck-1.4.4-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.5.0/Flight-Deck-1.5.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.5.0/Flight-Deck-1.5.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
 
 **Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
 
@@ -29,7 +29,9 @@ Exit Steam fully, open **Flight Deck.exe** directly and click **Integrate with S
 
 Both entries use the same app. The original two-grip Steam Controller uses Keyboard. **Joystick** provides proportional steering with optional steering assist. Open **Calibrate stick** to measure your own centre, deadzone and travel or restore recommended defaults.
 
-**Upgrading?** With Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering folder beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile**. To undo managed changes, use **Remove integration** with Steam closed.
+**Upgrading from 1.4.4?** Close the game and launcher and extract the complete ZIP over your existing launcher in the same folder. You can keep the existing Steam shortcuts.
+
+**For earlier versions**, with Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering folder beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile** beneath **Launch game**. To undo managed changes, use **Remove integration** with Steam closed.
 
 ## Steam Deck
 
@@ -53,7 +55,9 @@ Windows uses available local Steam artwork for the shortcuts. The Deck keeps the
 | Feature | Windows | Steam Deck |
 | --- | --- | --- |
 | Campaign | Launch game | A |
-| Six isolated practice missions | Practice flights | L3 |
+| All 76 missions | Jump to Mission | L3 |
+| Full briefings and maps | In the mission browser | Briefings.sh in Desktop Mode |
+| New or copied campaign save | Save Game Generator | Save Game Generator.sh in Desktop Mode |
 | Controls and printing | View controls or Print | R2 |
 | Manual, changes and results | Manual & changes | R5 or K |
 | Final opponent’s loadout | CD or Floppy | X |
@@ -62,11 +66,25 @@ The loadout switch only changes the final duel. Both choices include missile, de
 
 The Windows manual opens offline in your browser. On Deck, use **X** to turn pages, **B** to return, or open **Manual.html** in Desktop Mode for the full guide. Printing uses the desktop browser. Direct DOSBox shortcuts can display the cards. Open **Controls.html** to print outside the game.
 
+## Jump to Mission
+
+Pick any of the **46 Strike Commander** flights or **30 Tactical Operations** flights, including alternate branches. Search by code, location, aircraft or objective on Windows. On Deck, press **L3**, cycle with **X**, press **A** to select and **A** again to fly. These are standalone cockpit starts with preset stores. The campaign option still uses your real saves.
+
+The briefing shows your aircraft, loadout, tactical advice, known payment and scripted contacts. Counts include friendly aircraft and later waves. Windows reads 45 zoomable maps from the matching Steam Playtesters’ Guide in your game’s Extras folder. Mission 12B and the expansion use navigation plots from the game. The launcher works without the PDF. On Deck, run **Briefings.sh** in Desktop Mode to open the searchable companion and use its mission codes in the DOS menu.
+
+![Tactical Operations mission browser with navigation points and briefing](docs/missions.png)
+
+## Save Game Generator
+
+Start a new pilot in Mauritania or make a customised copy of a compatible main campaign save. Name it, enter pilot details and choose six inventory counts. Existing saves are preserved. Choose **Load Game** in Strike Commander and look for the short DOS filename shown by the generator. The full name stays alongside the save in Flight Deck. Tactical Operations saves are a separate format.
+
+![Save Game Generator showing pilot details, stores and DOS filename](docs/generator.png)
+
 ## Controller diagrams
 
 [Print the four-page PDF](docs/Flight-Deck-Controls.pdf) · [Steam Controller](docs/triton.svg) · [Steam Deck](docs/neptune.svg) · [Xbox](docs/xboxone.svg) · [Original Steam Controller](docs/steamcontroller_gordon.svg)
 
-In **Controls.html** choose the device, then **Diagram**. Select **Flight** or **Hold** for the individual commands and keyboard equivalents. On Steam hardware touch either pad, slide and click. With a right stick, press it to return to the forward view. Hold L5 for the second set of controls on Deck and the four-grip controller.
+Windows **View controls** and **Print** open the diagram for the detected controller. On Deck run **Controls.sh** in Desktop Mode. If detection picks the wrong device, choose it in **Controls.html**. Select **Flight** or **Hold** for the individual commands and keyboard equivalents. On Steam hardware touch either pad, slide and click. With a right stick, press it to return to the forward view. Hold L5 for the second set of controls on Deck and the four-grip controller.
 
 ### Xbox One, Series and 360
 
@@ -100,7 +118,7 @@ Both experimental target matches were cases where neither missile found a target
 
 Fly **1A · Escort the C-130** once with standard AI, then repeat it with the experiment on. Watch how the MiGs turn and check which aircraft the missile locks onto.
 
-- **Windows** — Open **Practice flights**, tick **Experimental manoeuvres** and select **1A**. The checkbox applies to the next launch.
+- **Windows** — Open **Jump to Mission**, tick **Experimental manoeuvres** and select **1A**. The checkbox applies to the next launch.
 - **Steam Deck** — Click **L3** to open the mission menu, press **Y** (**G** on a keyboard) to toggle the experiment and choose **1A**. Restarting the launcher restores standard AI.
 
 Practice uses a separate pilot. Choosing **Play campaign** with the experiment on uses your normal Flight Deck saves.

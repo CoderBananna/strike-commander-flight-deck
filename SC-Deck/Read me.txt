@@ -1,5 +1,5 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 1.4.4   •   Steam Deck preview
+Portable 1.5.0   •   Steam Deck preview
 
 One shortcut, two ways to fly. Choose your Steam Input layout before launch.
 
@@ -49,12 +49,12 @@ same Steam entry and relaunch. The launcher reads the stick every time.
 No manual joystick calibration is needed. Avoid Alt+J or recalibrating
 inside the game. Input Test is available before launching a mission.
 
-PRACTICE AND CONTROLS
+JUMP TO MISSION AND CONTROLS
 
 Click L3 or press the B key for the mission menu. Press X or W for the
 next flight. The D-pad also moves through the list. A or Enter accepts,
 then A launches. B on the controller or Esc cancels. The top item loads
-your local campaign. The other six launch practice missions with preset
+your local campaign. All 76 missions start in flight with preset
 weapons and a separate pilot. Choose 1A for the C-130 escort, 1B for a
 ground strike, 10C for the A-10 encounter, 12B for a Su-27 intercept or
 14B and 15A for the F-22. The final sortie contains spoilers.
@@ -72,10 +72,10 @@ Each new launcher session starts with the standard AI.
 At the main menu R2 / Space opens the four control cards. Use X / W to
 cycle, L5+X / Q to go back a page and B / Esc to return. A / Enter requests
 printing and closes DOSBox. The flight.py play wrapper or Play on Windows.cmd
-opens the chosen page in your desktop browser. Confirm in the print dialogue.
+opens the detected controller diagram in your browser. Confirm in the print dialogue.
 For a direct DOSBox shortcut there is no connection to your desktop printer.
 In Desktop Mode open Controls.html for the full device and page selector
-or use the following command. Print each page you want separately.
+or use the following command. Confirm printing in your browser.
 
    python3 -I "$HOME/SC-Deck/flight.py" controls --print
 
@@ -128,7 +128,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.4.4.
+The portable menu and installer are version 1.5.0.
 
 Without the desktop dialogue, run one of these from the SC-Deck directory.
    bash Integrate.sh analogue
@@ -246,6 +246,22 @@ X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
 and press A for flare or B for chaff. The Xbox layouts are software tested.
 A physical controller test is still needed.
 
-Open Controls.html, choose the controller and click Diagram to view or
-print its front and rear controls. Flight-Deck-Controls.pdf has all four
+Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all four
 diagrams. Windows stores both files in Guides.
+
+DESKTOP MODE AFTER SETUP
+
+Briefings.sh opens all 46 Strike Commander and 30 Tactical Operations
+briefings. Use the same code in Jump to Mission. The 45 guide maps use
+the matching Steam Playtesters' Guide from Extras. For manual installations
+run bash Briefings.sh "/path/to/Strike Commander". Keep Private briefings.html
+local. It can contain images from your copy of the guide. For 12B and
+Tactical Operations the viewer plots navigation points.
+
+Save Game Generator.sh uses KDE's kdialog to start a new main campaign
+pilot or copy an SCB1.22 save. Enter a label, pilot details and six inventory
+counts. Choose the short DOS name in Load Game. Keep each .fdname file
+with its .SAV. Existing saves are never overwritten.
+
+Controls.sh opens the detected controller's diagram. Use Controls.sh --print
+for printing, or choose a different controller in the browser.

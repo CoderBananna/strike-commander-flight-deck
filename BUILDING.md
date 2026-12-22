@@ -73,3 +73,9 @@ The first script assembles the experimental selector in memory and checks the sh
 ## Private testing
 
 The Windows launcher accepts `--render DIRECTORY` and `--verify DIRECTORY` for a separate local QA profile. They expect a compatible Steam installation with its Extras PDFs. Use an empty scratch directory **outside this repository**. Verification builds private game copies and may import local pilot files. Never publish the resulting directory or a configured SC-Deck/profile. On a configured portable copy run `python3 -I flight.py verify` to check both discs and the launch files.
+
+## Mission catalogue
+
+SC-Deck/Missions.json is shared by the Windows build, portable setup and DOS menu generator. After editing it rebuild menu.py and route.py, then the Windows executable. The pack offsets target the verified CD image. The scan records store a JPEG offset, byte count and four crop bounds in thousandths of page dimensions for the exact supported PDF. Both viewers validate the PDF before reading images. Never distribute Private briefings.html, the source PDF, pilot files or a prepared profile.
+
+Run `python tests/operations.py` for catalogue and save checks. The portable briefing viewer uses a browser, and the portable generator uses kdialog in Desktop Mode.

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Flight Deck portable. Python 3.8+, standard library only. No client edits on launch."""
 import argparse
+import json
+import base64
 import hashlib
 import os
 from pathlib import Path
@@ -158,7 +160,9 @@ def saves(src, stage):
 
 
 # A practice launch uses its own working directory and only the game's inventory interface.
-SORTIES = ('1A','1B','10C','12B','14B','15A')
+MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
+SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV144 = {'DECK.COM': '0595b0b4f2aca52ac5b7e28367357b774409696de8f7250bf986b0f7a4b019b8', 'ROUTE.COM': '46508cb2ac6905e5fe2816a899a9f348ba4b3fff4bf475a967ec9a6a1894e24d', 'FLIGHT.BAT': '21cd6037fcad1c9380923408df8fcb4e2081c8c570542592cc8e3610c81073bb'}
 PREV142 = {
     "FLIGHT.BAT":"edef747f990ea8042d3bb05f79c66c64b0c1bb7a10fd6f7e8cb2cf019dcda805",
     "DECK.COM":"1924b7cde18430e871a7ba4b2fe7cd05abb1e394777b4d644fdcd4516fff5ee1",
@@ -200,15 +204,24 @@ def new_files(p):
     for f in ('SC.CFG','JEMM.OVL','LILTRE.TRE','SCTO1.CFG','OPTDFLT.CFG','F1.DAT','STRIKE.EXE'):
         if (p/f).is_file():
             data[folder/f]=(p/f).read_bytes()
-    for code in SORTIES:data[folder/(code+'.INV')]=(ROOT/(code+'.INV')).read_bytes()
     with (p/'CD.ISO').open('rb') as f:
-        for world,off,length in [('MAURITAN',40441856,514955),('RHODEI',43720704,493137),('ANDMAL2',4448256,553538),('TURKEY',90593280,503320)]:
-            f.seek(off)
-            data[folder/(world+'.PAK')]=f.read(length)
-            require(len(data[folder/(world+'.PAK')])==length,'Terrain read failed.')
+        for m in MISSIONS:
+            require(re.fullmatch(r'[A-Z0-9]{2,3}',m['code']) and re.fullmatch(r'[A-Z0-9]{1,8}\.PAK',m['pack']),'Invalid mission record.')
+            data[folder/(m['code']+'.INV')]=base64.b64decode(m['stores'],validate=True)
+            if folder/m['pack'] not in data:
+                f.seek(m['offset'])
+                data[folder/m['pack']]=f.read(m['length'])
+                require(len(data[folder/m['pack']])==m['length'],'Terrain read failed.')
     return data
 def install_missions(p):
     data=new_files(p)
+    # A forced exit during a Tactical Operations sortie can leave the temporary
+    # copy set to the expansion. Only restore that exact, recognised config.
+    cfg=p/'DRILL12'/'SC.CFG'
+    other=p/'DRILL12'/'SCTO1.CFG'
+    if (cfg in data and other in data and cfg.is_file() and not cfg.is_symlink()
+            and cfg.read_bytes()==data[other] and data[other]!=data[cfg]):
+        cfg.write_bytes(data[cfg])
     for path,b in data.items():
         require(not path.is_symlink() and (not path.exists() or path.read_bytes()==b),'Preserving unexpected file '+path.name)
     for path,b in data.items():
@@ -225,7 +238,9 @@ def open_manual():
 
 def open_controls(printing=False,page=0):
     import webbrowser
-    uri=(ROOT/'Controls.html').resolve().as_uri()+('#print'+str(page) if printing else '')
+    sys.path.insert(0,str(ROOT))
+    from operations import device
+    uri=(ROOT/'Controls.html').resolve().as_uri()+'?device='+device()+('#print'+str(page) if printing else '')
     if os.name=='posix':
         subprocess.run(['xdg-open',uri],check=True)
     else:
@@ -317,7 +332,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -384,7 +399,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 1.4.4.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.5.0.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -448,7 +463,7 @@ def play(argv):
     conf = config(winpath(PROFILE))
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -497,7 +512,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 1.4.4, CD and Floppy.")
+        print("Verified Flight Deck 1.5.0, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

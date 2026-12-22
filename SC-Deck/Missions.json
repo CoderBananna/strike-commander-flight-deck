@@ -1,0 +1,2291 @@
+[
+ {
+  "code": "1A",
+  "world": "Mauritania",
+  "title": "Escort the C-130",
+  "brief": "Protect the relief flight until Cargo Destination. Three rookie MiG-21s have guns only. Stay high behind the transport and get behind each MiG before firing a 9J.",
+  "page": 24,
+  "pay": "$2.5m",
+  "jet": "F-16",
+  "pack": "MAURITAN.PAK",
+  "offset": 40441856,
+  "length": 514955,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTFBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "3 MiG-21   /   1 F-16   /   1 C-130",
+  "nav": [],
+  "scan": [
+   8035631,
+   262756,
+   307,
+   709,
+   945,
+   967
+  ]
+ },
+ {
+  "code": "1B",
+  "world": "Mauritania",
+  "title": "Raid the outpost",
+  "brief": "Score 10 ground points. The command post is worth three, radar and hangars two each. Keep two Sidewinders for the Mirages.",
+  "page": 25,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "MAURITAN.PAK",
+  "offset": 40441856,
+  "length": 514955,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLTFCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 40mm   /   2 Mirage   /   1 F-16",
+  "nav": [],
+  "scan": [
+   8298916,
+   270342,
+   67,
+   705,
+   700,
+   960
+  ]
+ },
+ {
+  "code": "1C",
+  "world": "Mauritania",
+  "title": "Recover the weapons",
+  "brief": "Open a route into the weapons store and protect the Wildcats\u2019 loaded C-130 all the way home. Check for a second interception.",
+  "page": 26,
+  "pay": "$2m cargo",
+  "jet": "F-16",
+  "pack": "MAURITAN.PAK",
+  "offset": 40441856,
+  "length": 514955,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTFDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "2 MiG-21   /   2 Mirage   /   1 F-16   /   1 C-130",
+  "nav": [],
+  "scan": [
+   8569787,
+   237819,
+   296,
+   712,
+   929,
+   970
+  ]
+ },
+ {
+  "code": "2A",
+  "world": "Turkey",
+  "title": "Stop the Learjet",
+  "brief": "Intercept the Learjet before it can land. Identify the business jet early and keep a missile in reserve when the escorts turn in.",
+  "page": 28,
+  "pay": "$3m",
+  "jet": "F-16",
+  "pack": "TURKEY.PAK",
+  "offset": 90593280,
+  "length": 503320,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTJBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "2 Su-27   /   2 MiG-29   /   1 Learjet   /   1 F-16",
+  "nav": [],
+  "scan": [
+   8988925,
+   225270,
+   290,
+   709,
+   923,
+   967
+  ]
+ },
+ {
+  "code": "3A",
+  "world": "Peru",
+  "title": "Break the column",
+  "brief": "Score 10 points against the armoured column. The opening ZSUs do not count. Prioritise the mobile SAM and vehicles in the target area.",
+  "page": 30,
+  "pay": "$6m advance",
+  "jet": "F-16",
+  "pack": "ANDMAL1.PAK",
+  "offset": 3915776,
+  "length": 531179,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLTNBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "6 T-72   /   4 ZSU   /   3 MiG-21   /   2 MiG-29   /   1 F-16   /   1 SAM",
+  "nav": [],
+  "scan": [
+   9464979,
+   304053,
+   290,
+   712,
+   929,
+   967
+  ]
+ },
+ {
+  "code": "3B",
+  "world": "Peru",
+  "title": "Split the patrol",
+  "brief": "Down four MiG-21s, two in each area. Check your tally before leaving the first group and reserve missiles for the second.",
+  "page": 31,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "ANDMAL1.PAK",
+  "offset": 3915776,
+  "length": 531179,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTNCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "5 MiG-29   /   4 MiG-21   /   1 F-16",
+  "nav": [],
+  "scan": [
+   9769567,
+   234416,
+   339,
+   705,
+   972,
+   960
+  ]
+ },
+ {
+  "code": "3C",
+  "world": "Peru",
+  "title": "Strike the reactor",
+  "brief": "Earn nine points at the nuclear site. The dome counts for three and cooling towers for two each. Watch the flak on the exit run.",
+  "page": 32,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "ANDMAL1.PAK",
+  "offset": 3915776,
+  "length": 531179,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTNDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 MiG-21   /   2 40mm   /   2 MiG-29",
+  "nav": [],
+  "scan": [
+   10004518,
+   278729,
+   285,
+   712,
+   923,
+   967
+  ]
+ },
+ {
+  "code": "4A",
+  "world": "Quebec",
+  "title": "Challenge the patrol",
+  "brief": "Defeat four hostile fighters. Watch for Su-27s at the first nav point. Extra kills pay a bonus, but check fuel before extending the fight.",
+  "page": 34,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "QUEBEC.PAK",
+  "offset": 43194368,
+  "length": 522816,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLTRBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "10 Su-27   /   4 SAM   /   4 40mm",
+  "nav": [],
+  "scan": [
+   10514490,
+   244961,
+   290,
+   752,
+   929,
+   963
+  ]
+ },
+ {
+  "code": "4B",
+  "world": "Quebec",
+  "title": "Hit Hammerhead Base",
+  "brief": "Earn five points at the base. Make the first pass count, then decide whether another pass is worth the extra exposure.",
+  "page": 35,
+  "pay": "$3.5m",
+  "jet": "F-16",
+  "pack": "QUEBEC.PAK",
+  "offset": 43194368,
+  "length": 522816,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTRCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "20 MiG-29   /   4 40mm",
+  "nav": [],
+  "scan": [
+   10759991,
+   280974,
+   100,
+   742,
+   717,
+   960
+  ]
+ },
+ {
+  "code": "4C",
+  "world": "Quebec",
+  "title": "Intercept the transports",
+  "brief": "Identify and down the three Hammerhead cargo aircraft. The civilian Learjet costs a million if you shoot it down.",
+  "page": 36,
+  "pay": "$2.5m",
+  "jet": "F-16",
+  "pack": "QUEBEC.PAK",
+  "offset": 43194368,
+  "length": 522816,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLTRDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "4 Su-27   /   2 MiG-29   /   1 Learjet",
+  "nav": [],
+  "scan": [
+   11041505,
+   247369,
+   296,
+   725,
+   934,
+   970
+  ]
+ },
+ {
+  "code": "6A",
+  "world": "Alaska",
+  "title": "Hunt the Sentry",
+  "brief": "Take out the E-3 and at least three ground units. The Sentry\u2019s survival determines which version of the next runway raid you face.",
+  "page": 38,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "ALASKA.PAK",
+  "offset": 3407872,
+  "length": 506671,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTZBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 F-15   /   4 Abrams   /   2 A-10   /   2 ZSU   /   1 E-3",
+  "nav": [],
+  "scan": [
+   11561971,
+   292750,
+   290,
+   712,
+   929,
+   967
+  ]
+ },
+ {
+  "code": "6B",
+  "world": "Alaska",
+  "title": "Crater the runway",
+  "brief": "Sentry down. Destroy the runway and earn 15 points across the airfield and its defenders. Carry runway weapons for the first pass.",
+  "page": 39,
+  "pay": "$2.4m",
+  "jet": "F-16",
+  "pack": "ALASKA.PAK",
+  "offset": 3407872,
+  "length": 506671,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTZCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJNBABEVVJBTkRBTAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9M   /   4 Durandal   /   4 Mk 82",
+  "contact": "8 Abrams   /   4 ZSU   /   3 F-15   /   2 F-16   /   2 A-10   /   1 SAM",
+  "nav": [],
+  "scan": [
+   11855261,
+   269895,
+   78,
+   702,
+   711,
+   960
+  ]
+ },
+ {
+  "code": "6X",
+  "world": "Alaska",
+  "title": "Runway under watch",
+  "brief": "Sentry still up. Break the runway and reach 20 points. Expect more fighters and save enough ordnance to hit the base.",
+  "page": 40,
+  "pay": "$2.4m",
+  "jet": "F-16",
+  "pack": "ALASKA.PAK",
+  "offset": 3407872,
+  "length": 506671,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTZYAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJNBABEVVJBTkRBTAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9M   /   4 Durandal   /   4 Mk 82",
+  "contact": "8 Abrams   /   4 F-16   /   4 ZSU   /   3 F-15   /   2 A-10   /   1 E-3   /   1 SAM",
+  "nav": [],
+  "scan": [
+   12125696,
+   271952,
+   301,
+   715,
+   934,
+   973
+  ]
+ },
+ {
+  "code": "6C",
+  "world": "Alaska",
+  "title": "Offshore strike",
+  "brief": "Destroy the oil rig. Four patrol boats guard the area. Confirm the rig is down before pursuing bonus targets.",
+  "page": 41,
+  "pay": "$2.8m",
+  "jet": "F-16",
+  "pack": "ALASKA.PAK",
+  "offset": 3407872,
+  "length": 506671,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTZDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 PT boat   /   4 F-18   /   2 F-16",
+  "nav": [],
+  "scan": [
+   12398188,
+   249687,
+   78,
+   705,
+   711,
+   960
+  ]
+ },
+ {
+  "code": "6D",
+  "world": "Alaska",
+  "title": "Hold the armour line",
+  "brief": "Reach 18 points with at least four from tanks. Losing five friendly tanks ends the mission. Identify the vehicles before you fire.",
+  "page": 42,
+  "pay": "$2.6m",
+  "jet": "F-16",
+  "pack": "ALASKA.PAK",
+  "offset": 3407872,
+  "length": 506671,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTZEAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "6 Abrams   /   6 T-72   /   5 F-16   /   4 A-10   /   4 ZSU   /   1 E-3",
+  "nav": [],
+  "scan": [
+   12648415,
+   274597,
+   296,
+   715,
+   929,
+   967
+  ]
+ },
+ {
+  "code": "5A",
+  "world": "Egypt",
+  "title": "Stop the bombers",
+  "brief": "Shoot down all three bombers. The MiG-21s can pull you away from the formation. Watch the bombers\u2019 heading.",
+  "page": 44,
+  "pay": "$4m",
+  "jet": "F-16",
+  "pack": "EGYPT.PAK",
+  "offset": 30588928,
+  "length": 496969,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTVBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "3 MiG-21   /   3 Tu-20   /   1 F-16",
+  "nav": [],
+  "scan": [
+   13187773,
+   244183,
+   290,
+   712,
+   923,
+   970
+  ]
+ },
+ {
+  "code": "5B",
+  "world": "Egypt",
+  "title": "Guard the monuments",
+  "brief": "Protect the four artefacts. Losing two fails the mission. Intercept the bombers before chasing the fighter escorts.",
+  "page": 45,
+  "pay": "$1.5m",
+  "jet": "F-16",
+  "pack": "EGYPT.PAK",
+  "offset": 30588928,
+  "length": 496969,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLTVCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "6 MiG-21   /   2 Mirage   /   2 Tu-20",
+  "nav": [],
+  "scan": [
+   13432496,
+   283974,
+   73,
+   705,
+   706,
+   960
+  ]
+ },
+ {
+  "code": "5BB",
+  "world": "Egypt",
+  "title": "Armoured assault",
+  "brief": "Stop the four tanks and two ZSUs. Keep outside the gun envelope and use guided weapons on the lead vehicles.",
+  "page": 46,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "EGYPT.PAK",
+  "offset": 30588928,
+  "length": 496969,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTVCQldQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 MiG-29   /   4 Mirage   /   4 T-72   /   2 ZSU",
+  "nav": [],
+  "scan": [
+   13717010,
+   256801,
+   296,
+   709,
+   934,
+   967
+  ]
+ },
+ {
+  "code": "5C",
+  "world": "Egypt",
+  "title": "Breach the fort",
+  "brief": "Earn nine points at the Libyan fort. Plan an exit away from the guns and save air-to-air weapons for the interceptors.",
+  "page": 47,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "EGYPT.PAK",
+  "offset": 30588928,
+  "length": 496969,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTVDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 MiG-21   /   4 40mm   /   2 Mirage   /   1 ZSU",
+  "nav": [],
+  "scan": [
+   13974351,
+   263569,
+   78,
+   715,
+   711,
+   967
+  ]
+ },
+ {
+  "code": "7A",
+  "world": "California",
+  "title": "Tanker run",
+  "brief": "Destroy the oil tanker. Identify the ship before committing. The defenders include shore batteries and fighters.",
+  "page": 49,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTdBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "6 F-15   /   4 40mm   /   4 PT boat   /   2 SAM",
+  "nav": [],
+  "scan": [
+   14471379,
+   237940,
+   73,
+   709,
+   706,
+   963
+  ]
+ },
+ {
+  "code": "7B",
+  "world": "California",
+  "title": "Tanker and escort",
+  "brief": "Sink the tanker despite its naval escort. Use the approach to line up the target and leave room to break away.",
+  "page": 50,
+  "pay": "$2.3m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTdCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "2 PT boat   /   2 F-15   /   1 Destroyer",
+  "nav": [],
+  "scan": [
+   14709859,
+   236267,
+   301,
+   705,
+   940,
+   963
+  ]
+ },
+ {
+  "code": "7C",
+  "world": "California",
+  "title": "TransAmerica strike",
+  "brief": "Bomb the TransAmerica building. Confirm the landmark before releasing. Keep the fighters occupied on the way out.",
+  "page": 51,
+  "pay": "$3m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTdDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "6 F-15   /   1 40mm",
+  "nav": [],
+  "scan": [
+   14946666,
+   267635,
+   67,
+   702,
+   706,
+   956
+  ]
+ },
+ {
+  "code": "7D",
+  "world": "California",
+  "title": "Refinery strike",
+  "brief": "Destroy the refinery. Expect F-15s and short-range ground fire around the industrial site.",
+  "page": 52,
+  "pay": "$2.5m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTdEAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 F-15   /   4 40mm   /   2 ZSU",
+  "nav": [],
+  "scan": [
+   15214841,
+   254087,
+   296,
+   709,
+   929,
+   967
+  ]
+ },
+ {
+  "code": "8A",
+  "world": "Arizona",
+  "title": "Blind the radar net",
+  "brief": "Earn 13 points from the Sentry, fighters and radar sites. Killing the Sentry changes the opposition on the next sortie.",
+  "page": 54,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "CANYON.PAK",
+  "offset": 30064640,
+  "length": 523559,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLThBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "10 F-16   /   1 E-3",
+  "nav": [],
+  "scan": [
+   15696354,
+   242015,
+   301,
+   712,
+   934,
+   970
+  ]
+ },
+ {
+  "code": "8B",
+  "world": "Arizona",
+  "title": "Airfield raid",
+  "brief": "Sentry down. Earn 14 points at the base. Pick a line through the runway and buildings before entering the SAM zone.",
+  "page": 55,
+  "pay": "$2.3m",
+  "jet": "F-16",
+  "pack": "CANYON.PAK",
+  "offset": 30064640,
+  "length": 523559,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLThCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJNBABEVVJBTkRBTAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9M   /   4 Durandal   /   4 Mk 82",
+  "contact": "13 SAM   /   2 F-16   /   2 F-18",
+  "nav": [],
+  "scan": [
+   15938909,
+   263680,
+   73,
+   709,
+   706,
+   963
+  ]
+ },
+ {
+  "code": "8X",
+  "world": "Arizona",
+  "title": "Reinforced airfield",
+  "brief": "Sentry still up. Reach 16 points at the defended base. Expect additional fighter cover over the missile sites.",
+  "page": 56,
+  "pay": "$2.3m",
+  "jet": "F-16",
+  "pack": "CANYON.PAK",
+  "offset": 30064640,
+  "length": 523559,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLThYAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJNBABEVVJBTkRBTAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9M   /   4 Durandal   /   4 Mk 82",
+  "contact": "13 SAM   /   4 F-16   /   4 F-18   /   1 E-3",
+  "nav": [],
+  "scan": [
+   16203129,
+   267236,
+   290,
+   712,
+   929,
+   967
+  ]
+ },
+ {
+  "code": "8C",
+  "world": "Arizona",
+  "title": "Final desert strike",
+  "brief": "Earn 10 points from the base. Watch for the A-10s and F-18s. Confirm each hit before repeating a pass.",
+  "page": 57,
+  "pay": "$4m",
+  "jet": "F-16",
+  "pack": "CANYON.PAK",
+  "offset": 30064640,
+  "length": 523559,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLThDAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "2 F-18   /   2 A-10",
+  "nav": [],
+  "scan": [
+   16470905,
+   254015,
+   73,
+   712,
+   706,
+   963
+  ]
+ },
+ {
+  "code": "11A",
+  "world": "California",
+  "title": "Defend the Sentry",
+  "brief": "Protect the E-3 and down six enemy aircraft. Stay close enough to turn back when a new attacker appears.",
+  "page": 59,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTExQVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "16 F-18   /   1 F-15   /   1 E-3",
+  "nav": [],
+  "scan": [
+   16941073,
+   248432,
+   84,
+   715,
+   722,
+   963
+  ]
+ },
+ {
+  "code": "11B",
+  "world": "California",
+  "title": "Cover the raid",
+  "brief": "Sentry survived. Score 14 points on the strike and protect the E-3. Losing it costs half a million.",
+  "page": 60,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLTExQldQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "6 F-18   /   6 40mm   /   3 F-15   /   1 SAM   /   1 E-3",
+  "nav": [],
+  "scan": [
+   17190045,
+   247186,
+   296,
+   712,
+   934,
+   973
+  ]
+ },
+ {
+  "code": "11X",
+  "world": "California",
+  "title": "Fly without warning",
+  "brief": "Sentry lost. Reach 16 points at the base without airborne warning. Check your rear view between attack runs.",
+  "page": 61,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLTExWFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 F-18   /   6 40mm   /   1 F-15   /   1 SAM",
+  "nav": [],
+  "scan": [
+   17437771,
+   238279,
+   84,
+   705,
+   717,
+   963
+  ]
+ },
+ {
+  "code": "11C",
+  "world": "California",
+  "title": "Carrier strike",
+  "brief": "Sink the carrier. Patrol boats and destroyers are bonus targets. Leave enough weapons to finish the carrier.",
+  "page": 62,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "SANFRAN.PAK",
+  "offset": 44214272,
+  "length": 383423,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTExQ1dQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 PT boat   /   4 F-18   /   3 Destroyer   /   1 Carrier",
+  "nav": [],
+  "scan": [
+   17676590,
+   274684,
+   285,
+   712,
+   923,
+   970
+  ]
+ },
+ {
+  "code": "9AA",
+  "world": "Germany",
+  "title": "Tornado patrol",
+  "brief": "Score six points in air combat or earn two points and visit all three nav points. Check fuel before chasing another Tornado.",
+  "page": 64,
+  "pay": "$1.5m",
+  "jet": "F-16",
+  "pack": "EUROPE.PAK",
+  "offset": 31086592,
+  "length": 495688,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLTlBQVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "14 Tornado   /   2 ZSU",
+  "nav": [],
+  "scan": [
+   18162129,
+   262351,
+   290,
+   709,
+   929,
+   967
+  ]
+ },
+ {
+  "code": "9A",
+  "world": "Germany",
+  "title": "Cut the bridge",
+  "brief": "Bomb the bridge. Expect two pairs of Tornadoes near Nav 2 and ZSUs beyond the crossing. Keep the bridge in sight.",
+  "page": 65,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "EUROPE.PAK",
+  "offset": 31086592,
+  "length": 495688,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTlBAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 Tornado   /   4 ZSU   /   2 Abrams",
+  "nav": [],
+  "scan": [
+   18425020,
+   256749,
+   89,
+   698,
+   722,
+   953
+  ]
+ },
+ {
+  "code": "9B",
+  "world": "Germany",
+  "title": "Silence the castle guns",
+  "brief": "Suppress the defensive batteries around the castle. Break off between waves to watch for Tornadoes and protect the friendly strike aircraft.",
+  "page": 66,
+  "pay": "$3m",
+  "jet": "F-16",
+  "pack": "EUROPE.PAK",
+  "offset": 31086592,
+  "length": 495688,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTlCAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "16 40mm   /   6 Tornado   /   2 A-10",
+  "nav": [],
+  "scan": [
+   18682309,
+   264838,
+   296,
+   709,
+   929,
+   963
+  ]
+ },
+ {
+  "code": "10A",
+  "world": "Rhode Island",
+  "title": "Two airfields",
+  "brief": "Earn four points at Base 1 and five at Base 2, or take out both runways. Runway damage determines the next mission.",
+  "page": 68,
+  "pay": "$1.5m",
+  "jet": "F-16",
+  "pack": "RHODEI.PAK",
+  "offset": 43720704,
+  "length": 493137,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTEwQVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJNBABEVVJBTkRBTAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9M   /   4 Durandal   /   4 Mk 82",
+  "contact": "8 F-18   /   3 40mm",
+  "nav": [],
+  "scan": [
+   19178665,
+   275075,
+   290,
+   712,
+   923,
+   967
+  ]
+ },
+ {
+  "code": "10B",
+  "world": "Rhode Island",
+  "title": "Fleet interception",
+  "brief": "Both runways hit. Sink two destroyers and two patrol boats. Deal with the first pair of Hornets before attacking the ships.",
+  "page": 69,
+  "pay": "$1.5m",
+  "jet": "F-16",
+  "pack": "RHODEI.PAK",
+  "offset": 43720704,
+  "length": 493137,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTEwQldQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 PT boat   /   2 Destroyer   /   2 F-18",
+  "nav": [],
+  "scan": [
+   19454280,
+   235882,
+   84,
+   698,
+   717,
+   960
+  ]
+ },
+ {
+  "code": "10X",
+  "world": "Rhode Island",
+  "title": "Fleet under cover",
+  "brief": "Runways still active. Sink two destroyers and two patrol boats. Expect extra fighter cover on the approach.",
+  "page": 70,
+  "pay": "$1.5m",
+  "jet": "F-16",
+  "pack": "RHODEI.PAK",
+  "offset": 43720704,
+  "length": 493137,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTEwWFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 F-18   /   4 PT boat   /   2 Destroyer   /   2 F-16",
+  "nav": [],
+  "scan": [
+   19690702,
+   235730,
+   301,
+   709,
+   940,
+   967
+  ]
+ },
+ {
+  "code": "10C",
+  "world": "Rhode Island",
+  "title": "Strike the armour",
+  "brief": "Earn seven points from the target group. Watch for the A-10s and separate the ZSUs from the armour before the bomb run.",
+  "page": 71,
+  "pay": "$2m",
+  "jet": "F-16",
+  "pack": "RHODEI.PAK",
+  "offset": 43720704,
+  "length": 493137,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTEwQ1dQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 Abrams   /   2 F-15   /   2 A-10   /   2 ZSU",
+  "nav": [],
+  "scan": [
+   19926972,
+   232473,
+   78,
+   712,
+   711,
+   967
+  ]
+ },
+ {
+  "code": "10D",
+  "world": "Rhode Island",
+  "title": "Intercept the 747",
+  "brief": "Identify and destroy the IRS 747. The escort includes F-15s. Keep the large aircraft in sight when you turn to defend.",
+  "page": 72,
+  "pay": "$5m",
+  "jet": "F-16",
+  "pack": "RHODEI.PAK",
+  "offset": 43720704,
+  "length": 493137,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLTEwRFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "8 F-15",
+  "nav": [],
+  "scan": [
+   20159985,
+   242699,
+   301,
+   712,
+   934,
+   970
+  ]
+ },
+ {
+  "code": "12A",
+  "world": "Turkey",
+  "title": "Learjet ambush",
+  "brief": "Intercept the Learjet. Expect Su-27 and MiG-29 cover. Check the target identity before committing your missiles.",
+  "page": 74,
+  "pay": "$3m deferred",
+  "jet": "F-16",
+  "pack": "TURKEY.PAK",
+  "offset": 90593280,
+  "length": 503320,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLTEyQVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "8 Su-27   /   3 MiG-29   /   1 Learjet",
+  "nav": [],
+  "scan": [
+   20619126,
+   244216,
+   296,
+   712,
+   934,
+   970
+  ]
+ },
+ {
+  "code": "12B",
+  "world": "Turkey",
+  "title": "Defend the base",
+  "brief": "Defeat 14 enemy aircraft. Help the friendly fighters and use the base guns. Save missiles for the hardest shots.",
+  "page": 75,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "TURKEY.PAK",
+  "offset": 90593280,
+  "length": 503320,
+  "team": false,
+  "stores": "Rk9STQAAAPRJTlZOSU5GTwAAAAhNSVNOLTEyQldQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNAgBBTVJBQU0AAOgDMjBNTQAAAABEQ09ZAAAABB4AHgBOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAACEdXRU4AAAAA",
+  "load": "4 9M   /   2 AMRAAM",
+  "contact": "14 Su-27   /   9 F-16   /   2 40mm",
+  "nav": [
+   {
+    "name": "Wildcat Base",
+    "x": 100000,
+    "y": -144000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "13A",
+  "world": "Peru",
+  "title": "Twin base raid",
+  "brief": "Score 10 points across two bases. Each has gun defences, so reserve ammunition and a second attack run for the far target.",
+  "page": 77,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "ANDMAL2.PAK",
+  "offset": 4448256,
+  "length": 553538,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTEzQVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 ZSU   /   4 MiG-29   /   4 Mirage",
+  "nav": [],
+  "scan": [
+   21430459,
+   273431,
+   62,
+   715,
+   695,
+   970
+  ]
+ },
+ {
+  "code": "13B",
+  "world": "Peru",
+  "title": "Base takeover",
+  "brief": "Bomb the enemy base and survive the takeover on your return. Keep missiles and fuel in reserve for the flight home.",
+  "page": 78,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "ANDMAL2.PAK",
+  "offset": 4448256,
+  "length": 553538,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLTEzQldQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 MiG-29   /   4 Mirage   /   4 ZSU   /   2 SAM",
+  "nav": [],
+  "scan": [
+   21704430,
+   289290,
+   301,
+   715,
+   940,
+   973
+  ]
+ },
+ {
+  "code": "14A",
+  "world": "Turkey",
+  "title": "Land at the IRS base",
+  "brief": "Reach the IRS runway and land. Prioritise a clean approach over chasing the fighters. This is the last F-16 sortie.",
+  "page": 80,
+  "pay": "None",
+  "jet": "F-16",
+  "pack": "TURKEY.PAK",
+  "offset": 90593280,
+  "length": 503320,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLTE0QVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "8 F-15   /   3 40mm   /   3 MiG-29",
+  "nav": [],
+  "scan": [
+   22274326,
+   228406,
+   312,
+   705,
+   951,
+   967
+  ]
+ },
+ {
+  "code": "14B",
+  "world": "Turkey",
+  "title": "Janet\u2019s flight",
+  "brief": "Use the F-22 to defeat Janet and her two wingmen. Check the geometry before firing and cover the return to base.",
+  "page": 81,
+  "pay": "None",
+  "jet": "F-22",
+  "pack": "TURKEY.PAK",
+  "offset": 90593280,
+  "length": 503320,
+  "team": false,
+  "stores": "Rk9STQAAAOxJTlZOSU5GTwAAAAhNSVNOLTE0QldQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAAAA==",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "3 MiG-29",
+  "nav": [],
+  "scan": [
+   22503272,
+   274221,
+   56,
+   502,
+   695,
+   780
+  ]
+ },
+ {
+  "code": "15A",
+  "world": "Peru",
+  "title": "The final duel",
+  "brief": "Find Mendez among the nav points, then survive Prideaux on the return leg. Reserve guns and countermeasures for the YF-23.",
+  "page": 82,
+  "pay": "$40m",
+  "jet": "F-22",
+  "pack": "ANDMAL2.PAK",
+  "offset": 4448256,
+  "length": 553538,
+  "team": false,
+  "stores": "Rk9STQAAAOxJTlZOSU5GTwAAAAhNSVNOLTE1QVdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAAAA==",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "8 Su-27   /   2 40mm   /   1 Learjet   /   1 YF-23",
+  "nav": [],
+  "scan": [
+   22778033,
+   295378,
+   312,
+   712,
+   951,
+   967
+  ]
+ },
+ {
+  "code": "A1",
+  "world": "Syria",
+  "title": "Locate the training base",
+  "brief": "Find the training airfield and watch for Mirage training flights. Check the target identity as each formation joins.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-22B",
+  "pack": "SYRIA.PAK",
+  "offset": 46446592,
+  "length": 556754,
+  "team": true,
+  "stores": "Rk9STQAAAPRJTlZOSU5GTwAAAAhNSVNOLUExAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAACEdXRU4AAAAA",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "20 Mirage   /   2 40mm",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -2472,
+    "y": 103454
+   },
+   {
+    "name": "Nav 1",
+    "x": 130000,
+    "y": 60000
+   },
+   {
+    "name": "Nav 2",
+    "x": 150000,
+    "y": -75000
+   },
+   {
+    "name": "Training Base",
+    "x": 77386,
+    "y": -157542
+   },
+   {
+    "name": "Nav 4",
+    "x": -55000,
+    "y": -105000
+   },
+   {
+    "name": "Nav 5",
+    "x": -70000,
+    "y": 5000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "A2",
+  "world": "Syria",
+  "title": "Patrol and intercept",
+  "brief": "Patrol the training area and intercept the cargo flights. Watch for escorts before committing to the transports.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SYRIA.PAK",
+  "offset": 46446592,
+  "length": 556754,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUEyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 Mirage   /   2 C-130   /   2 ZSU   /   2 40mm   /   1 SAM",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -2472,
+    "y": 103454
+   },
+   {
+    "name": "Training Base",
+    "x": 77386,
+    "y": -157542
+   },
+   {
+    "name": "Intercept",
+    "x": -10000,
+    "y": -8000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "B1",
+  "world": "South Africa",
+  "title": "Defend the column",
+  "brief": "Cover the armoured column on the way to the waypoint. Stay within reach of the vehicles while engaging incoming aircraft.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-22B",
+  "pack": "SOAFRICA.PAK",
+  "offset": 45185024,
+  "length": 513854,
+  "team": false,
+  "stores": "Rk9STQAAAOxJTlZOSU5GTwAAAAhNSVNOLUIxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAAAA==",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "12 MiG-29   /   7 T-72   /   2 A-10",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -135459,
+    "y": -134376
+   },
+   {
+    "name": "Nav 1",
+    "x": -30000,
+    "y": 20000
+   },
+   {
+    "name": "Armored Column",
+    "x": 120000,
+    "y": 40000
+   },
+   {
+    "name": "Nav 2",
+    "x": 58000,
+    "y": -150000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "BW",
+  "world": "South Africa",
+  "title": "Column defence \u00b7 alternate",
+  "brief": "Fly the alternate column defence in the F-16. Watch the armour and keep a reserve for the next pass.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SOAFRICA.PAK",
+  "offset": 45185024,
+  "length": 513854,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLUJXAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "12 MiG-29   /   7 T-72   /   2 A-10",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -135459,
+    "y": -134376
+   },
+   {
+    "name": "Nav 1",
+    "x": -30000,
+    "y": 20000
+   },
+   {
+    "name": "Armored Column",
+    "x": 120000,
+    "y": 40000
+   },
+   {
+    "name": "Nav 2",
+    "x": 58000,
+    "y": -150000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "B2",
+  "world": "South Africa",
+  "title": "Meet Lyle",
+  "brief": "Rendezvous with Lyle, then attack the enemy base. Identify the Jackal airfield before releasing.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SOAFRICA.PAK",
+  "offset": 45185024,
+  "length": 513854,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLUIyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 MiG-29   /   1 F-16",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -135459,
+    "y": -134376
+   },
+   {
+    "name": "Rendesvous",
+    "x": 28000,
+    "y": -90000
+   },
+   {
+    "name": "Jackal Base",
+    "x": 54000,
+    "y": 94000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "B3",
+  "world": "South Africa",
+  "title": "Jackal Base",
+  "brief": "Strike the Jackal base. Watch for ZSUs and mobile missile launchers between the defended installations.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SOAFRICA.PAK",
+  "offset": 45185024,
+  "length": 513854,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUIzAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 MiG-21   /   4 MiG-29   /   4 ZSU   /   4 40mm   /   1 SAM",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -135459,
+    "y": -134376
+   },
+   {
+    "name": "Jackal Base",
+    "x": -109463,
+    "y": 49479
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "B4",
+  "world": "South Africa",
+  "title": "Zimbabwe strike",
+  "brief": "Attack the Zimbabwe base. Find the airfield and suppress its defences before a second run.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SOAFRICA.PAK",
+  "offset": 45185024,
+  "length": 513854,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUI0AFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 MiG-21   /   4 40mm   /   2 ZSU   /   2 SAM",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -135459,
+    "y": -134376
+   },
+   {
+    "name": "Zimbabwe Base",
+    "x": 75440,
+    "y": 73338
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "C1",
+  "world": "Siberia",
+  "title": "Alaskan intercept",
+  "brief": "Intercept the Alaskan fighters. Check the friendly aircraft closely as you approach the engagement.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-22B",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": true,
+  "stores": "Rk9STQAAAPRJTlZOSU5GTwAAAAhNSVNOLUMxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAACEdXRU4AAAAA",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "6 F-4   /   4 40mm   /   2 F-117   /   1 Su-27",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Intercept",
+    "x": 10000,
+    "y": -20000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "CW",
+  "world": "Siberia",
+  "title": "Alaskan intercept \u00b7 alternate",
+  "brief": "Intercept the incoming fighters in the F-16. Keep track of the allied aircraft as the formations merge.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUNXAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "6 F-4   /   4 40mm   /   2 F-117   /   1 Su-27",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Intercept",
+    "x": 10000,
+    "y": 10000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "C2",
+  "world": "Siberia",
+  "title": "Repel the attack",
+  "brief": "Intercept the incoming attack force. Watch for low-observable aircraft and check the rear sector between engagements.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUMyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "4 40mm   /   4 F-4   /   3 F-18   /   2 F-117",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Intercept",
+    "x": 0,
+    "y": 20000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "C3",
+  "world": "Siberia",
+  "title": "Cross the patrols",
+  "brief": "Join your wingman and bomb the Alaskan base. Avoid the patrols on the way in and check your wingman before returning.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLUMzAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 40mm   /   4 F-16   /   2 F-18   /   1 Su-27",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Enemy Base",
+    "x": 129476,
+    "y": 88565
+   },
+   {
+    "name": "Rendezvous",
+    "x": 0,
+    "y": 40000
+   },
+   {
+    "name": "Nav 1",
+    "x": 50000,
+    "y": 90000
+   },
+   {
+    "name": "Nav 2",
+    "x": 80000,
+    "y": 40000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "CY",
+  "world": "Siberia",
+  "title": "Base raid \u00b7 alternate",
+  "brief": "Rendezvous and strike the Alaskan base in this alternate encounter. Keep track of the patrols on the way out.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": false,
+  "stores": "Rk9STQAAAPZJTlZOSU5GTwAAAAhNSVNOLUNZAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAA=",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "4 40mm   /   4 F-16   /   2 F-18   /   2 F-117   /   1 Su-27",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Enemy Base",
+    "x": 129000,
+    "y": 91000
+   },
+   {
+    "name": "Rendezvous",
+    "x": 0,
+    "y": 40000
+   },
+   {
+    "name": "Nav 1",
+    "x": 50000,
+    "y": 90000
+   },
+   {
+    "name": "Nav 2",
+    "x": 80000,
+    "y": 40000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "C4",
+  "world": "Siberia",
+  "title": "Transport intercept",
+  "brief": "Intercept the Alaskan transports in the F-22. Find the cargo formation before taking on its escorts.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-22B",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": false,
+  "stores": "Rk9STQAAAOxJTlZOSU5GTwAAAAhNSVNOLUM0AFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAAAA==",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "4 F-4",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Intercept",
+    "x": 140000,
+    "y": 70000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "CZ",
+  "world": "Siberia",
+  "title": "Transport hunt \u00b7 alternate",
+  "brief": "Fly the transport intercept in the F-16. Check the additional fighters around the cargo group.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SIBERIA.PAK",
+  "offset": 44613632,
+  "length": 570132,
+  "team": false,
+  "stores": "Rk9STQAAAOJJTlZOSU5GTwAAAAhNSVNOLUNaAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAA",
+  "load": "6 9J",
+  "contact": "4 F-4   /   2 F-18",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -67593,
+    "y": 108360
+   },
+   {
+    "name": "Intercept",
+    "x": 140000,
+    "y": 70000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "D1",
+  "world": "Syria",
+  "title": "Patrol the frontier",
+  "brief": "Fly the patrol route and stay alert for Tornado formations. Break contact in time to reach the next patrol area.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-22B",
+  "pack": "SYRIA.PAK",
+  "offset": 46446592,
+  "length": 556754,
+  "team": true,
+  "stores": "Rk9STQAAAPRJTlZOSU5GTwAAAAhNSVNOLUQxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAACEdXRU4AAAAA",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "11 Tornado   /   4 40mm   /   2 SAM   /   2 T-72   /   2 ZSU",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -2472,
+    "y": 103454
+   },
+   {
+    "name": "Training Facility",
+    "x": -22000,
+    "y": -112000
+   },
+   {
+    "name": "Nav 1",
+    "x": -110000,
+    "y": 30000
+   },
+   {
+    "name": "Nav 2",
+    "x": -65000,
+    "y": -20000
+   },
+   {
+    "name": "Nav 3",
+    "x": 10000,
+    "y": -35000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "DW",
+  "world": "Syria",
+  "title": "Frontier patrol \u00b7 alternate",
+  "brief": "Cover the patrol area in the F-16. Watch fuel as the Tornado flights converge.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SYRIA.PAK",
+  "offset": 46446592,
+  "length": 556754,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLURXAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "11 Tornado   /   4 40mm   /   2 SAM   /   2 T-72   /   2 ZSU",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -2472,
+    "y": 103454
+   },
+   {
+    "name": "Training Facility",
+    "x": -22000,
+    "y": -112000
+   },
+   {
+    "name": "Nav 1",
+    "x": -110000,
+    "y": 30000
+   },
+   {
+    "name": "Nav 2",
+    "x": -65000,
+    "y": -20000
+   },
+   {
+    "name": "Nav 3",
+    "x": 10000,
+    "y": -35000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "D2",
+  "world": "Syria",
+  "title": "Training facility",
+  "brief": "Patrol the area and destroy the training facility. Keep air-to-ground weapons for the installation.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "SYRIA.PAK",
+  "offset": 46446592,
+  "length": 556754,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUQyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "5 Tornado   /   4 40mm   /   2 SAM   /   2 T-72   /   2 ZSU",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -2472,
+    "y": 103454
+   },
+   {
+    "name": "Training Facility",
+    "x": -22000,
+    "y": -112000
+   },
+   {
+    "name": "Nav 1",
+    "x": -110000,
+    "y": 20000
+   },
+   {
+    "name": "Nav 2",
+    "x": -10000,
+    "y": -60000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "E1",
+  "world": "Nicaragua",
+  "title": "Protect the settlement",
+  "brief": "Defend the settlement and headquarters. Watch both positions when leaving a patrol area.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUUxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "8 F-18   /   4 F-4",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8460,
+    "y": -153440
+   },
+   {
+    "name": "Settlement",
+    "x": -30000,
+    "y": 129000
+   },
+   {
+    "name": "Prinzapolca",
+    "x": 50000,
+    "y": 50000
+   },
+   {
+    "name": "Nav 1",
+    "x": -100000,
+    "y": 80000
+   },
+   {
+    "name": "Nav 2",
+    "x": -30000,
+    "y": 60000
+   },
+   {
+    "name": "Nav 3",
+    "x": 30000,
+    "y": 70000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "E2",
+  "world": "Nicaragua",
+  "title": "Headquarters defence",
+  "brief": "Patrol the assigned point and defend headquarters. Keep the base within reach as fighters approach.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUUyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "6 F-18   /   2 F-4",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8460,
+    "y": -153440
+   },
+   {
+    "name": "Settlement",
+    "x": -30000,
+    "y": 129000
+   },
+   {
+    "name": "Prinzapolca",
+    "x": 50000,
+    "y": 50000
+   },
+   {
+    "name": "Nav 1",
+    "x": 15000,
+    "y": 65000
+   },
+   {
+    "name": "Nav 2",
+    "x": 25000,
+    "y": 30000
+   },
+   {
+    "name": "Nav 3",
+    "x": 65000,
+    "y": 15000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "E3",
+  "world": "Nicaragua",
+  "title": "Minister\u2019s office",
+  "brief": "Bomb the minister\u2019s office. Identify the building before committing to the attack.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUUzAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 F-18",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8460,
+    "y": -153440
+   },
+   {
+    "name": "Settlement",
+    "x": -30000,
+    "y": 129000
+   },
+   {
+    "name": "Prinzapolca",
+    "x": 50000,
+    "y": 50000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "E4",
+  "world": "Nicaragua",
+  "title": "Find the yacht",
+  "brief": "Destroy the minister\u2019s yacht. Confirm your maritime target before firing and watch for fighter cover.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUU0AFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 F-18   /   4 F-4   /   2 PT boat   /   1 Destroyer",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8460,
+    "y": -153440
+   },
+   {
+    "name": "Yacht Location",
+    "x": 100000,
+    "y": 40000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "F1",
+  "world": "Hawaii",
+  "title": "Island airfield",
+  "brief": "Adjust heading for the base and bomb it. Be ready for carrier aircraft on your approach.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "HAWAII.PAK",
+  "offset": 31602688,
+  "length": 160566,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUYxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "6 F-18   /   4 F-16   /   3 Destroyer   /   2 PT boat   /   1 Carrier",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": 82444,
+    "y": -45521
+   },
+   {
+    "name": "Nav 1",
+    "x": 0,
+    "y": 0
+   },
+   {
+    "name": "Nav 2",
+    "x": -50000,
+    "y": 0
+   },
+   {
+    "name": "Us Base",
+    "x": -144458,
+    "y": 125652
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "F2",
+  "world": "Hawaii",
+  "title": "Clear the carrier screen",
+  "brief": "Destroy the aircraft protecting the carrier. Avoid the outer patrols until you have a firing position.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-22B",
+  "pack": "HAWAII.PAK",
+  "offset": 31602688,
+  "length": 160566,
+  "team": true,
+  "stores": "Rk9STQAAAPRJTlZOSU5GTwAAAAhNSVNOLUYyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAEJQTFlSRk9STQAAADZXRUFQV1BOUwAAAB4EAFNXSU5ERVJNBABBTVJBQU0AAKwDMjBNTQAAAABEQ09ZAAAABDwAPABOQU1FAAAABEFsZXhTTkFNAAAABFdlc3RDQUxMAAAABEVjaG9URUFNAAAACEdXRU4AAAAA",
+  "load": "4 9M   /   4 AMRAAM",
+  "contact": "16 F-18   /   3 Destroyer   /   2 PT boat   /   1 Carrier",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": 82444,
+    "y": -45521
+   },
+   {
+    "name": "Carrier",
+    "x": -145000,
+    "y": 60000
+   },
+   {
+    "name": "Patrol 1",
+    "x": 0,
+    "y": -10000
+   },
+   {
+    "name": "Patrol 2",
+    "x": -130000,
+    "y": 0
+   },
+   {
+    "name": "Patrol 3",
+    "x": 60000,
+    "y": 50000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "FX",
+  "world": "Hawaii",
+  "title": "Carrier screen \u00b7 alternate",
+  "brief": "Fly the alternate interception in the F-16. Watch for patrols around the carrier.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "HAWAII.PAK",
+  "offset": 31602688,
+  "length": 160566,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUZYAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "16 F-18   /   3 Destroyer   /   2 PT boat   /   1 Carrier",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": 82444,
+    "y": -45521
+   },
+   {
+    "name": "Carrier",
+    "x": -145000,
+    "y": 60000
+   },
+   {
+    "name": "Patrol 1",
+    "x": 0,
+    "y": -10000
+   },
+   {
+    "name": "Patrol 2",
+    "x": -130000,
+    "y": 0
+   },
+   {
+    "name": "Patrol 3",
+    "x": 60000,
+    "y": 50000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "F3",
+  "world": "Hawaii",
+  "title": "Fleet encounter",
+  "brief": "The mission file lists a carrier group and Hornets but gives no explicit objective message. Check your in-flight orders.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "HAWAII.PAK",
+  "offset": 31602688,
+  "length": 160566,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUYzAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "14 F-18   /   3 Destroyer   /   2 PT boat   /   1 Carrier",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": 82444,
+    "y": -45521
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "F4",
+  "world": "Hawaii",
+  "title": "Hit the carrier",
+  "brief": "Watch for patrols and attack the carrier. Keep your strike load intact until you reach the fleet.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "HAWAII.PAK",
+  "offset": 31602688,
+  "length": 160566,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUY0AFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "12 F-18   /   3 Destroyer   /   2 PT boat   /   1 Carrier",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": 82444,
+    "y": -45521
+   },
+   {
+    "name": "Target",
+    "x": -100000,
+    "y": 0
+   },
+   {
+    "name": "Nav 1",
+    "x": 50000,
+    "y": 30000
+   },
+   {
+    "name": "Nav 2",
+    "x": 0,
+    "y": -60000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "G1",
+  "world": "Nicaragua",
+  "title": "Patrol sweep",
+  "brief": "Watch for enemy patrols across the six navigation points. Check the next heading after each engagement.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUcxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "8 F-4   /   2 F-16",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8480,
+    "y": -153440
+   },
+   {
+    "name": "Nav 1",
+    "x": -100000,
+    "y": -90000
+   },
+   {
+    "name": "Nav 2",
+    "x": -100000,
+    "y": 30000
+   },
+   {
+    "name": "Nav 3",
+    "x": -35000,
+    "y": 90000
+   },
+   {
+    "name": "Nav 4",
+    "x": 35000,
+    "y": 90000
+   },
+   {
+    "name": "Nav 5",
+    "x": 100000,
+    "y": 30000
+   },
+   {
+    "name": "Nav 6",
+    "x": 100000,
+    "y": -90000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "G2",
+  "world": "Nicaragua",
+  "title": "Rhino Base",
+  "brief": "Reach and destroy Rhino Base. Avoid enemy patrols and keep enough weapons for the airfield.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUcyAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 F-4   /   4 F-16   /   2 40mm",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8480,
+    "y": -153440
+   },
+   {
+    "name": "Nav 1",
+    "x": -9000,
+    "y": -20000
+   },
+   {
+    "name": "Rhino Base",
+    "x": -130472,
+    "y": 69357
+   },
+   {
+    "name": "Nav 2",
+    "x": -135000,
+    "y": -140000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "G3",
+  "world": "Nicaragua",
+  "title": "Landing site",
+  "brief": "Attack the enemy vehicles near the landing site. Check for interceptors before starting the ground run.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "NICARAGA.PAK",
+  "offset": 41172992,
+  "length": 470089,
+  "team": true,
+  "stores": "Rk9STQAAAP5JTlZOSU5GTwAAAAhNSVNOLUczAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAAExQTFlSRk9STQAAAEBXRUFQV1BOUwAAACgCAFNXSU5ERVJKBABBR00tNjVEAAQATUs4MgAAAADoAzIwTU0AAAAARENPWQAAAAQeAB4ATkFNRQAAAARBbGV4U05BTQAAAARXZXN0Q0FMTAAAAARFY2hvVEVBTQAAAAhHV0VOAAAAAA==",
+  "load": "2 9J   /   4 Maverick   /   4 Mk 82",
+  "contact": "8 T-72   /   4 F-16   /   2 F-4",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -8480,
+    "y": -153440
+   },
+   {
+    "name": "Nav 1",
+    "x": 50000,
+    "y": 50000
+   },
+   {
+    "name": "Landing Site",
+    "x": 135541,
+    "y": 86391
+   },
+   {
+    "name": "Vehicles",
+    "x": 80000,
+    "y": 100000
+   }
+  ],
+  "scan": []
+ },
+ {
+  "code": "H1",
+  "world": "Ireland",
+  "title": "Dublin intercept",
+  "brief": "Intercept the incoming bomber. Keep the Dublin and Kells approaches in view and watch for cruise missiles.",
+  "page": 0,
+  "pay": "Unlisted",
+  "jet": "F-16",
+  "pack": "IRELAND.PAK",
+  "offset": 32092160,
+  "length": 284097,
+  "team": true,
+  "stores": "Rk9STQAAAOpJTlZOSU5GTwAAAAhNSVNOLUgxAFdQTlMAAABaLABTV0lOREVSShAARFVSQU5EQUwkAE1LMjAAAAAALABNSzgyAAAAAAIAR0JVLTE1RwAKAFBPRAAAAAAADgBBR00tNjVEAAoAU1dJTkRFUk0KAEFNUkFBTQAARk9STQAAADhQTFlSRk9STQAAACxXRUFQV1BOUwAAABQGAFNXSU5ERVJK6AMyME1NAAAAAERDT1kAAAAEHgAeAE5BTUUAAAAEQWxleFNOQU0AAAAEV2VzdENBTEwAAAAERWNob1RFQU0AAAAIR1dFTgAAAAA=",
+  "load": "6 9J",
+  "contact": "5 Cruise missile   /   1 B-1B",
+  "nav": [
+   {
+    "name": "Strike Base",
+    "x": -96492,
+    "y": 52462
+   },
+   {
+    "name": "Dublin",
+    "x": -49000,
+    "y": -17000
+   },
+   {
+    "name": "Kells",
+    "x": -131000,
+    "y": 125000
+   },
+   {
+    "name": "Kildare",
+    "x": -160000,
+    "y": -51000
+   },
+   {
+    "name": "Intercept",
+    "x": 130000,
+    "y": 30000
+   }
+  ],
+  "scan": []
+ }
+]

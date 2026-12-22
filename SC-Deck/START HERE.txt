@@ -1,4 +1,4 @@
-FLIGHT DECK 1.4.4   /   STEAM DECK
+FLIGHT DECK 1.5.0   /   STEAM DECK
 
 1  In Desktop Mode run your Steam copy of Strike Commander once.
    Close the game, exit Steam fully and extract SC-Deck into Home.
@@ -25,7 +25,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.4.4.
+The portable menu and installer are version 1.5.0.
 
 Without the desktop dialogue, run one of these from the SC-Deck directory.
    bash Integrate.sh analogue
@@ -44,7 +44,7 @@ Use --art to request community artwork. For multiple Steam accounts use
    or Strike Commander - Controller to Keyboard - Steam Deck for digital flight. Press Play. Centre the
    stick, move it halfway and release. Press A to start.
 
-L3 opens practice flights. R2 opens control cards. R5 opens the manual.
+L3 opens Jump to Mission. R2 opens control cards. R5 opens the manual.
 Manual.html has the full changelog. Read me.txt covers Proton and the
 alternative non-Steam shortcut. A matching CD install with Windows DOSBox,
 Python 3.8+ and 400 MB free are required. Physical Steam Deck testing is
@@ -74,6 +74,22 @@ X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
 and press A for flare or B for chaff. The Xbox layouts are software tested.
 A physical controller test is still needed.
 
-Open Controls.html, choose the controller and click Diagram to view or
-print its front and rear controls. Flight-Deck-Controls.pdf has all four
+Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all four
 diagrams. Windows stores both files in Guides.
+
+DESKTOP MODE AFTER SETUP
+
+Briefings.sh opens all 46 Strike Commander and 30 Tactical Operations
+briefings. Use the same code in Jump to Mission. The 45 guide maps use
+the matching Steam Playtesters' Guide from Extras. For manual installations
+run bash Briefings.sh "/path/to/Strike Commander". Keep Private briefings.html
+local. It can contain images from your copy of the guide. For 12B and
+Tactical Operations the viewer plots navigation points.
+
+Save Game Generator.sh uses KDE's kdialog to start a new main campaign
+pilot or copy an SCB1.22 save. Enter a label, pilot details and six inventory
+counts. Choose the short DOS name in Load Game. Keep each .fdname file
+with its .SAV. Existing saves are never overwritten.
+
+Controls.sh opens the detected controller's diagram. Use Controls.sh --print
+for printing, or choose a different controller in the browser.

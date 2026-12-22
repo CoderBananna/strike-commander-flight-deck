@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.4.4" Width="1056" Height="816" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.5.0" Width="1056" Height="816" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
@@ -81,13 +81,14 @@
     </Canvas>
     <Image x:Name="Art" Width="402" Height="191" Canvas.Left="44" Canvas.Top="40" Stretch="Uniform"><Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="6" Opacity=".6"/></Image.Effect></Image>
     <StackPanel x:Name="Wordmark" Canvas.Left="44" Canvas.Top="50" Visibility="Collapsed"><TextBlock Text="STRIKE" FontFamily="Arial Black" FontStyle="Italic" FontSize="91" Foreground="#FFB652"/><TextBlock Text="COMMANDER" Margin="2,-22,0,0" FontFamily="Arial Black" FontSize="52"/></StackPanel>
-    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FLIGHT DECK     /     1.4.4"/>
+    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.5.0"/>
     <StackPanel Orientation="Horizontal" Canvas.Right="44" Canvas.Top="225">
-     <Button x:Name="Integration" Content="Integrate with Steam" Height="41" Margin="0,0,10,0" Padding="16,7" Foreground="#A5E6F6" BorderBrush="#44657A" ToolTip="Install or remove Steam shortcuts, layouts and library artwork."/>
-     <Button x:Name="Practice" Content="Practice flights" Height="41" Foreground="#192332" FontSize="15" Background="#85DECC" BorderBrush="#A6E9D7" Padding="19,7"/>
+     <Button x:Name="Integration" Content="Integrate with Steam" Height="41" Margin="0,0,10,0" Padding="11,7" Foreground="#A5E6F6" BorderBrush="#44657A" ToolTip="Install or remove Steam shortcuts, layouts and library artwork."/>
+     <Button x:Name="Practice" Content="Jump to Mission" Height="41" Foreground="#192332" FontSize="15" Background="#85DECC" BorderBrush="#A6E9D7" Padding="12,7"/>
+     <Button x:Name="SaveLab" Content="Save Game Generator" Height="41" Foreground="#FFCB82" BorderBrush="#9B754B" Margin="10,0,0,0" Padding="12,7"/>
      <Button x:Name="Manual" Content="Manual &amp; changes" Height="41" Margin="10,0,0,0" Padding="16,7" ToolTip="Read the fixes, test results and version history offline."/>
-     <Button x:Name="Controls" Content="View controls" Margin="10,0,0,0" Height="41" Padding="19,7"/>
-     <Button x:Name="PrintCards" Content="Print…" Height="41" Margin="10,0,0,0" ToolTip="Opens the browser print dialogue for the current controller card."/>
+     <Button x:Name="Controls" Content="View controls" Margin="10,0,0,0" Height="41" Padding="12,7"/>
+     <Button x:Name="PrintCards" Content="Print…" Height="41" Margin="10,0,0,0" ToolTip="Print the diagram for the detected controller."/>
     </StackPanel>
    </Canvas>
   </Grid>
@@ -125,11 +126,12 @@
      <RadioButton x:Name="CD" GroupName="Mode" Style="{StaticResource choice}" IsChecked="True"><StackPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="CD version"/><TextBlock FontSize="13" Text="Standard" Opacity=".78"/></StackPanel></RadioButton>
      <RadioButton x:Name="Floppy" Grid.Column="2" GroupName="Mode" Style="{StaticResource choice}"><StackPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="Floppy version"/><TextBlock FontSize="13" Text="Harder" Opacity=".78"/></StackPanel></RadioButton>
     </Grid>
-    <TextBlock x:Name="Details" TextWrapping="Wrap" Foreground="#B1C4D3" FontSize="15" LineHeight="22" Margin="0,10,5,9" Height="48"/>
+    <TextBlock x:Name="Details" TextWrapping="Wrap" Foreground="#B1C4D3" FontSize="15" LineHeight="22" Margin="0,7,5,6" Height="45"/>
     <Button x:Name="Launch" Height="52" Foreground="#201B17" BorderBrush="#FFCF71" Background="#FFB24A" HorizontalContentAlignment="Center">
      <StackPanel Orientation="Horizontal"><Path Fill="#221E18" Data="M0,0 L16,10 0,20Z" VerticalAlignment="Center" Margin="0,0,14,0"/><TextBlock Text="Launch game" FontWeight="Bold" FontSize="21"/></StackPanel>
     </Button>
-    <DockPanel Margin="0,7,0,0" LastChildFill="True">
+    <CheckBox x:Name="MatchInput" IsChecked="True" Content="Use matching Steam Input profile" Foreground="#B9DFE8" Height="20" VerticalContentAlignment="Center" FontSize="14" FontWeight="SemiBold" Margin="1,7,0,0" ToolTip="Check integrated Steam shortcuts before launch. Turn off to keep using your own Steam layout or play directly."/>
+    <DockPanel Margin="0,5,0,0" LastChildFill="True">
      <Button x:Name="Calibrate" Content="Calibrate stick…" Padding="15,5" Height="32" Foreground="#F7C47E" ToolTip="Check the live analogue stick and adjust the deadzone. Opens in Joystick mode."/>
      <CheckBox x:Name="Assist" IsChecked="True" Content="Steering assist" VerticalContentAlignment="Center" Margin="14,0,5,0" FontWeight="SemiBold" FontSize="14" Foreground="#A4E0D8" ToolTipService.ShowDuration="20000">
       <CheckBox.ToolTip><ToolTip Style="{StaticResource flightHint}"><TextBlock TextWrapping="Wrap" Width="300" LineHeight="21" Text="Keeps rolls steady and gives you more pitch when banking. Restores pitch travel beyond the centre deadzone and softens release bounce. Untick for the original joystick response."/></ToolTip></CheckBox.ToolTip>
@@ -148,7 +150,7 @@
   </Grid>
   <Border Grid.Row="2" Background="#0A1520" BorderThickness="0,1,0,0" BorderBrush="#283A4A" Padding="44,16,44,18">
    <StackPanel>
-    <DockPanel Margin="0,0,0,10"><TextBlock Style="{StaticResource caption}" Text="GAME FOLDER"/><Ellipse x:Name="Lamp" Width="8" Height="8" Fill="#829FB0" Margin="18,0,8,0"/><CheckBox DockPanel.Dock="Right" x:Name="MatchInput" IsChecked="True" Content="Use matching Steam Input profile" Foreground="#B9DFE8" VerticalContentAlignment="Center" FontSize="14" FontWeight="SemiBold" Margin="16,0,0,0" ToolTip="Check integrated Steam shortcuts before launch. Turn off to keep using your own Steam layout or play directly."/><TextBlock x:Name="Status" Foreground="#A2D5C6" FontSize="13" TextTrimming="CharacterEllipsis" Text="Looking for the game…"/></DockPanel>
+    <DockPanel Margin="0,0,0,10"><TextBlock Style="{StaticResource caption}" Text="GAME FOLDER"/><Ellipse x:Name="Lamp" Width="8" Height="8" Fill="#829FB0" Margin="18,0,8,0"/><TextBlock x:Name="Status" Foreground="#A2D5C6" FontSize="13" TextTrimming="CharacterEllipsis" Text="Looking for the game…"/></DockPanel>
     <Grid Height="40">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="115"/><ColumnDefinition Width="10"/><ColumnDefinition Width="129"/></Grid.ColumnDefinitions>
      <Border BorderBrush="#304454" BorderThickness="1" CornerRadius="4" Background="#101F2C" Padding="11,0"><TextBox x:Name="Folder" AutomationProperties.Name="Game installation folder" FontFamily="Consolas" FontSize="14" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="#CAD9E6" CaretBrush="White" SelectionBrush="#A46C26"/></Border>
@@ -156,30 +158,122 @@
     </Grid>
    </StackPanel>
   </Border>
-<Grid x:Name="Panel12" Visibility="Collapsed" Grid.RowSpan="3" Background="#DF07111C">
- <Border Padding="30,23" Width="814" Height="627" Background="#0E1D29" BorderBrush="#476577" BorderThickness="1" CornerRadius="9">
- <StackPanel><DockPanel><Button DockPanel.Dock="Right" HorizontalAlignment="Right" x:Name="Back12" Content="Back   /   Esc" Height="36"/><TextBlock Text="PRACTICE FLIGHTS" Foreground="#FFBF6A" FontFamily="Consolas" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
- <TextBlock Text="Choose a mission" FontSize="31" FontWeight="Bold" Foreground="White" Margin="6,8,0,3"/>
- <TextBlock Text="Start in the aircraft with a preset loadout. Practice uses a separate folder and never advances your pilot." Foreground="#B4CBDB" FontSize="15" Margin="6,0,0,13" TextWrapping="Wrap"/>
- <UniformGrid Columns="2"><Button x:Name="Fly0" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
- <StackPanel><DockPanel><TextBlock Text="1A   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Mauritania"/></DockPanel>
- <TextBlock Text="Escort the C-130   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly1" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
- <StackPanel><DockPanel><TextBlock Text="1B   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Mauritania"/></DockPanel>
- <TextBlock Text="Ground strike   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly2" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
- <StackPanel><DockPanel><TextBlock Text="10C   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="A-10 encounter"/></DockPanel>
- <TextBlock Text="Rhode Island   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly3" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
- <StackPanel><DockPanel><TextBlock Text="12B   /   F-16" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Turkey"/></DockPanel>
- <TextBlock Text="Su-27 intercept   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly4" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
- <StackPanel><DockPanel><TextBlock Text="14B   /   F-22" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Turkey"/></DockPanel>
- <TextBlock Text="MiG-29 encounter   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button><Button x:Name="Fly5" Margin="6" Height="91" Background="#152939" BorderBrush="#324C5F" HorizontalContentAlignment="Stretch" Padding="16,9">
- <StackPanel><DockPanel><TextBlock Text="15A   /   F-22" Foreground="#91DDCF" FontFamily="Consolas" FontWeight="Bold" FontSize="15"/><TextBlock HorizontalAlignment="Right" Foreground="#A4BDCE" FontSize="13" Text="Mallorca"/></DockPanel>
- <TextBlock Text="Final sortie   &#x203A;" FontSize="20" Foreground="White" Margin="0,8,0,0"/></StackPanel></Button></UniformGrid>
- <Border Margin="6,10,6,0" Background="#172C39" CornerRadius="5" Padding="15,12">
- <DockPanel><Button x:Name="TrialCampaign" DockPanel.Dock="Right" Height="40" Content="Play campaign" ToolTip="Launch your regular local pilot with the selected AI option."/>
- <StackPanel><CheckBox x:Name="TrialAI" Foreground="#FFCF80" Content="Experimental manoeuvres    /    Next launch" VerticalContentAlignment="Center" FontSize="17" FontWeight="Bold" Margin="0,0,0,5"/>
- <TextBlock FontSize="14" Foreground="#C6D6E2" Text="1 kill in 17 escort tests. Leave off for normal play. Campaign uses your saves."/></StackPanel></DockPanel></Border>
- <TextBlock Text="Alt+O opens game options. Use End Game to leave a practice flight." Foreground="#AAC4D3" FontSize="14" Margin="7,13,0,0"/>
- </StackPanel></Border></Grid>
+<Grid x:Name="Panel12" Visibility="Collapsed" Grid.RowSpan="3" Background="#0A1621" KeyboardNavigation.TabNavigation="Cycle">
+ <Grid Margin="36,27,36,23">
+  <Grid.RowDefinitions><RowDefinition Height="81"/><RowDefinition Height="*"/><RowDefinition Height="92"/></Grid.RowDefinitions>
+  <StackPanel><TextBlock Foreground="#73DBCF" FontFamily="Consolas" FontWeight="Bold" FontSize="14" Text="FLIGHT DECK    /    OPERATIONS"/><TextBlock FontWeight="SemiBold" FontSize="32" Text="Jump to Mission" Margin="0,4,0,0"/></StackPanel>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,0,0">
+   <Button x:Name="BaseGame" Height="40" Content="Strike Commander   ·   46"/>
+   <Button x:Name="AddOn" Margin="8,0" Height="40" Content="Tactical Operations   ·   30"/>
+   <Button x:Name="Back12" Height="40" Content="Back   /   Esc"/>
+  </StackPanel>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="304"/><ColumnDefinition Width="21"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Grid><Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Grid><TextBox x:Name="FindSortie" FontSize="15" Background="#142735" Padding="10,7" Height="37" VerticalAlignment="Top" BorderBrush="#3A5669" Foreground="White" CaretBrush="White" ToolTip="Search by area, number, aircraft or task"/>
+    <TextBlock x:Name="SearchHint" Margin="12,8" IsHitTestVisible="False" Text="Search area, mission or aircraft" Foreground="#A3BACA" FontSize="14"/></Grid>
+    <ListBox x:Name="Sorties" Grid.Row="1" Background="#0D1C29" BorderBrush="#304B5C" Foreground="White" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+     <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+       <Border Name="Tile" Background="#0E1E2B" BorderThickness="3,0,0,1" BorderBrush="#213646" Padding="10,7"><ContentPresenter/></Border>
+       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#1E3848"/></Trigger>
+       <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#19414A"/><Setter TargetName="Tile" Property="BorderBrush" Value="#72DFCF"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+    </ListBox>
+   </Grid>
+   <Border Grid.Column="2" Background="#101F2C" BorderBrush="#32495A" BorderThickness="1" CornerRadius="9" Padding="22,18">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="243"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <StackPanel><TextBlock x:Name="AreaTag" FontSize="14" FontFamily="Consolas" Foreground="#FFBD68" FontWeight="Bold"/><TextBlock x:Name="BriefTitle" FontSize="27" FontWeight="SemiBold" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+     <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="365"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid><Grid.RowDefinitions><RowDefinition Height="211"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+       <Border x:Name="MapFrame" BorderThickness="1" BorderBrush="#445F70" Background="#09151E" CornerRadius="4" ClipToBounds="True">
+        <Grid><Image x:Name="GuideMap" Stretch="Uniform"/><Canvas x:Name="NavMap" Height="206" Width="360" ClipToBounds="True"/></Grid>
+       </Border>
+       <TextBlock Grid.Row="1" x:Name="MapLabel" Margin="0,6,0,0" FontSize="13" Foreground="#91C6D7"/>
+      </Grid>
+      <StackPanel Grid.Column="2">
+       <TextBlock Text="YOUR AIRCRAFT" Foreground="#83D7CF" FontFamily="Consolas" FontSize="13"/>
+       <TextBlock x:Name="Jet" FontSize="23" FontWeight="SemiBold" Margin="0,1,0,12"/>
+       <TextBlock Text="SORTIE LOADOUT" Foreground="#83D7CF" FontFamily="Consolas" FontSize="13"/>
+       <TextBlock x:Name="Munitions" FontSize="15" Margin="0,4,0,12" Height="44" TextWrapping="Wrap"/>
+       <TextBlock Text="CAMPAIGN PAYOFF" Foreground="#83D7CF" FontFamily="Consolas" FontSize="13"/>
+       <TextBlock x:Name="Pay" FontSize="18" Foreground="#FFCA80" Margin="0,2,0,0"/>
+      </StackPanel>
+     </Grid>
+     <StackPanel Grid.Row="2">
+      <TextBlock Text="MISSION BRIEF" FontFamily="Consolas" Foreground="#85DCCE" FontSize="14" Margin="0,7,0,6"/>
+      <TextBlock x:Name="TaskText" TextWrapping="Wrap" FontSize="16" LineHeight="22" Height="75"/>
+      <Border BorderBrush="#30495B" BorderThickness="0,1,0,0" Padding="0,11,0,0">
+       <StackPanel><TextBlock Text="CONTACTS    /    INCLUDES ALL SIDES AND SCRIPTED WAVES" FontFamily="Consolas" Foreground="#9FBBCC" FontSize="13"/>
+       <TextBlock x:Name="Intel" TextWrapping="Wrap" Margin="0,5,0,0" FontSize="14" Foreground="#D4E3EF" Height="46"/></StackPanel>
+      </Border>
+     </StackPanel>
+    </Grid>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="2" Margin="0,12,0,0">
+   <StackPanel VerticalAlignment="Center">
+    <CheckBox x:Name="TrialAI" Content="Experimental manoeuvres    /    Next flight only" Foreground="#FFC67B" VerticalContentAlignment="Center" FontSize="15"/>
+    <TextBlock Margin="0,8,0,0" Foreground="#A8BFCD" FontSize="14" Text="Jump starts in the cockpit. Your campaign and funds stay untouched."/>
+   </StackPanel>
+   <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button x:Name="TrialCampaign" Height="46" Content="Play campaign" ToolTip="Use the current campaign and its saves."/>
+    <Button x:Name="FlyChosen" Height="46" MinWidth="174" Background="#FFBD69" Foreground="#162431" FontSize="16" Margin="12,0,0,0"/>
+   </StackPanel>
+  </Grid>
+ </Grid>
+ <Grid x:Name="Zoom" Visibility="Collapsed" Background="#F609141F" Cursor="Hand" ToolTip="Click to return"><Image x:Name="Enlarged" Stretch="Uniform" Margin="46,38,46,58"/><TextBlock Text="Click to return   /   Esc" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,20" FontSize="16"/></Grid>
+</Grid>
+<Grid x:Name="SavePane" Grid.RowSpan="3" Visibility="Collapsed" Background="#0A1621" KeyboardNavigation.TabNavigation="Cycle">
+ <Grid.Resources>
+  <Style TargetType="TextBox"><Setter Property="Padding" Value="10,7"/><Setter Property="Height" Value="39"/><Setter Property="FontSize" Value="16"/><Setter Property="Background" Value="#081620"/><Setter Property="BorderBrush" Value="#37566A"/><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="White"/></Style>
+ </Grid.Resources>
+ <Grid Margin="45,34">
+  <Grid.RowDefinitions><RowDefinition Height="115"/><RowDefinition Height="*"/><RowDefinition Height="93"/></Grid.RowDefinitions>
+  <StackPanel><TextBlock Foreground="#73DBCF" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Text="FLIGHT DECK    /    CAMPAIGN"/>
+   <TextBlock Text="Save Game Generator" FontWeight="SemiBold" FontSize="34" Margin="0,5"/>
+   <TextBlock Text="Start a new Strike Commander pilot or make a custom copy of an existing save." Foreground="#B5CBD9" FontSize="16"/></StackPanel>
+  <Button VerticalAlignment="Top" HorizontalAlignment="Right" x:Name="BackSave" Height="40" Content="Back   /   Esc"/>
+  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="425"/><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Background="#112332" BorderBrush="#334F62" BorderThickness="1" CornerRadius="9" Padding="25,21">
+    <StackPanel>
+     <TextBlock Text="01    /    PILOT FILE" FontFamily="Consolas" FontWeight="Bold" FontSize="16" Foreground="#FFBF72"/>
+     <TextBlock Margin="0,21,0,5" Foreground="#ADC8D8" Text="Starting point" FontSize="15"/>
+     <ComboBox x:Name="BasedOn" Height="39" Padding="10,7" FontSize="15" Foreground="#112332"/>
+     <TextBlock Margin="0,15,0,5" Foreground="#ADC8D8" Text="Save name" FontSize="15"/>
+     <TextBox x:Name="Slot" MaxLength="80" Text="Wildcats"/>
+     <TextBlock x:Name="Alias" Foreground="#75DACC" FontFamily="Consolas" Margin="1,8,0,12" FontSize="14"/>
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Margin="0,3,0,5" Foreground="#ADC8D8" Text="First name" FontSize="15"/><TextBox x:Name="Given" MaxLength="19"/></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Margin="0,3,0,5" Foreground="#ADC8D8" Text="Surname" FontSize="15"/><TextBox x:Name="Family" MaxLength="19"/></StackPanel>
+     </Grid>
+     <TextBlock Margin="0,15,0,5" Foreground="#ADC8D8" Text="Callsign" FontSize="15"/><TextBox x:Name="Callsign" MaxLength="19"/>
+     <TextBlock Margin="0,17,0,0" FontSize="14" LineHeight="20" TextWrapping="Wrap" Foreground="#AEC5D5" Text="Your full save name stays in Flight Deck. The game shows the short DOS name above. Creating a copy keeps the original save."/>
+    </StackPanel>
+   </Border>
+   <Border Grid.Column="2" Background="#112332" BorderBrush="#334F62" BorderThickness="1" CornerRadius="9" Padding="25,21">
+    <StackPanel>
+     <TextBlock Text="02    /    SQUADRON STORES" FontFamily="Consolas" FontWeight="Bold" FontSize="16" Foreground="#FFBF72"/>
+     <TextBlock Text="Set inventory counts for the base armoury." FontSize="15" Foreground="#B4CBDC" Margin="0,12,0,13"/>
+     <StackPanel Orientation="Horizontal"><Button x:Name="Original" Content="As saved" Height="36"/><Button x:Name="Supply" Margin="8,0" Height="36" Content="Resupply"/><Button x:Name="FullKit" Content="Full armoury" Height="36"/></StackPanel>
+     <UniformGrid x:Name="Stocks" Columns="2" Rows="3" Margin="-5,15,-5,10" Height="250"/>
+     <Border Background="#0B1D2A" CornerRadius="6" Padding="14,12">
+      <TextBlock FontSize="14" Foreground="#A9C7D9" TextWrapping="Wrap" LineHeight="20" Text="Load from the main game menu using Load Game. Story progress and other inventory items carry over when copying a save."/>
+     </Border>
+    </StackPanel>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="2" Margin="0,15,0,0">
+   <TextBlock x:Name="SaveNotice" Foreground="#9FD6D2" VerticalAlignment="Center" Margin="0,0,375,0" FontSize="15" TextWrapping="Wrap"/>
+   <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button x:Name="OpenPilot" Height="46" Content="Open saves"/>
+    <Button x:Name="Generate" Content="Create new save" Height="46" Width="190" Background="#83DFCF" Foreground="#132635" Margin="12,0,0,0" FontSize="16"/>
+   </StackPanel>
+  </Grid>
+ </Grid>
+</Grid>
+
   <Grid x:Name="StickPane" KeyboardNavigation.TabNavigation="Cycle" Grid.RowSpan="3" Visibility="Collapsed" Background="#F009141F">
    <Border Background="#101F2D" CornerRadius="11" BorderBrush="#38556B" BorderThickness="1" Margin="68,60" Padding="35,29">
     <Grid>

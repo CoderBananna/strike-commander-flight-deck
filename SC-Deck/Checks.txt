@@ -1,4 +1,4 @@
-﻿Flight Deck Portable 1.4.4   /   Verification notes
+﻿Flight Deck Portable 1.5.0   /   Verification notes
 
 The standard game patch retains the Flight Deck 1.0 changes.
 Setup verifies these local file hashes with SHA-256.
@@ -14,6 +14,17 @@ FLOPPY.ISO
 
 Optional TURN12.EXE
 b7735d241116d87e3c46fe539faed4200a28e8f267e93e197db2869da8721cbe
+
+Version 1.5.0 checks
+
+* Verified that all 76 missions enter a running simulation in DOSBox.
+  Exercised 154 menu routes including campaign and both AI choices.
+* Checked 918 Windows launch configurations and all 45 guide map reads.
+* Upgraded a portable 1.4.4 test profile and retained the existing pilot.
+* Created identical Windows and portable main campaign saves. The game
+  loaded the test pilot and retained the full generated data.
+* Mission starts do not establish that all mission goals are completable.
+  Physical Steam Deck and Xbox controllers still need testing.
 
 Version 1.4.4 checks
 

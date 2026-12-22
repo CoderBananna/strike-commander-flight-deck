@@ -1,7 +1,7 @@
 """Build original real-mode menu with Python + keystone-engine 0.9.2. No game data."""
 from pathlib import Path
 from keystone import Ks,KS_ARCH_X86,KS_MODE_16
-import struct
+import struct,json,textwrap
 out=Path(__file__).resolve().parent.parent
 ks=Ks(KS_ARCH_X86, KS_MODE_16)
 data=bytearray()
@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.4.4',0x17)
+    line(1,62,'PORTABLE 1.5.0',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -31,9 +31,9 @@ def panel(mode):
         for i,(name,desc) in enumerate([('CD','Original CD difficulty'),('FLOPPY','Tougher last duel with the YF-23')]):
             line(13+i*2,7,(('  >  ' if mode==i else '     ')+name.ljust(15)+desc).ljust(66),0x30 if mode==i else 0x1f)
         line(17,7,'X / W   Change duel      L2 / T    Input test',0x1b)
-        line(18,7,'L3 / B  Mission menu     R2 / Space   Controls and print',0x1e)
+        line(18,7,'L3 / B  Jump to Mission     R2 / Space   Controls and print',0x1e)
         line(19,7,'R5 / K  Manual and changes   Xbox   View + Y',0x1b)
-        line(20,7,'Practice is separate from your campaign saves.',0x17)
+        line(20,7,'Desktop tools   /   Briefings.sh and Save Game Generator.sh',0x17)
         line(23,6,'A / Enter   Launch                                  B / Esc   Exit',0x1b)
     else:
         line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
@@ -49,7 +49,11 @@ def panel(mode):
     line(22,4,'─'*72,0x19)
     return buf(b''.join(rows)+b'\xff\xff')
 screens=[panel(i) for i in range(3)]
-missions=['Campaign  /  local saves','1A    F-16   C-130 escort','1B    F-16   Ground strike','10C   F-16   Rhode Island','12B   F-16   Su-27 intercept','14B   F-22   MiG-29 encounter','15A   F-22   Final sortie']
+records=json.loads((out/'Missions.json').read_text('ascii'))
+def plain(t):
+    return t.replace('’',"'").replace('·','/').encode('ascii','replace').decode()
+missions=['Campaign  /  local saves']+[(m['code'].ljust(5)+m['world'].ljust(15)+plain(m['title'])) for m in records]
+assert len(missions)==77
 def page(title,rows):
     line=lambda y,x,t,c:struct.pack('<HBB',160*y+2*x,c,len(t))+t.encode('cp437')
     text=line(1,5,'FLIGHT DECK    /    '+title,0x1e)+line(2,5,'─'*70,0x19)
@@ -109,13 +113,11 @@ page('XBOX    4/4',[
 'D-pad          Radio choices 1 / 2 / 3 / 4 clockwise from up','',
 'Open Controls.html in Desktop Mode for the illustrated guide.',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
-page('MISSION MENU',[
-'> SELECT A FLIGHT','','','','','','','','','',
-'Campaign uses your pilot. Practice starts in a separate folder.',
-'Preset weapons. No campaign progress. Alt+O to end the flight.','',
-'Y / G   Toggle experimental AI    1 kill in 17 tests. Default off.',
-'A / Enter   Accept and return to the launch screen.','',
-'X / W   Next mission       D-pad up / down also works.'])]
+page('JUMP TO MISSION',[
+'> SELECT A FLIGHT    /    LEFT & RIGHT ARROWS SKIP SEVEN',
+'','','','','','','','','','','','','','','',
+'Y / G   Toggle experimental AI. Leave off for campaign play.',
+'A / Enter   Select     B / Esc   Cancel     X / W   Next'])]
 # Each page lives in the DOS menu and works offline, including direct shortcuts.
 book=[
 ("FIRST FLIGHT", """> GET AIRBORNE
@@ -127,7 +129,7 @@ Steady roll filters drift. Full roll needs a clean centre.
 
 > CHOOSE YOUR FLIGHT
 A / Enter starts the campaign with your local saves.
-L3 / B opens six practice flights. X cycles, A accepts.
+L3 / B opens all 76 missions. X cycles, A accepts.
 Press A again to launch. End a flight with Menu / Alt+O
 and End Game. Practice uses a separate pilot and preset weapons.
 
@@ -215,8 +217,8 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("CHANGELOG", """> 1.4.4   /   STEERING AND CONTROLS
-Full pitch travel, directional filtering and two roll settings.
+("CHANGELOG", """> 1.5.0   /   ALL 76 MISSIONS
+Use Briefings.sh and Save Game Generator.sh in Desktop Mode.
 Xbox layouts and illustrated diagrams in Controls.html.
 Press R2 / Space on the main screen to view control cards.
 
@@ -240,7 +242,12 @@ for i,(title,body) in enumerate(book,1):
 
 
 missiontexts=buf(b''.join(('   '+name).ljust(62).encode() for name in missions))
-routes=buf(b''.join(('   '+name.ljust(36)+('Experimental AI' if flag else 'Standard AI')).ljust(66).encode() for flag in (0,1) for name in missions))
+routes=buf(b''.join((' '+name[:47].ljust(48)+('Experimental AI' if flag else 'Standard AI')).ljust(66).encode() for flag in (0,1) for name in missions))
+def describe(m):
+    head=('Strike Commander' if m['page'] else 'Tactical Operations')+'   /   '+m['jet']+'   /   '+m['load']
+    lines=[head]+textwrap.wrap(plain(m['brief']),66)[:3]
+    return ''.join(t[:66].ljust(66) for t in lines).ljust(264).encode()
+summary=buf(b'Use your local campaign and pilot. Other entries start in flight.'.ljust(264)+b''.join(describe(m) for m in records))
 pick=buf(b'\0')
 variant=buf(b'\0')
 savepick=buf(b'\0')
@@ -268,7 +275,7 @@ last=buf(b'\x00')
 screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
 response=buf(b'\x00')
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
- 'Practice is separate from your campaign saves.',
+ 'Desktop tools   /   Briefings.sh and Save Game Generator.sh',
  'Y / G    Steady roll     Roll 28/32    Pitch 32/32',
  'Y / G    Full roll       Roll 32/32    Pitch 32/32']))
 choice=buf(b'\x00')
@@ -400,12 +407,25 @@ marker:
  mov ah,0x4c
  int 0x21
 chooseflight:
+ xor ax,ax
+ mov al,[{pick}]
+ mov bl,7
+ div bl
+ mov bl,7
+ mul bl
+ mov bl,al
+ mov ah,62
+ mul ah
  mov si,{missiontexts}
+ add si,ax
+ mov byte ptr [{latch}],bl
  mov di,814
  xor bx,bx
 row:
  mov ah,0x1f
- cmp bl,byte ptr [{pick}]
+ mov dl,bl
+ add dl,byte ptr [{latch}]
+ cmp dl,byte ptr [{pick}]
  jne unselected
  mov ah,0x30
 unselected:
@@ -420,6 +440,24 @@ nextchar:
  jb row
  mov di,2094
  call status12
+ xor ax,ax
+ mov al,[{pick}]
+ mov bx,264
+ mul bx
+ mov si,{summary}
+ add si,ax
+ mov di,2254
+ mov bx,4
+ mov ah,0x1b
+briefrow:
+ mov cx,66
+briefchar:
+ lodsb
+ stosw
+ loop briefchar
+ add di,28
+ dec bx
+ jnz briefrow
 waitkey:
  xor ah,ah
  int 0x16
@@ -429,6 +467,10 @@ waitkey:
  je back
  cmp ah,0x22
  je toggleai
+ cmp ah,0x4b
+ je up7
+ cmp ah,0x4d
+ je down7
  cmp ah,0x10
  je prev12
  cmp ah,0x48
@@ -441,17 +483,30 @@ waitkey:
  je next12
  cmp ah,0x0c
  jne waitkey
+down7:
+ add byte ptr [{pick}],7
+ cmp byte ptr [{pick}],77
+ jb chooseflight
+ sub byte ptr [{pick}],77
+ jmp chooseflight
+up7:
+ cmp byte ptr [{pick}],7
+ jae subtract
+ add byte ptr [{pick}],77
+subtract:
+ sub byte ptr [{pick}],7
+ jmp chooseflight
 next12:
  inc byte ptr [{pick}]
- cmp byte ptr [{pick}],7
+ cmp byte ptr [{pick}],77
  jb chooseflight
  mov byte ptr [{pick}],0
  jmp chooseflight
 prev12:
  dec byte ptr [{pick}]
- cmp byte ptr [{pick}],7
+ cmp byte ptr [{pick}],77
  jb chooseflight
- mov byte ptr [{pick}],6
+ mov byte ptr [{pick}],76
  jmp chooseflight
 toggleai:
  xor byte ptr [{variant}],1
@@ -464,7 +519,7 @@ cancel12:
  jmp back
 status12:
  mov al,[{variant}]
- mov ah,7
+ mov ah,77
  mul ah
  add al,[{pick}]
  mov [{route}],al
@@ -777,5 +832,6 @@ print:
  jmp poll
 """
 code=bytes(ks.asm(asm,addr=0x103+len(data))[0])
+assert len(data)+len(code)<62000
 (out/'DECK.COM').write_bytes(b'\xe9'+struct.pack('<H',len(data))+data+code)
 print('DECK.COM',len(data)+len(code)+3)

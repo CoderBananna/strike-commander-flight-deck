@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.4.4 | Pilot's guide and changes</title>
+<title>Flight Deck 1.5.0 | Pilot's guide and changes</title>
 <style>
 :root{color-scheme:dark;--ink:#f4f7fb;--text:#c3d2dd;--night:#0b1520;--panel:#112330;--line:#2d4556;--a:#83dfcc;--b:#ffb750}
 *{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--night);font:16px/1.6 'Segoe UI',system-ui,sans-serif}
@@ -23,14 +23,14 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 @media(max-width:940px){.logo{display:none}.bar,main,.hero{padding-inline:16px}.bar{padding-block:10px}.hero{padding-block:27px}nav{gap:8px 18px}.row>section{padding:18px}td,th{padding:8px}}
 @media print{@page{size:auto;margin:14mm}:root{color-scheme:light;--ink:#081523;--text:#243b4b;--night:white;--panel:white;--line:#afbcc8;--b:#824c08;--a:#006354}body{font-size:10.5pt}.hero,main,.bar{padding:0}.bar{min-height:auto}header{background:white;border:0}.hero p{color:var(--text);font-size:12pt}.hero h1{font-size:27pt}nav,button,.actions,.logo{display:none}article{padding:16px 0}article h2{font-size:17pt}h3{font-size:13pt}.row{display:block}.row>section{padding:10px 0;border:0}section,tr,aside,.rev{break-inside:avoid}.table{overflow:visible}h2,h3{break-after:avoid}td,th{padding:6px}}
 </style></head>
-<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.4.4</div><button onclick="window.print()">Print or save PDF</button></div>
+<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.5.0</div><button onclick="window.print()">Print or save PDF</button></div>
 <header><div class="hero">
 <img class="logo" alt="Strike Commander" width="1280" height="606" src="StrikeCommander.png">
 <small>Unofficial community patch</small>
 <h1>Flight manual &amp; changes</h1>
 <p>Fly the CD edition with fixes informed by the original F1.4 floppy game. Learn what happens between picking a target and seeing a kill on the debrief screen.</p>
 </div></header>
-<main><nav aria-label="Sections"><a href="#start">First flight</a><a href="#missions">Practice</a><a href="#fixes">What changed</a><a href="#testing">Floppy vs CD</a><a href="#ai">AI trial</a><a href="#saves">Saves &amp; help</a><a href="#history">Changelog</a></nav>
+<main><nav aria-label="Sections"><a href="#start">First flight</a><a href="#missions">Missions &amp; saves</a><a href="#fixes">What changed</a><a href="#testing">Floppy vs CD</a><a href="#ai">AI trial</a><a href="#saves">Saves &amp; help</a><a href="#history">Changelog</a></nav>
 <article id="start"><h2>First flight</h2>
 <div class="row"><section><span class="number">Windows</span><h3>Launch from the extracted folder</h3>
 <p>Run <strong>Flight Deck.exe</strong>. Choose <strong>Controller → Keyboard</strong> for arrow keys or <strong>Controller → Joystick</strong> for a proportional stick. The launcher remembers your choice. Confirm the detected game folder or browse to the one containing STRIKE.EXE.</p>
@@ -45,15 +45,21 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <p>In Joystick mode, Steering assist filters small movements across the intended direction and brief flicks when you release the stick. It can reduce deliberate shallow diagonals. Assisted pitch uses the selected centre deadzone, then expands the remaining stick travel for a stronger pull or push. Windows lets you untick the box to compare. Calibration shows the original signal. Both builds use a private SDL 1.2 driver. Steam Deck uses the recommended default calibration. Press Y at the portable launch screen to switch between Steady roll (28/32) and Full roll (32/32). Both keep full pitch travel. The portable gauges show the filtered input from DOSBox.</p>
 <h3>Xbox controllers</h3>
 <p>Choose the Xbox One / Series or Xbox 360 template for your device and flight mode. The left stick flies, the right stick looks around and pressing the right stick resets your view. X selects a weapon, LT cycles targets and RT fires. Hold View (Back on 360) with A for flare, B for chaff, X for previous weapon or Y for single target track. Hold View and move the right stick left for radio, then use View and the D-pad to reply. These mappings still need testing on physical Xbox hardware.</p>
-<p>Open <a href="Controls.html">Controls</a>, select the device and choose <strong>Diagram</strong> for an illustrated guide. Use Print diagram for a single sheet. The four-page PDF is also in the ZIP.</p>
+<p>Windows <strong>View controls</strong> and <strong>Print</strong> use the detected controller’s diagram. On Deck use Controls.sh in Desktop Mode. You can change the device in <a href="Controls.html">Controls</a>. Use Print diagram for a single sheet. The four-page PDF is also in the ZIP.</p>
 <h3>Trackpad commands</h3>
 <p>Touch either pad to preview a radial menu. Click a command to select it or lift your thumb to cancel. The pads do not send mouse input. On Deck and the four-grip Steam Controller, the left pad handles flight systems. The right pad offers Track target, Weapon camera, HUD and Chase. Hold L5 first for Navigation on the left or Commands on the right. The right stick changes views. Press R3 for forward view (F1) in either layer. The two-grip controller uses the right pad for views, the left for power and View to shift. For screens that require a pointer, use a separate mouse or touchscreen.</p>
 <p>Enable the Steam overlay to see these menus. To upgrade, exit Steam, open Flight Deck directly and choose Integrate with Steam → Refresh integration. Restart Steam. A custom layout may need to be switched to one of the new templates.</p>
 <p>Windows supplies calibration before startup. Choose <strong>Calibrate stick</strong> to check the first Windows joystick. To set your centre and travel, click <strong>Measure stick</strong>, rest the stick for a second, sweep the full edge and release. Choose <strong>Save calibration</strong>. Recheck the dot after changing controllers because the Windows calibration is shared.</p>
 <p>The shaded bands show the deadzone on each axis. Raise it if rolling also pitches the jet. Set 0% for the previous Full range setting. <strong>Restore recommended defaults</strong> sets the centre to 64, the range to 0–127 and the deadzone to 12.5%. Save to keep the change or cancel to discard it. On Steam Deck use Input Test or switch to the digital layout.</p>
-<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.4.4</a></div></article>
+<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.5.0</a></div></article>
 <article id="missions"><h2>Jump straight into the cockpit</h2>
-<p>Choose <strong>Practice flights</strong> on Windows. On Deck, click <kbd>L3</kbd> or press the keyboard <kbd>B</kbd>, cycle with <kbd>X</kbd>, accept with <kbd>A</kbd> and press <kbd>A</kbd> again to fly. The six missions use preset weapons and a separate pilot. End a practice flight with <kbd>Alt</kbd> + <kbd>O</kbd> → End Game.</p>
+<p>Choose <strong>Jump to Mission</strong> on Windows. On Deck, click <kbd>L3</kbd> or press the keyboard <kbd>B</kbd>, cycle with <kbd>X</kbd>, accept with <kbd>A</kbd> and press <kbd>A</kbd> again to fly. All 46 main and 30 Tactical Operations missions use a separate pilot and preset weapons. End a practice flight with <kbd>Alt</kbd> + <kbd>O</kbd> → End Game.</p>
+<p>Search by mission code, area, aircraft or objective. Review your loadout, known payment and contacts from both sides, including later waves. On Deck, run <strong>Briefings.sh</strong> in Desktop Mode and match the code in the DOS menu. Left and right arrows skip seven entries.</p>
+<p>Click a map to enlarge it. The 45 guide maps require the matching Steam PDF in Extras. Mission 12B has a base marker. Tactical Operations uses navigation points. The game can launch without the PDF.</p>
+<h3>Save Game Generator</h3>
+<p>On Windows choose <strong>Save Game Generator</strong>. On Deck use <strong>Save Game Generator.sh</strong> in Desktop Mode after setup. Start a new pilot or copy a main campaign save, then choose a name, pilot details and inventory counts from 0 to 999. The copy retains campaign progress. Only main campaign SCB1.22 saves are supported.</p>
+<p>Use <strong>Load Game</strong> in Strike Commander. DOS shows a unique short name. Flight Deck stores the full name (up to 80 characters) in a companion .fdname file. Keep it with the .SAV when backing up.</p>
+<h3>Six missions to try</h3>
 <div class="table"><table><thead><tr><th>Mission</th><th>Aircraft</th><th>What to try</th></tr></thead><tbody>
 <tr><td>1A</td><td>F-16</td><td>Escort the C-130. Check each target before firing an AIM-9J.</td></tr>
 <tr><td>1B</td><td>F-16</td><td>Practice a ground strike with Mavericks and bombs.</td></tr>
@@ -99,6 +105,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <p>If detection fails, browse to the original CD folder on Windows. On Deck, run Setup.sh with <code>--game "/path/to/Strike Commander"</code>. Verification requires matching game files. Independent GOG installations and a complete campaign playthrough remain unverified.</p>
 <p>After an interrupted portable flight, keep <code>FDJOY.BAK</code> in place. The menu attempts recovery next time. To play the original game, start its normal Steam entry without the Flight Deck launch option. Retain your local profile for future flights.</p></article>
 <article id="history"><h2>Changelog</h2>
+<div class="rev"><small>1.5.0</small><div><h3>Every mission and custom saves</h3><p>Choose from 76 flights, read the briefings and enlarge guide maps. Create new pilots or copy main campaign saves. View and print the detected controller’s diagram. On Windows, Use matching Steam Input profile now sits below Launch game.</p></div></div>
 <div class="rev"><small>1.4.4</small><div><h3>Windows calibration, Steam Deck steering and Xbox layouts</h3><p>The assisted driver now reads each centre, deadzone and travel limit separately. In 1.4.3 the last setting could overwrite the rest, causing drift and pulling the stick to the right when pushing forward. Existing Windows calibration settings still work. Portable uses the same filter and restores both calibration files on exit. New Xbox layouts and printable controller diagrams ship in both kits.</p></div></div>
 <div class="rev"><small>1.4.3</small><div><h3>More pitch during turns on Windows</h3><p>Steering assist lets more pitch through when banking and restores full pitch travel beyond the recommended deadzone. Roll and camera bindings are unchanged. In a separate game test with the recommended calibration, the maximum pitch command rose from 28 to 32 in both directions.</p></div></div>
 <div class="rev"><small>1.4.2</small><div><h3>Radial menus on both pads</h3><p>R3 returns to the cockpit. Track target and HUD moved to the right pad. This removes accidental mouse input during a flight. With steering assist and Steam OpenGL enabled on Windows, DOSBox handles keyboard and mouse input through WinDIB. Flight Deck now reports a nonzero DOSBox exit code.</p></div></div>

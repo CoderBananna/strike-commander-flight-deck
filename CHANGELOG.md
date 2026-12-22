@@ -1,5 +1,15 @@
 # Flight Deck changelog
 
+## 1.5.0 · Jump to Mission and Save Game Generator
+
+- Replaced the six practice shortcuts with all 46 main campaign flights and 30 Tactical Operations flights, including alternate branches. Each jump uses a separate pilot, terrain and preset loadout. Campaign saves, funds and progress stay separate.
+- Added searchable mission briefings with objectives, aircraft, stores, scripted contacts and known payouts. Read 45 maps from the player’s matching Steam Playtesters’ Guide, with click-to-enlarge on Windows. Plot the base for 12B and the navigation points for all 30 expansion missions from game data.
+- Added Save Game Generator for new and copied main campaign SCB1.22 saves. Choose a name, pilot details and six inventory values. The generator creates a unique eight-character DOS filename and retains the full label separately. It never replaces the source save.
+- Added a portable mission selector with short briefings. In Desktop Mode use Briefings.sh for maps, Save Game Generator.sh for new saves and Controls.sh for detected controller diagrams.
+- Windows View controls and Print now start on the detected device’s diagram. The device selector remains available. Moved Use matching Steam Input profile directly below Launch game.
+- Verified all 76 cockpit starts, 154 portable menu routes and 918 Windows launch configurations. Loaded a generated save in the game and compared the data. These checks cover entry into missions, not full campaign playthroughs. SteamOS, physical Deck, Xbox and separate GOG builds remain unverified.
+- Standard gameplay, the experimental AI and Steam Input bindings are unchanged.
+
 ## 1.4.4 · Joystick steering and controller guides
 
 - Keep calibration values independent at startup. A shared buffer in 1.4.3 could misread the centre and pull the aircraft off course.

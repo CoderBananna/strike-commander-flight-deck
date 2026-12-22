@@ -27,3 +27,6 @@ __pycache__/
 Thumbs.db
 
 /SC-Deck/Steam launch option.txt
+
+/SC-Deck/Private briefings.html
+*.fdname

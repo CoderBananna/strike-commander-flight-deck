@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight Deck | Mission briefings</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08131d;color:#eff7fa;font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1160px;padding:22px}header,nav,section{display:flex;align-items:center;gap:12px}
+header{border-bottom:1px solid #274356;padding-bottom:14px;justify-content:space-between}header img{width:116px}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:clamp(22px,3vw,34px);margin:6px 0 12px;line-height:1.1}
+button,input{font:inherit;color:inherit;text-align:left;background:#112332;border:1px solid #30495b;padding:10px 14px;border-radius:6px}
+button{cursor:pointer}button:hover,input:focus{border-color:#7cded5}button[aria-pressed=true]{background:#ffbe72;color:#071522;font-weight:700}
+nav{margin:16px 0}input{min-width:0;flex:1}section{align-items:flex-start;gap:20px}
+aside{width:31%;overflow:auto;max-height:calc(100vh - 188px);padding-right:5px;scrollbar-color:#466378 #122534}
+aside button{width:100%;margin-bottom:4px;display:flex;gap:7px}b{min-width:48px;color:#98e6d6}button[aria-pressed=true] b{color:inherit}
+article{flex:1;min-width:0;border:1px solid #294051;background:#0f202e;border-radius:10px;padding:22px}
+small,dt{color:#86dccf;letter-spacing:.1em;text-transform:uppercase;font:600 13px/1.6 system-ui}
+dl{border-block:1px solid #2b4658;display:flex;gap:14px;padding:12px 0;flex-wrap:wrap}dd{margin:0}
+figure{margin:15px 0 0}canvas{display:block;max-width:100%;max-height:39vh;margin:auto}canvas.zoom{max-height:none}
+figcaption,footer{font-size:14px;color:#acbfce;margin-top:9px}footer{border-top:1px solid #274356;padding-top:10px}
+@media(max-width:760px){nav{flex-wrap:wrap}input{flex-basis:100%}aside{width:100%;max-height:150px}section{display:block}article{margin-top:8px}}
+@media print{body,article{background:white;color:black}aside,nav,header,footer{display:none}canvas{max-height:12cm}dt,small,figcaption{color:black}}
+</style>
+<main>
+<header><img src="StrikeCommander.png" alt="Strike Commander"><h1>Mission briefings</h1><button id="print">Print</button></header>
+<nav><button id="base">Strike Commander</button><button id="ops">Tactical Operations</button><input id="query" placeholder="Find a code, location or objective" aria-label="Find a mission"></nav>
+<section><aside id="list" aria-label="Missions">Run Briefings.sh in Desktop Mode to load the mission catalogue and your guide.</aside>
+<article id="detail" hidden>
+<small id="route"></small><h2 id="title"></h2><p id="brief"></p>
+<dl><div><dt>Aircraft</dt><dd id="jet"></dd></div><div><dt>Loadout</dt><dd id="load"></dd></div><div><dt>Contract</dt><dd id="pay"></dd></div></dl>
+<small>Scripted contacts &nbsp; / &nbsp; All sides and waves</small><p id="contact"></p>
+<figure><canvas id="map" width="840" height="410"></canvas><figcaption id="caption"></figcaption></figure>
+</article></section>
+<footer>In Flight Deck, open Jump to Mission with L3 or B on the keyboard. Match the code, confirm and launch. Mission jumps leave your campaign untouched.</footer>
+</main>
+<script>
+const missions=/*DATA*/[];
+const $=id=>document.getElementById(id), put=(id,text)=>$(id).textContent=text;
+let tactical=false, active;
+function plot(m){
+ const c=$('map'),ctx=c.getContext('2d');
+ c.width=840;c.height=410;c.style.cursor='';c.className='';c.onclick=null;c.hidden=!m.nav.length;
+ if(m.map){
+  const img=new Image();
+  img.onload=()=>{
+   if(active!==m)return;
+   const [,,x,y,r,b]=m.scan;
+   c.width=Math.round((r-x)*img.width/1000);c.height=Math.round((b-y)*img.height/1000);
+   ctx.drawImage(img,x*img.width/1000,y*img.height/1000,c.width,c.height,0,0,c.width,c.height);
+   c.hidden=false;c.style.cursor='zoom-in';c.onclick=()=>{c.style.cursor=c.classList.toggle('zoom')?'zoom-out':'zoom-in'};
+   put('caption','Playtesters’ Guide  /  PDF page '+m.page+'  ·  Click map to change size');
+  };
+  img.src='data:image/jpeg;base64,'+m.map;
+ }
+ put('caption',m.scan.length?'See the Playtesters’ Guide at PDF page '+m.page+'.':m.page?'Base position  /  No separate guide map':'Navigation points  /  Tactical Operations');
+ if(!m.nav.length)return;
+ ctx.fillStyle='#08131d';ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle='#183141';for(let i=0;i<840;i+=50){ctx.fillRect(i,0,1,410);ctx.fillRect(0,i,840,1)}
+ const bounds=k=>[Math.min(...m.nav.map(p=>p[k])),Math.max(...m.nav.map(p=>p[k]))];
+ const [l,r]=bounds('x'),[b,t]=bounds('y'),scale=Math.min(510/Math.max(1,r-l),300/Math.max(1,t-b));
+ ctx.font='21px system-ui';const used=[];
+ for(const p of m.nav){
+  const x=420+(p.x-(l+r)/2)*scale,y=205-(p.y-(b+t)/2)*scale;
+  ctx.fillStyle='#ffbe72';ctx.beginPath();ctx.arc(x,y,7,0,2*Math.PI);ctx.fill();
+  const w=ctx.measureText(p.name).width,u=Math.max(4,Math.min(834-w,x+(x>460?-w-15:15)));
+  for(const offset of [6,32,-20,58,-46,84,-72,110,-98]){
+   const v=y+offset;
+   if(v<22||v>398||used.some(([a,b,h])=>a<u+w+5&&a+h+5>u&&Math.abs(b-v)<25))continue;
+   used.push([u,v,w]);ctx.fillStyle='#08131d';ctx.fillRect(u,v-21,w,26);ctx.fillStyle='#98e6d6';ctx.fillText(p.name,u,v);break;
+  }
+ }
+}
+function show(m,node){
+ active=m;$('detail').hidden=false;
+ for(const el of $('list').children)el.setAttribute('aria-pressed',el===node);
+ put('route',m.code+'   /   '+m.world+'   /   '+(m.page?'Strike Commander':'Tactical Operations'));
+ for(const id of ['title','brief','jet','pay','contact'])put(id,m[id]);
+ put('load',m.load.replace(/ 9([JM])/g,' AIM-9$1'));plot(m);
+}
+function refresh(){
+ const q=$('query').value.trim().toLowerCase();
+ $('base').setAttribute('aria-pressed',!tactical);$('ops').setAttribute('aria-pressed',tactical);
+ const list=$('list');list.replaceChildren();$('detail').hidden=true;active=null;
+ for(const m of missions){
+  if((!m.page)!==tactical||![m.code,m.world,m.title,m.jet,m.brief].join(' ').toLowerCase().includes(q))continue;
+  const node=document.createElement('button'),id=document.createElement('b');id.textContent=m.code;node.append(id,m.world);
+  node.onclick=()=>show(m,node);list.append(node);
+ }
+ if(list.firstElementChild){list.firstElementChild.click();list.scrollTop=0}else put('list','No matches. Try a different code or location.');
+}
+$('print').onclick=()=>window.print();
+if(missions.length){
+ $('query').oninput=refresh;
+ for(const id of ['base','ops'])$(id).onclick=()=>{tactical=id==='ops';$('query').value='';refresh()};
+ refresh();
+}
+</script></html>

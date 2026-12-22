@@ -82,6 +82,19 @@ class IntegrationTests {
   Console.WriteLine("OK  Default and custom calibration, measured travel, both ports, options, interrupted recovery and Steam hand-off");
  }
  static void MainTest(){
+  Check(Practice.Codes.Distinct().Count()==76&&Practice.All.Count(x=>x.page==0)==30,"Mission coverage");
+  Check(ConnectedPad.Identify("VID_28DE&PID_1304 Xbox 360")=="triton"&&ConnectedPad.Identify("VID_28DE&PID_1205")=="neptune"&&ConnectedPad.Identify("VID_28DE&PID_1142")=="steamcontroller_gordon"&&ConnectedPad.Identify("VID_045E&PID_0B12")=="xboxone"&&ConnectedPad.Identify("VID_045E&PID_028E")=="xbox360","Controller selection");
+  var fdFolder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"FDpilot"+Guid.NewGuid().ToString("N"))).FullName;
+  var fresh=PilotFile.Start();
+  var altered=PilotFile.Customize(fresh,"Lucy","Tester","Falcon",new int[]{61,17,15,23,25,28});
+  string slotName=PilotFile.Create(fdFolder,"Wildcat","WILDCAT.SAV",altered);
+  bool collision=false;
+  try{PilotFile.Create(fdFolder,"Wildcat",slotName,fresh);}catch(IOException){collision=true;}
+  Check(collision&&File.ReadAllBytes(Path.Combine(fdFolder,slotName)).SequenceEqual(altered)&&PilotFile.Alias(fdFolder,"Wildcat")=="WILDCAT1.SAV","No save collisions");
+  Check(PilotFile.Read(fresh,477)=="Alex"&&PilotFile.Read(altered,497)=="Falcon"&&altered[367]==61&&altered[381]==28,"Pilot fields");
+  File.Delete(Path.Combine(fdFolder,slotName));Directory.Delete(fdFolder);
+  Console.WriteLine("OK  76 unique missions, pad identification, custom campaign saves and overwrite protection");
+
   string login="\"76561197960265729\" { \"MostRecent\" \"1\" } \"76561197960265730\" { \"AccountName\" \"Pilot\" }";
   Check(SteamIntegration.LastLogin(login,"pilot")=="2","Offline login selection failed.");
   Check(SteamIntegration.LastLogin(login,null)=="1","Most recent login selection failed.");

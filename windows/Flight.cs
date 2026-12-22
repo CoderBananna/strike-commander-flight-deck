@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.4.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
 
 partial class Flight{
  Window win;
@@ -135,7 +135,7 @@ partial class Flight{
   working=value;
   Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
   Get<CheckBox>("MatchInput").IsEnabled=!value;Get<Button>("Calibrate").IsEnabled=!value;
-  foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
+  foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),Get<Button>("SaveLab"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
   Get<TextBlock>("PlayInfo").Text=value?"Preparing your local profile…":stick;
  }
  void Guides(bool print){
@@ -210,15 +210,18 @@ partial class Flight{
   launch.Click+=(o,e)=>Play();
   Get<Button>("Practice").Click+=(o,e)=>{
    if(working||trusted==""||trusted!=Folder){Status("Select a verified game folder first.",false);return;}
-   Get<Grid>("Panel12").Visibility=Visibility.Visible;Get<Button>("Fly0").Focus();
+   OpenMissions();
   };
   Get<Button>("Manual").Click+=(o,e)=>{try{Practice.Manual(true);}catch(Exception ex){Error(ex);}};
   Get<Button>("Controls").Click+=(o,e)=>Guides(false);
   Get<Button>("PrintCards").Click+=(o,e)=>Guides(true);
   Get<Button>("Back12").Click+=(o,e)=>HideMenu();
   Get<Button>("TrialCampaign").Click+=(o,e)=>Fly12(null);
-  for(int j=0;j<6;j++){int k=j;Get<Button>("Fly"+j).Click+=(o,e)=>Fly12(Practice.Codes[k]);}
-  win.PreviewKeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Escape && Get<Grid>("Panel12").IsVisible){HideMenu();e.Handled=true;}};
+  WireOperations();
+  win.PreviewKeyDown+=(o,e)=>{if(e.Key!=System.Windows.Input.Key.Escape||working)return;
+   if(Get<Grid>("Zoom").IsVisible)Get<Grid>("Zoom").Visibility=Visibility.Collapsed;
+   else if(Get<Grid>("Panel12").IsVisible)HideMenu();
+   else if(Get<Grid>("SavePane").IsVisible)CloseGenerator();else return;e.Handled=true;};
   delay.Interval=TimeSpan.FromMilliseconds(450);delay.Tick+=(o,e)=>Check();
   path.TextChanged+=(o,e)=>Change();path.KeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Enter)Check();};
   win.Closing+=(o,e)=>{if(working){e.Cancel=true;Status("Please finish the active game before closing Flight Deck.",false);}};
@@ -274,6 +277,7 @@ partial class Flight{
       if(File.ReadAllText(practice).Contains("joysticktype=2axis")!=analog)throw new Exception("Wrong flight mode");
       string dir=Path.Combine(Engine.Profile,"DRILL12");
       if(!File.ReadAllText(practice).Contains("cd DRILL12") || !System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(dir,"OP2MISN.IFF"))).Contains("MISN-"+code))throw new Exception("Bad route "+code);
+      if(Engine.Hash(Path.Combine(dir,"SC.CFG"))!=Engine.Hash(Path.Combine(Engine.Profile,Practice.All.Single(x=>x.code==code).page==0?"SCTO1.CFG":"SC.CFG")))throw new Exception("Wrong campaign");
       if(Engine.Hash(Path.Combine(dir,"STRIKE.EXE"))!=(trial?Practice.PilotHash:Engine.Hash(Path.Combine(Engine.Profile,"STRIKE.EXE"))))throw new Exception("Practice executable mismatch");
       log.Add("OK "+code+" trial "+trial+" analogue "+analog);
      }
@@ -290,8 +294,17 @@ partial class Flight{
   Render(Path.Combine(folder,"Analogue.png"));
   ShowCalibration();Render(Path.Combine(folder,"Calibration.png"));HideCalibration();
   ShowSteam();Render(Path.Combine(folder,"Steam.png"));HideSteam();
-  Get<Grid>("Panel12").Visibility=Visibility.Visible;
+  OpenMissions();
   Render(Path.Combine(folder,"Practice.png"));
+  if(prepare){
+   foreach(var m in Practice.All){
+    SelectMission(m);
+    if(m.scan.Length==6&&Get<Image>("GuideMap").Source==null)throw new Exception("Map unavailable "+m.code);
+   }
+  }
+  ChooseGame(true);Get<ListBox>("Sorties").SelectedIndex=7;
+  Render(Path.Combine(folder,"Tactical.png"));HideMenu();
+  ShowGenerator();Render(Path.Combine(folder,"Generator.png"));CloseGenerator();
   Practice.Manual(false);
   File.WriteAllLines(Path.Combine(folder,"verified.txt"),log);
  }

@@ -1,4 +1,4 @@
-FLIGHT DECK 1.4.4   /   WINDOWS
+FLIGHT DECK 1.5.0   /   WINDOWS
 
 1  Run the original game once and close it. Back up your pilot.
 2  Extract this ZIP to a permanent folder outside the game installation.
@@ -21,7 +21,7 @@ It reduces small movements on the second axis during near-straight turns
 and briefly filters bounce as the stick springs back. It can also soften an
 intentional shallow diagonal. Untick it to use the previous response.
 Calibrate stick shows the raw input. Filtering is applied in the game.
-Version 1.4.4 fixes drift and diagonal movement caused by calibration values
+Version 1.4.4 fixed drift and diagonal movement caused by calibration values
 being overwritten at startup. It keeps the stronger pitch response during
 banked turns. Your selected centre deadzone still applies. Pitch travel
 outside that zone is rescaled so a full pull or push uses the full range.
@@ -113,7 +113,18 @@ SAVES AND MANUAL
 
 Use Browse for a manual CD location. Flight Deck imports saves once.
 Progress stays in the local profile. Open saves shows the folder to back up.
-Manual & changes covers practice flights, controls and the experimental AI.
+Use matching Steam Input profile is directly below Launch game.
+View controls and Print use the detected controller's diagram.
+
+Jump to Mission opens all 46 campaign and 30 Tactical Operations flights.
+Search by code, location, jet or objective. Click a guide map to enlarge it.
+The maps use the Steam Playtesters' Guide in Extras. Mission 12B and the
+expansion have position plots instead. Mission jumps use a separate pilot.
+
+Save Game Generator creates a new pilot or a copy of a main campaign save.
+Name the save, choose your pilot and inventory, then click Create new save.
+Pick its short DOS name in Load Game. Keep .fdname files with your saves.
+Manual & changes explains these features and the experimental AI.
 The Prideaux choice affects his final loadout only.
 
 Requires .NET Framework 4.8 and about 400 MB free. The launcher is unsigned.
@@ -129,6 +140,5 @@ X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
 and press A for flare or B for chaff. The Xbox layouts are software tested.
 A physical controller test is still needed.
 
-Open Controls.html, choose the controller and click Diagram to view or
-print its front and rear controls. Flight-Deck-Controls.pdf has all four
+Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all four
 diagrams. Windows stores both files in Guides.

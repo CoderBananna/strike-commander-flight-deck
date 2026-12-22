@@ -5,8 +5,8 @@ using System.Diagnostics;
 using System.Text;
 
 static class Practice {
- public static readonly string[] Codes = {"1A","1B","10C","12B","14B","15A"};
- public static readonly string[] Titles = {"C-130 escort","Ground strike","Rhode Island","Su-27 intercept","MiG-29 encounter","Final sortie"};
+ public static readonly Mission[] All = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Mission[]>(Encoding.UTF8.GetString(Asset("Missions.json")));
+ public static readonly string[] Codes = All.Select(x=>x.code).ToArray();
  public const string PilotHash="b7735d241116d87e3c46fe539faed4200a28e8f267e93e197db2869da8721cbe";
  static byte[] Asset(string name){using(var f=Engine.Resource(name))using(var m=new MemoryStream()){f.CopyTo(m);return m.ToArray();}}
  static void Write(string p,byte[] data) {
@@ -33,8 +33,9 @@ static class Practice {
  public static void Cards(bool print,bool analogue){
   string dir=Path.Combine(Engine.Root,"Reference 1.2");
   Directory.CreateDirectory(dir);
+  string device=ConnectedPad.Detect();
   string file=Path.Combine(dir,(analogue?"Analogue":"Digital")+(print?" print":" controls")+".html");
-  string html=Encoding.UTF8.GetString(Asset("Controls.html")).Replace("/*INITIAL*/","$('scheme').value='"+(analogue?"analog":"keys")+"';draw();"+(print?"setTimeout(()=>window.print(),360);":""));
+  string html=Encoding.UTF8.GetString(Asset("Controls.html")).Replace("/*INITIAL*/","$('scheme').value='"+(analogue?"analog":"keys")+"';$('device').value='"+device+"';showArt=true;draw();"+(print?"setTimeout(()=>window.print(),360);":""));
   Write(file,Encoding.UTF8.GetBytes(html));
   Process.Start(new ProcessStartInfo(file){UseShellExecute=true});
  }
@@ -55,19 +56,18 @@ static class Practice {
    Write(Path.Combine(sub,"FD12.TAG"),Encoding.ASCII.GetBytes("Flight Deck practice"));
    foreach(string f in new[]{"SC.CFG","JEMM.OVL","LILTRE.TRE","OPTDFLT.CFG","F1.DAT","SCTO1.CFG"})
      if(File.Exists(Path.Combine(work,f)))Write(Path.Combine(sub,f),File.ReadAllBytes(Path.Combine(work,f)));
-   string[] worlds={"MAURITAN","RHODEI","ANDMAL2","TURKEY"};
-   int[] offsets={40441856,43720704,4448256,90593280}, sizes={514955,493137,553538,503320};
+   var m=All.Single(x=>x.code==code);
+   Write(Path.Combine(sub,"SC.CFG"),File.ReadAllBytes(Path.Combine(work,m.page==0?"SCTO1.CFG":"SC.CFG")));
    using(var r=new BinaryReader(File.OpenRead(Path.Combine(work,boot.Contains("FLOPPY.ISO")?"FLOPPY.ISO":"CD.ISO")))){
-    for(int i=0;i<worlds.Length;i++){
-     r.BaseStream.Position=offsets[i];var data=r.ReadBytes(sizes[i]);if(data.Length!=sizes[i])throw new IOException("Terrain read failed.");
-     Write(Path.Combine(sub,worlds[i]+".PAK"),data);
-    }
+    r.BaseStream.Position=m.offset;var data=r.ReadBytes(m.length);
+    if(data.Length!=m.length)throw new IOException("Terrain read failed.");
+    Write(Path.Combine(sub,m.pack),data);
    }
    var game=File.ReadAllBytes(Path.Combine(work,"STRIKE.EXE"));
    Write(Path.Combine(sub,"STRIKE.EXE"),trial?AI(game):game);
    loader[0x9c8]=0xe9;loader[0x9c9]=0xfd;loader[0x9ca]=0;loader[0xad7]=0xd2;loader[0xad8]=1;
    Write(Path.Combine(sub,"SORTIE.EXE"),loader);
-   Write(Path.Combine(sub,"OP2MISN.IFF"),Asset(code+".INV"));
+   Write(Path.Combine(sub,"OP2MISN.IFF"),Convert.FromBase64String(m.stores));
    start="cd DRILL12\r\nsortie.exe";
    Controls();
   } else if(trial){

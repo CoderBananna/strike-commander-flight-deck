@@ -7,12 +7,12 @@ $bin = Join-Path $PSScriptRoot 'Build'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $fx 'WPF'
-$assets = @('StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
+$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
 $name = 'Flight Deck.exe'
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
    "/r:$wpf\WindowsBase.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.Windows.Forms.dll",
-   "/r:$fx\System.Web.Extensions.dll","/resource:$source\Flight.xaml,Flight.xaml")
+   "/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/resource:$source\Flight.xaml,Flight.xaml")
 if (Test-Path -LiteralPath "$bin\Steering\SDL.dll") {
    $fingerprint = (Get-FileHash -LiteralPath "$bin\Steering\SDL.dll" -Algorithm SHA256).Hash
    [IO.File]::WriteAllText("$bin\steering.sha256",$fingerprint)
@@ -22,7 +22,7 @@ foreach ($item in $assets) { $flags += "/resource:$deck\$item,$item" }
 foreach ($layout in (Get-ChildItem -LiteralPath "$deck\Layouts" -Filter 'SC_Flight_*.vdf' -File)) {
    $flags += "/resource:$($layout.FullName),$($layout.Name)"
 }
-foreach ($file in 'Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Flight') {
+foreach ($file in 'Operations','Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

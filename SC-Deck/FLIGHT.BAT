@@ -48,89 +48,46 @@ if not exist d:\bigtre.tre goto disc
 stick.com D
 if errorlevel 1 goto undo
 :run
+if not exist DRILL12\FD12.TAG goto undo
 route.com
-if errorlevel 14 goto route13
-if errorlevel 13 goto route12
-if errorlevel 12 goto route11
-if errorlevel 11 goto route10
-if errorlevel 10 goto route9
-if errorlevel 9 goto route8
-if errorlevel 8 goto route7
-if errorlevel 7 goto route6
-if errorlevel 6 goto route5
-if errorlevel 5 goto route4
-if errorlevel 4 goto route3
-if errorlevel 3 goto route2
-if errorlevel 2 goto route1
-if errorlevel 1 goto route0
+if errorlevel 7 goto undo
+if errorlevel 6 goto totest
+if errorlevel 5 goto tostd
+if errorlevel 4 goto sctest
+if errorlevel 3 goto scstd
+if errorlevel 2 goto testgame
+if errorlevel 1 goto game
 goto undo
-:route0
+:game
 sccd.exe
 goto restore
-:route1
-set SORTIE=1A
-set LOADER=SORTIE
-goto practice
-:route2
-set SORTIE=1B
-set LOADER=SORTIE
-goto practice
-:route3
-set SORTIE=10C
-set LOADER=SORTIE
-goto practice
-:route4
-set SORTIE=12B
-set LOADER=SORTIE
-goto practice
-:route5
-set SORTIE=14B
-set LOADER=SORTIE
-goto practice
-:route6
-set SORTIE=15A
-set LOADER=SORTIE
-goto practice
-:route7
+:testgame
 ai12.exe
 goto restore
-:route8
-set SORTIE=1A
+:totest
 set LOADER=AI12
+goto tocfg
+:tostd
+set LOADER=SORTIE
+:tocfg
+copy SCTO1.CFG DRILL12\SC.CFG > nul
 goto practice
-:route9
-set SORTIE=1B
+:sctest
 set LOADER=AI12
-goto practice
-:route10
-set SORTIE=10C
-set LOADER=AI12
-goto practice
-:route11
-set SORTIE=12B
-set LOADER=AI12
-goto practice
-:route12
-set SORTIE=14B
-set LOADER=AI12
-goto practice
-:route13
-set SORTIE=15A
-set LOADER=AI12
-goto practice
+goto sccfg
+:scstd
+set LOADER=SORTIE
+:sccfg
+copy SC.CFG DRILL12\SC.CFG > nul
 :practice
 cd DRILL12
-if not exist FD12.TAG goto cancel
 copy ..\OPTIONS.CFG OPTIONS.CFG > nul
 if exist ..\JOYA.DAT copy ..\JOYA.DAT JOYA.DAT > nul
 if exist ..\JOYB.DAT copy ..\JOYB.DAT JOYB.DAT > nul
-copy %SORTIE%.INV OP2MISN.IFF > nul
 %LOADER%.EXE
 cd ..
+copy SC.CFG DRILL12\SC.CFG > nul
 goto restore
-:cancel
-cd ..
-goto undo
 :print0
 echo print0>FDPRINT.REQ
 goto done
