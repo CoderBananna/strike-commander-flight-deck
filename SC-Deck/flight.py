@@ -162,6 +162,7 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV160 = {"DECK.COM":"a07188d9a467ff757c966f09e6558d2e1cc6d78c4f7f55e2b438255123a7c415"}
 PREV150 = {"DECK.COM":"edad06ba0575ec0101732f15224882c7658c847118c834d5be7d1a3d9fda1c6d"}
 PREV144 = {'DECK.COM': '0595b0b4f2aca52ac5b7e28367357b774409696de8f7250bf986b0f7a4b019b8', 'ROUTE.COM': '46508cb2ac6905e5fe2816a899a9f348ba4b3fff4bf475a967ec9a6a1894e24d', 'FLIGHT.BAT': '21cd6037fcad1c9380923408df8fcb4e2081c8c570542592cc8e3610c81073bb'}
 PREV142 = {
@@ -333,7 +334,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -400,7 +401,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 1.6.0.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.6.1.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -464,7 +465,7 @@ def play(argv):
     conf = config(winpath(PROFILE))
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -513,7 +514,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 1.6.0, CD and Floppy.")
+        print("Verified Flight Deck 1.6.1, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

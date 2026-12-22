@@ -1,5 +1,12 @@
 # Flight Deck changelog
 
+## 1.6.1 · Controller navigation
+
+- Navigate the Windows launcher with the left stick or D-pad and follow the highlighted control. Press A to select and B to go back. Calibration leaves the analogue axes free for measurement.
+- Press B on its own for Escape in all nine layouts. The diagrams and portable menu distinguish the B button from the keyboard B key. Pause and the existing flight controls stay the same.
+- In the portable mission picker, D-pad Up and Down now step one mission at a time. Left and Right move seven. Previously Down jumped forward a page.
+- This update leaves the flight patch, saves and Steam Input templates unchanged.
+
 ## 1.6.0 · Campaign saves, cash and mission selection
 
 - Create or copy native Strike Commander .SAV and Tactical Operations .TO1 pilots on Windows and in Steam Deck Desktop Mode.

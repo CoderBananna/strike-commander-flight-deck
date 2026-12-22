@@ -1,4 +1,8 @@
-FLIGHT DECK 1.6.0   /   STEAM DECK
+FLIGHT DECK 1.6.1   /   STEAM DECK
+
+Tap B by itself for Escape. A selects. Click the left stick to open
+Jump to Mission. D-pad Up and Down move one mission, Left and Right
+move seven. Use X to change the duel difficulty on the main screen.
 
 1  In Desktop Mode run your Steam copy of Strike Commander once.
    Close the game, exit Steam fully and extract SC-Deck into Home.
@@ -25,7 +29,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.6.0.
+The portable menu and installer are version 1.6.1.
 
 Without the desktop dialogue, run one of these from the SC-Deck directory.
    bash Integrate.sh analogue

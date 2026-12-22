@@ -16,6 +16,11 @@ for model,rows in maps.items():
     xbox=model.startswith('xbox')
     old='gordon' in model
     assert ('xboxone' if xbox else model) in charts
+    base_keys={(s,b):k for s,b,k,title,shift in rows if not shift}
+    assert [base_keys['button_diamond','button_'+b] for b in 'abxy']==['ENTER','ESCAPE','W','G']
+    assert base_keys['joystick','click']=='B'
+    if not old:
+        assert [base_keys['dpad','dpad_'+d] for d in ('north','east','south','west')]==['EQUALS','0','DASH','5']
     for mode in (['Keyboard'] if old else ['Keyboard','Joystick']):
         data=(deck/'Layouts'/f'SC_Flight_{mode}_controller_{model}.vdf').read_text('ascii')
         assert data.count('{')==data.count('}') and 'mouse' not in data.lower()

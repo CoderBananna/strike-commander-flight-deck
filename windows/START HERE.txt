@@ -1,4 +1,8 @@
-FLIGHT DECK 1.6.0   /   WINDOWS
+FLIGHT DECK 1.6.1   /   WINDOWS
+
+Use the left stick or D-pad to move, A to select and B to go back.
+Release L5 or View before pressing B for Escape. Use the D-pad during
+calibration. Text fields still need the keyboard.
 
 1  Run the original game once and close it. Back up your pilot.
 2  Extract this ZIP to a permanent folder outside the game installation.

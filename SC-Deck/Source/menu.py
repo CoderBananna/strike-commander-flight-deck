@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.6.0',0x17)
+    line(1,62,'PORTABLE 1.6.1',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -31,7 +31,7 @@ def panel(mode):
         for i,(name,desc) in enumerate([('CD','Original CD difficulty'),('FLOPPY','Tougher last duel with the YF-23')]):
             line(13+i*2,7,(('  >  ' if mode==i else '     ')+name.ljust(15)+desc).ljust(66),0x30 if mode==i else 0x1f)
         line(17,7,'X / W   Change duel      L2 / T    Input test',0x1b)
-        line(18,7,'L3 / B  Jump to Mission     R2 / Space   Controls and print',0x1e)
+        line(18,7,'L3 click / keyboard B   Jump to Mission    R2 / Space   Controls',0x1e)
         line(19,7,'R5 / K  Manual and changes   Xbox   View + Y',0x1b)
         line(20,7,'Desktop tools   /   Briefings.sh and Save Game Generator.sh',0x17)
         line(23,6,'A / Enter   Launch                                  B / Esc   Exit',0x1b)
@@ -92,7 +92,7 @@ page('ORIGINAL STEAM CONTROLLER    3/4',[
 '               Right afterburner     Right pad Views menu',
 'L2 / R2        Next target / fire    LB / RB   Rudder',
 'Left grip      Flare                 Right     Chaff',
-'A / B          Confirm / back        X / Y     Weapon / guns','',
+'A / B          Select / Esc          X / Y     Weapon / guns','',
 '> HOLD VIEW','A              Radio                 B         Damage and fuel',
 'X              Previous weapon       Y         Single target track',
 'Left pad       Click menu for autopilot, radar, gear or flaps','',
@@ -104,7 +104,7 @@ page('XBOX    4/4',[
 'Right stick    Forward / side / rear   Press  Forward (F1)',
 'LT / RT        Next target / fire     LB / RB Rudder',
 'D-pad          Up / down power   Left military   Right afterburner',
-'A / B          Confirm / back         X / Y   Next weapon / guns',
+'A / B          Select / Esc           X / Y   Next weapon / guns',
 'Menu           Options','',
 '> HOLD VIEW (BACK ON 360)',
 'A / B          Flare / chaff          X / Y   Previous / track',
@@ -114,7 +114,7 @@ page('XBOX    4/4',[
 'Open Controls.html in Desktop Mode for the illustrated guide.',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
 page('JUMP TO MISSION',[
-'> SELECT A FLIGHT    /    LEFT & RIGHT ARROWS SKIP SEVEN',
+'> D-PAD OR ARROWS    /    UP & DOWN ONE    /    LEFT & RIGHT SEVEN',
 '','','','','','','','','','','','','','','',
 'Y / G   Toggle experimental AI. Leave off for campaign play.',
 'A / Enter   Select     B / Esc   Cancel     X / W   Next'])]
@@ -129,7 +129,7 @@ Steady roll filters drift. Full roll needs a clean centre.
 
 > CHOOSE YOUR FLIGHT
 A / Enter starts the campaign with your local saves.
-L3 / B opens all 76 missions. X cycles, A accepts.
+L3 click or keyboard B opens all 76 missions. A selects.
 Press A again to launch. End a flight with Menu / Alt+O
 and End Game. Practice uses a separate pilot and preset weapons.
 
@@ -217,17 +217,16 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("CHANGELOG", """> 1.6.0   /   BOTH CAMPAIGNS
+("CHANGELOG", """> 1.6.1   /   CONTROLLER MENUS
+B alone sends Esc. D-pad selects a mission or skips a page.
+
+> 1.6.0   /   BOTH CAMPAIGNS
 Use Save Game Generator.sh in Desktop Mode for SAV and TO1.
 Set cash, nine stores and a checkpoint or keep saved progress.
 14B follows 14A. Jump to Mission can fly 14B on its own.
 
 > 1.5.0   /   ALL 76 MISSIONS
 Use Briefings.sh for maps. R2 / Space opens control cards.
-
-> 1.3   /   STEAM SETUP
-Optional integration with the original library entry.
-1.2 introduced practice and experimental manoeuvres.
 
 > 1.0   /   FLIGHT DECK
 Combined flight timing, awareness, countermeasures, proximity,
@@ -374,8 +373,25 @@ guidekeys:
  je printpage
  cmp ah,0x10
  je pgprev
+ cmp ah,0x06
+ je pgprev
+ cmp ah,0x0d
+ je pgprev
+ cmp ah,0x4b
+ je pgprev
+ cmp ah,0x48
+ je pgprev
+ cmp ah,0x0b
+ je pgnext
+ cmp ah,0x0c
+ je pgnext
+ cmp ah,0x4d
+ je pgnext
+ cmp ah,0x50
+ je pgnext
  cmp ah,0x11
  jne guidekeys
+pgnext:
  inc byte ptr [{sel}]
  cmp byte ptr [{sel}],7
  jb start
@@ -482,6 +498,10 @@ waitkey:
  cmp ah,0x50
  je next12
  cmp ah,0x0c
+ je next12
+ cmp ah,0x06
+ je up7
+ cmp ah,0x0b
  jne waitkey
 down7:
  add byte ptr [{pick}],7

@@ -2,7 +2,7 @@
 
 A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also jump into all 76 missions across the original campaign and Tactical Operations without spending your pilot’s money or advancing the story.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.0/Flight-Deck-1.6.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.0/Flight-Deck-1.6.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.1/Flight-Deck-1.6.1-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.1/Flight-Deck-1.6.1-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
 
 **Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
 
@@ -92,6 +92,13 @@ There are **45 main campaign checkpoints and 30 Tactical Operations checkpoints*
 [Print the four-page PDF](docs/Flight-Deck-Controls.pdf) · [Steam Controller](docs/triton.svg) · [Steam Deck](docs/neptune.svg) · [Xbox](docs/xboxone.svg) · [Original Steam Controller](docs/steamcontroller_gordon.svg)
 
 Windows **View controls** and **Print** open the diagram for the detected controller. On Deck run **Controls.sh** in Desktop Mode. If detection picks the wrong device, choose it in **Controls.html**. Select **Flight** or **Hold** for the individual commands and keyboard equivalents. On Steam hardware touch either pad, slide and click. With a right stick, press it to return to the forward view. Hold L5 for the second set of controls on Deck and the four-grip controller.
+
+### Controller shortcuts
+
+Release L5 or View (Back on Xbox 360) and tap **B for Escape**. **A** sends Enter. These work with all nine supplied Steam Input layouts, including Keyboard on the original two-grip Steam Controller.
+
+- **Windows** — Move the highlight with the left stick or D-pad. Use the D-pad during calibration. In Jump to Mission, press Left from the list to change campaigns or A to highlight the flight button. B goes back. Use a keyboard or on-screen keyboard to type names, paths and numbers.
+- **Steam Deck** — Click the left stick (keyboard B) to open Jump to Mission. Up and Down move one flight, Left and Right move seven. Tap A to choose or B to cancel. X cycles difficulty from the main menu.
 
 ### Xbox One, Series and 360
 

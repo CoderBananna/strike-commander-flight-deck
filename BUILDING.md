@@ -81,3 +81,7 @@ SC-Deck/Missions.json is shared by the Windows build, portable setup and DOS men
 Run `python tests/operations.py` for catalogue and save checks. The portable briefing viewer uses a browser, and the portable generator uses kdialog in Desktop Mode.
 
 The optional checkpoint object in Missions.json is shared by both save generators. Stage and after are campaign script IDs. Room picks the scene to resume in. Days, flags and wins select the branch. 14B has no normal interactive starting scene. The game starts it from 14A. Test a new route in the matching campaign and check the mission identifier written to OP2MISN.IFF after launch.
+
+### Controller navigation checks
+
+Run `Build.ps1 -TestIntegration` on Windows to exercise focus, calibration, confirmation and cancellation. Run `python tests/controls.py` to verify all nine layout files. After rebuilding `SC-Deck/DECK.COM`, run `python tests/portable_menu.py` with the Unicorn Python package to drive the DOS menu with simulated keyboard and gameport input.

@@ -151,7 +151,7 @@
 <text x="1212" y="648" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">A</text>
 <text x="1300" y="648" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Confirm</text>
 <text x="1212" y="680" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">B</text>
-<text x="1300" y="680" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Back</text>
+<text x="1300" y="680" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Back / Esc</text>
 <text x="1212" y="712" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">X</text>
 <text x="1300" y="712" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Next weapon</text>
 <text x="1212" y="744" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">Y</text>
@@ -200,5 +200,5 @@
 <text x="1300" y="980" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Fire</text>
 <path d="M40 1048H1560" fill="none" stroke="#334b5e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="42" y="1081" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="500" text-anchor="start" fill="#a6bcca">Hold View (Back on 360) first. Release it after the command. Press the right stick for forward view.</text>
-<text x="1558" y="1081" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" text-anchor="end" fill="#ffbe67">FD   /   1.6.0</text>
+<text x="1558" y="1081" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" text-anchor="end" fill="#ffbe67">FD   /   1.6.1</text>
 </svg>

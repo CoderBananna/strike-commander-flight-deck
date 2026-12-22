@@ -40,9 +40,6 @@ partial class Flight {
     Status("Calibration saved. Flight Deck will apply it at launch.",true);
    }catch(Exception ex){Error(ex);}
   };
-  win.PreviewKeyDown+=(o,e)=>{
-   if(e.Key==System.Windows.Input.Key.Escape&&Get<Grid>("StickPane").IsVisible){e.Handled=true;HideCalibration();}
-  };
  }
  void SetDraft(Stick s){
   measurement=null;draft=s;

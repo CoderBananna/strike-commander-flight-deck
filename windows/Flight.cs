@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.6.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.6.1.0")]
 
 partial class Flight{
  Window win;
@@ -73,6 +73,7 @@ partial class Flight{
   if(n!=serial||working||p!=Folder)return;
   if(err==null){trusted=p;launch.IsEnabled=true;Status(String.Equals(p,steam,StringComparison.OrdinalIgnoreCase)?"Steam installation verified":"Compatible CD installation verified",true);
    try{Engine.Save(p,Hard);}catch(Exception e){Status(e.Message,false);}
+   if(win.IsActive&&!win.IsKeyboardFocusWithin)FocusPad("Launch");
    ResumeLaunch();
   }else{resume=null;Status(err,false);}
  }
@@ -218,10 +219,7 @@ partial class Flight{
   Get<Button>("Back12").Click+=(o,e)=>HideMenu();
   Get<Button>("TrialCampaign").Click+=(o,e)=>Fly12(null);
   WireOperations();
-  win.PreviewKeyDown+=(o,e)=>{if(e.Key!=System.Windows.Input.Key.Escape||working)return;
-   if(Get<Grid>("Zoom").IsVisible)Get<Grid>("Zoom").Visibility=Visibility.Collapsed;
-   else if(Get<Grid>("Panel12").IsVisible)HideMenu();
-   else if(Get<Grid>("SavePane").IsVisible)CloseGenerator();else return;e.Handled=true;};
+  WireNavigation();
   delay.Interval=TimeSpan.FromMilliseconds(450);delay.Tick+=(o,e)=>Check();
   path.TextChanged+=(o,e)=>Change();path.KeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Enter)Check();};
   win.Closing+=(o,e)=>{if(working){e.Cancel=true;Status("Please finish the active game before closing Flight Deck.",false);}};

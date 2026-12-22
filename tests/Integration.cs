@@ -1,3 +1,5 @@
+using System.Windows.Input;
+using System.Windows.Controls;
 using System;
 using System.Linq;
 using System.IO;
@@ -216,6 +218,14 @@ class IntegrationTests {
   Check(File.ReadAllBytes(shortFile).Length==3,"Invalid file lost");
   Console.WriteLine("OK  Malformed and conflicting Steam entries left in place");
   TestStick(app);
+  var pad=new MenuPad();
+  Check(MenuPad.Decode(64,64,0,65535,true)==Key.None,"Quiet at centre");
+  Check(MenuPad.Decode(27,77,0,65535,true)==Key.Left&&MenuPad.Decode(65,110,0,65535,true)==Key.Down,"Dominant axis");
+  Check(MenuPad.Decode(127,1,0,65535,false)==Key.None&&MenuPad.Decode(127,1,0,9000,false)==Key.Right,"Calibration ignores stick, accepts D-pad");
+  Check(MenuPad.Decode(64,64,1,65535,true)==Key.Enter&&MenuPad.Decode(64,64,2,65535,true)==Key.Escape,"Native buttons");
+  Check(!pad.Press(Key.Enter,0)&&!pad.Press(Key.None,55)&&pad.Press(Key.Enter,130)&&!pad.Press(Key.Enter,720),"Enter once, wait for neutral");
+  Check(!pad.Press(Key.None,760)&&pad.Press(Key.Down,880)&&!pad.Press(Key.Down,1110)&&pad.Press(Key.Down,1330),"Hold direction delay");
+  Check(MenuPad.Direction(Key.OemPlus)==Key.Up&&MenuPad.Direction(Key.OemMinus)==Key.Down&&MenuPad.Direction(Key.D5)==Key.Left&&MenuPad.Direction(Key.D0)==Key.Right,"Throttle keys");
   Flight.TestStartup();
   // Only the unique synthetic fixture created by this test.
   foreach(var path in Directory.GetFiles(root,"*",SearchOption.AllDirectories))File.Delete(path);
@@ -279,6 +289,27 @@ partial class Flight {
     f.RefreshStick("fixture");
     f.RefreshStick(null);
     ready=f.stickProbe==initial+2;
+    f.test=true;f.win.UpdateLayout();
+    f.Get<Button>("Practice").IsEnabled=true;
+    f.FocusPad("Practice");f.Navigate(Key.Right);
+    if(FocusManager.GetFocusedElement(f.win)!=f.Get<Button>("SaveLab"))throw new Exception("D-pad focus");
+    f.ShowCalibration();f.win.UpdateLayout();f.FocusPad("Zone");
+    var zone=f.Get<Slider>("Zone");double old=zone.Value;f.Navigate(Key.Left);
+    if(zone.Value>=old)throw new Exception("Slider step");
+    f.Navigate(Key.Escape);
+    if(f.Showing("StickPane"))throw new Exception("B cancels calibration");
+    f.OpenMissions();f.win.UpdateLayout();f.FocusPad("Sorties");
+    var list=f.Get<ListBox>("Sorties");int first=list.SelectedIndex;f.Navigate(Key.Down);
+    if(list.SelectedIndex!=first+1)throw new Exception("Move one mission");
+    f.Navigate(Key.Left);f.Navigate(Key.Right);f.Navigate(Key.Enter);
+    if(!f.tactical||list.Items.Count!=30)throw new Exception("Change campaign");
+    f.Navigate(Key.Escape);
+    if(f.Showing("Panel12"))throw new Exception("Exit missions");
+    f.ShowGenerator(true);f.win.UpdateLayout();f.Navigate(Key.Escape);
+    if(f.Showing("SavePane"))throw new Exception("Exit generator");
+    f.ShowSteam();f.win.UpdateLayout();f.Navigate(Key.Escape);
+    if(f.Showing("SteamPane"))throw new Exception("Exit Steam settings");
+    Console.WriteLine("OK  Launcher focus, calibration, both campaigns, generator, Steam settings and Back");
     poll.Stop();f.win.Close();
    }else if(++ticks>=200){poll.Stop();f.win.Close();}
   };

@@ -74,16 +74,22 @@ internal static class Gameport {
   return (int)Math.Max(0,Math.Min(127,Math.Floor(128.0*((double)pos-min)/(max-min+1.0))));
  }
  internal static string Read(out int x,out int y){
-  x=y=64;
+  uint buttons,pov;
+  return Read(out x,out y,out buttons,out pov,false);
+ }
+ internal static string Read(out int x,out int y,out uint buttons,out uint pov,bool menu=true){
+  x=y=64;buttons=0;pov=65535;
   uint n=Math.Min(16u,joyGetNumDevs());
   for(uint id=0;id<n;id++){
-   var info=new uint[13];info[0]=52;info[1]=3;
+   var info=new uint[13];info[0]=52;info[1]=menu?195u:3u;info[10]=65535;
    if(joyGetPosEx(id,info)!=0)continue;
    var caps=new byte[404];
    if(joyGetDevCapsA(new UIntPtr(id),caps,(uint)caps.Length)!=0)continue;
    uint l=BitConverter.ToUInt32(caps,36),r=BitConverter.ToUInt32(caps,40),
         t=BitConverter.ToUInt32(caps,44),b=BitConverter.ToUInt32(caps,48);
    if(l>=r||t>=b)continue;
+   buttons=info[8];
+   if((BitConverter.ToUInt32(caps,96)&16)!=0)pov=info[10];
    x=Scale(info[2],l,r);y=Scale(info[3],t,b);
    return "Joystick "+(id+1)+"   /   "+Encoding.Default.GetString(caps,4,32).Split('\0')[0];
   }

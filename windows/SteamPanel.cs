@@ -133,7 +133,6 @@ partial class Flight {
   Get<Button>("RemoveSteam").Click+=(o,e)=>SteamChange(true);
   Get<ComboBox>("Account").SelectionChanged+=(o,e)=>RefreshAccount();
   Get<CheckBox>("Both").Click+=(o,e)=>RefreshAccount();
-  win.PreviewKeyDown+=(o,e)=>{if(e.Key==System.Windows.Input.Key.Escape&&Get<Grid>("SteamPane").IsVisible){HideSteam();e.Handled=true;}};
   win.Closing+=(o,e)=>{if(busySteam)e.Cancel=true;};
  }
 }

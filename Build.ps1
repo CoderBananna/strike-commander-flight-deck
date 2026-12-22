@@ -22,7 +22,7 @@ foreach ($item in $assets) { $flags += "/resource:$deck\$item,$item" }
 foreach ($layout in (Get-ChildItem -LiteralPath "$deck\Layouts" -Filter 'SC_Flight_*.vdf' -File)) {
    $flags += "/resource:$($layout.FullName),$($layout.Name)"
 }
-foreach ($file in 'Operations','Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Flight') {
+foreach ($file in 'Operations','Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

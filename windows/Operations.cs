@@ -245,12 +245,7 @@ partial class Flight{
   };
   Get<TextBox>("FindSortie").TextChanged+=(o,e)=>RefreshList();
   Get<Button>("FlyChosen").Click+=(o,e)=>{if(current!=null)Fly12(current.code);};
-  Get<Border>("MapFrame").MouseLeftButtonUp+=(o,e)=>{
-   if(Get<Image>("GuideMap").Source==null)return;
-   Get<Image>("Enlarged").Source=Get<Image>("GuideMap").Source;
-   Get<Grid>("Zoom").Visibility=Visibility.Visible;
-   Get<Grid>("Zoom").Focusable=true;Get<Grid>("Zoom").Focus();e.Handled=true;
-  };
+  Get<Border>("MapFrame").MouseLeftButtonUp+=(o,e)=>{ShowMap();e.Handled=true;};
   Get<Grid>("Zoom").MouseLeftButtonUp+=(o,e)=>Get<Grid>("Zoom").Visibility=Visibility.Collapsed;
   foreach(string label in PilotFile.Stores){
    var row=new StackPanel{Margin=new Thickness(5,5,5,3)};
@@ -338,7 +333,7 @@ partial class Flight{
   box.SelectedIndex=0;
   Get<Grid>("SavePane").Visibility=Visibility.Visible;
   Notice("Creates a new file. Existing saves stay untouched.",true);
-  UpdateAlias();Get<TextBox>("Slot").Focus();Get<TextBox>("Slot").SelectAll();
+  UpdateAlias();FocusPad("BasedOn");
  }
  async void GeneratePilot(){
   if(working||trusted==""||trusted!=Folder)return;
