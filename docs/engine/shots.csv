@@ -1,0 +1,148 @@
+suite,difficulty,shot,weapon,setup,delay_frames,offset,before_T,T_presses,after_T,fp_credit,standard_credit,wide_credit,clock_credit,generation_credit,drw_credit,host_credit,standard_target,drw_target,host_target,standard_ticks,drw_ticks,host_ticks,drw_credit_match,drw_events_match,drw_track_match,host_credit_match,host_events_match,host_track_match,host_exact,commands,edges,handler3,handler3_edge,first_unclassified,rerun,first_credit,host_reads,host_misses,host_active
+Training,Rookie,1,AIM-120,F-18,0,,,,,0,1,0,1,1,1,1,F-18,F-18,F-18,1099,1089,1099,True,True,False,True,True,True,True,0,0,0,0,0,False,1,618,0,618
+Training,Rookie,2,AIM-120,F-18,96,,,,,0,1,0,1,1,1,1,F-18,F-18,F-18,1509,1499,1509,True,True,False,True,True,True,True,0,0,0,0,0,False,1,658,0,658
+Training,Rookie,3,AIM-9M,F-18,650,,,,,0,1,1,0,1,1,1,F-18,F-18,F-18,3789,3779,3789,True,True,False,True,True,True,True,0,0,0,0,0,False,1,868,1,868
+Training,Rookie,4,AIM-9M,F-18,440,,,,,0,0,0,0,0,0,0,F-18,F-18,F-18,2889,2879,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,0,792,1,792
+Training,Rookie,5,AIM-120,F-18,310,,,,,0,1,0,0,0,0,1,F-18,F-18,F-18,2419,2419,2419,False,False,False,True,True,True,True,0,0,0,0,0,False,0,729,0,729
+Training,Rookie,6,AIM-120,F-18,160,,,,,1,1,0,0,1,1,1,F-18,F-18,F-18,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,1,686,1,686
+Training,Rookie,7,AIM-9M,F-18,840,,,,,1,1,1,1,1,1,1,F-18,F-18,F-18,4589,4599,4589,True,True,False,True,True,True,True,0,0,0,0,0,False,1,947,2,947
+Training,Rookie,8,AIM-9M,F-18,1010,,,,,1,1,1,1,1,1,1,F-18,F-18,F-18,5329,5319,5329,True,True,False,True,True,True,True,0,0,0,0,0,False,1,1017,1,1017
+Training,Rookie,9,AIM-120,F-18,205,,,,,1,1,0,1,1,1,1,F-18,F-18,F-18,1969,1969,1969,True,True,False,True,True,True,True,0,0,0,0,0,False,1,702,0,702
+Training,Rookie,10,AIM-120,F-18,380,,,,,1,1,0,0,1,1,1,F-18,F-18,F-18,2719,2719,2719,True,True,False,True,True,True,True,0,0,0,0,0,False,1,769,1,769
+Training,Rookie,11,AIM-9M,F-18,740,,,,,0,0,0,1,1,1,0,F-18,F-18,F-18,4169,4169,4169,False,False,False,True,True,True,True,0,0,0,0,0,False,1,919,1,919
+Training,Rookie,12,AIM-9M,F-18,935,,,,,1,1,1,1,1,1,1,F-18,F-18,F-18,5009,4999,5009,True,True,False,True,True,True,True,0,0,0,0,0,False,1,987,1,987
+Training,Rookie,13,AIM-120,F-15,160,,,,,1,1,0,0,1,1,1,F-15,F-15,F-15,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,1,685,0,685
+Training,Rookie,14,AIM-9M,F-15,440,,,,,1,1,1,1,1,1,1,F-15,F-15,F-15,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,1,782,1,782
+Training,Rookie,15,AIM-120,F-16,160,,,,,1,1,1,1,1,1,1,F-16,F-16,F-16,1809,1809,1809,True,True,False,True,True,True,True,12221,5935,234,234,228,True,1,321,0,321
+Training,Rookie,16,AIM-9M,F-16,440,,,,,1,1,1,1,1,1,1,F-16,F-16,F-16,2909,2919,2909,True,True,False,True,True,True,True,23514,8875,1127,989,1072,True,1,344,0,344
+Training,Rookie,17,AIM-120,F-22,160,,,,,1,1,1,1,1,1,1,F-22,F-22,F-22,1719,1719,1719,True,True,False,True,True,True,True,19091,8060,156,156,150,True,1,513,0,512
+Training,Rookie,18,AIM-9M,F-22,440,,,,,0,0,0,0,0,0,0,F-22,F-22,F-22,2829,2829,2829,True,True,False,True,True,True,True,9598,5003,2627,2081,2417,True,0,544,0,544
+Training,Rookie,19,AIM-120,YF-23,160,,,,,1,1,1,1,1,1,1,YF-23,YF-23,YF-23,1819,1819,1819,True,True,False,True,True,True,True,11641,5651,234,234,222,True,1,321,0,321
+Training,Rookie,20,AIM-9M,YF-23,440,,,,,0,1,1,1,1,1,1,YF-23,YF-23,YF-23,2919,2919,2919,True,True,False,True,True,True,True,23713,8878,1191,1029,1097,True,1,345,1,345
+Training,Rookie,21,AIM-120,A-10,160,,,,,1,1,1,1,1,1,1,A-10,A-10,A-10,1799,1799,1799,True,True,False,True,True,True,True,0,0,0,0,0,False,1,689,0,689
+Training,Rookie,22,AIM-9M,A-10,440,,,,,1,1,1,1,1,1,1,A-10,A-10,A-10,2909,2909,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,783,0,783
+Training,Rookie,23,AIM-120,Tornado,160,,,,,1,1,1,0,0,0,1,Tornado,Tornado,Tornado,1769,1769,1769,False,False,False,True,True,True,True,13104,6074,300,300,288,True,0,321,0,320
+Training,Rookie,24,AIM-9M,Tornado,440,,,,,1,1,1,1,1,0,1,Tornado,Tornado,Tornado,2879,2879,2879,False,False,False,True,True,True,True,23369,8783,1153,1003,1104,True,0,344,0,344
+Training,Rookie,25,AIM-120,Mirage,160,,,,,1,1,1,0,1,1,1,Mirage,Mirage,Mirage,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,1,686,1,686
+Training,Rookie,26,AIM-9M,Mirage,440,,,,,1,1,1,1,1,1,1,Mirage,Mirage,Mirage,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,1,779,0,779
+Training,Rookie,27,AIM-120,MiG-21,160,,,,,1,1,1,1,1,1,1,MiG-21,MiG-21,MiG-21,1809,1799,1809,True,True,False,True,True,True,True,0,0,0,0,0,False,1,683,0,683
+Training,Rookie,28,AIM-9M,MiG-21,440,,,,,1,1,1,1,1,1,1,MiG-21,MiG-21,MiG-21,2909,2909,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,790,0,790
+Training,Rookie,29,AIM-120,MiG-29,160,,,,,1,0,1,1,0,0,0,MiG-29,MiG-29,MiG-29,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,0,686,0,686
+Training,Rookie,30,AIM-9M,MiG-29,440,,,,,1,0,1,1,0,0,0,MiG-29,MiG-29,MiG-29,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,0,792,1,792
+Training,Rookie,31,AIM-120,Su-27,160,,,,,1,1,1,1,0,0,1,Su-27,Su-27,Su-27,1779,1779,1779,False,False,False,True,True,True,True,12684,5907,288,288,276,True,0,321,1,321
+Training,Rookie,32,AIM-9M,Su-27,440,,,,,1,1,1,1,0,0,1,Su-27,Su-27,Su-27,2889,2889,2889,False,False,False,True,True,True,True,23680,8828,1204,1036,1110,True,0,525,0,524
+Training,Veteran,1,AIM-120,F-18,0,,,,,0,0,0,0,0,0,0,F-18,F-18,F-18,1099,1089,1099,True,True,False,True,True,True,True,0,0,0,0,0,False,0,618,0,618
+Training,Veteran,2,AIM-120,F-18,96,,,,,0,0,0,0,0,0,0,F-18,F-18,F-18,1509,1499,1509,True,True,False,True,True,True,True,0,0,0,0,0,False,0,658,1,658
+Training,Veteran,3,AIM-9M,F-18,650,,,,,1,1,0,0,1,1,1,F-18,F-18,F-18,3789,3779,3789,True,False,False,True,True,True,True,0,0,0,0,0,False,1,849,1,849
+Training,Veteran,4,AIM-9M,F-18,440,,,,,0,0,1,0,1,1,0,F-18,F-18,F-18,2889,2879,2889,False,False,False,True,True,True,True,0,0,0,0,0,False,1,792,1,792
+Training,Veteran,5,AIM-120,F-18,310,,,,,0,0,0,0,1,1,0,F-18,F-18,F-18,2419,2419,2419,False,False,False,True,True,True,True,0,0,0,0,0,False,1,749,0,749
+Training,Veteran,6,AIM-120,F-18,160,,,,,1,1,1,1,0,0,1,F-18,F-18,F-18,1779,1779,1779,False,False,False,True,True,True,True,0,0,0,0,0,False,0,685,0,685
+Training,Veteran,7,AIM-9M,F-18,840,,,,,1,1,1,1,1,1,1,F-18,F-18,F-18,4589,4599,4589,True,False,False,True,True,True,True,0,0,0,0,0,False,1,964,1,964
+Training,Veteran,8,AIM-9M,F-18,1010,,,,,1,1,1,1,1,1,1,F-18,F-18,F-18,5329,5319,5329,True,True,False,True,True,True,True,0,0,0,0,0,False,1,1035,1,1035
+Training,Veteran,9,AIM-120,F-18,205,,,,,1,1,0,1,0,0,1,F-18,F-18,F-18,1969,1969,1969,False,False,False,True,True,True,True,0,0,0,0,0,False,0,703,1,703
+Training,Veteran,10,AIM-120,F-18,380,,,,,1,1,1,1,0,0,1,F-18,F-18,F-18,2719,2719,2719,False,False,False,True,True,True,True,0,0,0,0,0,False,0,751,0,751
+Training,Veteran,11,AIM-9M,F-18,740,,,,,0,1,0,0,1,1,1,F-18,F-18,F-18,4169,4169,4169,True,True,False,True,True,True,True,0,0,0,0,0,False,1,905,1,905
+Training,Veteran,12,AIM-9M,F-18,935,,,,,1,1,1,1,1,1,1,F-18,F-18,F-18,5009,4999,5009,True,True,False,True,True,True,True,0,0,0,0,0,False,1,973,1,973
+Training,Veteran,13,AIM-120,F-15,160,,,,,1,1,1,1,1,1,1,F-15,F-15,F-15,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,1,686,0,686
+Training,Veteran,14,AIM-9M,F-15,440,,,,,1,1,1,1,1,1,1,F-15,F-15,F-15,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,1,781,1,781
+Training,Veteran,15,AIM-120,F-16,160,,,,,1,1,1,1,1,1,1,F-16,F-16,F-16,1809,1809,1809,True,False,False,True,True,True,True,1832,1205,460,460,444,True,1,531,1,531
+Training,Veteran,16,AIM-9M,F-16,440,,,,,1,1,1,1,0,0,1,F-16,F-16,F-16,2909,2919,2909,False,False,False,True,True,True,True,0,0,0,0,0,False,0,345,0,345
+Training,Veteran,17,AIM-120,F-22,160,,,,,1,1,1,1,1,1,1,F-22,F-22,F-22,1719,1719,1719,True,True,False,True,True,True,True,1723,1113,228,228,218,True,1,267,0,267
+Training,Veteran,18,AIM-9M,F-22,440,,,,,0,0,0,0,0,0,0,F-22,F-22,F-22,2829,2829,2829,True,True,False,True,True,True,True,10915,4993,1314,1134,1211,True,0,546,0,546
+Training,Veteran,19,AIM-120,YF-23,160,,,,,1,1,1,1,0,0,1,YF-23,YF-23,YF-23,1819,1819,1819,False,False,False,True,True,True,True,13808,6543,312,312,306,True,0,321,0,321
+Training,Veteran,20,AIM-9M,YF-23,440,,,,,1,1,1,1,1,1,1,YF-23,YF-23,YF-23,2919,2919,2919,True,True,False,True,True,True,True,24669,9197,1293,1095,1186,True,1,345,1,345
+Training,Veteran,21,AIM-120,A-10,160,,,,,1,1,1,1,1,1,1,A-10,A-10,A-10,1799,1799,1799,True,False,False,True,True,True,True,0,0,0,0,0,False,1,683,0,683
+Training,Veteran,22,AIM-9M,A-10,440,,,,,1,1,1,1,1,1,1,A-10,A-10,A-10,2909,2909,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,784,1,784
+Training,Veteran,23,AIM-120,Tornado,160,,,,,1,1,0,0,1,1,1,Tornado,Tornado,Tornado,1769,1769,1769,True,False,False,True,True,True,True,1747,1122,366,366,359,True,1,634,0,634
+Training,Veteran,24,AIM-9M,Tornado,440,,,,,1,1,0,0,1,0,1,Tornado,Tornado,Tornado,2879,2879,2879,False,False,False,True,True,True,True,23308,8822,1128,984,1072,True,0,343,0,343
+Training,Veteran,25,AIM-120,Mirage,160,,,,,1,0,0,1,1,1,0,Mirage,Mirage,Mirage,1779,1779,1779,False,False,False,True,True,True,True,0,0,0,0,0,False,1,686,1,686
+Training,Veteran,26,AIM-9M,Mirage,440,,,,,1,1,1,1,1,1,1,Mirage,Mirage,Mirage,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,1,792,0,792
+Training,Veteran,27,AIM-120,MiG-21,160,,,,,1,1,0,1,1,1,1,MiG-21,MiG-21,MiG-21,1809,1799,1809,True,True,False,True,True,True,True,0,0,0,0,0,False,1,670,0,670
+Training,Veteran,28,AIM-9M,MiG-21,440,,,,,1,1,1,0,1,1,1,MiG-21,MiG-21,MiG-21,2909,2909,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,773,0,773
+Training,Veteran,29,AIM-120,MiG-29,160,,,,,1,1,1,1,1,1,1,MiG-29,MiG-29,MiG-29,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,1,679,0,679
+Training,Veteran,30,AIM-9M,MiG-29,440,,,,,1,1,1,0,1,1,1,MiG-29,MiG-29,MiG-29,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,1,761,0,761
+Training,Veteran,31,AIM-120,Su-27,160,,,,,1,0,1,0,0,0,0,Su-27,Su-27,Su-27,1779,1779,1779,True,False,False,True,True,True,True,9990,1530,0,0,0,False,0,322,1,322
+Training,Veteran,32,AIM-9M,Su-27,440,,,,,1,1,1,1,1,1,1,Su-27,Su-27,Su-27,2889,2889,2889,True,True,False,True,True,True,True,22402,8544,1065,939,1016,True,1,344,0,344
+Training,Ace,1,AIM-120,F-18,0,,,,,1,1,0,0,1,1,1,F-18,F-18,F-18,1099,1089,1099,True,True,False,True,True,True,True,0,0,0,0,0,False,1,618,0,618
+Training,Ace,2,AIM-120,F-18,96,,,,,0,0,1,0,1,1,0,F-18,F-18,F-18,1509,1499,1509,False,False,False,True,True,True,True,0,0,0,0,0,False,1,658,0,658
+Training,Ace,3,AIM-9M,F-18,650,,,,,0,1,1,1,1,1,1,F-18,F-18,F-18,3789,3779,3789,True,True,False,True,True,True,True,0,0,0,0,0,False,1,848,2,848
+Training,Ace,4,AIM-9M,F-18,440,,,,,1,1,0,0,0,0,1,F-18,F-18,F-18,2889,2879,2889,False,False,False,True,True,True,True,0,0,0,0,0,False,0,759,1,759
+Training,Ace,5,AIM-120,F-18,310,,,,,0,0,0,0,0,0,0,F-18,F-18,F-18,2419,2419,2419,True,True,False,True,True,True,True,0,0,0,0,0,False,0,749,0,749
+Training,Ace,6,AIM-120,F-18,160,,,,,0,0,0,0,0,0,0,F-18,F-18,F-18,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,0,685,0,685
+Training,Ace,7,AIM-9M,F-18,840,,,,,1,0,0,1,1,1,0,F-18,F-18,F-18,4589,4599,4589,False,False,False,True,True,True,True,0,0,0,0,0,False,1,963,1,963
+Training,Ace,8,AIM-9M,F-18,1010,,,,,1,0,1,1,1,1,0,F-18,F-18,F-18,5329,5319,5329,False,False,False,True,True,True,True,0,0,0,0,0,False,1,1034,2,1034
+Training,Ace,9,AIM-120,F-18,205,,,,,0,0,0,0,0,0,0,F-18,F-18,F-18,1969,1969,1969,True,True,False,True,True,True,True,0,0,0,0,0,False,0,703,1,703
+Training,Ace,10,AIM-120,F-18,380,,,,,1,1,0,1,0,0,1,F-18,F-18,F-18,2719,2719,2719,False,False,False,True,True,True,True,0,0,0,0,0,False,0,769,0,769
+Training,Ace,11,AIM-9M,F-18,740,,,,,0,1,1,0,1,1,1,F-18,F-18,F-18,4169,4169,4169,True,True,False,True,True,True,True,0,0,0,0,0,False,1,906,1,906
+Training,Ace,12,AIM-9M,F-18,935,,,,,0,1,1,1,1,1,1,F-18,F-18,F-18,5009,4999,5009,True,True,False,True,True,True,True,0,0,0,0,0,False,1,989,1,989
+Training,Ace,13,AIM-120,F-15,160,,,,,0,0,0,0,0,0,0,F-15,F-15,F-15,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,0,685,0,685
+Training,Ace,14,AIM-9M,F-15,440,,,,,0,0,1,0,0,0,0,F-15,F-15,F-15,2889,2889,2889,True,True,False,True,True,True,True,0,0,0,0,0,False,0,792,1,792
+Training,Ace,15,AIM-120,F-16,160,,,,,0,0,0,1,0,0,0,F-16,F-16,F-16,1809,1809,1809,True,True,False,True,True,True,True,13329,4842,0,0,0,False,0,321,0,321
+Training,Ace,16,AIM-9M,F-16,440,,,,,1,1,0,1,1,1,1,F-16,F-16,F-16,2909,2919,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,345,0,345
+Training,Ace,17,AIM-120,F-22,160,,,,,0,1,1,0,1,1,1,F-22,F-22,F-22,1719,1719,1719,True,True,False,True,True,True,True,2845,2845,693,693,693,True,1,267,0,267
+Training,Ace,18,AIM-9M,F-22,440,,,,,0,0,0,0,0,0,0,F-22,F-22,F-22,2829,2829,2829,True,True,False,True,True,True,True,10943,4991,1314,1134,1207,True,0,546,0,546
+Training,Ace,19,AIM-120,YF-23,160,,,,,0,0,0,0,0,0,0,YF-23,YF-23,YF-23,1819,1819,1819,True,False,False,True,True,True,True,13782,6563,312,312,306,True,0,321,0,321
+Training,Ace,20,AIM-9M,YF-23,440,,,,,0,1,0,1,1,1,1,YF-23,YF-23,YF-23,2919,2919,2919,True,True,False,True,True,True,True,24818,9300,1254,1074,1166,True,1,345,1,345
+Training,Ace,21,AIM-120,A-10,160,,,,,1,1,1,1,1,1,1,A-10,A-10,A-10,1799,1799,1799,True,True,False,True,True,True,True,0,0,0,0,0,False,1,689,0,689
+Training,Ace,22,AIM-9M,A-10,440,,,,,1,1,1,1,1,1,1,A-10,A-10,A-10,2909,2909,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,788,0,788
+Training,Ace,23,AIM-120,Tornado,160,,,,,0,0,0,0,0,0,0,Tornado,Tornado,Tornado,1769,1769,1769,True,True,False,True,True,True,True,12599,5934,270,270,258,True,0,634,2,634
+Training,Ace,24,AIM-9M,Tornado,440,,,,,1,1,0,0,0,0,1,Tornado,Tornado,Tornado,2879,2879,2879,False,False,False,True,True,True,True,23061,8769,1084,952,1015,True,0,343,0,343
+Training,Ace,25,AIM-120,Mirage,160,,,,,0,0,0,0,0,0,0,Mirage,Mirage,Mirage,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,0,685,1,685
+Training,Ace,26,AIM-9M,Mirage,440,,,,,1,1,1,0,0,0,1,Mirage,Mirage,Mirage,2889,2889,2889,False,False,False,True,True,True,True,0,0,0,0,0,False,0,793,2,793
+Training,Ace,27,AIM-120,MiG-21,160,,,,,1,0,0,0,0,0,0,MiG-21,MiG-21,MiG-21,1809,1799,1809,True,True,False,True,True,True,True,0,0,0,0,0,False,0,688,0,688
+Training,Ace,28,AIM-9M,MiG-21,440,,,,,1,1,1,1,1,1,1,MiG-21,MiG-21,MiG-21,2909,2909,2909,True,True,False,True,True,True,True,0,0,0,0,0,False,1,795,0,795
+Training,Ace,29,AIM-120,MiG-29,160,,,,,0,0,0,0,0,0,0,MiG-29,MiG-29,MiG-29,1779,1779,1779,True,True,False,True,True,True,True,0,0,0,0,0,False,0,686,0,686
+Training,Ace,30,AIM-9M,MiG-29,440,,,,,1,0,0,0,1,1,0,MiG-29,MiG-29,MiG-29,2889,2889,2889,False,False,False,True,True,True,True,0,0,0,0,0,False,1,791,0,791
+Training,Ace,31,AIM-120,Su-27,160,,,,,1,0,0,0,0,0,0,Su-27,Su-27,Su-27,1779,1779,1779,True,True,False,True,True,True,True,12968,5986,294,294,282,True,0,321,1,321
+Training,Ace,32,AIM-9M,Su-27,440,,,,,1,0,1,1,1,0,0,Su-27,Su-27,Su-27,2889,2889,2889,True,False,False,True,True,True,True,22356,8544,1052,932,990,True,0,344,0,344
+Mission 1A,Rookie,1,AIM-9J,merge,,0,0,1,33,0,0,0,0,0,0,0,None,None,None,1418,1415,1418,True,True,False,True,True,True,True,159158,34957,0,0,0,False,0,1821,0,1458
+Mission 1A,Rookie,2,AIM-9J,tail,,1100,35,4,33,0,0,0,0,0,1,0,C-130,MiG C,C-130,2040,2032,2040,False,False,False,True,True,True,True,203544,46089,0,0,0,False,1,2468,1,2105
+Mission 1A,Rookie,3,AIM-9J,tail,,1425,35,4,33,0,0,0,0,0,0,0,C-130,None,C-130,2044,2035,2044,True,False,False,True,True,True,True,234040,53918,0,0,0,False,0,2426,1,2063
+Mission 1A,Rookie,4,AIM-9J,tail,,1600,35,4,33,0,0,0,0,0,0,0,MiG C,None,MiG C,2044,2035,2044,True,False,False,True,True,True,True,234151,53928,0,0,0,False,0,2241,0,1878
+Mission 1A,Rookie,5,AIM-9J,tail,,1750,35,4,33,1,1,0,0,0,0,1,MiG C,None,MiG C,2044,2035,2044,False,False,False,True,True,True,True,233906,53853,0,0,0,False,0,2243,0,1880
+Mission 1A,Rookie,6,AIM-9J,tail,,2000,35,4,33,1,0,0,0,0,0,0,None,None,None,2043,2035,2043,True,True,False,True,True,True,True,233585,53786,0,0,0,False,0,2500,0,2137
+Mission 1A,Rookie,7,AIM-9J,tail,,2550,35,4,33,1,0,0,0,0,0,0,None,None,None,2044,2038,2044,True,True,False,True,True,True,True,232767,53623,0,0,0,False,0,2490,0,2127
+Mission 1A,Rookie,8,AIM-9J,tail,,3100,35,4,33,1,0,0,0,1,0,0,None,None,None,2046,2039,2046,True,True,False,True,True,True,True,232465,53539,0,0,0,False,0,2488,0,2125
+Mission 1A,Rookie,9,AIM-9J,tail,,3300,35,4,33,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2045,2038,2045,True,True,False,True,True,True,True,207059,46951,0,0,0,False,1,2253,0,1890
+Mission 1A,Rookie,10,AIM-9J,tail,,3650,35,4,33,1,0,0,0,0,0,0,C-130,C-130,C-130,2043,2036,2043,True,True,False,True,True,True,True,213691,48643,0,0,0,False,0,2315,0,1952
+Mission 1A,Rookie,11,AIM-9J,tail,,1600,35,0,33,0,0,0,0,0,0,0,None,None,None,2018,2010,2018,True,True,False,True,True,True,True,231182,53126,0,0,0,False,0,2480,0,2117
+Mission 1A,Rookie,12,AIM-9J,tail,,1600,35,2,33,0,0,0,0,0,0,0,None,None,None,2031,2022,2031,True,True,False,True,True,True,True,232604,53510,0,0,0,False,0,2492,1,2129
+Mission 1A,Rookie,13,AIM-9J,tail,,1600,35,3,33,0,0,1,0,1,1,0,C-130,MiG C,C-130,2037,2028,2037,False,False,False,True,True,True,True,203838,46119,0,0,0,False,1,2407,0,2044
+Mission 1A,Rookie,14,AIM-9J,tail,,1600,35,4,10,0,1,0,0,0,0,1,MiG C,None,MiG C,2037,2028,2037,False,False,False,True,True,True,True,233352,53705,0,0,0,False,0,2233,0,1870
+Mission 1A,Rookie,15,AIM-9J,tail,,1600,35,4,64,0,1,0,0,0,0,1,MiG C,None,MiG C,2054,2044,2054,False,False,False,True,True,True,True,235154,54208,0,0,0,False,0,2248,0,1885
+Mission 1A,Rookie,16,AIM-9J,tail,,3300,35,4,10,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2037,2030,2037,True,False,False,True,True,True,True,206574,46825,0,0,0,False,1,2246,1,1883
+Mission 1A,Rookie,17,AIM-9J,tail,,3300,35,4,64,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2055,2048,2055,True,True,False,True,True,True,True,208673,47357,0,0,0,False,1,2265,0,1902
+Mission 1A,Veteran,1,AIM-9J,merge,,0,0,1,33,0,0,0,0,0,0,0,None,None,None,1418,1415,1418,True,True,False,True,True,True,True,159158,34957,0,0,0,False,0,1821,0,1458
+Mission 1A,Veteran,2,AIM-9J,tail,,1100,35,4,33,0,0,0,0,0,1,0,C-130,MiG C,C-130,2040,2032,2040,False,False,False,True,True,True,True,203544,46089,0,0,0,False,1,2468,1,2105
+Mission 1A,Veteran,3,AIM-9J,tail,,1425,35,4,33,0,0,0,0,0,0,0,C-130,None,C-130,2044,2035,2044,True,False,False,True,True,True,True,234040,53918,0,0,0,False,0,2426,1,2063
+Mission 1A,Veteran,4,AIM-9J,tail,,1600,35,4,33,0,0,0,0,0,0,0,MiG C,None,MiG C,2044,2035,2044,True,False,False,True,True,True,True,234151,53928,0,0,0,False,0,2241,0,1878
+Mission 1A,Veteran,5,AIM-9J,tail,,1750,35,4,33,1,1,0,0,0,0,1,MiG C,None,MiG C,2044,2035,2044,False,False,False,True,True,True,True,233906,53853,0,0,0,False,0,2243,0,1880
+Mission 1A,Veteran,6,AIM-9J,tail,,2000,35,4,33,1,0,0,0,0,0,0,None,None,None,2043,2035,2043,True,True,False,True,True,True,True,233585,53786,0,0,0,False,0,2500,0,2137
+Mission 1A,Veteran,7,AIM-9J,tail,,2550,35,4,33,1,0,0,0,0,0,0,None,None,None,2044,2038,2044,True,True,False,True,True,True,True,232767,53623,0,0,0,False,0,2490,0,2127
+Mission 1A,Veteran,8,AIM-9J,tail,,3100,35,4,33,1,0,0,0,1,0,0,None,None,None,2046,2039,2046,True,True,False,True,True,True,True,232465,53539,0,0,0,False,0,2488,0,2125
+Mission 1A,Veteran,9,AIM-9J,tail,,3300,35,4,33,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2045,2038,2045,True,True,False,True,True,True,True,207059,46951,0,0,0,False,1,2253,0,1890
+Mission 1A,Veteran,10,AIM-9J,tail,,3650,35,4,33,1,0,0,0,0,0,0,C-130,C-130,C-130,2043,2036,2043,True,True,False,True,True,True,True,213691,48643,0,0,0,False,0,2315,0,1952
+Mission 1A,Veteran,11,AIM-9J,tail,,1600,35,0,33,0,0,0,0,0,0,0,None,None,None,2018,2010,2018,True,True,False,True,True,True,True,231182,53126,0,0,0,False,0,2480,0,2117
+Mission 1A,Veteran,12,AIM-9J,tail,,1600,35,2,33,0,0,0,0,0,0,0,None,None,None,2031,2022,2031,True,True,False,True,True,True,True,232604,53510,0,0,0,False,0,2492,1,2129
+Mission 1A,Veteran,13,AIM-9J,tail,,1600,35,3,33,0,0,1,0,1,1,0,C-130,MiG C,C-130,2037,2028,2037,False,False,False,True,True,True,True,203838,46119,0,0,0,False,1,2407,0,2044
+Mission 1A,Veteran,14,AIM-9J,tail,,1600,35,4,10,0,1,0,0,0,0,1,MiG C,None,MiG C,2037,2028,2037,False,False,False,True,True,True,True,233352,53705,0,0,0,False,0,2233,0,1870
+Mission 1A,Veteran,15,AIM-9J,tail,,1600,35,4,64,0,1,0,0,0,0,1,MiG C,None,MiG C,2054,2044,2054,False,False,False,True,True,True,True,235154,54208,0,0,0,False,0,2248,0,1885
+Mission 1A,Veteran,16,AIM-9J,tail,,3300,35,4,10,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2037,2030,2037,True,False,False,True,True,True,True,206574,46825,0,0,0,False,1,2246,1,1883
+Mission 1A,Veteran,17,AIM-9J,tail,,3300,35,4,64,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2055,2048,2055,True,True,False,True,True,True,True,208673,47357,0,0,0,False,1,2265,0,1902
+Mission 1A,Ace,1,AIM-9J,merge,,0,0,1,33,0,0,0,0,0,0,0,None,None,None,1418,1415,1418,True,True,False,True,True,True,True,159158,34957,0,0,0,False,0,1821,0,1458
+Mission 1A,Ace,2,AIM-9J,tail,,1100,35,4,33,0,0,0,0,0,1,0,C-130,MiG C,C-130,2040,2032,2040,False,False,False,True,True,True,True,203544,46089,0,0,0,False,1,2468,1,2105
+Mission 1A,Ace,3,AIM-9J,tail,,1425,35,4,33,0,0,0,0,0,0,0,C-130,None,C-130,2044,2035,2044,True,False,False,True,True,True,True,234040,53918,0,0,0,False,0,2426,1,2063
+Mission 1A,Ace,4,AIM-9J,tail,,1600,35,4,33,0,0,0,0,0,0,0,MiG C,None,MiG C,2044,2035,2044,True,False,False,True,True,True,True,234151,53928,0,0,0,False,0,2241,0,1878
+Mission 1A,Ace,5,AIM-9J,tail,,1750,35,4,33,1,1,0,0,0,0,1,MiG C,None,MiG C,2044,2035,2044,False,False,False,True,True,True,True,233906,53853,0,0,0,False,0,2243,0,1880
+Mission 1A,Ace,6,AIM-9J,tail,,2000,35,4,33,1,0,0,0,0,0,0,None,None,None,2043,2035,2043,True,True,False,True,True,True,True,233585,53786,0,0,0,False,0,2500,0,2137
+Mission 1A,Ace,7,AIM-9J,tail,,2550,35,4,33,1,0,0,0,0,0,0,None,None,None,2044,2038,2044,True,True,False,True,True,True,True,232767,53623,0,0,0,False,0,2490,0,2127
+Mission 1A,Ace,8,AIM-9J,tail,,3100,35,4,33,1,0,0,0,1,0,0,None,None,None,2046,2039,2046,True,True,False,True,True,True,True,232465,53539,0,0,0,False,0,2488,0,2125
+Mission 1A,Ace,9,AIM-9J,tail,,3300,35,4,33,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2045,2038,2045,True,True,False,True,True,True,True,207059,46951,0,0,0,False,1,2253,0,1890
+Mission 1A,Ace,10,AIM-9J,tail,,3650,35,4,33,1,0,0,0,0,0,0,C-130,C-130,C-130,2043,2036,2043,True,True,False,True,True,True,True,213691,48643,0,0,0,False,0,2315,0,1952
+Mission 1A,Ace,11,AIM-9J,tail,,1600,35,0,33,0,0,0,0,0,0,0,None,None,None,2018,2010,2018,True,True,False,True,True,True,True,231182,53126,0,0,0,False,0,2480,0,2117
+Mission 1A,Ace,12,AIM-9J,tail,,1600,35,2,33,0,0,0,0,0,0,0,None,None,None,2031,2022,2031,True,True,False,True,True,True,True,232604,53510,0,0,0,False,0,2492,1,2129
+Mission 1A,Ace,13,AIM-9J,tail,,1600,35,3,33,0,0,1,0,1,1,0,C-130,MiG C,C-130,2037,2028,2037,False,False,False,True,True,True,True,203838,46119,0,0,0,False,1,2407,0,2044
+Mission 1A,Ace,14,AIM-9J,tail,,1600,35,4,10,0,1,0,0,0,0,1,MiG C,None,MiG C,2037,2028,2037,False,False,False,True,True,True,True,233352,53705,0,0,0,False,0,2233,0,1870
+Mission 1A,Ace,15,AIM-9J,tail,,1600,35,4,64,0,1,0,0,0,0,1,MiG C,None,MiG C,2054,2044,2054,False,False,False,True,True,True,True,235154,54208,0,0,0,False,0,2248,0,1885
+Mission 1A,Ace,16,AIM-9J,tail,,3300,35,4,10,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2037,2030,2037,True,False,False,True,True,True,True,206574,46825,0,0,0,False,1,2246,1,1883
+Mission 1A,Ace,17,AIM-9J,tail,,3300,35,4,64,1,1,1,0,0,1,1,MiG C,MiG C,MiG C,2055,2048,2055,True,True,False,True,True,True,True,208673,47357,0,0,0,False,1,2265,0,1902

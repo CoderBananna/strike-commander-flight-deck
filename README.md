@@ -158,7 +158,7 @@ We compared the original F1.4 game with the patched CD edition. In a controlled 
 
 The original game can still select friendly contacts. Confirm the target and the missile lock before firing.
 
-[How we tested](results/README.md) · [Changelog](CHANGELOG.md) · [Build instructions](BUILDING.md)
+[How we tested](results/README.md) · [Engine research notes](docs/engine/README.md) · [Changelog](CHANGELOG.md) · [Build instructions](BUILDING.md)
 
 ## Saves and rollback
 
