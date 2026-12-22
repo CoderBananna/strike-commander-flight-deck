@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" role="img" aria-label="Strike Commander flight controls for Steam Controller">
+<rect x="0" y="0" width="1600" height="1100" rx="0" fill="#0a141f" stroke="none" stroke-width="2"/>
+<path d="M40 50L58 25H70L57 43H70L65 50ZM70 50L88 25H100L82 50Z" fill="#ffbe67" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M87 50L93 42H104L98 50Z" fill="#66e0dc" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="46" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="21" font-weight="700" text-anchor="start" fill="#ffbe67">FLIGHT DECK   /   STRIKE COMMANDER</text>
+<text x="39" y="105" font-family="Arial, Helvetica, sans-serif" font-size="51" font-weight="700" text-anchor="start" fill="#f0f6fc">Steam Controller</text>
+<text x="1560" y="47" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="end" fill="#66e0dc">PILOT REFERENCE     /     01</text>
+<text x="1560" y="100" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="700" text-anchor="end" fill="#a6bcca">FOUR GRIPS</text>
+<path d="M40 129H1560M800 155V530M40 551H1560" fill="none" stroke="#334b5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="410" y="175" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#a6bcca">FRONT</text>
+<g transform="translate(410 237)">
+<g transform="scale(-1,1)">
+<path d="M88 21V-1C107 -10 151 -10 154 22L150 38Z" fill="#0a141f" stroke="#7792a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="scale(1,1)">
+<path d="M88 21V-1C107 -10 151 -10 154 22L150 38Z" fill="#0a141f" stroke="#7792a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M0 9Q63 7 115 4Q160 2 178 63C204 142 224 221 198 260C178 288 125 290 114 253L106 233Q101 217 76 217H-76Q-101 217 -106 233L-114 253C-125 290 -178 288 -198 260C-224 221 -204 142 -178 63Q-160 2 -115 4Q-63 7 0 9Z" fill="#182936" stroke="#a6bcca" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="scale(-1,1)">
+<path d="M137 118C193 124 157 242 165 277" fill="none" stroke="#7792a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="scale(1,1)">
+<path d="M137 118C193 124 157 242 165 277" fill="none" stroke="#7792a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="0" cy="58" r="15" stroke="#a6bcca" stroke-width="2" fill="#0a141f"/>
+<rect x="-83" y="23" width="24" height="12" rx="6" fill="#0a141f" stroke="#a6bcca" stroke-width="2"/>
+<rect x="59" y="23" width="24" height="12" rx="6" fill="#0a141f" stroke="#a6bcca" stroke-width="2"/>
+<path d="M-138 37h20v19h19v20h-19v19h-20v-19h-19v-20h19Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-128" cy="66" r="5" stroke="#7792a4" stroke-width="2" fill="#182936"/>
+<circle cx="128" cy="42" r="10.8" stroke="#ffbe67" stroke-width="2" fill="#0a141f"/>
+<text x="128" y="47" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#ffbe67">Y</text>
+<circle cx="104" cy="66" r="10.8" stroke="#87caff" stroke-width="2" fill="#0a141f"/>
+<text x="104" y="71" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#87caff">X</text>
+<circle cx="128" cy="90" r="10.8" stroke="#8ede9f" stroke-width="2" fill="#0a141f"/>
+<text x="128" y="95" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#8ede9f">A</text>
+<circle cx="152" cy="66" r="10.8" stroke="#ff948a" stroke-width="2" fill="#0a141f"/>
+<text x="152" y="71" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#ff948a">B</text>
+<circle cx="-58" cy="96" r="29" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<circle cx="-58" cy="96" r="22" stroke="#a6bcca" stroke-width="2" fill="#182936"/>
+<circle cx="-58" cy="96" r="16" stroke="#476072" stroke-width="2" fill="#0a141f"/>
+<path d="M-64 96h12m-6 -6v12" fill="none" stroke="#66e0dc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="96" r="29" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<circle cx="58" cy="96" r="22" stroke="#a6bcca" stroke-width="2" fill="#182936"/>
+<circle cx="58" cy="96" r="16" stroke="#476072" stroke-width="2" fill="#0a141f"/>
+<path d="M52 96h12m-6 -6v12" fill="none" stroke="#66e0dc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-83 163) rotate(9)">
+<rect x="-44" y="-43" width="88" height="86" rx="11" fill="#0a141f" stroke="#a6bcca" stroke-width="2"/>
+<path d="M-9 0h18M0 -9v18" fill="none" stroke="#7792a4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(83 163) rotate(-9)">
+<rect x="-44" y="-43" width="88" height="86" rx="11" fill="#0a141f" stroke="#a6bcca" stroke-width="2"/>
+<path d="M-9 0h18M0 -9v18" fill="none" stroke="#7792a4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="-16" y="164" width="32" height="15" rx="7" fill="#0a141f" stroke="#7792a4" stroke-width="2"/>
+<path d="M-71 29V-21H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-71" cy="29" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="-56" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">VIEW</text>
+<text x="-367" y="-31" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Pause</text>
+<path d="M-145 66H-187L-217 76H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-145" cy="66" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="41" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">D-PAD</text>
+<text x="-367" y="66" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Power</text>
+<path d="M-77 103H-187L-217 156H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-77" cy="103" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="121" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">LEFT STICK</text>
+<text x="-367" y="146" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Pitch / roll</text>
+<path d="M-99 169H-187L-217 237H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-99" cy="169" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="202" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">LEFT PAD</text>
+<text x="-367" y="227" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Systems</text>
+<path d="M71 29V-21H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="71" cy="29" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="-56" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">MENU</text>
+<text x="367" y="-31" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Options</text>
+<path d="M170 66H187L217 76H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="170" cy="66" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="41" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">A B X Y</text>
+<text x="367" y="66" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Weapons</text>
+<path d="M77 103H187L217 156H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="77" cy="103" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="121" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">RIGHT STICK</text>
+<text x="367" y="146" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Views</text>
+<path d="M99 169H187L217 237H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="99" cy="169" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="202" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">RIGHT PAD</text>
+<text x="367" y="227" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Cameras</text>
+</g>
+<text x="1190" y="175" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#a6bcca">REAR</text>
+<g transform="translate(1190 237)">
+<g transform="scale(-1,1)">
+<path d="M88 21V-1C107 -10 151 -10 154 22L150 38Z" fill="#0a141f" stroke="#7792a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="scale(1,1)">
+<path d="M88 21V-1C107 -10 151 -10 154 22L150 38Z" fill="#0a141f" stroke="#7792a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M0 9Q63 7 115 4Q160 2 178 63C204 142 224 221 198 260C178 288 125 290 114 253L106 233Q101 217 76 217H-76Q-101 217 -106 233L-114 253C-125 290 -178 288 -198 260C-224 221 -204 142 -178 63Q-160 2 -115 4Q-63 7 0 9Z" fill="#182936" stroke="#a6bcca" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="scale(-1,1)">
+<path d="M85 7Q123 -3 153 22L155 36Q115 20 88 36Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M83 33Q130 18 155 39Q164 65 132 66L99 64Q81 58 83 33Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91 102Q114 91 118 123L109 145Q91 145 85 115Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M105 169Q127 156 131 183L123 207Q105 203 101 178Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M93 77Q150 53 166 111Q196 210 157 269" fill="none" stroke="#7792a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="157" cy="99" r="3" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<circle cx="166" cy="234" r="3" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+</g>
+<g transform="scale(1,1)">
+<path d="M85 7Q123 -3 153 22L155 36Q115 20 88 36Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M83 33Q130 18 155 39Q164 65 132 66L99 64Q81 58 83 33Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91 102Q114 91 118 123L109 145Q91 145 85 115Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M105 169Q127 156 131 183L123 207Q105 203 101 178Z" fill="#0a141f" stroke="#a6bcca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M93 77Q150 53 166 111Q196 210 157 269" fill="none" stroke="#7792a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="157" cy="99" r="3" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<circle cx="166" cy="234" r="3" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+</g>
+<rect x="-25" y="45" width="50" height="14" rx="6" fill="#0a141f" stroke="#7792a4" stroke-width="2"/>
+<circle cx="-14" cy="52" r="2" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<circle cx="0" cy="52" r="2" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<circle cx="14" cy="52" r="2" stroke="#7792a4" stroke-width="2" fill="#0a141f"/>
+<path d="M-102 13V-21H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-102" cy="13" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="-56" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">R1</text>
+<text x="-367" y="-31" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Right rudder</text>
+<path d="M-145 48H-187L-217 69H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-145" cy="48" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="34" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">R2</text>
+<text x="-367" y="59" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Fire weapon</text>
+<path d="M-104 122H-187L-217 148H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-104" cy="122" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="113" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">R4</text>
+<text x="-367" y="138" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Chaff</text>
+<path d="M-117 186H-187L-217 237H-367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-117" cy="186" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="-367" y="202" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffbe67">R5</text>
+<text x="-367" y="227" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f0f6fc">Target track</text>
+<path d="M102 13V-21H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="102" cy="13" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="-56" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">L1</text>
+<text x="367" y="-31" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Left rudder</text>
+<path d="M145 48H187L217 69H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="145" cy="48" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="34" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">L2</text>
+<text x="367" y="59" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Next target</text>
+<path d="M104 122H187L217 148H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="104" cy="122" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="113" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">L4</text>
+<text x="367" y="138" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Flare</text>
+<path d="M117 186H187L217 237H367" fill="none" stroke="#66e0dc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="117" cy="186" r="4" stroke="#0a141f" stroke-width="1" fill="#66e0dc"/>
+<text x="367" y="202" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" text-anchor="end" fill="#ffbe67">L5</text>
+<text x="367" y="227" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#f0f6fc">Hold for more</text>
+</g>
+<text x="42" y="591" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#66e0dc">L3</text>
+<text x="89" y="591" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Brakes</text>
+<text x="253" y="591" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">LEFT STICK</text>
+<text x="399" y="591" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">↑  Nose down     ↓  Pull up     ↔  Roll</text>
+<text x="825" y="591" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">RIGHT STICK</text>
+<text x="991" y="591" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">↑  Forward     ↓  Rear     ↔  Look     R3  Forward</text>
+<text x="42" y="650" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#66e0dc">D-PAD</text>
+<path d="M42 664h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="698" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">↑</text>
+<text x="130" y="698" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Power up</text>
+<text x="42" y="730" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">→</text>
+<text x="130" y="730" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Afterburner</text>
+<text x="42" y="762" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">↓</text>
+<text x="130" y="762" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Power down</text>
+<text x="42" y="794" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">←</text>
+<text x="130" y="794" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Military power</text>
+<text x="432" y="650" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#66e0dc">LEFT PAD</text>
+<path d="M432 664h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="432" y="698" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">↑</text>
+<text x="520" y="698" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Autopilot</text>
+<text x="432" y="730" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">→</text>
+<text x="520" y="730" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Radar mode</text>
+<text x="432" y="762" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">↓</text>
+<text x="520" y="762" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Gear</text>
+<text x="432" y="794" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">←</text>
+<text x="520" y="794" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Flaps</text>
+<text x="822" y="650" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#66e0dc">RIGHT PAD</text>
+<path d="M822 664h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="822" y="698" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">↑</text>
+<text x="910" y="698" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Track target</text>
+<text x="822" y="730" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">→</text>
+<text x="910" y="730" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Weapon camera</text>
+<text x="822" y="762" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">↓</text>
+<text x="910" y="762" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">HUD</text>
+<text x="822" y="794" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66e0dc">←</text>
+<text x="910" y="794" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Chase</text>
+<text x="1212" y="650" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#66e0dc">FACE BUTTONS</text>
+<path d="M1212 664h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1212" y="698" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">A</text>
+<text x="1300" y="698" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Confirm</text>
+<text x="1212" y="730" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">B</text>
+<text x="1300" y="730" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Back</text>
+<text x="1212" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">X</text>
+<text x="1300" y="762" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Next weapon</text>
+<text x="1212" y="794" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66e0dc">Y</text>
+<text x="1300" y="794" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Guns</text>
+<text x="42" y="855" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#ffbe67">L5 + D-PAD</text>
+<path d="M42 869h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="903" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">↑</text>
+<text x="130" y="903" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Radio choice 1</text>
+<text x="42" y="935" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">→</text>
+<text x="130" y="935" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Radio choice 2</text>
+<text x="42" y="967" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">↓</text>
+<text x="130" y="967" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Radio choice 3</text>
+<text x="42" y="999" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">←</text>
+<text x="130" y="999" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Radio choice 4</text>
+<text x="432" y="855" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#ffbe67">L5 + LEFT PAD</text>
+<path d="M432 869h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="432" y="903" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">↑</text>
+<text x="520" y="903" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Map</text>
+<text x="432" y="935" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">→</text>
+<text x="520" y="935" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Zoom out</text>
+<text x="432" y="967" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">↓</text>
+<text x="520" y="967" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Damage / fuel</text>
+<text x="432" y="999" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">←</text>
+<text x="520" y="999" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Zoom in</text>
+<text x="822" y="855" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#ffbe67">L5 + RIGHT STICK</text>
+<path d="M822 869h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="822" y="903" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">↑</text>
+<text x="910" y="903" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Chase</text>
+<text x="822" y="935" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">→</text>
+<text x="910" y="935" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">External</text>
+<text x="822" y="967" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">↓</text>
+<text x="910" y="967" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Weapon camera</text>
+<text x="822" y="999" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#ffbe67">←</text>
+<text x="910" y="999" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">You + target</text>
+<text x="822" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#ffbe67">Press</text>
+<text x="910" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Forward</text>
+<text x="1212" y="855" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#ffbe67">L5 + FACE OR RIGHT PAD</text>
+<path d="M1212 869h344" fill="none" stroke="#314658" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1212" y="903" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#ffbe67">A   ↓</text>
+<text x="1300" y="903" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Radio</text>
+<text x="1212" y="935" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#ffbe67">B   →</text>
+<text x="1300" y="935" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Clear target</text>
+<text x="1212" y="967" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#ffbe67">X   ←</text>
+<text x="1300" y="967" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Previous weapon</text>
+<text x="1212" y="999" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#ffbe67">Y   ↑</text>
+<text x="1300" y="999" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="500" text-anchor="start" fill="#f0f6fc">Closer target</text>
+<path d="M40 1048H1560" fill="none" stroke="#334b5e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="1081" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="500" text-anchor="start" fill="#a6bcca">Touch a pad to preview the radial menu. Slide to a command and click. Hold L5 first for alternate commands.</text>
+<text x="1558" y="1081" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="18" font-weight="700" text-anchor="end" fill="#ffbe67">FD   /   1.4.4</text>
+</svg>

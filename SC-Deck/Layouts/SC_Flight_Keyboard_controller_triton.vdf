@@ -1,13 +1,13 @@
 "controller_mappings"
 {
 	"version"		"3"
-	"revision"		"1"
+	"revision"		"3"
 	"game"		"Strike Commander"
-	"title"		"SC Flight 1.0 - Steam Controller"
-	"description"		"Arrows to fly. LT target / RT fire. X weapons / Y guns. Hold L5 for more."
+	"title"		"Strike Commander - Controller to Keyboard - Steam Controller"
+	"description"		"Arrow keys. Both pads use radial menus. Click to select. Hold L5 for alternate menus. Press R3 for forward view."
 	"controller_type"		"controller_triton"
 	"major_revision"		"1"
-	"minor_revision"		"0"
+	"minor_revision"		"2"
 	"group"
 	{
 		"id"		"0"
@@ -218,18 +218,59 @@
 	"group"
 	{
 		"id"		"3"
-		"mode"		"absolute_mouse"
+		"mode"		"radial_menu"
+		"name"		"Cameras"
+		"description"		""
 		"inputs"
 		{
-			"click"
+			"touch_menu_button_1"
 			{
 				"activators"
 				{
-					"Soft_Press"
+					"Full_Press"
 					{
 						"bindings"
 						{
-							"binding"		"mouse_button LEFT, Select"
+							"binding"		"key_press Y, Track target, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_2"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press F10, Weapon camera, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_3"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press H, HUD, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_4"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press F2, Chase, , "
 						}
 					}
 				}
@@ -237,7 +278,9 @@
 		}
 		"settings"
 		{
-			"sensitivity"		"115"
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
 		}
 	}
 	"group"
@@ -484,7 +527,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press Y, Track target"
+							"binding"		"key_press F1, Forward"
 						}
 					}
 				}
@@ -563,7 +606,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press H, HUD"
+							"binding"		"key_press F1, Forward"
 						}
 					}
 				}
@@ -579,10 +622,12 @@
 	"group"
 	{
 		"id"		"10"
-		"mode"		"dpad"
+		"mode"		"radial_menu"
+		"name"		"Flight systems"
+		"description"		""
 		"inputs"
 		{
-			"dpad_north"
+			"touch_menu_button_1"
 			{
 				"activators"
 				{
@@ -590,12 +635,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press A, Autopilot"
+							"binding"		"key_press A, Autopilot, , "
 						}
 					}
 				}
 			}
-			"dpad_east"
+			"touch_menu_button_2"
 			{
 				"activators"
 				{
@@ -603,12 +648,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press R, Radar mode"
+							"binding"		"key_press R, Radar mode, , "
 						}
 					}
 				}
 			}
-			"dpad_south"
+			"touch_menu_button_3"
 			{
 				"activators"
 				{
@@ -616,12 +661,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press L, Gear"
+							"binding"		"key_press L, Gear, , "
 						}
 					}
 				}
 			}
-			"dpad_west"
+			"touch_menu_button_4"
 			{
 				"activators"
 				{
@@ -629,7 +674,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press F, Flaps"
+							"binding"		"key_press F, Flaps, , "
 						}
 					}
 				}
@@ -637,17 +682,20 @@
 		}
 		"settings"
 		{
-			"requires_click"		"1"
-			"layout"		"1"
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
 		}
 	}
 	"group"
 	{
 		"id"		"11"
-		"mode"		"dpad"
+		"mode"		"radial_menu"
+		"name"		"L5 - Navigation"
+		"description"		""
 		"inputs"
 		{
-			"dpad_north"
+			"touch_menu_button_1"
 			{
 				"activators"
 				{
@@ -655,12 +703,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press N, Map"
+							"binding"		"key_press N, Map, , "
 						}
 					}
 				}
 			}
-			"dpad_east"
+			"touch_menu_button_2"
 			{
 				"activators"
 				{
@@ -668,12 +716,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press RIGHT_BRACKET, Zoom out"
+							"binding"		"key_press RIGHT_BRACKET, Zoom out, , "
 						}
 					}
 				}
 			}
-			"dpad_south"
+			"touch_menu_button_3"
 			{
 				"activators"
 				{
@@ -681,12 +729,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press D, Damage and fuel"
+							"binding"		"key_press D, Damage and fuel, , "
 						}
 					}
 				}
 			}
-			"dpad_west"
+			"touch_menu_button_4"
 			{
 				"activators"
 				{
@@ -694,7 +742,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press LEFT_BRACKET, Zoom in"
+							"binding"		"key_press LEFT_BRACKET, Zoom in, , "
 						}
 					}
 				}
@@ -702,13 +750,84 @@
 		}
 		"settings"
 		{
-			"requires_click"		"1"
-			"layout"		"1"
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
 		}
 	}
 	"group"
 	{
 		"id"		"12"
+		"mode"		"radial_menu"
+		"name"		"L5 - Commands"
+		"description"		""
+		"inputs"
+		{
+			"touch_menu_button_1"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_SHIFT, Y - Closer target, , "
+							"binding"		"key_press T, Y - Closer target, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_2"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_CONTROL, B - Clear target, , "
+							"binding"		"key_press T, B - Clear target, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_3"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press C, A - Radio, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_4"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press Q, X - Previous weapon, , "
+						}
+					}
+				}
+			}
+		}
+		"settings"
+		{
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
+		}
+	}
+	"group"
+	{
+		"id"		"13"
 		"mode"		"switches"
 		"inputs"
 		{
@@ -840,6 +959,17 @@
 							"interruptable"		"0"
 						}
 					}
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mode_shift right_trackpad 12"
+						}
+						"settings"
+						{
+							"interruptable"		"0"
+						}
+					}
 				}
 			}
 			"button_back_right"
@@ -878,7 +1008,8 @@
 			"9"		"right_joystick active modeshift"
 			"10"		"left_trackpad active"
 			"11"		"left_trackpad active modeshift"
-			"12"		"switch active"
+			"12"		"right_trackpad active modeshift"
+			"13"		"switch active"
 		}
 	}
 	"settings"

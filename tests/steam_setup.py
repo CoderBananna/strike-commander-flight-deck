@@ -18,7 +18,7 @@ def run():
         local.write_bytes(base)
         template=client/"controller_base/templates"
         template.mkdir(parents=True)
-        for kind in ("10","Analogue"):
+        for kind in ("Keyboard","Joystick"):
             (template/("SC_Flight_"+kind+"_controller_neptune.vdf")).write_text("fixture")
         pad=client/"steamapps/common/Steam Controller Configs"/uid/"config/configset_controller_neptune.vdf"
         def files():
@@ -41,12 +41,12 @@ def run():
                 assert 'Steam active' in str(e)
             assert files()==initial
         apply("analogue")
-        assert "SC_Flight_Analogue" in pad.read_text() and "%command%" in local.read_text()
+        assert "SC_Flight_Joystick" in pad.read_text() and "%command%" in local.read_text()
         snapshot=files()
         apply("analogue")
         assert snapshot==files()
         apply("digital")
-        assert "SC_Flight_10" in pad.read_text() and local.read_text().count("LaunchOptions")==1
+        assert "SC_Flight_Keyboard" in pad.read_text() and local.read_text().count("LaunchOptions")==1
         apply("remove")
         assert files()==initial
         local.write_bytes(base.replace(b'"MySetting"',b'"LaunchOptions" "my custom setup"\n"MySetting"'))

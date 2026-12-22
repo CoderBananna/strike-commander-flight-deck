@@ -134,7 +134,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 
 def fetch(url, limit, key=None):
-    headers = {"User-Agent": "StrikeCommanderFlightDeck/1.3"}
+    headers = {"User-Agent": "StrikeCommanderFlightDeck/1.4.4"}
     if key:
         headers["Authorization"] = "Bearer "+key
     with request.build_opener(NoRedirect).open(request.Request(url, headers=headers), timeout=7) as r:
@@ -201,7 +201,7 @@ def configure(client, user, state, choice, key="", guard=offline):
     require(before[opts], "Run Strike Commander once using Steam first.")
     require(not remove or old, "Flight Deck has no recorded changes for this account.")
     val = json.dumps("python3 -I "+shlex.quote(str(ROOT/"flight.py"))+" play %command%", ensure_ascii=False)
-    selected = "SC_Flight_"+("Analogue" if choice=="analogue" else "10")+"_controller_neptune.vdf"
+    selected = "SC_Flight_"+("Joystick" if choice=="analogue" else "Keyboard")+"_controller_neptune.vdf"
     current = before[opts].decode("utf-8")
     if old:
         new, unused = put_setting(current, GAME, "LaunchOptions", old["value"], old["original"])

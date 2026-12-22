@@ -6,8 +6,10 @@ using System.Collections.Generic;
 
 // Steam's binary KeyValues. Keep foreign fields and the order of each record.
 internal sealed class SteamShortcuts {
- internal const string Title="Strike Commander - Flight Deck";
- internal const string Other=Title+" Analogue";
+ internal const string Legacy="Strike Commander - Flight Deck";
+ internal const string LegacyAnalog=Legacy+" Analogue";
+ internal const string Title=Legacy+" (Keyboard)";
+ internal const string Other=Legacy+" (Joystick)";
  static readonly Encoding Text=new UTF8Encoding(false,true);
  sealed class Item {
   internal byte Kind;
@@ -90,11 +92,32 @@ internal sealed class SteamShortcuts {
  }
  static bool Same(string a,string b){return String.Equals(a,b,StringComparison.OrdinalIgnoreCase);}
  internal bool Has(string name){return rows.Any(x=>Same(x.Get("appname"),name));}
+ internal bool Matches(Entry entry,string app,bool analog){
+  string title=analog?Other:Title,options=analog?"--analogue":"--digital";
+  if(entry==null||entry.id==0||!Same(entry.exe,app)||entry.title!=title||entry.options!=options)return false;
+  var found=rows.Where(x=>x.Id==entry.id||Same(x.Get("appname"),title)).ToArray();
+  if(found.Length!=1)return false;
+  var row=found[0];
+  return row.Id==entry.id&&Same(row.Get("appname"),title)&&Same(row.Get("exe").Trim('"'),app)&&row.Get("LaunchOptions")==options;
+ }
  internal bool Empty {get{return rows.Count==0;}}
  internal byte[] Encode(){var data=root.Bytes();Parse(data);return data;}
  public sealed class Entry {
   public uint id;
-  public string title,original,exe,options;
+  public string title,original,exe,options,previousTitle;
+ }
+ internal void RenamePreset(Entry e){
+  bool analog=e.title==LegacyAnalog;
+  if(e.title!=Legacy&&!analog)return;
+  string title=analog?Other:Title;
+  if(Has(title))throw new IOException("A shortcut already uses "+title+". Kept both shortcuts unchanged.");
+  var row=rows.SingleOrDefault(x=>x.Id==e.id);
+  if(row!=null){
+   if(!Same(row.Get("appname"),e.title)||!Same(row.Get("Exe").Trim('"'),e.exe)||row.Get("LaunchOptions")!=e.options)
+    throw new IOException("The old Flight Deck shortcut was customised. Kept your changes.");
+   row.Put("AppName",title);
+  }else if(Has(e.title))throw new IOException("The old Flight Deck shortcut ID has changed.");
+  e.previousTitle=e.title;e.title=title;
  }
  internal Entry Add(string title,string app,string options,Entry prior){
   string exe="\""+app+"\"";
@@ -137,6 +160,10 @@ internal sealed class SteamShortcuts {
    for(int i=0;i<rows.Count;i++)rows[i].Key=i.ToString();
   }else{
    var original=Parse(Convert.FromBase64String(info.original));
+   if(!Same(row.Get("AppName"),original.Get("AppName"))){
+    if(Has(original.Get("AppName")))throw new IOException("A shortcut already uses the previous name. Kept current entries.");
+    row.Put("AppName",original.Get("AppName"));
+   }
    foreach(string field in new[]{"Exe","StartDir","LaunchOptions","icon"}){
     var before=original.Field(field);var now=row.Field(field);
     if(field=="icon"&&!Same(row.Get("icon").Trim('"'),info.exe))continue;

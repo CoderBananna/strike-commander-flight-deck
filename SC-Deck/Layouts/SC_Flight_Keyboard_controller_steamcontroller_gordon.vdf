@@ -1,13 +1,13 @@
 "controller_mappings"
 {
 	"version"		"3"
-	"revision"		"1"
+	"revision"		"3"
 	"game"		"Strike Commander"
-	"title"		"SC Flight 1.0 - Original Controller"
-	"description"		"Arrows to fly. LT target / RT fire. X weapons / Y guns. Hold View for more."
+	"title"		"Strike Commander - Controller to Keyboard - Original Controller"
+	"description"		"Arrow keys. Both pads use radial menus. Click to select. Hold View for alternate menus."
 	"controller_type"		"controller_steamcontroller_gordon"
 	"major_revision"		"1"
-	"minor_revision"		"0"
+	"minor_revision"		"2"
 	"group"
 	{
 		"id"		"0"
@@ -216,10 +216,12 @@
 	"group"
 	{
 		"id"		"3"
-		"mode"		"absolute_mouse"
+		"mode"		"radial_menu"
+		"name"		"Views"
+		"description"		""
 		"inputs"
 		{
-			"click"
+			"touch_menu_button_1"
 			{
 				"activators"
 				{
@@ -227,7 +229,46 @@
 					{
 						"bindings"
 						{
-							"binding"		"mouse_button LEFT, Select"
+							"binding"		"key_press F1, Forward, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_2"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press F4, Look right, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_3"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press F5, Rear, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_4"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press F3, Look left, , "
 						}
 					}
 				}
@@ -235,7 +276,9 @@
 		}
 		"settings"
 		{
-			"sensitivity"		"115"
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
 		}
 	}
 	"group"
@@ -289,10 +332,12 @@
 	"group"
 	{
 		"id"		"6"
-		"mode"		"dpad"
+		"mode"		"radial_menu"
+		"name"		"Power"
+		"description"		""
 		"inputs"
 		{
-			"dpad_north"
+			"touch_menu_button_1"
 			{
 				"activators"
 				{
@@ -300,12 +345,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press EQUALS, Power up"
+							"binding"		"key_press EQUALS, Power up, , "
 						}
 					}
 				}
 			}
-			"dpad_east"
+			"touch_menu_button_2"
 			{
 				"activators"
 				{
@@ -313,12 +358,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press 0, Full afterburner"
+							"binding"		"key_press 0, Full afterburner, , "
 						}
 					}
 				}
 			}
-			"dpad_south"
+			"touch_menu_button_3"
 			{
 				"activators"
 				{
@@ -326,12 +371,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press DASH, Power down"
+							"binding"		"key_press DASH, Power down, , "
 						}
 					}
 				}
 			}
-			"dpad_west"
+			"touch_menu_button_4"
 			{
 				"activators"
 				{
@@ -339,7 +384,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press 5, Military power"
+							"binding"		"key_press 5, Military power, , "
 						}
 					}
 				}
@@ -347,17 +392,20 @@
 		}
 		"settings"
 		{
-			"requires_click"		"1"
-			"layout"		"1"
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
 		}
 	}
 	"group"
 	{
 		"id"		"7"
-		"mode"		"dpad"
+		"mode"		"radial_menu"
+		"name"		"View - Flight systems"
+		"description"		""
 		"inputs"
 		{
-			"dpad_north"
+			"touch_menu_button_1"
 			{
 				"activators"
 				{
@@ -365,12 +413,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press A, Autopilot"
+							"binding"		"key_press A, Autopilot, , "
 						}
 					}
 				}
 			}
-			"dpad_east"
+			"touch_menu_button_2"
 			{
 				"activators"
 				{
@@ -378,12 +426,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press R, Radar mode"
+							"binding"		"key_press R, Radar mode, , "
 						}
 					}
 				}
 			}
-			"dpad_south"
+			"touch_menu_button_3"
 			{
 				"activators"
 				{
@@ -391,12 +439,12 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press L, Gear"
+							"binding"		"key_press L, Gear, , "
 						}
 					}
 				}
 			}
-			"dpad_west"
+			"touch_menu_button_4"
 			{
 				"activators"
 				{
@@ -404,7 +452,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press F, Flaps"
+							"binding"		"key_press F, Flaps, , "
 						}
 					}
 				}
@@ -412,13 +460,82 @@
 		}
 		"settings"
 		{
-			"requires_click"		"1"
-			"layout"		"1"
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
 		}
 	}
 	"group"
 	{
 		"id"		"8"
+		"mode"		"radial_menu"
+		"name"		"View - Commands"
+		"description"		""
+		"inputs"
+		{
+			"touch_menu_button_1"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press K, Y - Target track, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_2"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press D, B - Damage and fuel, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_3"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press C, A - Radio, , "
+						}
+					}
+				}
+			}
+			"touch_menu_button_4"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press Q, X - Previous weapon, , "
+						}
+					}
+				}
+			}
+		}
+		"settings"
+		{
+			"touchmenu_button_fire_type"		"0"
+			"touch_menu_show_labels"		"1"
+			"touch_menu_opacity"		"84"
+		}
+	}
+	"group"
+	{
+		"id"		"9"
 		"mode"		"switches"
 		"inputs"
 		{
@@ -456,6 +573,17 @@
 						"bindings"
 						{
 							"binding"		"mode_shift left_trackpad 7"
+						}
+						"settings"
+						{
+							"interruptable"		"0"
+						}
+					}
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mode_shift right_trackpad 8"
 						}
 						"settings"
 						{
@@ -535,7 +663,8 @@
 			"5"		"right_trigger active"
 			"6"		"left_trackpad active"
 			"7"		"left_trackpad active modeshift"
-			"8"		"switch active"
+			"8"		"right_trackpad active modeshift"
+			"9"		"switch active"
 		}
 	}
 	"settings"

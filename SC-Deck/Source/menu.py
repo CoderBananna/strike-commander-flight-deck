@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE   1.2',0x17)
+    line(1,62,'PORTABLE 1.4.4',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -26,13 +26,13 @@ def panel(mode):
     line(7,14,'[                     ]',0x17)
     line(7,50,'[                     ]',0x17)
     if mode<2:
-        line(9,7,'Move the stick to choose digital or analogue control.',0x17)
+        line(9,7,'Move the stick to detect keyboard or joystick control.',0x17)
         line(11,7,'PRIDEAUX    /    FINAL ENCOUNTER',0x1e)
         for i,(name,desc) in enumerate([('CD','Original CD difficulty'),('FLOPPY','Tougher last duel with the YF-23')]):
             line(13+i*2,7,(('  >  ' if mode==i else '     ')+name.ljust(15)+desc).ljust(66),0x30 if mode==i else 0x1f)
         line(17,7,'X / W   Change duel      L2 / T    Input test',0x1b)
         line(18,7,'L3 / B  Mission menu     R2 / Space   Controls and print',0x1e)
-        line(19,7,'R5 / K  Manual and changes',0x1b)
+        line(19,7,'R5 / K  Manual and changes   Xbox   View + Y',0x1b)
         line(20,7,'Practice is separate from your campaign saves.',0x17)
         line(23,6,'A / Enter   Launch                                  B / Esc   Exit',0x1b)
     else:
@@ -42,9 +42,9 @@ def panel(mode):
         line(14,7,'X   W         Next weapon          Y   G       Guns',0x1f)
         line(15,7,"L4  '         Flare                R4  ;       Chaff",0x1f)
         line(16,7,'L5 + X        Previous weapon      R5  K       Radar track',0x1f)
-        line(18,7,'Analogue moves the bars. Digital sends arrow keys.',0x17)
+        line(18,7,'Joystick moves the bars. Keyboard sends arrow keys.',0x17)
         line(19,7,'To switch, change the Steam layout and move the stick again.',0x17)
-        line(20,7,'On the original two-grip controller, hold View for shift.',0x17)
+        line(20,7,'Xbox    View + A flare   View + B chaff   View + X previous',0x17)
         line(23,6,'B / Esc   Return to the launch screen',0x1b)
     line(22,4,'─'*72,0x19)
     return buf(b''.join(rows)+b'\xff\xff')
@@ -56,44 +56,58 @@ def page(title,rows):
     for i,txt in enumerate(rows):
         assert len(txt)<=68
         text+=line(i+4,7,txt or " ",0x1b if txt.startswith('>') else 0x1f)
-    return buf(text+line(22,5,'─'*70,0x19)+line(23,6,'X / W   Next       L5+X / Q   Previous       B / Esc   Back',0x1b)+b'\xff\xff')
-screens += [page('FLIGHT CONTROLS    1/3',[
+    return buf(text+line(22,5,'─'*70,0x19)+line(23,6,'X / W   Next     L5+X / View+X / Q   Previous     B / Esc   Back',0x1b)+b'\xff\xff')
+screens += [page('FLIGHT CONTROLS    1/4',[
 '> STEAM DECK  /  FOUR-GRIP CONTROLLER','','Left stick     Pitch and roll        L3        Brakes',
-'Right stick    Forward / side / rear R3        Track target',
-'LB / RB        Rudder left / right   D-pad     Power up / down',
+'Right stick    Forward / side / rear R3        Forward (F1)',
+'L1 / R1        Rudder left / right   D-pad     Power up / down',
 'D-pad left     Military power        Right     Full afterburner','',
 'L2             Next target           R2        Fire selected',
 'X              Next weapon           Y         Guns',
 'L4             Flare                 R4        Chaff',
 'R5             Single target track   L5        Hold for more','',
-'Left pad       Up autopilot, right radar, down gear, left flaps',
-'Right pad      Mouse and click       A / B     Confirm / back',
+'Left pad       Click menu for autopilot, radar, gear or flaps',
+'Right pad      Track, weapon, HUD, chase   A / B  Confirm / back',
 'Menu           Options               View      Pause','',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
-page('HOLD L5    2/3',[
+page('HOLD L5    2/4',[
 '> SECONDARY COMMANDS','','A              Radio                 B         Clear target',
 'X              Previous weapon       Y         Closer target',
 'D-pad          Radio choices 1 / 2 / 3 / 4 clockwise from up','',
 'Right stick    Up chase              Right     External',
 '               Down weapon view      Left      Player and target',
-'R3             HUD','',
+'R3             Forward (F1)','',
 'Left pad       Up map                Right     Zoom out',
 '               Down damage / fuel    Left      Zoom in','',
-'Use the right pad as a mouse to select cockpit options.',
-'For analogue flight, move the stick once before launching.','',
+'L5 + right pad shows the shifted face-button commands.',
+'Touch a pad for its radial menu. Click to select. L5 shifts.','',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
-page('ORIGINAL STEAM CONTROLLER    3/3',[
-'> TWO GRIPS  /  DIGITAL','','Left stick     Pitch / roll          Click     Brakes',
+page('ORIGINAL STEAM CONTROLLER    3/4',[
+'> TWO GRIPS  /  KEYBOARD','','Left stick     Pitch / roll          Click     Brakes',
 'Left pad       Power up / down       Left      Military power',
-'               Right afterburner     Right pad Mouse / select',
+'               Right afterburner     Right pad Views menu',
 'L2 / R2        Next target / fire    LB / RB   Rudder',
 'Left grip      Flare                 Right     Chaff',
 'A / B          Confirm / back        X / Y     Weapon / guns','',
 '> HOLD VIEW','A              Radio                 B         Damage and fuel',
 'X              Previous weapon       Y         Single target track',
-'Left pad       Up autopilot, right radar, down gear, left flaps','',
+'Left pad       Click menu for autopilot, radar, gear or flaps','',
 'Open Controls.html in Desktop Mode to choose a print layout.',
 'Direct DOSBox shortcuts cannot open the OS print dialogue.','',
+'> A / Enter   Print via desktop launcher  (closes DOSBox)']),
+page('XBOX    4/4',[
+'> XBOX ONE, SERIES AND 360','','Left stick     Pitch and roll       Press     Brakes',
+'Right stick    Forward / side / rear   Press  Forward (F1)',
+'LT / RT        Next target / fire     LB / RB Rudder',
+'D-pad          Up / down power   Left military   Right afterburner',
+'A / B          Confirm / back         X / Y   Next weapon / guns',
+'Menu           Options','',
+'> HOLD VIEW (BACK ON 360)',
+'A / B          Flare / chaff          X / Y   Previous / track',
+'Right stick    Up autopilot        Right radar     Down gear',
+'               Left radio          Press forward',
+'D-pad          Radio choices 1 / 2 / 3 / 4 clockwise from up','',
+'Open Controls.html in Desktop Mode for the illustrated guide.',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
 page('MISSION MENU',[
 '> SELECT A FLIGHT','','','','','','','','','',
@@ -106,10 +120,10 @@ page('MISSION MENU',[
 book=[
 ("FIRST FLIGHT", """> GET AIRBORNE
 Move the stick past halfway, release and check the input type.
-Analogue uses the DOS joystick. Digital sends arrow keys.
+Joystick uses the DOS gameport. Keyboard sends arrow keys.
 Use L2 / T to test input and B / Esc to return.
-Y switches the analogue response. Steady centre filters drift.
-Full range allows larger inputs and needs a clean centre.
+Y changes roll sensitivity. Pitch keeps full travel.
+Steady roll filters drift. Full roll needs a clean centre.
 
 > CHOOSE YOUR FLIGHT
 A / Enter starts the campaign with your local saves.
@@ -201,15 +215,16 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("CHANGELOG", """> 1.2   /   MISSIONS AND DOCUMENTATION
-Six direct practice starts with an isolated pilot.
-Built-in manual, test results, changelog and control cards.
-Optional experimental manoeuvres. Standard AI remains default.
-Use R2 / Space on the main screen to view the control cards.
+("CHANGELOG", """> 1.4.4   /   STEERING AND CONTROLS
+Full pitch travel, directional filtering and two roll settings.
+Xbox layouts and illustrated diagrams in Controls.html.
+Press R2 / Space on the main screen to view control cards.
 
-> 1.1   /   ANALOGUE FLIGHT
-Proportional pitch and roll, Steady centre and Full range.
-The original digital layout remains available.
+> 1.3   /   STEAM SETUP
+Optional integration with the original library entry.
+
+> 1.2   /   PRACTICE
+Six practice missions and optional experimental manoeuvres.
 
 > 1.0   /   FLIGHT DECK
 Combined flight timing, awareness, countermeasures, proximity,
@@ -254,8 +269,8 @@ screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
 response=buf(b'\x00')
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
  'Practice is separate from your campaign saves.',
- 'Y / G    Steady centre    Less drift and cleaner rolls    28/32',
- 'Y / G    Full range       Original sensitive centre       32/32']))
+ 'Y / G    Steady roll     Roll 28/32    Pitch 32/32',
+ 'Y / G    Full roll       Roll 32/32    Pitch 32/32']))
 choice=buf(b'\x00')
 style=buf(b'\x00')
 latch=buf(b'\x00')
@@ -263,8 +278,8 @@ xraw=buf(b'\x40')
 yraw=buf(b'\x40')
 info=buf(b''.join(('   '+txt).ljust(66).encode('ascii') for txt in [
  'MOVE STICK    Waiting for axes or arrow keys',
- 'DIGITAL       Arrow keys detected',
- 'ANALOGUE      Proportional pitch and roll detected',
+ 'KEYBOARD      Controller to arrow keys',
+ 'JOYSTICK      Controller to proportional pitch and roll',
  'MOVE STICK    Move past halfway or press an arrow key first']))
 # VGA text mode maps bright colours to DAC 56-63. INT 10h mode set restores the default on exit.
 palette = ""
@@ -308,7 +323,7 @@ chars:
 drawn:
  cmp byte ptr [{sel}],3
  jb normalpage
- cmp byte ptr [{sel}],6
+ cmp byte ptr [{sel}],7
  je chooseflight
  ja bookkeys
  jmp guidekeys
@@ -335,11 +350,11 @@ booknext:
  inc byte ptr [{sel}]
  cmp byte ptr [{sel}],{len(screens)}
  jb start
- mov byte ptr [{sel}],7
+ mov byte ptr [{sel}],8
  jmp start
 bookprev:
  dec byte ptr [{sel}]
- cmp byte ptr [{sel}],7
+ cmp byte ptr [{sel}],8
  jae start
  mov byte ptr [{sel}],{len(screens)-1}
  jmp start
@@ -355,7 +370,7 @@ guidekeys:
  cmp ah,0x11
  jne guidekeys
  inc byte ptr [{sel}]
- cmp byte ptr [{sel}],6
+ cmp byte ptr [{sel}],7
  jb start
  mov byte ptr [{sel}],3
  jmp start
@@ -363,12 +378,20 @@ pgprev:
  dec byte ptr [{sel}]
  cmp byte ptr [{sel}],3
  jae start
- mov byte ptr [{sel}],5
+ mov byte ptr [{sel}],6
  jmp start
 printpage:
  mov ax,3
  int 0x10
  mov al,[{sel}]
+ cmp al,6
+ jne steamcard
+ mov al,14
+ cmp byte ptr [{style}],1
+ jne marker
+ inc al
+ jmp marker
+steamcard:
  add al,5
  cmp byte ptr [{style}],1
  jne marker
@@ -640,7 +663,7 @@ other:
  mov byte ptr [{style}],3
  jmp poll
 openbook:
- mov byte ptr [{sel}],7
+ mov byte ptr [{sel}],8
  jmp start
 opencards:
  mov byte ptr [{sel}],3
@@ -650,7 +673,7 @@ openmission:
  mov [{savepick}],al
  mov al,[{variant}]
  mov [{savevar}],al
- mov byte ptr [{sel}],6
+ mov byte ptr [{sel}],7
  jmp start
 shape:
  cmp byte ptr [{style}],2

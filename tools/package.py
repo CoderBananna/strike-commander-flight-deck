@@ -5,11 +5,12 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-VERSION = "1.3.0"
+WINDOWS_VERSION = "1.4.4"
+DECK_VERSION = "1.4.4"
 GUIDES = ["StrikeCommander.png", "Manual.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
-MODELS = ("neptune", "triton", "steamcontroller_gordon")
-LAYOUTS = [f"Layouts/SC_Flight_10_controller_{name}.vdf" for name in MODELS] + [
-    f"Layouts/SC_Flight_Analogue_controller_{name}.vdf" for name in MODELS[:2]]
+MODELS = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
+LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
+    f"Layouts/SC_Flight_Joystick_controller_{name}.vdf" for name in MODELS[:-1]]
 KIT = [
     "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Integrate.sh", "steam_setup.py", "Controls.sh", "flight.py",
     "changes.bin", "moves.bin", "FLIGHT.BAT", "STICK.COM", "DECK.COM", "ROUTE.COM",
@@ -17,13 +18,13 @@ KIT = [
     "12B.INV", "14B.INV", "15A.INV"
 ]
 
-def archive(name, folder, assets):
-    path = ROOT / "dist" / f"Flight-Deck-{VERSION}-{name}.zip"
+def archive(name, folder, assets, version):
+    path = ROOT / "dist" / f"Flight-Deck-{version}-{name}.zip"
     path.parent.mkdir(exist_ok=True)
     with ZipFile(path, "w", ZIP_DEFLATED) as output:
         for relative, file in sorted(assets.items()):
             file.resolve(strict=True).relative_to(ROOT)
-            if file.is_symlink() or not file.is_file() or file.stat().st_size > 1_500_000:
+            if file.is_symlink() or not file.is_file() or file.stat().st_size > (3_000_000 if relative=="Steering/SDL-source.zip" else 1_500_000):
                 raise ValueError(f"Unexpected release input {file}")
             info = ZipInfo(f"{folder}/{relative}")
             info.create_system = 3
@@ -37,13 +38,22 @@ def archive(name, folder, assets):
                 raise ValueError(f"Contents changed for {file}")
     print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
 
-def main():
+def windows_archive():
     windows = {"Flight Deck.exe": ROOT / "Build" / "Flight Deck.exe"}
     windows["START HERE.txt"] = ROOT / "windows" / "START HERE.txt"
     windows.update({name: DECK / name for name in LAYOUTS})
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})
-    archive("Windows", "Flight Deck", windows)
-    archive("Steam-Deck", "SC-Deck", {name: DECK / name for name in KIT + LAYOUTS + GUIDES})
+    windows.update({"Steering/"+f: ROOT/"Build"/"Steering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
+    windows["Guides/Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
+    archive("Windows", "Flight Deck", windows, WINDOWS_VERSION)
+
+
+def main():
+    windows_archive()
+    deck = {name: DECK / name for name in KIT + LAYOUTS + GUIDES}
+    deck.update({"Steering/"+f: ROOT/"Build"/"PortableSteering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
+    deck["Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
+    archive("Steam-Deck", "SC-Deck", deck, DECK_VERSION)
 
 if __name__ == "__main__":
     main()

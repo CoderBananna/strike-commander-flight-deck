@@ -150,7 +150,7 @@ static class Engine {
   try{File.WriteAllBytes(tmp,data);if(Hash(tmp)!=expected)throw new InvalidDataException("Disc verification failed.");File.Move(tmp,path);}
   finally{if(File.Exists(tmp))File.Delete(tmp);}
  }
- public static string Prepare(string source,bool floppy){
+ public static string Prepare(string source,bool floppy,bool steamGL=false){
   string p=Path.GetFullPath(source);string err=Check(p);
   if(err!=null)throw new InvalidDataException(err);
   Directory.CreateDirectory(Root);
@@ -174,9 +174,14 @@ static class Engine {
    if(Hash(Path.Combine(Profile,file))!=Hash(Path.Combine(p,file)))throw new InvalidDataException("The profile copy of "+file+" differs from the source. Check your installation.");
   Disc(p,Profile,floppy);
   string cfg=Path.Combine(Profile,"Flight.conf");
-  File.WriteAllLines(cfg,new[]{"[cpu]","cycles=fixed 26500","[ipx]","ipx=false","[autoexec]","@echo off","mount c \"..\"","imgmount d -t iso -fs iso \"..\\"+(floppy?"FLOPPY":"CD")+".ISO\"","c:","sccd.exe","exit"},Encoding.ASCII);
+  // Override only the generated session config. Keep the installed dosboxSC.conf intact.
+  string[] display=steamGL?new[]{"[sdl]","output=opengl"}:new string[0];
+  string[] boot={"[cpu]","cycles=fixed 26500","[ipx]","ipx=false","[autoexec]","@echo off","mount c \"..\"","imgmount d -t iso -fs iso \"..\\"+(floppy?"FLOPPY":"CD")+".ISO\"","c:","sccd.exe","exit"};
+  string[] keys={"[joystick]","joysticktype=none"};
+  string[] stick={"[sdl]","mapperfile=analogue.map","[joystick]","joysticktype=2axis","timed=false","autofire=false","swap34=false","buttonwrap=false"};
+  File.WriteAllLines(cfg,display.Concat(keys).Concat(boot),Encoding.ASCII);
   cfg=Path.Combine(Profile,"FlightAnalog.conf");
-  File.WriteAllLines(cfg,new[]{"[sdl]","mapperfile=analogue.map","[joystick]","joysticktype=2axis","timed=false","autofire=false","swap34=false","buttonwrap=false","[cpu]","cycles=fixed 26500","[ipx]","ipx=false","[autoexec]","@echo off","mount c \"..\"","imgmount d -t iso -fs iso \"..\\"+(floppy?"FLOPPY":"CD")+".ISO\"","c:","sccd.exe","exit"},Encoding.ASCII);
+  File.WriteAllLines(cfg,display.Concat(stick).Concat(boot),Encoding.ASCII);
   return Path.Combine(Profile,@"DOSBOX\DOSBox.exe");
  }
 }

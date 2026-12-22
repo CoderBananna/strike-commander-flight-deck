@@ -2,6 +2,20 @@
 
 For normal play, use the [release ZIPs](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). The source checkout contains no game installation.
 
+## Test the Windows joystick driver
+
+Run these checks before packaging a changed Steering library. Use Zig 0.13.0 and a clean checkout of libsdl-org/SDL-1.2 at `a201dd2ac2a2bc541ef2cb866efcdc12339826cd`. Set `$sdl` to the checkout directory and `$zig` to the path of zig.exe. From the repository root run
+
+```powershell
+py -3 windows/input/build_input.py $sdl $zig Build/WinMM
+py -3 tests/steering.py Build/WinMM/replay.exe
+py -3 tests/steering_driver.py Build/WinMM $zig
+```
+
+The first test checks the filter maths. The second compiles the generated WinMM joystick source with simulated hardware readings, clock and event delivery. It loads the startup settings in the driver, including distinct values for both centres, deadzones and end stops. A controller and game installation are unnecessary for these tests.
+
+After both tests pass, put `SDL.dll` and `SDL-source.zip` from Build/WinMM alongside the shipped `COPYING` file from Build/WinMM/source in Build/Steering. Rebuild the launcher so the embedded fingerprint matches the new driver. For a live check, compare both main axes during straight holds, diagonal inputs and returns to centre through the Steam Joystick shortcut.
+
 ## Create both downloads
 
 Use Windows with 64-bit .NET Framework 4.8, PowerShell and Python 3.8 or later. Run these commands from the repository root.
@@ -15,6 +29,22 @@ py -3 -I tools/package.py
 Build.ps1 compiles a single WPF launcher into Build. It embeds the Steam layouts, the manual, results, logo, patch data and mission presets. The packaging script writes two ZIPs under dist using explicit file lists and prints the SHA-256 digest of each archive. It checks the extracted bytes against the build inputs.
 
 The standard patch is distributed as a prebuilt delta in SC-Deck/changes.bin. The portable Python and Windows C# implementations adjust relocations, apply XOR records and verify the resulting executable. SC-Deck/moves.bin contains the optional selector changes. The local game data track supplies both disc variants during setup. Installation fingerprints are in [Checks.txt](SC-Deck/Checks.txt).
+
+## Portable steering and diagrams
+
+Use the same SDL checkout and Zig compiler as above. From the repository root run
+
+```powershell
+py -3 windows/input/build_input.py $sdl $zig Build/Portable --portable
+py -3 tests/steering_driver.py Build/Portable $zig --portable
+New-Item -Type Directory -Force Build/PortableSteering
+Copy-Item Build/Portable/SDL.dll, Build/Portable/SDL-source.zip, Build/Portable/source/COPYING -Destination Build/PortableSteering
+py -3 tests/controls.py
+```
+
+Build the two steering folders before packaging. For a custom portable driver, review its SHA-256 and update the exact pin in SC-Deck/flight.py before setup. The portable build sets the Windows default limits at compile time so a direct Proton shortcut works without launcher variables. Both drivers use windows/input/steering.h.
+
+After changing layouts run `python SC-Deck/Source/layouts.py`, then `python tools/controller_art.py Build/cards.html`. This regenerates the SVGs, offline diagrams and printable HTML. Print Build/cards.html in a Chromium browser using A4 landscape with headers and footers off and save as docs/Flight-Deck-Controls.pdf. Check all four pages. FLIGHT.BAT is the maintained batch source and includes the practice and printing routes.
 
 ## Integration checks
 

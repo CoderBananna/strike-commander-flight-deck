@@ -13,6 +13,8 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
+[assembly: System.Reflection.AssemblyFileVersion("1.4.4.0")]
+
 partial class Flight{
  Window win;
  TextBox path;
@@ -71,7 +73,8 @@ partial class Flight{
   if(n!=serial||working||p!=Folder)return;
   if(err==null){trusted=p;launch.IsEnabled=true;Status(String.Equals(p,steam,StringComparison.OrdinalIgnoreCase)?"Steam installation verified":"Compatible CD installation verified",true);
    try{Engine.Save(p,Hard);}catch(Exception e){Status(e.Message,false);}
-  }else Status(err,false);
+   ResumeLaunch();
+  }else{resume=null;Status(err,false);}
  }
  void Change(){
   ++serial;delay.Stop();launch.IsEnabled=false;trusted="";
@@ -92,24 +95,46 @@ partial class Flight{
  }
  string stick="Checking the controller…";
  int stickProbe;
+ readonly DispatcherTimer watchStick=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(1250)};
+ string lastPort;
+ static string CurrentPort(){
+  int x,y;
+  try{return Gameport.Read(out x,out y);}
+  catch(System.Runtime.InteropServices.ExternalException){return null;}
+ }
+ void RefreshStick(string port){
+  if(port==lastPort||working||!IsAnalog||cliMode=="--digital")return;
+  lastPort=port;ProbeStick();
+ }
  async void ProbeStick(){
   if(test||!IsAnalog)return;
   int which=++stickProbe;
+  string port=lastPort;
   var line=Get<TextBlock>("PlayInfo");
   try{
    string dev=await Task.Run(()=>Analogue.Probe());
-   if(!IsAnalog||which!=stickProbe)return;
-   stick=dev=="none"?"No stick   •   Check Steam Input":
-     dev==""?"Analogue flight  •  Connect your controller":"Stick ready   •   Shared pilot";
-   line.ToolTip=dev=="none"?"Check that Steam Input is enabled for the Analogue shortcut.":dev;
+   if(!IsAnalog||which!=stickProbe||!win.IsLoaded)return;
+   // Record availability only, never axes or buttons. The SDL probe runs in Steam's process tree.
+   if(dev!="")try{
+    File.WriteAllLines(Path.Combine(Analogue.Folder,"check","input-status.txt"),new[]{
+     "Windows joystick = "+(port==null?"absent":"present"),
+     "DOSBox joystick = "+(dev=="none"?"absent":"present")});
+   }catch(IOException){}catch(UnauthorizedAccessException){}
+   stick=dev=="none"?"Check Steam Input":
+     dev==""?"Connect your controller":"Stick ready";
+   line.ToolTip=dev=="none"?"Check that Steam Input is enabled for the Joystick shortcut.":dev;
    if(dev=="none")line.Foreground=Tint("#F6BD79");
    else if(dev!="")line.Foreground=Tint("#83D9BD");
-  }catch(Exception e){stick="Analogue flight  •  Check controller before launch";line.ToolTip=e.Message;}
+  }catch(Exception e){
+   if(!IsAnalog||which!=stickProbe||!win.IsLoaded)return;
+   stick="Check controller before launch";line.ToolTip=e.Message;
+  }
   if(!working)line.Text=stick;
  }
  void Lock(bool value){
   working=value;
-  Get<CheckBox>("Steady").IsEnabled=!value;
+  Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
+  Get<CheckBox>("MatchInput").IsEnabled=!value;Get<Button>("Calibrate").IsEnabled=!value;
   foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
   Get<TextBlock>("PlayInfo").Text=value?"Preparing your local profile…":stick;
  }
@@ -123,22 +148,34 @@ partial class Flight{
  }
  async void Play(string mission=null,bool ai=false){
   if(working||trusted==""||Folder!=trusted)return;
-  string p=trusted;bool mode=Hard,analog=IsAnalog;Lock(true);
+  string p=trusted;bool mode=Hard,analog=IsAnalog;
   try{
    Engine.Save(p,mode);SaveControls();
-   string app=await Task.Run(()=>Engine.Prepare(p,mode));
+   if(!ReadyForInput(false,mission,ai))return;
+  }catch(Exception e){Error(e);return;}
+  Lock(true);
+  try{
+   bool gl=SteamGL&&cliMode!=null;
+   string app=await Task.Run(()=>Engine.Prepare(p,mode,gl));
+   bool assist=analog&&Assist;
+   if(assist)app=Steering.Prepare(app);
    if(mission!=null||ai)await Task.Run(()=>Practice.Configure(mission,ai,analog));
    Library(p);
    Get<TextBlock>("PlayInfo").Text="Game running  •  return here when you finish flying.";
    var si=new ProcessStartInfo(app,(mission!=null||ai)?@"-conf ..\dosboxSC.conf -conf ..\FD12.conf -noconsole":!analog?@"-conf ..\dosboxSC.conf -conf ..\Flight.conf -noconsole":@"-conf ..\dosboxSC.conf -conf ..\FlightAnalog.conf -noconsole"){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false};
-   Analogue.Steady=Get<CheckBox>("Steady").IsChecked==true;
-   if(analog)Analogue.Begin();
+   if(assist)Steering.Configure(si,stickSettings,gl);
+   int exitCode;
+   Analogue.Begin(analog,stickSettings,assist);
    try{if(mission!=null)Practice.Controls();using(var proc=Process.Start(si)){
     win.WindowState=WindowState.Minimized;
     await Task.Run(()=>proc.WaitForExit());
+    exitCode=proc.ExitCode;
     win.WindowState=WindowState.Normal;win.Activate();
-   }}finally{if(analog)Analogue.Restore();}
-   Status("Profile verified. Your progress is stored locally.",true);
+   }}finally{Analogue.Restore();}
+   if(exitCode!=0){
+    Error(new Exception("DOSBox exited with code 0x"+exitCode.ToString("X8")+". Unsaved mission progress may be lost."+
+     (assist?" If this happens again, try turning off Steering assist for one flight.":"")));
+   }else Status("DOSBox closed. Ready to fly again.",true);
   }catch(Exception e){Error(e);}
   finally{Lock(false);}
  }
@@ -158,7 +195,8 @@ partial class Flight{
    }
    Get<Image>("Art").Source=bmp;
   }catch{Get<StackPanel>("Wordmark").Visibility=Visibility.Visible;}
-  InitPanel();InitModes(preset);
+  InitPanel();InitModes(preset);InitCalibration();
+  if(!test)resume=Transfer.Take(Executable,preset);
   var settings=Engine.Settings();
   steam=Engine.FindSteam().FirstOrDefault()??"";
   path.Text=Directory.Exists(settings[0])?settings[0]:steam;
@@ -188,7 +226,14 @@ partial class Flight{
   win.MinWidth=Math.Min(win.MinWidth,bounds.Width);win.MinHeight=Math.Min(win.MinHeight,bounds.Height);
   win.Width=Math.Min(win.Width,bounds.Width);win.Height=Math.Min(win.Height,bounds.Height);
   // Start asynchronous probes only once the WPF dispatcher is running.
-  if(!test)win.Loaded+=(o,e)=>{Check();ControlsChanged();};
+  if(!test){
+   // Only rerun the DOSBox check on a change in joystick availability.
+   watchStick.Tick+=(o,e)=>{
+    if(!working&&win.IsActive&&IsAnalog&&cliMode!="--digital")RefreshStick(CurrentPort());
+   };
+   win.Loaded+=(o,e)=>{Check();ControlsChanged();watchStick.Start();};
+   win.Closed+=(o,e)=>{watchStick.Stop();++stickProbe;};
+  }
  }
  void Render(string filename){
   var pane=(FrameworkElement)((Viewbox)win.Content).Child;
@@ -209,9 +254,15 @@ partial class Flight{
    Engine.Save(steam,hard);
    if((Engine.Settings()[1]=="Floppy")!=hard)throw new Exception("Choice not saved");
    if(prepare){
-    Engine.Prepare(steam,hard);
+    var original=Engine.Prepare(steam,hard,hard);
+    if(Steering.Available){
+     var alt=Steering.Prepare(original);
+     if(alt==original||Engine.Hash(alt)!=Engine.Hash(original))throw new Exception("Alternate runtime mismatch");
+     if(Engine.Hash(Path.Combine(Steering.Folder,"SDL.dll"))!=Engine.Hash(Steering.Library))throw new Exception("Steering build mismatch");
+    }
     foreach(bool analog in new[]{false,true}){
     string cfg=File.ReadAllText(Path.Combine(Engine.Profile,analog?"FlightAnalog.conf":"Flight.conf"));
+    if(cfg.Contains("output=opengl")!=hard)throw new Exception("Wrong display mode");
     if(!cfg.Contains(hard?"FLOPPY.ISO":"CD.ISO")||cfg.Contains("joysticktype=2axis")!=analog)throw new Exception("Incorrect mount or mode");
     log.Add(cfg);
     Get<RadioButton>(analog?"Digital":"Analog").IsChecked=true;Get<RadioButton>(analog?"Analog":"Digital").IsChecked=true;
@@ -219,6 +270,7 @@ partial class Flight{
     foreach(bool trial in new[]{true,false}){
      foreach(string code in Practice.Codes){
       string practice=Practice.Configure(code,trial,analog);
+      if(File.ReadAllText(practice).Contains("output=opengl")!=hard)throw new Exception("Practice display mismatch");
       if(File.ReadAllText(practice).Contains("joysticktype=2axis")!=analog)throw new Exception("Wrong flight mode");
       string dir=Path.Combine(Engine.Profile,"DRILL12");
       if(!File.ReadAllText(practice).Contains("cd DRILL12") || !System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(dir,"OP2MISN.IFF"))).Contains("MISN-"+code))throw new Exception("Bad route "+code);
@@ -236,6 +288,7 @@ partial class Flight{
   }
   Get<RadioButton>("Analog").IsChecked=true;
   Render(Path.Combine(folder,"Analogue.png"));
+  ShowCalibration();Render(Path.Combine(folder,"Calibration.png"));HideCalibration();
   ShowSteam();Render(Path.Combine(folder,"Steam.png"));HideSteam();
   Get<Grid>("Panel12").Visibility=Visibility.Visible;
   Render(Path.Combine(folder,"Practice.png"));
@@ -254,8 +307,9 @@ partial class Flight{
     var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital")?args[0]:null);
     if(qa)f.Test(dest,args[0]=="--verify");
     else app.Run(f.win);
-    return 0;
    }
+   if(nextSteam!=null)using(var p=Process.Start(nextSteam)){}
+   return 0;
   }catch(Exception e){
    if(qa)File.WriteAllText(Path.Combine(dest,"error.txt"),e.ToString());
    else MessageBox.Show(e.Message,"Flight Deck");

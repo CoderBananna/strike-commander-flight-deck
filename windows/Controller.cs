@@ -10,18 +10,7 @@ static class Analogue {
  internal static string Folder {get{return Path.Combine(Engine.Root,"Analogue controls");}}
  static string Stash {get{return Path.Combine(Folder,"session");}}
  static string Cfg {get{return Path.Combine(Engine.Profile,"OPTIONS.CFG");}}
- static string Joy {get{return Path.Combine(Engine.Profile,"JOYA.DAT");}}
- public static bool Steady=true;
- static byte[] Calibration(bool? steady=null){
-  // DOSBox 0.74 with timed=false returns counts 0..127. Leave the neutral pair
-  // silent and scale two counts per game step. Steam Input handles stick drift.
-  Int16[] fields={0,0,64,64,127,127,32,32,2,2,2,2,64,64,63,63,139};
-  if(steady??Steady){
-   fields[12]=fields[13]=71;
-   fields[14]=fields[15]=56;
-  }
-  return fields.SelectMany(BitConverter.GetBytes).ToArray();
- }
+ static readonly string[] Ports={"JOYA.DAT","JOYB.DAT"};
  static void Write(string path,byte[] data){
   string tmp=path+"."+Guid.NewGuid().ToString("N");
   File.WriteAllBytes(tmp,data);
@@ -37,7 +26,7 @@ static class Analogue {
   string dos=Path.GetFullPath(Path.Combine(Engine.Profile,"DOSBOX","DOSBox.exe"));
   foreach(var proc in Process.GetProcessesByName("DOSBox")){
    using(proc){
-    try{if(String.Equals(proc.MainModule.FileName,dos,StringComparison.OrdinalIgnoreCase))
+    try{if(String.Equals(proc.MainModule.FileName,dos,StringComparison.OrdinalIgnoreCase)||String.Equals(proc.MainModule.FileName,Steering.Exe,StringComparison.OrdinalIgnoreCase))
      throw new IOException("Finish the running game before changing flight controls.");}
     catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
    }
@@ -50,34 +39,47 @@ static class Analogue {
   var now=File.Exists(Cfg)?Options(Cfg):old;
   now[15]=old[15]; // Keep all other in-game preferences, including Smart Targeting.
   Write(Cfg,now);
-  var saved=Path.Combine(Stash,"original.dat");
-  if(File.Exists(saved))Write(Joy,File.ReadAllBytes(saved));
-  else if(File.Exists(Joy)){
-   var bytes=File.ReadAllBytes(Joy);
-   if(!bytes.SequenceEqual(Calibration()) && !bytes.SequenceEqual(Calibration(false)))Write(Path.Combine(Folder,"last-custom-joystick.dat"),bytes);
-   File.Delete(Joy);
+  var applied=Path.Combine(Stash,"applied.dat");
+  bool legacy=!File.Exists(applied);
+  for(int i=0;i<(legacy?1:2);i++){
+   var joy=Path.Combine(Engine.Profile,Ports[i]);
+   var saved=Path.Combine(Stash,i==0?"original.dat":"originalB.dat");
+   if(File.Exists(saved))Write(joy,File.ReadAllBytes(saved));
+   else if(File.Exists(joy)){
+    var bytes=File.ReadAllBytes(joy);
+    bool expected=legacy?(bytes.SequenceEqual(new Stick().Encode())||bytes.SequenceEqual(new Stick{halfPercent=0}.Encode())):
+     bytes.SequenceEqual(File.ReadAllBytes(applied));
+    if(!expected)Write(Path.Combine(Folder,i==0?"last-custom-joystick.dat":"last-custom-joystickB.dat"),bytes);
+    File.Delete(joy);
+   }
   }
   string last=Path.Combine(Folder,"last");
   if(Directory.Exists(last)){
-   foreach(string filename in new[]{"original.cfg","original.dat"}){
+   foreach(string filename in new[]{"original.cfg","original.dat","originalB.dat","applied.dat"}){
     var f=Path.Combine(last,filename);if(File.Exists(f))File.Delete(f);
    }
    Directory.Delete(last,false);
   }
   Directory.Move(Stash,last);
  }
- public static void Begin(){
+ public static void Begin(bool analog,Stick calibration,bool assisted=false){
   Idle();Restore();
-  byte[] current=Options(Cfg);
+  byte[] current=Options(File.Exists(Cfg)?Cfg:Path.Combine(Engine.Profile,"OPTDFLT.CFG"));
+  byte[] applied=calibration.Encode(analog&&assisted);
   Directory.CreateDirectory(Folder);
   string stage=Path.Combine(Folder,"prepare-"+Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(stage);
   File.WriteAllBytes(Path.Combine(stage,"original.cfg"),current);
-  if(File.Exists(Joy))File.Copy(Joy,Path.Combine(stage,"original.dat"));
+  File.WriteAllBytes(Path.Combine(stage,"applied.dat"),applied);
+  for(int i=0;i<Ports.Length;i++){
+   string joy=Path.Combine(Engine.Profile,Ports[i]);
+   if(File.Exists(joy))File.Copy(joy,Path.Combine(stage,i==0?"original.dat":"originalB.dat"));
+  }
   Directory.Move(stage,Stash);
   try{
-   current[15]=2;
-   Write(Joy,Calibration());
+   current[15]=(byte)(analog?2:0);
+   // MENU checks for calibration independently of the pilot's input selection.
+   foreach(string port in Ports)Write(Path.Combine(Engine.Profile,port),applied);
    Write(Cfg,current);
   }catch{Restore();throw;}
  }

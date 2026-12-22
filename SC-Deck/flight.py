@@ -23,9 +23,9 @@ HARD = "53ce4b9ad861f50fe16b90a014995f5fba268ea622f29225b1d0c92da34189ec"
 BASE = ("SCCD.EXE JEMM.OVL LILTRE.TRE MENU.EXE OPTTEST.EXE TOPTTST1.EXE "
         "SC.CFG SCTO1.CFG DOSBOX/DOSBox.exe DOSBOX/SDL.dll DOSBOX/SDL_net.dll").split()
 EXTRA = "F1.DAT INSTALL.EXE MAURITAN.PAK MKTERR.EXE OPTDFLT.CFG OPTIONS.CFG README.TXT".split()
-TEMPLATES = ("neptune", "triton", "steamcontroller_gordon")
-TEMPLATE_FILES = ["SC_Flight_10_controller_"+m+".vdf" for m in TEMPLATES] + [
-    "SC_Flight_Analogue_controller_"+m+".vdf" for m in ("neptune","triton")]
+TEMPLATES = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
+TEMPLATE_FILES = ["SC_Flight_Keyboard_controller_"+m+".vdf" for m in TEMPLATES] + [
+    "SC_Flight_Joystick_controller_"+m+".vdf" for m in TEMPLATES[:-1]]
 SUPPORT = ("DECK.COM","STICK.COM","ROUTE.COM","FLIGHT.BAT")
 OLD = {
     "DECK.COM":"edfa41f77999f13f214f301a9eb0f54b03540677f9ac4298c28b9139e25a490f",
@@ -159,6 +159,14 @@ def saves(src, stage):
 
 # A practice launch uses its own working directory and only the game's inventory interface.
 SORTIES = ('1A','1B','10C','12B','14B','15A')
+PREV142 = {
+    "FLIGHT.BAT":"edef747f990ea8042d3bb05f79c66c64b0c1bb7a10fd6f7e8cb2cf019dcda805",
+    "DECK.COM":"1924b7cde18430e871a7ba4b2fe7cd05abb1e394777b4d644fdcd4516fff5ee1",
+    "STICK.COM":"93e62394383df96dd56314a7bab87f3abc80ff5c7449843030469e2f2985030b",
+    "DOSBOX/SDL.dll":"69037ebc43755296c0cc292d57d560028d7f2265f7b86ca84e714835c19bbd58"
+}
+PREV140 = {"DECK.COM":"e49d9017034f4de8ca809592f0fcfaa5c3ea70ef24370f7599a48844d3f22d8e"}
+PREV13 = {"DECK.COM":"8d2ef0adb8fcd9159e102a062a08f46fd5a8e83847ff5d3f3841c501e62cb230"}
 PREVIEW12 = {"DECK.COM":"f4a90a132135caff3665ac60f10081748b8a816bd3a5f6a3994bc6d7a796d02f"}
 PREV11 = {'DECK.COM':'f20c727c8fa851b37a816c7f86e11f0bab0a84c9bef8d028e17bac986d4ecf4b',
           'FLIGHT.BAT':'0848da504a725b04de1f92cc28a4270825e54259061bda480184dd7923ede51b'}
@@ -224,6 +232,18 @@ def open_controls(printing=False,page=0):
         require(webbrowser.open(uri),'Open Controls.html in your browser.')
 
 
+def portable_driver():
+    # Install only inside the private DOSBox copy. A direct Proton shortcut
+    # gets the same zero centre, zone and pitch limits as flight.py play.
+    base=ROOT/"Steering"
+    if not base.exists() and (ROOT.parent/"Build/PortableSteering").is_dir():
+        base=ROOT.parent/"Build/PortableSteering"
+    driver=base/"SDL.dll"
+    require(driver.is_file() and not driver.is_symlink() and
+            digest(driver)=="e5fcfbb787c4c4750d6e8cb8d034a4943f61d0664eb000c15235d1c8fc7b07dc",
+            "Missing or changed portable joystick driver. Extract the complete Steam Deck release.")
+    return driver
+
 def verify(p, deep=True):
     require(p.is_dir() and not p.is_symlink() and (p / "BUILD.TXT").is_file()
             and (p/"BUILD.TXT").read_text("ascii").strip()==FINAL, "Unknown profile. Back it up and move it aside first.")
@@ -236,6 +256,7 @@ def verify(p, deep=True):
     if deep:
         for path,b in new_files(p).items():
             require(path.read_bytes()==b,'Practice verification failed in '+path.name)
+    require(digest(p/"DOSBOX/SDL.dll")==digest(portable_driver()),"Steering driver mismatch. Run Setup.sh.")
     for file in SUPPORT:
         require(digest(p/file)==digest(ROOT/file), "Menu version mismatch. Keep your saves and use a fresh folder.")
 
@@ -245,7 +266,7 @@ def config(base=".."):
     return ("""[sdl]
 fullscreen=true
 fullresolution=desktop
-output=overlay
+output=opengl
 autolock=true
 waitonerror=false
 usescancodes=true
@@ -294,6 +315,9 @@ def update(p):
             and digest(p/"STRIKE.EXE")==FINAL, "Unknown profile. Back it up before updating.")
     planned = {f:(ROOT/f).read_bytes() for f in SUPPORT}
     planned["DOSBOX/dosbox.conf"]=config()
+    planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
+    previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -301,7 +325,8 @@ def update(p):
         if file.is_file():
             if file.read_bytes()==data:
                 continue
-            require(digest(file) in (OLD.get(f),PREV11.get(f),PREVIEW12.get(f)), "Preserving custom "+f+". Use a new folder or restore the stock file.")
+            require(digest(file) in {version.get(f) for version in prior},
+                    "Preserving custom "+f+". Use a new folder or restore the stock file.")
         else:
             require(f in ("STICK.COM","ROUTE.COM") and not file.exists(), "Missing profile file "+f)
         changes.append((file,data))
@@ -351,13 +376,24 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
             saves(saves_from if saves_from is not None else src,stage)
         for f in SUPPORT:
             shutil.copyfile(ROOT/f,stage/f)
+        require(digest(stage/"DOSBOX/SDL.dll")==PREV142["DOSBOX/SDL.dll"],"Expected the bundled Steam SDL driver. Use an unmodified installation.")
+        shutil.copyfile(portable_driver(),stage/"DOSBOX/SDL.dll")
         (stage/"DOSBOX/dosbox.conf").write_bytes(config())
         discs(src,stage)
         (stage/"BUILD.TXT").write_text(FINAL+"\n","ascii")
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 1.3.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.4.4.", PROFILE)
+
+# Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
+PREVIOUS_LAYOUTS = {
+    "SC_Flight_Joystick_controller_neptune.vdf": "d1d041caf7955468e463be232ad9c4a5cfb5d82cb2a187afb93ba664035383ed",
+    "SC_Flight_Joystick_controller_triton.vdf": "70078b10721644b861583df5c172895594352d58292a5a184397e9a5953d95c0",
+    "SC_Flight_Keyboard_controller_neptune.vdf": "e2d0f98ba179446d50297b0c0287d6558b0a36b5c763796a87adc795534c71fe",
+    "SC_Flight_Keyboard_controller_steamcontroller_gordon.vdf": "5ccc4c4b0a380026ed612aedab1f5518397d7e8098310ced54261f1e9f4514a8",
+    "SC_Flight_Keyboard_controller_triton.vdf": "200f081435eafb5248ea1ebbb2482cf885a0918782bffd8ec5b10ea2f6562398"
+}
 
 def templates(action,steam):
     dirs = [s/"controller_base/templates" for s in ([steam] if steam else clients())]
@@ -368,13 +404,28 @@ def templates(action,steam):
         f = ROOT/"Layouts"/name
         out = dest/name
         require(f.is_file() and not out.is_symlink(), "Missing source or linked destination for "+name)
-        require(not out.exists() or out.read_bytes().replace(b"\r\n",b"\n")==f.read_bytes().replace(b"\r\n",b"\n"), "Preserving a different template at "+str(out))
-        pairs.append((f,out))
-    for f,out in pairs:
-        if action=="install" and not out.exists():
+        before = out.read_bytes() if out.exists() else None
+        update = False
+        if before is not None:
+            prior = before.replace(b"\r\n",b"\n")
+            update = prior != f.read_bytes().replace(b"\r\n",b"\n")
+            if update:
+                require(action=="install" and hashlib.sha256(prior).hexdigest()==PREVIOUS_LAYOUTS.get(name),
+                        "Preserving a different template at "+str(out))
+        pairs.append((f,out,before,update))
+    for f,out,before,update in pairs:
+        if action=="install" and before is None:
             with out.open("xb") as w:
                 w.write(f.read_bytes())
-        elif action=="remove" and out.is_file() and out.read_bytes().replace(b"\r\n",b"\n")==f.read_bytes().replace(b"\r\n",b"\n"):
+        elif action=="install" and update:
+            with tempfile.NamedTemporaryFile(dir=dest,delete=False) as t:
+                t.write(f.read_bytes())
+            try:
+                require(not out.is_symlink() and out.read_bytes()==before, "Layout changed during setup.")
+                os.replace(t.name,out)
+            finally:
+                Path(t.name).unlink(missing_ok=True)
+        elif action=="remove" and before is not None and not out.is_symlink() and out.read_bytes()==before:
             out.unlink()
     print("Templates:", action, dest, "\nRestart Steam. Apply the matching layout in the game's controller settings.")
 
@@ -397,7 +448,7 @@ def play(argv):
     conf = config(winpath(PROFILE))
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM")==PREVIEW12["DECK.COM"]:
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -407,8 +458,8 @@ def play(argv):
     os.chdir(folder)
     marker=PROFILE/'FDPRINT.REQ'
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24:marker.unlink()
-    result=subprocess.run(cmd)
-    if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,54)]:
+    result=subprocess.run(cmd,env=dict(os.environ,SDL_VIDEODRIVER="windib"))
+    if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,56)]:
         page=marker.read_bytes().strip()[-1]-48
         marker.unlink()
         open_controls(True,page)
@@ -432,7 +483,7 @@ def main(args):
     importing.add_argument("--fresh",action="store_true",help="Skip importing saves on initial setup")
     cards=sub.add_parser("controls",help="Open printable reference cards")
     cards.add_argument("--print",action="store_true")
-    cards.add_argument("--page",type=int,choices=range(6),default=0)
+    cards.add_argument("--page",type=int,choices=range(8),default=0)
     sub.add_parser("manual",help="Read the Flight Deck manual and changelog")
     sub.add_parser("verify")
     sub.add_parser("manuals",help="Open the source Extras folder").add_argument("--game",type=Path)
@@ -446,7 +497,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 1.3, CD and Floppy.")
+        print("Verified Flight Deck 1.4.4, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

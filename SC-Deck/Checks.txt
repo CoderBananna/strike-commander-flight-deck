@@ -1,4 +1,4 @@
-﻿Flight Deck Portable 1.2   /   Verification notes
+﻿Flight Deck Portable 1.4.4   /   Verification notes
 
 The standard game patch retains the Flight Deck 1.0 changes.
 Setup verifies these local file hashes with SHA-256.
@@ -14,6 +14,18 @@ FLOPPY.ISO
 
 Optional TURN12.EXE
 b7735d241116d87e3c46fe539faed4200a28e8f267e93e197db2869da8721cbe
+
+Version 1.4.4 checks
+
+* Upgraded a private 1.3.0 test profile on Windows. Verified the pilot
+  fixture, preferences, executable, both disc images and original Steam SDL.
+* Exercised the assisted driver with simulated WinMM axes. Verified pitch,
+  roll, centre, reversals, release bounce and diagonal movement.
+* Ran the 16-bit calibration helper in the bundled DOSBox with the portable
+  driver. All 12 combinations of three input settings and four pairs of
+  present or missing JOYA.DAT and JOYB.DAT restored the original state.
+* Checked nine Steam layouts against the offline guide, including Xbox.
+  Physical Xbox controls and SteamOS remain unverified.
 
 Version 1.2 checks
 
@@ -60,9 +72,11 @@ Earlier 1.1 Windows and DOSBox control checks
 About the controls
 
 The launcher detects actual arrow keys or movement on DOS joystick 1.
-The gauges show gameport movement before the neutral zone is applied.
-The game uses joystick mode 2 or keyboard mode 0. Steady centre treats
-DOS counts 56 through 71 as neutral on each axis. Full range uses 63 to 64.
+The gauges show the filtered gameport movement before game calibration.
+The game uses joystick mode 2 or keyboard mode 0. Steady roll treats
+DOS counts 56 through 71 as neutral on the roll axis. Full roll uses 63
+to 64. Pitch uses 63 to 64 in both modes because the driver already applies
+the pitch deadzone and rescales the rest of the travel.
 The two-axis, untimed DOSBox configuration and 26,500 fixed cycles are
 intentional. Changing timing or joystick emulation can invalidate calibration.
 

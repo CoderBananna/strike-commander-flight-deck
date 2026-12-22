@@ -1,13 +1,13 @@
 "controller_mappings"
 {
 	"version"		"3"
-	"revision"		"1"
+	"revision"		"3"
 	"game"		"Strike Commander"
-	"title"		"SC Flight 1.0 - Steam Deck"
-	"description"		"Arrows to fly. LT target / RT fire. X weapons / Y guns. Hold L5 for more."
-	"controller_type"		"controller_neptune"
+	"title"		"Strike Commander - Controller to Keyboard - Xbox 360"
+	"description"		"Arrow keys. Hold View for flare, chaff and systems. Press RS for forward view."
+	"controller_type"		"controller_xbox360"
 	"major_revision"		"1"
-	"minor_revision"		"0"
+	"minor_revision"		"2"
 	"group"
 	{
 		"id"		"0"
@@ -85,7 +85,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press C, Radio"
+							"binding"		"key_press SINGLE_QUOTE, Flare"
 						}
 					}
 				}
@@ -98,8 +98,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press LEFT_CONTROL, Clear target"
-							"binding"		"key_press T, Clear target"
+							"binding"		"key_press SEMICOLON, Chaff"
 						}
 					}
 				}
@@ -125,8 +124,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press LEFT_SHIFT, Closer target"
-							"binding"		"key_press T, Closer target"
+							"binding"		"key_press K, Single target track"
 						}
 					}
 				}
@@ -218,31 +216,6 @@
 	"group"
 	{
 		"id"		"3"
-		"mode"		"absolute_mouse"
-		"inputs"
-		{
-			"click"
-			{
-				"activators"
-				{
-					"Soft_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mouse_button LEFT, Select"
-						}
-					}
-				}
-			}
-		}
-		"settings"
-		{
-			"sensitivity"		"115"
-		}
-	}
-	"group"
-	{
-		"id"		"4"
 		"mode"		"trigger"
 		"inputs"
 		{
@@ -266,7 +239,7 @@
 	}
 	"group"
 	{
-		"id"		"5"
+		"id"		"4"
 		"mode"		"trigger"
 		"inputs"
 		{
@@ -290,7 +263,7 @@
 	}
 	"group"
 	{
-		"id"		"6"
+		"id"		"5"
 		"mode"		"dpad"
 		"inputs"
 		{
@@ -355,7 +328,7 @@
 	}
 	"group"
 	{
-		"id"		"7"
+		"id"		"6"
 		"mode"		"dpad"
 		"inputs"
 		{
@@ -420,7 +393,7 @@
 	}
 	"group"
 	{
-		"id"		"8"
+		"id"		"7"
 		"mode"		"dpad"
 		"inputs"
 		{
@@ -484,7 +457,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press Y, Track target"
+							"binding"		"key_press F1, Forward"
 						}
 					}
 				}
@@ -499,86 +472,7 @@
 	}
 	"group"
 	{
-		"id"		"9"
-		"mode"		"dpad"
-		"inputs"
-		{
-			"dpad_north"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press F2, Chase"
-						}
-					}
-				}
-			}
-			"dpad_east"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press F6, External"
-						}
-					}
-				}
-			}
-			"dpad_south"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press F10, Weapon camera"
-						}
-					}
-				}
-			}
-			"dpad_west"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press F7, Player and target"
-						}
-					}
-				}
-			}
-			"click"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press H, HUD"
-						}
-					}
-				}
-			}
-		}
-		"settings"
-		{
-			"requires_click"		"0"
-			"layout"		"1"
-			"deadzone"		"15200"
-		}
-	}
-	"group"
-	{
-		"id"		"10"
+		"id"		"8"
 		"mode"		"dpad"
 		"inputs"
 		{
@@ -629,7 +523,20 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press F, Flaps"
+							"binding"		"key_press C, Radio"
+						}
+					}
+				}
+			}
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press F1, Forward"
 						}
 					}
 				}
@@ -637,78 +544,14 @@
 		}
 		"settings"
 		{
-			"requires_click"		"1"
+			"requires_click"		"0"
 			"layout"		"1"
+			"deadzone"		"15200"
 		}
 	}
 	"group"
 	{
-		"id"		"11"
-		"mode"		"dpad"
-		"inputs"
-		{
-			"dpad_north"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press N, Map"
-						}
-					}
-				}
-			}
-			"dpad_east"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press RIGHT_BRACKET, Zoom out"
-						}
-					}
-				}
-			}
-			"dpad_south"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press D, Damage and fuel"
-						}
-					}
-				}
-			}
-			"dpad_west"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press LEFT_BRACKET, Zoom in"
-						}
-					}
-				}
-			}
-		}
-		"settings"
-		{
-			"requires_click"		"1"
-			"layout"		"1"
-		}
-	}
-	"group"
-	{
-		"id"		"12"
+		"id"		"9"
 		"mode"		"switches"
 		"inputs"
 		{
@@ -734,8 +577,33 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press LEFT_ALT, Pause"
-							"binding"		"key_press P, Pause"
+							"binding"		"mode_shift button_diamond 1"
+						}
+						"settings"
+						{
+							"interruptable"		"0"
+						}
+					}
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mode_shift dpad 6"
+						}
+						"settings"
+						{
+							"interruptable"		"0"
+						}
+					}
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mode_shift right_joystick 8"
+						}
+						"settings"
+						{
+							"interruptable"		"0"
 						}
 					}
 				}
@@ -766,95 +634,6 @@
 					}
 				}
 			}
-			"button_back_left_upper"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press SINGLE_QUOTE, Flare"
-						}
-					}
-				}
-			}
-			"button_back_right_upper"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press SEMICOLON, Chaff"
-						}
-					}
-				}
-			}
-			"button_back_left"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mode_shift button_diamond 1"
-						}
-						"settings"
-						{
-							"interruptable"		"0"
-						}
-					}
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mode_shift dpad 7"
-						}
-						"settings"
-						{
-							"interruptable"		"0"
-						}
-					}
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mode_shift right_joystick 9"
-						}
-						"settings"
-						{
-							"interruptable"		"0"
-						}
-					}
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mode_shift left_trackpad 11"
-						}
-						"settings"
-						{
-							"interruptable"		"0"
-						}
-					}
-				}
-			}
-			"button_back_right"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press K, Single target track"
-						}
-					}
-				}
-			}
 		}
 		"settings"
 		{
@@ -869,21 +648,16 @@
 			"0"		"button_diamond active"
 			"1"		"button_diamond active modeshift"
 			"2"		"joystick active"
-			"3"		"right_trackpad active"
-			"4"		"left_trigger active"
-			"5"		"right_trigger active"
-			"6"		"dpad active"
-			"7"		"dpad active modeshift"
-			"8"		"right_joystick active"
-			"9"		"right_joystick active modeshift"
-			"10"		"left_trackpad active"
-			"11"		"left_trackpad active modeshift"
-			"12"		"switch active"
+			"3"		"left_trigger active"
+			"4"		"right_trigger active"
+			"5"		"dpad active"
+			"6"		"dpad active modeshift"
+			"7"		"right_joystick active"
+			"8"		"right_joystick active modeshift"
+			"9"		"switch active"
 		}
 	}
 	"settings"
 	{
-		"left_trackpad_mode"		"0"
-		"right_trackpad_mode"		"0"
 	}
 }

@@ -2,6 +2,8 @@
 stick.com R
 if errorlevel 1 goto fail
 deck.com
+if errorlevel 15 goto print7
+if errorlevel 14 goto print6
 if errorlevel 13 goto print5
 if errorlevel 12 goto print4
 if errorlevel 11 goto print3
@@ -121,6 +123,7 @@ cd DRILL12
 if not exist FD12.TAG goto cancel
 copy ..\OPTIONS.CFG OPTIONS.CFG > nul
 if exist ..\JOYA.DAT copy ..\JOYA.DAT JOYA.DAT > nul
+if exist ..\JOYB.DAT copy ..\JOYB.DAT JOYB.DAT > nul
 copy %SORTIE%.INV OP2MISN.IFF > nul
 %LOADER%.EXE
 cd ..
@@ -142,6 +145,12 @@ echo print3>FDPRINT.REQ
 goto done
 :print4
 echo print4>FDPRINT.REQ
+goto done
+:print7
+echo print7>FDPRINT.REQ
+goto done
+:print6
+echo print6>FDPRINT.REQ
 goto done
 :print5
 echo print5>FDPRINT.REQ

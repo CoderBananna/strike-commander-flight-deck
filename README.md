@@ -2,19 +2,19 @@
 
 A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also fly six campaign missions in practice mode without spending your pilot’s money or advancing the story.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.3.0/Flight-Deck-1.3.0-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.3.0/Flight-Deck-1.3.0-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.4.4/Flight-Deck-1.4.4-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.4.4/Flight-Deck-1.4.4-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
 
 **Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
 
 Bring your own [Steam copy of Strike Commander](https://store.steampowered.com/app/3067110/). Run the original once and close it. Allow about 400 MB of free space. A matching CD installation can be selected manually. Other editions, including GOG, remain unverified. You don’t need floppy disks.
 
-![Flight Deck launcher with Practice flights, Manual and changes, and printable controls](docs/launcher.png)
+![Flight Deck launcher with Joystick steering assist, calibration, controls and guides](docs/launcher-analogue.png)
 
 ## Windows
 
 1. Extract the Windows ZIP to a permanent folder outside the game installation.
 2. Open **Flight Deck.exe**. It finds your Steam library. Use **Browse** for a manual installation.
-3. Choose **Digital** for keyboard controls or **Analogue** for a proportional stick. Click **Launch game**. Both modes share your Flight Deck pilot and saves.
+3. Choose **Keyboard** for keyboard controls or **Joystick** for a proportional stick. Click **Launch game**. Both modes share your Flight Deck pilot and saves.
 
 One Windows app handles both control modes and remembers your choice when opened directly. The launcher is unsigned and requires .NET Framework 4.8. No Python or administrator access is required.
 
@@ -24,25 +24,23 @@ Exit Steam fully, open **Flight Deck.exe** directly and click **Integrate with S
 
 | Steam shortcut | Flight controls | Steam Input template |
 | --- | --- | --- |
-| Strike Commander - Flight Deck | Digital | SC Flight 1.0 |
-| Strike Commander - Flight Deck Analogue | Proportional stick | SC Flight Analogue |
+| Strike Commander - Flight Deck (Keyboard) | Arrow keys | Controller to Keyboard |
+| Strike Commander - Flight Deck (Joystick) | Proportional stick | Controller to Joystick |
 
-Each preset opens the same app with its own Steam Input layout. To add a single shortcut, select a mode on the front page and untick **Add both Digital and Analogue presets**. Existing shortcuts are kept. Use Digital for the original two-grip Steam Controller.
+Both entries use the same app. The original two-grip Steam Controller uses Keyboard. **Joystick** provides proportional steering with optional steering assist. Open **Calibrate stick** to measure your own centre, deadzone and travel or restore recommended defaults.
 
-If you switch modes inside the launcher, also switch the active template in Steam Input. The launcher preserves custom layouts. Selecting the matching shortcut is the easiest way to start in the right mode.
-
-**Upgrading from 1.2?** Integration updates recognised shortcuts in place. Keep the old launchers if you might want to roll back. To undo the changes, exit Steam and select **Integrate with Steam → Remove integration** in the new app. Backups are under `%LOCALAPPDATA%\Strike Commander Missile Fix\Steam integration`.
+**Upgrading?** With Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering folder beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile**. To undo managed changes, use **Remove integration** with Steam closed.
 
 ## Steam Deck
 
 1. In Desktop Mode, exit Steam fully. Extract the Steam Deck ZIP into Home. When upgrading, keep your existing `SC-Deck/profile` folder.
 2. Open **SC-Deck** and run **Setup.sh**. If it opens in an editor, run `bash "$HOME/SC-Deck/Setup.sh"` in Konsole.
-3. Choose automatic integration, then **Analogue** or **Digital**. Restart Steam and press **Play** on the existing **Strike Commander** entry. Move the stick past halfway, release it and press **A**.
+3. Choose automatic integration, then **Joystick** or **Keyboard**. Restart Steam and press **Play** on the existing **Strike Commander** entry. Move the stick past halfway, release it and press **A**.
 4. To change modes or restore previous settings, exit Steam and run **Integrate.sh** again.
 
-If you have custom launch options or prefer manual setup, see [the Deck instructions](SC-Deck/START%20HERE.txt). The installer preserves custom controller settings. Select **SC Flight Analogue** or **SC Flight 1.0** in Steam if needed.
+If you have custom launch options or prefer manual setup, see [the Deck instructions](SC-Deck/START%20HERE.txt). The installer preserves custom controller settings. Select **Strike Commander - Controller to Joystick - Steam Deck** or **Controller to Keyboard** in Steam if needed.
 
-The kit uses Python 3.8+, Proton and the DOSBox supplied with your game. Keep SC-Deck in place. The installer is version 1.3 and the DOS menu still displays 1.2. [Alternate shortcut and Windows preparation](SC-Deck/Read%20me.txt) are available. Tested with DOSBox, simulated input and mock Steam folders. Physical Steam Deck and SteamOS testing are still pending.
+The kit uses Python 3.8+, Proton and the DOSBox supplied with your game. Keep SC-Deck in place. The private DOSBox copy uses the same steering filter as Windows with fixed recommended calibration. In Joystick mode press **Y** before launch to choose Steady roll or Full roll. Both keep full pitch travel. [Alternate shortcut and Windows preparation](SC-Deck/Read%20me.txt) are available. Tested with DOSBox, simulated input and mock Steam folders. Physical Steam Deck and SteamOS testing are still pending.
 
 ### Library artwork on both platforms
 
@@ -64,7 +62,19 @@ The loadout switch only changes the final duel. Both choices include missile, de
 
 The Windows manual opens offline in your browser. On Deck, use **X** to turn pages, **B** to return, or open **Manual.html** in Desktop Mode for the full guide. Printing uses the desktop browser. Direct DOSBox shortcuts can display the cards. Open **Controls.html** to print outside the game.
 
-[Printable controller reference (PDF)](docs/Flight-Deck-Controls.pdf) | [Analogue card](docs/controls.png) | [Digital card](docs/controls-digital.png) | [Hold L5](docs/controls-l5.png)
+## Controller diagrams
+
+[Print the four-page PDF](docs/Flight-Deck-Controls.pdf) · [Steam Controller](docs/triton.svg) · [Steam Deck](docs/neptune.svg) · [Xbox](docs/xboxone.svg) · [Original Steam Controller](docs/steamcontroller_gordon.svg)
+
+In **Controls.html** choose the device, then **Diagram**. Select **Flight** or **Hold** for the individual commands and keyboard equivalents. On Steam hardware touch either pad, slide and click. With a right stick, press it to return to the forward view. Hold L5 for the second set of controls on Deck and the four-grip controller.
+
+### Xbox One, Series and 360
+
+Enable Steam Input for the game or shortcut you launch. Open its controller settings and apply the matching **Strike Commander** template under **Templates**. For an external pad on Deck, select the Xbox template for that pad. Choose Joystick for proportional steering or Keyboard for arrow keys.
+
+**X** cycles weapons, **LT** selects the next target and **RT** fires. Hold **View** (Back on 360) and press **A** for a flare or **B** for chaff. Use **View + right stick left** for radio and **View + D-pad** to reply. Use a keyboard or mouse for text and pointer-only screens. The Xbox layouts have passed software checks and still need a physical controller test.
+
+![Front and rear controls, face buttons, triggers and shifted commands for Xbox](docs/xboxone.svg)
 
 ## Experimental manoeuvres
 
@@ -121,4 +131,4 @@ Flight Deck verifies the original files, prepares a separate copy and imports av
 
 To return to stock, use the original Steam entry and restore its previous launch options. If you encounter a problem, [open an issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new) with your platform, build, mission, weapon and steps to reproduce it. Leave personal saves, account information and game files out of the report.
 
-This is an unofficial fan project. Strike Commander and its marks belong to their respective owners. The downloads include the community launcher, project artwork, patch data and documentation. They exclude the original game, installed PDFs, DOSBox and player profiles.
+This is an unofficial fan project. Strike Commander and its marks belong to their respective owners. The downloads include the launcher, project artwork, patch data, documentation and a modified SDL 1.2 library with source and licence in Steering. They exclude the original game, installed PDFs, DOSBox and player profiles.

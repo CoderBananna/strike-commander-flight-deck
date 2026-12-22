@@ -13,11 +13,12 @@ internal sealed class SteamIntegration {
   public List<SteamShortcuts.Entry> entries=new List<SteamShortcuts.Entry>();
   public Dictionary<string,string> files=new Dictionary<string,string>();
   public List<string> bindings=new List<string>();
+  public Dictionary<string,string> previous=new Dictionary<string,string>();
   public bool created;
  }
- static readonly string[] Devices={"triton","neptune","steamcontroller_gordon"};
+ static readonly string[] Devices={"triton","neptune","steamcontroller_gordon","xboxone","xbox360"};
  static readonly Encoding Utf8=new UTF8Encoding(false,true);
- static string Layout(string device,bool analog){return "SC_Flight_"+(analog?"Analogue":"10")+"_controller_"+device+".vdf";}
+ static string Layout(string device,bool analog){return "SC_Flight_"+(analog?"Joystick":"Keyboard")+"_controller_"+device+".vdf";}
  static string Config(string device){return "configset_controller_"+device+".vdf";}
  internal static string Find(){
   var steam=Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam","SteamPath","") as string;
@@ -139,7 +140,12 @@ internal sealed class SteamIntegration {
    string f=Path.Combine(Templates,name);var orig=Before(f);
    if(orig==null){Change(f,desired);state.files[name]=Engine.Hash(desired);return name;}
    if(EqualText(orig,desired))return name;
-   name="FD13_"+name;
+   // Refresh only our own unchanged copy. Preserve user-edited layouts.
+   string owned;
+   if(state.files.TryGetValue(name,out owned)&&Engine.Hash(orig)==owned){
+    Change(f,desired);state.files[name]=Engine.Hash(desired);return name;
+   }
+   name="FD14_"+name;
   }
   throw new IOException("Both template names already have different contents. Kept your layouts.");
  }
@@ -161,8 +167,57 @@ internal sealed class SteamIntegration {
   if(depth!=0||quote)throw new InvalidDataException("Incomplete Steam controller file.");
  }
  static string Label(string device,string title){return device+"|"+title;}
+ // Reading bindings is safe while the Steam client is active. Never edit a live configset.
+ internal string CheckProfile(bool analog,out uint id){
+  id=0;
+  string title=analog?SteamShortcuts.Other:SteamShortcuts.Title;
+  string mode=analog?"Joystick":"Keyboard";
+  if(!Installed)return "Steam integration is missing.";
+  var state=Json.Deserialize<State>(Utf8.GetString(Read(Record)));
+  var entry=state.entries.SingleOrDefault(e=>e.title==title);
+  if(entry==null&&state.entries.Any(e=>e.title==(analog?SteamShortcuts.LegacyAnalog:SteamShortcuts.Legacy)))
+   return "Use Refresh integration with Steam closed to upgrade your previous shortcuts.";
+  if(!new SteamShortcuts(Read(Short)).Matches(entry,App,analog))
+   return "The "+mode+" shortcut is missing or points to another launcher.";
+  foreach(string device in Devices){
+   string file=Path.Combine(Settings,Config(device));
+   var bytes=Read(file);
+   if(bytes==null)return "The "+mode+" layout is missing for "+device+".";
+   string data=Utf8.GetString(bytes);Validate(data);
+   var rows=Regex.Matches(data,"(?i)\""+Regex.Escape(title)+"\"\\s*\\{");
+   if(rows.Count!=1)return "Expected one "+mode+" layout for "+device+".";
+   var hit=Regex.Match(data.Substring(rows[0].Index),"(?i)^\""+Regex.Escape(title)+"\"\\s*\\{\\s*\"template\"\\s*\"([^\"]+)\"\\s*\\}");
+   string name=Layout(device,analog&&device!="steamcontroller_gordon");
+   string bound=hit.Groups[1].Value;
+   if(!hit.Success||!(bound==name||bound=="FD14_"+name))
+    return "Steam has a different "+mode+" layout for "+device+".";
+   if(!EqualText(Read(Path.Combine(Templates,bound)),Data(name)))
+    return "The "+mode+" template for "+device+" is missing or modified.";
+  }
+  id=entry.id;return null;
+ }
+ internal string RepairProfile(bool analog){
+  Offline();
+  if(!Installed)throw new IOException("Apply Steam integration before repairing a profile.");
+  Pre.Clear();After.Clear();custom=0;
+  var state=Json.Deserialize<State>(Utf8.GetString(Before(Record)));
+  var sc=new SteamShortcuts(Before(Short));
+  string title=analog?SteamShortcuts.Other:SteamShortcuts.Title;
+  if(state.entries.Any(e=>e.title==SteamShortcuts.Legacy||e.title==SteamShortcuts.LegacyAnalog))
+   throw new IOException("Use Refresh integration to upgrade the previous shortcuts first.");
+  var old=state.entries.SingleOrDefault(e=>e.title==title);
+  var entry=sc.Add(title,App,analog?"--analogue":"--digital",old);
+  if(old==null)state.entries.Add(entry);
+  foreach(string device in Devices)Controller(state,new List<SteamShortcuts.Entry>{entry},device,false,true);
+  Change(Short,sc.Encode());
+  Change(Record,Utf8.GetBytes(Json.Serialize(state)));
+  Commit();
+  uint id;var error=CheckProfile(analog,out id);
+  if(error!=null)throw new IOException(error);
+  return (analog?"Joystick":"Keyboard")+" profile verified. Start Steam again to load the layout.";
+ }
  int custom;
- void Controller(State state,List<SteamShortcuts.Entry> entries,string device,bool remove){
+ void Controller(State state,List<SteamShortcuts.Entry> entries,string device,bool remove,bool repair=false){
   string file=Path.Combine(Settings,Config(device));
   var raw=Before(file);if(raw==null&&remove)return;
   string data=raw==null?"\"controller_config\"\r\n{\r\n}\r\n":Utf8.GetString(raw);
@@ -176,16 +231,28 @@ internal sealed class SteamIntegration {
    bool analog=entry.options=="--analogue"&&device!="steamcontroller_gordon";
    string name=remove?null:Template(state,device,analog);
    if(!remove){
-    if(Regex.IsMatch(data,section)){
-     if(!Regex.IsMatch(data,section+"\\s*\"template\"\\s*\""+Regex.Escape(name)+"\"\\s*\\}"))custom++;
-     continue;
-    }
-    data=data.Insert(data.LastIndexOf('}'),Binding(entry.title,name,nl));
-    if(key==null)state.bindings.Add(label+"|"+name);
+    var matches=Regex.Matches(data,section);
+    if(matches.Count>0){
+     bool correct=Regex.IsMatch(data,section+"\\s*\"template\"\\s*\""+Regex.Escape(name)+"\"\\s*\\}");
+     if(!repair){if(!correct)custom++;continue;}
+     if(matches.Count!=1)throw new IOException("Duplicate controller bindings. Check Steam Input.");
+     if(correct)continue;
+     // Only replace a single flat binding. Never consume nested or neighbouring entries.
+     var old=Regex.Match(data.Substring(matches[0].Index),"^"+section+"(?:\\s*\"[^\"{}]*\"\\s*\"[^\"{}]*\")*\\s*\\}");
+     if(!old.Success)throw new IOException("Complex custom binding detected. Keep your layout or change it in Steam Input.");
+     state.previous[label]=old.Value;
+     data=data.Remove(matches[0].Index,old.Length).Insert(matches[0].Index,Binding(entry.title,name,nl).Trim());
+    }else data=data.Insert(data.LastIndexOf('}'),Binding(entry.title,name,nl));
+    if(key!=null)state.bindings.Remove(key);
+    state.bindings.Add(label+"|"+name);
    }else if(key!=null){
     name=key.Substring(label.Length+1);
     string block="(?im)^[ \\t]*\""+title+"\"\\s*\\{\\s*\"template\"\\s*\""+Regex.Escape(name)+"\"\\s*\\}[ \\t]*\\r?\\n?";
-    if(Regex.IsMatch(data,block))data=Regex.Replace(data,block,"");
+    if(state.previous.ContainsKey(label)){
+     string managed=section+"\\s*\"template\"\\s*\""+Regex.Escape(name)+"\"\\s*\\}";
+     if(Regex.Matches(data,managed).Count==1)data=Regex.Replace(data,managed,m=>state.previous[label]);
+     else custom++;
+    }else if(Regex.IsMatch(data,block))data=Regex.Replace(data,block,"");
     else if(Regex.IsMatch(data,section))custom++;
    }
   }
@@ -226,7 +293,9 @@ internal sealed class SteamIntegration {
   foreach(var pair in state.files){
    string name=pair.Key;
    bool grid=entries.Any(entry=>SteamArt.Suffix.Any(s=>name==entry.id+s+".png"||name==entry.id+s+".jpg"));
-   bool template=Devices.Any(dev=>new[]{true,false}.Any(a=>name==Layout(dev,a)||name=="FD13_"+Layout(dev,a)));
+   bool template=Devices.Any(dev=>new[]{true,false}.Any(a=>name==Layout(dev,a)||name=="FD13_"+Layout(dev,a)||name=="FD14_"+Layout(dev,a)));
+   template=template||Devices.Any(dev=>new[]{"SC_Flight_10_controller_","SC_Flight_Analogue_controller_"}.Any(
+    prefix=>name==prefix+dev+".vdf"||name=="FD13_"+prefix+dev+".vdf"));
    if(!grid&&!template)continue;
    var path=Path.Combine(grid?Grid:Templates,name);
    var data=Before(path);
@@ -240,13 +309,15 @@ internal sealed class SteamIntegration {
   var raw=Before(Short);var sc=new SteamShortcuts(raw);var saved=Before(Record);
   if(remove&&saved==null)return "No managed Steam integration for this account.";
   var state=saved==null?new State{created=raw==null}:Json.Deserialize<State>(Utf8.GetString(saved));
-  if(state==null||state.entries.Any(x=>x.title!=SteamShortcuts.Title&&x.title!=SteamShortcuts.Other))
+  var known=new[]{SteamShortcuts.Title,SteamShortcuts.Other,SteamShortcuts.Legacy,SteamShortcuts.LegacyAnalog};
+  if(state==null||state.entries.Any(x=>!known.Contains(x.title)||(x.previousTitle!=null&&x.previousTitle!=SteamShortcuts.Legacy&&x.previousTitle!=SteamShortcuts.LegacyAnalog)))
     throw new InvalidDataException("Unrecognised integration record.");
   var touched=new List<SteamShortcuts.Entry>();
   if(remove){
    foreach(var item in state.entries)if(sc.Undo(item))touched.Add(item);else custom++;
   }else{
    if(!File.Exists(App))throw new IOException("The launcher has moved.");
+   foreach(var item in state.entries)sc.RenamePreset(item);
    foreach(bool a in new[]{false,true}){
     string title=a?SteamShortcuts.Other:SteamShortcuts.Title;
     var prev=state.entries.SingleOrDefault(x=>x.title==title);
@@ -256,7 +327,12 @@ internal sealed class SteamIntegration {
     touched.Add(entry);
    }
   }
-  foreach(var device in Devices)Controller(state,touched,device,remove);
+  // Preserve earlier bindings during upgrades. Remove only entries we
+  // originally managed if the user later uninstalls the integration.
+  var controllerEntries=new List<SteamShortcuts.Entry>(touched);
+  if(remove)foreach(var item in touched.Where(x=>x.previousTitle!=null))
+    controllerEntries.Add(new SteamShortcuts.Entry{title=item.previousTitle});
+  foreach(var device in Devices)Controller(state,controllerEntries,device,remove);
   if(remove)RemoveAssets(state,touched);else foreach(var entry in touched)Artwork(state,entry.id,art);
   Change(Short,remove&&sc.Empty&&state.created?null:sc.Encode());
   Change(Record,remove?null:Utf8.GetBytes(Json.Serialize(state)));

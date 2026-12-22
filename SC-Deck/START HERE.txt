@@ -1,4 +1,4 @@
-FLIGHT DECK 1.3   /   STEAM DECK
+FLIGHT DECK 1.4.4   /   STEAM DECK
 
 1  In Desktop Mode run your Steam copy of Strike Commander once.
    Close the game, exit Steam fully and extract SC-Deck into Home.
@@ -14,18 +14,18 @@ FLIGHT DECK 1.3   /   STEAM DECK
 STEAM INTEGRATION   /   OPTIONAL
 
 Run Setup.sh with Steam closed. Choose automatic integration in the setup
-dialogue or run bash Integrate.sh in Desktop Mode. Select Digital or Analogue.
+dialogue or run bash Integrate.sh in Desktop Mode. Choose Keyboard or Joystick.
 The original Strike Commander entry launches Flight Deck through Proton.
 Custom launch options are preserved. If they conflict, use the manual
 instructions below. A saved custom controller layout takes priority.
-Choose the matching SC Flight layout in Steam if needed.
+Choose the matching Strike Commander layout in Steam if needed.
 
 Choose No at the artwork prompt to use Steam art. For optional SteamGridDB
 art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable in-game menu still displays 1.2. The installer is version 1.3.
+The portable menu and installer are version 1.4.4.
 
 Without the desktop dialogue, run one of these from the SC-Deck directory.
    bash Integrate.sh analogue
@@ -40,8 +40,8 @@ Use --art to request community artwork. For multiple Steam accounts use
 
    python3 -I "$HOME/SC-Deck/flight.py" play %command%
 
-4  Under Controller Settings > Templates choose SC Flight Analogue - Steam Deck
-   or SC Flight 1.0 - Steam Deck for digital flight. Press Play. Centre the
+4  Under Controller Settings > Templates choose Strike Commander - Controller to Joystick - Steam Deck
+   or Strike Commander - Controller to Keyboard - Steam Deck for digital flight. Press Play. Centre the
    stick, move it halfway and release. Press A to start.
 
 L3 opens practice flights. R2 opens control cards. R5 opens the manual.
@@ -52,3 +52,28 @@ still pending.
 
 Keep SC-Deck/profile private. Back it up with the game closed. Progress
 after setup stays here. Remove the launch option to play the original.
+
+Touch either pad and click a labelled command. Hold L5 first for the alternate
+menus. Both pads are radial only. R3 returns to forward view (F1), even with
+L5 held. Track target and HUD are on the right pad. Use the touchscreen or
+a separate mouse if a screen needs a pointer.
+The private DOSBox runtime uses the same steering assist as Windows with
+fixed recommended calibration. Pitch is rescaled outside a 12.5% deadzone.
+Press Y in Joystick mode to choose Steady roll (28/32) or Full roll (32/32).
+The filter can soften shallow diagonals. Choose Keyboard for arrow keys.
+Both joystick calibration files are restored on exit. Keep Steering in place.
+Its modified SDL 1.2 library comes with source and licence.
+
+XBOX ONE, SERIES AND 360
+
+Enable Steam Input for your shortcut. Open Controller Settings, then
+Templates and apply Strike Commander - Controller to Joystick or Controller
+to Keyboard for your Xbox model. On Deck, select the external pad first.
+Use the left stick for flight, right stick for views and press it for F1.
+X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
+and press A for flare or B for chaff. The Xbox layouts are software tested.
+A physical controller test is still needed.
+
+Open Controls.html, choose the controller and click Diagram to view or
+print its front and rear controls. Flight-Deck-Controls.pdf has all four
+diagrams. Windows stores both files in Guides.

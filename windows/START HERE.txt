@@ -1,10 +1,69 @@
-FLIGHT DECK 1.3   /   WINDOWS
+FLIGHT DECK 1.4.4   /   WINDOWS
 
 1  Run the original game once and close it. Back up your pilot.
 2  Extract this ZIP to a permanent folder outside the game installation.
-3  Open Flight Deck.exe. Choose Digital for arrow keys or Analogue for a
+3  Open Flight Deck.exe. Choose Keyboard for arrow keys or Joystick for a
    proportional stick. Both modes share the same pilot and saves.
 4  Press Launch game. Keep standard AI for normal play.
+
+UPGRADING STEAM SHORTCUTS
+
+Keep Flight Deck.exe and the Steering folder together. Exit Steam, open
+Flight Deck.exe and choose Integrate with Steam, then Refresh integration.
+The Keyboard and Joystick shortcuts keep their existing IDs. Custom layouts
+are preserved. If you use one, select the new Strike Commander template
+in Steam to try the menus. Restart Steam when the upgrade is complete.
+
+STEERING ASSIST   /   WINDOWS JOYSTICK MODE
+
+Steering assist is on by default when the optional Steering folder is present.
+It reduces small movements on the second axis during near-straight turns
+and briefly filters bounce as the stick springs back. It can also soften an
+intentional shallow diagonal. Untick it to use the previous response.
+Calibrate stick shows the raw input. Filtering is applied in the game.
+Version 1.4.4 fixes drift and diagonal movement caused by calibration values
+being overwritten at startup. It keeps the stronger pitch response during
+banked turns. Your selected centre deadzone still applies. Pitch travel
+outside that zone is rescaled so a full pull or push uses the full range.
+The original DOSBox files stay in place. A separate runtime uses a modified
+SDL 1.2 joystick driver. Its source and licence are in the Steering folder.
+
+With Steering assist and Steam OpenGL enabled, DOSBox uses WinDIB for
+keyboard and mouse input. The graphics still use OpenGL. If a view stops
+responding, try F3 in the cockpit, then F1 to look forward. Ctrl+F10
+toggles mouse capture. If needed, untick Steering assist before relaunching
+to compare with the original runtime. No Steam layout change is needed.
+
+STEAM INPUT RADIAL MENUS
+
+Touch either pad to preview a radial menu. Click a command to select it.
+Lift without clicking to cancel. The pads no longer move or click the mouse.
+On Deck and the four-grip Steam Controller the right stick controls views.
+Press R3 for forward view (F1), even while holding L5. Use the right pad for
+Track target, Weapon camera, HUD or Chase. Hold L5 first for Commands.
+The left pad opens Flight systems or, with L5 held, Navigation.
+The two-grip Steam Controller uses the right pad for Views and View to
+shift menus. Use a separate mouse or touchscreen for pointer-only screens.
+
+STICK CALIBRATION   /   OPTIONAL
+
+Hover over Keyboard or Joystick to compare the two control modes.
+Launch normally to use the supplied calibration. Flight Deck prepares the
+game's joystick files before launch and restores the previous files when
+you quit. Keyboard disables DOSBox joystick detection.
+
+For a proportional stick, choose Joystick and Calibrate stick. Check that
+the dot moves with your left stick. To measure it, click Measure stick,
+leave the stick centred for one second, sweep the whole outside edge
+and release. Adjust the deadzone if needed, then click Save calibration.
+Restore recommended defaults resets the measured range, centre and
+12.5% deadzone. Save to keep the reset. Cancel discards calibration edits.
+A 0% setting gives the previous Full range response.
+
+Calibration is shared by the Windows profile. If you change controllers,
+check the dot again. Flight Deck reads the first Windows joystick exposed
+to DOSBox. Xbox-compatible sticks can work this way too. The supplied
+Steam button layouts are for Steam Controller and Steam Deck.
 
 STEAM LIBRARY   /   OPTIONAL
 
@@ -13,11 +72,32 @@ Steam. Check your account. Keep both presets for separate Steam Input
 layouts or untick the box to add only your selected mode. Apply integration
 and restart Steam. The shortcuts both point to the same executable.
 
-The Flight Deck shortcut starts digital. Flight Deck Analogue starts with
-proportional controls. Start the matching entry. Changing the toggle in the
-launcher cannot change a running Steam Input layout. If a custom layout was
-preserved, select SC Flight 1.0 or SC Flight Analogue in Steam. Use Digital
-on the original two-grip Steam Controller.
+Use matching Steam Input profile is on by default. For integrated users,
+Flight Deck checks the selected shortcut and controller templates before
+launch. If you switch modes, Steam reopens Flight Deck through the right
+shortcut and resumes the requested launch. Opening Calibrate stick selects
+Joystick. Use Keyboard on the original two-grip Steam Controller.
+
+For custom layouts or direct play without Steam, untick Use matching Steam
+Input profile. This is remembered. Standalone installs need no Steam setup.
+
+If the check reports a problem, exit Steam from its Steam menu. Open
+Flight Deck.exe directly, choose the affected mode, then Integrate with
+Steam and Check / repair. Confirm the account and approve replacement
+only if you want the supplied bindings. Start Steam again afterwards.
+
+STEAM OVERLAY   /   WINDOWS 1.3.3
+
+Steam shortcuts now use DOSBox OpenGL output. This helps Steam keep
+the flight layout when the game takes over from the launcher. With the
+game focused, Shift+Tab should open and close the Steam overlay. The
+normal X button should send W to select the next weapon in flight.
+If X opens the keyboard, Steam may have switched to its Desktop layout.
+
+For the original display mode, open Integrate with Steam and untick
+Use OpenGL for the Steam overlay. The checkbox saves immediately.
+Relaunch the game to apply it. There is no need to exit Steam or refresh
+integration to change this setting. The original DOSBox config is intact.
 
 The launcher checks Steam's local artwork cache. To fetch community art,
 enter a personal SteamGridDB API key in the integration panel. It is used
@@ -38,3 +118,17 @@ The Prideaux choice affects his final loadout only.
 
 Requires .NET Framework 4.8 and about 400 MB free. The launcher is unsigned.
 No game files or floppy disks are included.
+
+XBOX ONE, SERIES AND 360
+
+Enable Steam Input for your shortcut. Open Controller Settings, then
+Templates and apply Strike Commander - Controller to Joystick or Controller
+to Keyboard for your Xbox model. On Deck, select the external pad first.
+Use the left stick for flight, right stick for views and press it for F1.
+X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
+and press A for flare or B for chaff. The Xbox layouts are software tested.
+A physical controller test is still needed.
+
+Open Controls.html, choose the controller and click Diagram to view or
+print its front and rear controls. Flight-Deck-Controls.pdf has all four
+diagrams. Windows stores both files in Guides.

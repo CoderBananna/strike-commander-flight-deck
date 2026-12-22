@@ -12,11 +12,12 @@ def name(f):
     return add(f.encode('ascii')+b'\0')
 opt=name('OPTIONS.CFG')
 joy=name('JOYA.DAT')
+second=name('JOYB.DAT')
 bak=name('FDJOY.BAK')
 tmp=name('FDJOY.NEW')
 cal=add(struct.pack('<17H',0,0,64,64,127,127,32,32,2,2,2,2,64,64,63,63,139))
-steady=add(struct.pack('<17H',0,0,64,64,127,127,32,32,2,2,2,2,71,71,56,56,139))
-saved=add(b'FD11'+bytes(36))
+steady=add(struct.pack('<17H',0,0,64,64,127,127,32,32,2,2,2,2,71,64,56,63,139))
+saved=add(b'FD14'+bytes(71))
 scratch=add(bytes(60))
 value=add(b'\x00')
 def open_file(path,label,write=False):
@@ -119,18 +120,27 @@ cfg:
  {open_file(joy,'found')}
  cmp ax,2
  jne fail
- jmp ready
+ jmp portb
 found:
  {read_close(saved+6,34)}
  mov byte ptr [{saved+5}],1
+portb:
+ {open_file(second,'both')}
+ cmp ax,2
+ jne fail
+ jmp ready
+both:
+ {read_close(saved+41,34)}
+ mov byte ptr [{saved+40}],1
 ready:
- {write_file(tmp,saved,40)}
+ {write_file(tmp,saved,75)}
  mov dx,{tmp}
  mov di,{bak}
  mov ah,0x56
  int 0x21
  jc fail
  {write_file(joy,cal,34)}
+ {write_file(second,cal,34)}
  {apply(value,'setmode')}
  jmp done
 recover:
@@ -139,14 +149,16 @@ recover:
  je done
  jmp fail
 load:
- {read_close(saved,40)}
+ {read_close(saved,75)}
  cmp word ptr [{saved}],0x4446
  jne fail
- cmp word ptr [{saved+2}],0x3131
+ cmp word ptr [{saved+2}],0x3431
  jne fail
  cmp byte ptr [{saved+4}],3
  ja fail
  cmp byte ptr [{saved+5}],1
+ ja fail
+ cmp byte ptr [{saved+40}],1
  ja fail
  {open_file(opt,'check')}
  jmp fail
@@ -156,9 +168,21 @@ check:
  cmp byte ptr [{saved+5}],0
  je clear
  {write_file(joy,saved+6,34)}
- jmp complete
+ jmp restoreb
 clear:
  mov dx,{joy}
+ mov ah,0x41
+ int 0x21
+ jnc restoreb
+ cmp ax,2
+ jne fail
+restoreb:
+ cmp byte ptr [{saved+40}],0
+ je clearb
+ {write_file(second,saved+41,34)}
+ jmp complete
+clearb:
+ mov dx,{second}
  mov ah,0x41
  int 0x21
  jnc complete
@@ -178,62 +202,4 @@ fail:
 """
 code=bytes(Ks(KS_ARCH_X86,KS_MODE_16).asm(asm,addr=0x103+len(data))[0])
 (out/'STICK.COM').write_bytes(b'\xe9'+struct.pack('<H',len(data))+data+code)
-(out/'FLIGHT.BAT').write_bytes(r"""@echo off
-stick.com R
-if errorlevel 1 goto fail
-deck.com
-if errorlevel 7 goto done
-if errorlevel 6 goto ff
-if errorlevel 5 goto fc
-if errorlevel 4 goto af
-if errorlevel 3 goto ac
-if errorlevel 2 goto df
-if errorlevel 1 goto dc
-goto fail
-:ff
-imgmount d -t iso -fs iso C:\FLOPPY.ISO
-goto full
-:fc
-imgmount d -t iso -fs iso C:\CD.ISO
-:full
-if not exist d:\bigtre.tre goto disc
-stick.com A
-if errorlevel 1 goto undo
-goto run
-:af
-imgmount d -t iso -fs iso C:\FLOPPY.ISO
-goto analogue
-:ac
-imgmount d -t iso -fs iso C:\CD.ISO
-:analogue
-if not exist d:\bigtre.tre goto disc
-stick.com S
-if errorlevel 1 goto undo
-goto run
-:df
-imgmount d -t iso -fs iso C:\FLOPPY.ISO
-goto digital
-:dc
-imgmount d -t iso -fs iso C:\CD.ISO
-:digital
-if not exist d:\bigtre.tre goto disc
-stick.com D
-if errorlevel 1 goto undo
-:run
-sccd.exe
-stick.com R
-if errorlevel 1 goto fail
-goto done
-:disc
-echo Disc did not mount. Run flight.py verify.
-pause
-goto done
-:undo
-stick.com R
-:fail
-echo Cannot prepare controls. Check OPTIONS.CFG and keep FDJOY.BAK for recovery.
-pause
-:done
-exit
-""".replace('\n','\r\n').encode('ascii'))
 print('STICK.COM',len(data)+3+len(code))
