@@ -1,5 +1,12 @@
 # Flight Deck changelog
 
+## 1.6.2 · Manual update checks
+
+- Select **Check for updates** beside Flight Library on Windows. Compare the installed and latest stable versions side by side, then open GitHub if you want the release.
+- Press **R1 / RB** or **U** on the portable home screen with Steam integration. **B** returns to the same mission selection. A new **Check for updates.sh** helper covers Desktop Mode and direct DOSBox shortcuts.
+- A check only runs on request. No automatic downloads or installs. Offline or unavailable results are shown separately from “up to date”.
+- Existing controller bindings, flight behaviour and save formats are unchanged.
+
 ## 1.6.1 · Controller navigation
 
 - Navigate the Windows launcher with the left stick or D-pad and follow the highlighted control. Press A to select and B to go back. Calibration leaves the analogue axes free for measurement.

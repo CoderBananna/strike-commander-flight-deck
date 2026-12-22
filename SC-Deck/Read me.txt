@@ -1,5 +1,5 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 1.6.1   •   Steam Deck preview
+Portable 1.6.2   •   Steam Deck preview
 
 One shortcut, two ways to fly. Choose your Steam Input layout before launch.
 
@@ -129,7 +129,16 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.6.1.
+The portable menu and installer are version 1.6.2.
+
+CHECK FOR UPDATES
+
+At the home screen press R1 / RB or the U key to check the latest
+stable version on GitHub. Press B or Esc to return. This uses the
+Steam launch option with flight.py. A direct DOSBox shortcut runs
+without the helper. In Desktop Mode, run Check for updates.sh to
+compare versions and open the release page. Steam can stay open.
+Checks are manual. No updates are downloaded or installed for you.
 
 Without the desktop dialogue, run one of these from the SC-Deck directory.
    bash Integrate.sh analogue

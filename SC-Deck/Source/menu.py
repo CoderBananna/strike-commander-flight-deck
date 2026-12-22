@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.6.1',0x17)
+    line(1,62,'PORTABLE 1.6.2',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -32,7 +32,7 @@ def panel(mode):
             line(13+i*2,7,(('  >  ' if mode==i else '     ')+name.ljust(15)+desc).ljust(66),0x30 if mode==i else 0x1f)
         line(17,7,'X / W   Change duel      L2 / T    Input test',0x1b)
         line(18,7,'L3 click / keyboard B   Jump to Mission    R2 / Space   Controls',0x1e)
-        line(19,7,'R5 / K  Manual and changes   Xbox   View + Y',0x1b)
+        line(19,7,'R5 / K  Manual  (Xbox View + Y)       R1 / U   Check for updates',0x1b)
         line(20,7,'Desktop tools   /   Briefings.sh and Save Game Generator.sh',0x17)
         line(23,6,'A / Enter   Launch                                  B / Esc   Exit',0x1b)
     else:
@@ -54,13 +54,31 @@ def plain(t):
     return t.replace('’',"'").replace('·','/').encode('ascii','replace').decode()
 missions=['Campaign  /  local saves']+[(m['code'].ljust(5)+m['world'].ljust(15)+plain(m['title'])) for m in records]
 assert len(missions)==77
-def page(title,rows):
+def page(title,rows,footer='X / W   Next     L5+X / View+X / Q   Previous     B / Esc   Back'):
     line=lambda y,x,t,c:struct.pack('<HBB',160*y+2*x,c,len(t))+t.encode('cp437')
     text=line(1,5,'FLIGHT DECK    /    '+title,0x1e)+line(2,5,'─'*70,0x19)
     for i,txt in enumerate(rows):
         assert len(txt)<=68
         text+=line(i+4,7,txt or " ",0x1b if txt.startswith('>') else 0x1f)
-    return buf(text+line(22,5,'─'*70,0x19)+line(23,6,'X / W   Next     L5+X / View+X / Q   Previous     B / Esc   Back',0x1b)+b'\xff\xff')
+    return buf(text+line(22,5,'─'*70,0x19)+line(23,6,footer,0x1b)+b'\xff\xff')
+upname=buf(b'FDUPD.DAT\x00')
+upmagic=buf(b'FDCHK162')
+uprequest=buf(b'?')
+upbuf=buf(bytes(141))
+uptime=buf(bytes(2))
+upread=buf(bytes(2))
+def uplines(a,b):
+    assert max(len(a),len(b))<=66
+    return buf((a.ljust(66)+b.ljust(66)).encode('ascii'))
+upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
+upslow=uplines('The check timed out.','Keep playing offline and try again later.')
+uppage=page('SOFTWARE UPDATES',[
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           1.6.2','','',
+    'Checking GitHub...','','','','',
+    '> RELEASES','','github.com/CoderBananna/strike-commander-flight-deck/releases','',
+    'Check for updates.sh opens the release page in Desktop Mode.',
+    'Nothing downloads or installs automatically.'],
+    'B / Esc   Back')
 screens += [page('FLIGHT CONTROLS    1/4',[
 '> STEAM DECK  /  FOUR-GRIP CONTROLLER','','Left stick     Pitch and roll        L3        Brakes',
 'Right stick    Forward / side / rear R3        Forward (F1)',
@@ -217,7 +235,10 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("CHANGELOG", """> 1.6.1   /   CONTROLLER MENUS
+("CHANGELOG", """> 1.6.2   /   MANUAL UPDATE CHECK
+R1 / U checks GitHub from the home screen. B returns.
+
+> 1.6.1   /   CONTROLLER MENUS
 B alone sends Esc. D-pad selects a mission or skips a page.
 
 > 1.6.0   /   BOTH CAMPAIGNS
@@ -227,10 +248,6 @@ Set cash, nine stores and a checkpoint or keep saved progress.
 
 > 1.5.0   /   ALL 76 MISSIONS
 Use Briefings.sh for maps. R2 / Space opens control cards.
-
-> 1.0   /   FLIGHT DECK
-Combined flight timing, awareness, countermeasures, proximity,
-seeker and damage fixes. CD or floppy final duel loadout.
 
 > FULL MANUAL
 Open Manual.html for all 51 comparisons, setup and limitations.""")]
@@ -308,6 +325,9 @@ start:
  rep stosw
  xor bx,bx
  mov bl,byte ptr [{sel}]
+ mov si,{uppage}
+ cmp bl,255
+ je draw
  shl bx,1
  mov si,word ptr [bx+{screenptr}]
 draw:
@@ -327,6 +347,8 @@ chars:
  jmp draw
 
 drawn:
+ cmp byte ptr [{sel}],255
+ je checkversion
  cmp byte ptr [{sel}],3
  jb normalpage
  cmp byte ptr [{sel}],7
@@ -715,6 +737,10 @@ arrow:
 other:
  cmp byte ptr [{sel}],2
  je intest
+ cmp ah,0x34
+ je tryupdate
+ cmp ah,0x16
+ je tryupdate
  cmp ah,1
  je quit
  cmp ah,0x25
@@ -737,6 +763,118 @@ other:
  je begin
  mov byte ptr [{style}],3
  jmp poll
+tryupdate:
+ mov byte ptr [{sel}],255
+ jmp start
+checkversion:
+ mov ax,0x3d02
+ mov dx,{upname}
+ int 0x21
+ jc nothosted
+ mov bx,ax
+ mov ah,0x3f
+ mov dx,{upbuf}
+ mov cx,8
+ int 0x21
+ jc invalidslot
+ cmp ax,8
+ jne invalidslot
+ mov si,{upbuf}
+ mov di,{upmagic}
+ mov cx,8
+checkmagic:
+ lodsb
+ cmp al,byte ptr [di]
+ jne invalidslot
+ inc di
+ loop checkmagic
+ mov ah,0x40
+ mov dx,{uprequest}
+ mov cx,1
+ int 0x21
+ jc invalidslot
+ cmp ax,1
+ jne invalidslot
+ mov ah,0x3e
+ int 0x21
+ xor ah,ah
+ int 0x1a
+ mov word ptr [{uptime}],dx
+ mov word ptr [{upread}],dx
+upwait:
+ int 0x28
+ mov ah,1
+ int 0x16
+ jz upclock
+ xor ah,ah
+ int 0x16
+ cmp ah,1
+ je back
+upclock:
+ xor ah,ah
+ int 0x1a
+ mov ax,dx
+ sub ax,word ptr [{uptime}]
+ cmp ax,220
+ jae upslow
+ mov ax,dx
+ sub ax,word ptr [{upread}]
+ cmp ax,3
+ jb upwait
+ mov word ptr [{upread}],dx
+ mov ax,0x3d00
+ mov dx,{upname}
+ int 0x21
+ jc upwait
+ mov bx,ax
+ mov ah,0x3f
+ mov dx,{upbuf}
+ mov cx,141
+ int 0x21
+ push ax
+ mov ah,0x3e
+ int 0x21
+ pop ax
+ cmp ax,141
+ jne upwait
+ cmp byte ptr [{upbuf+8}],33
+ jne upwait
+ mov si,{upbuf+9}
+ jmp reportupdate
+invalidslot:
+ mov ah,0x3e
+ int 0x21
+nothosted:
+ mov si,{upnone}
+ jmp reportupdate
+upslow:
+ mov si,{upslow}
+reportupdate:
+ mov ax,0xb800
+ mov es,ax
+ cld
+ mov di,1454
+ mov cx,66
+ mov ah,0x1e
+upline:
+ lodsb
+ stosw
+ loop upline
+ mov di,1774
+ mov cx,66
+ mov ah,0x1f
+updetails:
+ lodsb
+ stosw
+ loop updetails
+updclose:
+ xor ah,ah
+ int 0x16
+ cmp ah,1
+ je back
+ cmp ah,0x1c
+ jne updclose
+ jmp back
 openbook:
  mov byte ptr [{sel}],8
  jmp start

@@ -85,3 +85,5 @@ The optional checkpoint object in Missions.json is shared by both save generator
 ### Controller navigation checks
 
 Run `Build.ps1 -TestIntegration` on Windows to exercise focus, calibration, confirmation and cancellation. Run `python tests/controls.py` to verify all nine layout files. After rebuilding `SC-Deck/DECK.COM`, run `python tests/portable_menu.py` with the Unicorn Python package to drive the DOS menu with simulated keyboard and gameport input.
+
+Run `python tests/updates.py` to test the portable update helper against simulated GitHub responses. The Windows integration tests also exercise the update panel offline. For a live check, select Check for updates on Windows or run `python -I SC-Deck/flight.py updates`.

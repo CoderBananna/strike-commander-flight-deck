@@ -18,7 +18,7 @@ for model,rows in maps.items():
     assert ('xboxone' if xbox else model) in charts
     base_keys={(s,b):k for s,b,k,title,shift in rows if not shift}
     assert [base_keys['button_diamond','button_'+b] for b in 'abxy']==['ENTER','ESCAPE','W','G']
-    assert base_keys['joystick','click']=='B'
+    assert base_keys['joystick','click']=='B' and base_keys['switch','right_bumper']=='PERIOD'
     if not old:
         assert [base_keys['dpad','dpad_'+d] for d in ('north','east','south','west')]==['EQUALS','0','DASH','5']
     for mode in (['Keyboard'] if old else ['Keyboard','Joystick']):

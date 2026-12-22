@@ -2,7 +2,7 @@
 
 A community patch and launcher for the CD edition of *Strike Commander*. It adjusts missile behaviour and aircraft damage using the original F1.4 floppy game as a reference. You can also jump into all 76 missions across the original campaign and Tactical Operations without spending your pilot’s money or advancing the story.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.1/Flight-Deck-1.6.1-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.1/Flight-Deck-1.6.1-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.2/Flight-Deck-1.6.2-Windows.zip)** &nbsp; · &nbsp; **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.6.2/Flight-Deck-1.6.2-Steam-Deck.zip)** &nbsp; · &nbsp; [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases)
 
 **Use standard AI for normal play.** Both downloads include [Experimental manoeuvres](#experimental-manoeuvres), an optional test of how enemy pilots choose their next move. It’s off by default. Standard AI matched more of the floppy game’s missile outcomes in our opening escort tests.
 
@@ -92,6 +92,12 @@ There are **45 main campaign checkpoints and 30 Tactical Operations checkpoints*
 [Print the four-page PDF](docs/Flight-Deck-Controls.pdf) · [Steam Controller](docs/triton.svg) · [Steam Deck](docs/neptune.svg) · [Xbox](docs/xboxone.svg) · [Original Steam Controller](docs/steamcontroller_gordon.svg)
 
 Windows **View controls** and **Print** open the diagram for the detected controller. On Deck run **Controls.sh** in Desktop Mode. If detection picks the wrong device, choose it in **Controls.html**. Select **Flight** or **Hold** for the individual commands and keyboard equivalents. On Steam hardware touch either pad, slide and click. With a right stick, press it to return to the forward view. Hold L5 for the second set of controls on Deck and the four-grip controller.
+
+### Check for updates
+
+On Windows, select **Check for updates** beside Flight Library. On Steam Deck, press **R1 / RB** (keyboard **U**) on the home screen when launching through the Steam integration. Press **B** to return to your selected mission. If you launch DOSBox directly, use **Check for updates.sh** in Desktop Mode. Steam can stay open for a check.
+
+Only a manual check contacts GitHub for the latest stable release. You can compare versions without downloading or installing anything. [Browse releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) to update when you choose.
 
 ### Controller shortcuts
 

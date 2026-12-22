@@ -1,4 +1,4 @@
-FLIGHT DECK 1.6.1   /   WINDOWS
+FLIGHT DECK 1.6.2   /   WINDOWS
 
 Use the left stick or D-pad to move, A to select and B to go back.
 Release L5 or View before pressing B for Escape. Use the D-pad during
@@ -9,6 +9,9 @@ calibration. Text fields still need the keyboard.
 3  Open Flight Deck.exe. Choose Keyboard for arrow keys or Joystick for a
    proportional stick. Both modes share the same pilot and saves.
 4  Press Launch game. Keep standard AI for normal play.
+
+Choose Check for updates beside Flight Library to compare versions on
+GitHub. You decide when to check, download and install each release.
 
 UPGRADING STEAM SHORTCUTS
 

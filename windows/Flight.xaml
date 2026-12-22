@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.6.1" Width="1056" Height="816" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.6.2" Width="1056" Height="816" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
@@ -82,7 +82,7 @@
     <Image x:Name="Art" Width="402" Height="191" Canvas.Left="44" Canvas.Top="40" Stretch="Uniform"><Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="6" Opacity=".6"/></Image.Effect></Image>
     <StackPanel x:Name="Wordmark" Canvas.Left="44" Canvas.Top="50" Visibility="Collapsed"><TextBlock Text="STRIKE" FontFamily="Arial Black" FontStyle="Italic" FontSize="91" Foreground="#FFB652"/><TextBlock Text="COMMANDER" Margin="2,-22,0,0" FontFamily="Arial Black" FontSize="52"/></StackPanel>
     <TextBlock Canvas.Left="47" Canvas.Top="218" FontSize="12" FontWeight="SemiBold" Foreground="#82E4D5" Text="A  Select    B  Esc"/>
-    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.6.1"/>
+    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.6.2"/>
     <StackPanel Orientation="Horizontal" Canvas.Right="44" Canvas.Top="225">
      <Button x:Name="Integration" Content="Integrate with Steam" Height="41" Margin="0,0,10,0" Padding="11,7" Foreground="#A5E6F6" BorderBrush="#44657A" ToolTip="Install or remove Steam shortcuts, layouts and library artwork."/>
      <Button x:Name="Practice" Content="Jump to Mission" Height="41" Foreground="#192332" FontSize="15" Background="#85DECC" BorderBrush="#A6E9D7" Padding="12,7"/>
@@ -142,7 +142,10 @@
    </StackPanel>
    <Border Grid.Column="1" Width="1" Background="#2A3D4E" Margin="0,3,0,0"/>
    <StackPanel Grid.Column="2">
-    <TextBlock Style="{StaticResource caption}" Text="FLIGHT LIBRARY" Margin="0,8,0,21"/>
+    <Grid>
+     <TextBlock Style="{StaticResource caption}" Text="FLIGHT LIBRARY" Margin="0,8,0,21"/>
+     <Button x:Name="CheckUpdates" Content="Check for updates" Foreground="#94E1D8" Background="#102534" BorderBrush="#396267" FontSize="13" Height="32" Padding="14,4" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="Compare this copy with the latest stable release on GitHub. Nothing installs automatically."/>
+    </Grid>
     <Button x:Name="Book0" Style="{StaticResource book}"/><Button x:Name="Book1" Style="{StaticResource book}"/><Button x:Name="Book2" Style="{StaticResource book}"/><Button x:Name="Book3" Style="{StaticResource book}"/>
     <Grid Margin="0,5,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="9"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Button x:Name="Extras" Content="Open extras" Height="37" Background="#0F1D2A"/><Button x:Name="Saves" Grid.Column="2" Content="Open saves" Height="37" Background="#0F1D2A"/>
@@ -384,6 +387,33 @@
    </Border>
   </Grid>
 
+  <Grid x:Name="UpdatePane" Visibility="Collapsed" Grid.RowSpan="3" Background="#E408121D" KeyboardNavigation.TabNavigation="Cycle">
+   <Border Width="568" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32,29" Background="#102030" BorderBrush="#45617A" BorderThickness="1" CornerRadius="10">
+    <StackPanel>
+     <TextBlock Text="FLIGHT DECK    /    SOFTWARE UPDATES" FontFamily="Consolas" FontSize="14" Foreground="#83D7CF" FontWeight="Bold"/>
+     <TextBlock x:Name="UpdateTitle" Margin="0,9,0,18" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold"/>
+     <Border Background="#0A1724" BorderBrush="#2D475E" BorderThickness="1" Padding="18,14" CornerRadius="5">
+      <UniformGrid Columns="2">
+       <StackPanel>
+        <TextBlock Text="INSTALLED" Style="{StaticResource caption}"/>
+        <TextBlock x:Name="UpdateLocal" FontFamily="Consolas" FontWeight="Bold" FontSize="22" Margin="0,4,0,0"/>
+       </StackPanel>
+       <StackPanel>
+        <TextBlock Text="LATEST ON GITHUB" Style="{StaticResource caption}"/>
+        <TextBlock x:Name="UpdateRemote" FontFamily="Consolas" FontWeight="Bold" FontSize="22" Margin="0,4,0,0" TextWrapping="Wrap"/>
+       </StackPanel>
+      </UniformGrid>
+     </Border>
+     <TextBlock x:Name="UpdateDetail" Margin="0,17,0,8" FontSize="16" Foreground="#DFEAF2" TextWrapping="Wrap" LineHeight="23"/>
+     <TextBlock FontSize="13" Foreground="#A3BACA" Text="Checks only when requested. No automatic downloads or installation."/>
+     <StackPanel Orientation="Horizontal" Margin="0,26,0,0" HorizontalAlignment="Right">
+      <Button x:Name="UpdateRetry" Content="Try again" Height="40" Margin="0,0,9,0"/>
+      <Button x:Name="ReleaseLink" Background="#85DECC" Foreground="#0A1724" BorderBrush="#A8EDD8" Height="40" Margin="0,0,9,0"/>
+      <Button x:Name="UpdateBack" Content="B  /  Esc    Back" Height="40"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </Grid>
  </Grid>
  </Viewbox>
 </Window>

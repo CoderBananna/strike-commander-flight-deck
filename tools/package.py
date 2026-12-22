@@ -5,14 +5,14 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "1.6.1"
-DECK_VERSION = "1.6.1"
+WINDOWS_VERSION = "1.6.2"
+DECK_VERSION = "1.6.2"
 GUIDES = ["StrikeCommander.png", "Manual.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
     f"Layouts/SC_Flight_Joystick_controller_{name}.vdf" for name in MODELS[:-1]]
 KIT = [
-    "Missions.json", "Briefings.html", "Briefings.sh", "Save Game Generator.sh", "operations.py",
+    "Missions.json", "Briefings.html", "Briefings.sh", "Check for updates.sh", "Save Game Generator.sh", "operations.py",
     "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Integrate.sh", "steam_setup.py", "Controls.sh", "flight.py",
     "changes.bin", "moves.bin", "FLIGHT.BAT", "STICK.COM", "DECK.COM", "ROUTE.COM",
     "Prepare on Windows.cmd", "Play on Windows.cmd", "1A.INV", "1B.INV", "10C.INV",

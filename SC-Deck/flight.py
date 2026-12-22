@@ -162,6 +162,7 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV161 = {"DECK.COM":"14f6cc139f2d381dec573932119e3d7db32b4e4c05fb59d91460d8e3a3422821"}
 PREV160 = {"DECK.COM":"a07188d9a467ff757c966f09e6558d2e1cc6d78c4f7f55e2b438255123a7c415"}
 PREV150 = {"DECK.COM":"edad06ba0575ec0101732f15224882c7658c847118c834d5be7d1a3d9fda1c6d"}
 PREV144 = {'DECK.COM': '0595b0b4f2aca52ac5b7e28367357b774409696de8f7250bf986b0f7a4b019b8', 'ROUTE.COM': '46508cb2ac6905e5fe2816a899a9f348ba4b3fff4bf475a967ec9a6a1894e24d', 'FLIGHT.BAT': '21cd6037fcad1c9380923408df8fcb4e2081c8c570542592cc8e3610c81073bb'}
@@ -334,7 +335,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -401,7 +402,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 1.6.1.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 1.6.2.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -459,13 +460,128 @@ def rewritten(argv, p):
             ("strike commander.exe","dosbox.exe"), "Unexpected game launcher. See the shortcut method.")
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
+
+VERSION = "1.6.2"
+RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
+LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
+
+
+def release_status(data, installed=VERSION):
+    bad = ("Latest version unavailable", "Unexpected release information. Check the GitHub releases page.")
+    if not isinstance(data, dict) or data.get("draft") is not False or data.get("prerelease") is not False:
+        return bad
+    tag = data.get("tag_name")
+    if not isinstance(tag, str) or not re.fullmatch(r"[vV]?[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}", tag):
+        return bad
+    other = tag.lstrip("vV")
+    remote = tuple(map(int, other.split(".")))
+    local = tuple(map(int, installed.split(".")))
+    message = ("Update available. Open Releases in Desktop Mode to download." if remote > local else
+               "You have the latest stable release." if remote == local else
+               "Your version is ahead of the latest stable release.")
+    return "Latest on GitHub    " + other, message
+
+
+def check_updates():
+    # The only network operation. Called by the explicit command or the menu request.
+    import http.client
+    import urllib.error
+    import urllib.request
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+    request = urllib.request.Request(LATEST, headers={
+        "User-Agent":"StrikeCommanderFlightDeck/" + VERSION, "Accept":"application/vnd.github+json"})
+    try:
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=8) as response:
+            if response.status != 200:
+                raise ValueError()
+            body = response.read(524289)
+            if len(body) > 524288:
+                raise ValueError()
+            return release_status(json.loads(body))
+    except urllib.error.HTTPError as e:
+        reason = ("GitHub is limiting requests. Try again later." if e.code in (403,429)
+                  else "GitHub did not return a release. Try again later.")
+    except (OSError, ValueError, RecursionError, EOFError, http.client.HTTPException):
+        reason = "Could not reach GitHub. Check your connection or try later."
+    return "Latest version unavailable", reason
+
+
+def desktop_updates():
+    title, summary = check_updates()
+    text = "Installed    " + VERSION + "\n" + title + "\n\n" + summary
+    print(text + "\n" + RELEASES)
+    if os.name=="posix" and shutil.which("kdialog") and (os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")):
+        result = subprocess.run(["kdialog", "--title", "Flight Deck updates", "--yes-label", "Open releases",
+                                 "--no-label", "Close", "--yesno", text])
+        if result.returncode == 0:
+            subprocess.run(["xdg-open",RELEASES],check=True)
+
+
+def serve_updates(slot, done, check=check_updates):
+    # DOSBox has no internet access. Watch only this local, per-launch mailbox.
+    # No URL, command, executable, game path or pilot data crosses the boundary.
+    while not done.wait(0.35):
+        slot.seek(8)
+        if slot.read(1) != b"?":
+            continue
+        slot.seek(8)
+        slot.write(b"*")
+        try:
+            lines = check()
+            body = "".join(s[:66].ljust(66) for s in lines).encode("ascii")
+        except Exception:
+            body = b"Could not check for updates. Try again later.".ljust(132)
+        if done.is_set():
+            return
+        slot.seek(9)
+        slot.write(body)
+        slot.seek(8)
+        slot.write(b"!")
+
+
+def run_menu(cmd, directory, env):
+    # Exclusive creation prevents stale requests being serviced after a restart.
+    import threading
+    path = directory / "FDUPD.DAT"
+    try:
+        slot = path.open("x+b", buffering=0)
+    except OSError:
+        # A custom file or a concurrent launch must not stop the game.
+        return subprocess.run(cmd, env=env)
+    done = threading.Event()
+    identity = os.fstat(slot.fileno())
+    worker = None
+    try:
+        slot.write(b"FDCHK162-" + b" " * 132)
+        def service():
+            try:
+                serve_updates(slot, done)
+            finally:
+                slot.close()
+        worker = threading.Thread(target=service, daemon=True)
+        worker.start()
+        return subprocess.run(cmd, env=env)
+    finally:
+        done.set()
+        if worker is not None and worker.is_alive():
+            worker.join(0.1)
+        if worker is None or not worker.is_alive():
+            slot.close()
+        try:
+            if os.path.samestat(path.lstat(), identity):
+                path.unlink()
+        except (OSError, ValueError):
+            pass
+
 def play(argv):
     require(os.name=="posix","Use Play on Windows.cmd on Windows.")
     cmd = rewritten(argv, PROFILE)
     conf = config(winpath(PROFILE))
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -475,7 +591,7 @@ def play(argv):
     os.chdir(folder)
     marker=PROFILE/'FDPRINT.REQ'
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24:marker.unlink()
-    result=subprocess.run(cmd,env=dict(os.environ,SDL_VIDEODRIVER="windib"))
+    result=run_menu(cmd,PROFILE,dict(os.environ,SDL_VIDEODRIVER="windib"))
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,56)]:
         page=marker.read_bytes().strip()[-1]-48
         marker.unlink()
@@ -502,6 +618,7 @@ def main(args):
     cards.add_argument("--print",action="store_true")
     cards.add_argument("--page",type=int,choices=range(8),default=0)
     sub.add_parser("manual",help="Read the Flight Deck manual and changelog")
+    sub.add_parser("updates",help="Manually check the latest GitHub release")
     sub.add_parser("verify")
     sub.add_parser("manuals",help="Open the source Extras folder").add_argument("--game",type=Path)
     ctl=sub.add_parser("templates",help="Optional. Fully exit Steam first")
@@ -510,11 +627,12 @@ def main(args):
     opts=parser.parse_args(args)
     if opts.action=="controls":open_controls(opts.print,opts.page)
     elif opts.action=="manual":open_manual()
+    elif opts.action=="updates":desktop_updates()
     elif opts.action=="setup":
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 1.6.1, CD and Floppy.")
+        print("Verified Flight Deck 1.6.2, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.6.1 | Pilot's guide and changes</title>
+<title>Flight Deck 1.6.2 | Pilot's guide and changes</title>
 <style>
 :root{color-scheme:dark;--ink:#f4f7fb;--text:#c3d2dd;--night:#0b1520;--panel:#112330;--line:#2d4556;--a:#83dfcc;--b:#ffb750}
 *{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--night);font:16px/1.6 'Segoe UI',system-ui,sans-serif}
@@ -23,7 +23,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 @media(max-width:940px){.logo{display:none}.bar,main,.hero{padding-inline:16px}.bar{padding-block:10px}.hero{padding-block:27px}nav{gap:8px 18px}.row>section{padding:18px}td,th{padding:8px}}
 @media print{@page{size:auto;margin:14mm}:root{color-scheme:light;--ink:#081523;--text:#243b4b;--night:white;--panel:white;--line:#afbcc8;--b:#824c08;--a:#006354}body{font-size:10.5pt}.hero,main,.bar{padding:0}.bar{min-height:auto}header{background:white;border:0}.hero p{color:var(--text);font-size:12pt}.hero h1{font-size:27pt}nav,button,.actions,.logo{display:none}article{padding:16px 0}article h2{font-size:17pt}h3{font-size:13pt}.row{display:block}.row>section{padding:10px 0;border:0}section,tr,aside,.rev{break-inside:avoid}.table{overflow:visible}h2,h3{break-after:avoid}td,th{padding:6px}}
 </style></head>
-<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.6.1</div><button onclick="window.print()">Print or save PDF</button></div>
+<body id="top"><div class="bar"><div><strong>Flight Deck</strong> Strike Commander &nbsp;/&nbsp; 1.6.2</div><button onclick="window.print()">Print or save PDF</button></div>
 <header><div class="hero">
 <img class="logo" alt="Strike Commander" width="1280" height="606" src="StrikeCommander.png">
 <small>Unofficial community patch</small>
@@ -51,7 +51,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <p>Enable the Steam overlay to see these menus. To upgrade, exit Steam, open Flight Deck directly and choose Integrate with Steam → Refresh integration. Restart Steam. A custom layout may need to be switched to one of the new templates.</p>
 <p>Windows supplies calibration before startup. Choose <strong>Calibrate stick</strong> to check the first Windows joystick. To set your centre and travel, click <strong>Measure stick</strong>, rest the stick for a second, sweep the full edge and release. Choose <strong>Save calibration</strong>. Recheck the dot after changing controllers because the Windows calibration is shared.</p>
 <p>The shaded bands show the deadzone on each axis. Raise it if rolling also pitches the jet. Set 0% for the previous Full range setting. <strong>Restore recommended defaults</strong> sets the centre to 64, the range to 0–127 and the deadzone to 12.5%. Save to keep the change or cancel to discard it. On Steam Deck use Input Test or switch to the digital layout.</p>
-<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.6.1</a></div></article>
+<div class="actions"><a class="button primary" href="Controls.html">Open printable control cards</a><a class="button" href="#history">What’s new in 1.6.2</a></div></article>
 <article id="missions"><h2>Jump straight into the cockpit</h2>
 <p>Choose <strong>Jump to Mission</strong> on Windows. On Deck, click <kbd>L3</kbd> or press the keyboard <kbd>B</kbd>, cycle with <kbd>X</kbd>, accept with <kbd>A</kbd> and press <kbd>A</kbd> again to fly. All 46 main and 30 Tactical Operations missions use a separate pilot and preset weapons. End a practice flight with <kbd>Alt</kbd> + <kbd>O</kbd> → End Game.</p>
 <p>Search by mission code, area, aircraft or objective. Review your loadout, known payment and contacts from both sides, including later waves. On Deck, run <strong>Briefings.sh</strong> in Desktop Mode and match the code in the DOS menu. Left and right arrows skip seven entries.</p>
@@ -107,6 +107,7 @@ footer{padding:21px 0 40px;border-top:1px solid var(--line);color:var(--text);fo
 <p>If detection fails, browse to the original CD folder on Windows. On Deck, run Setup.sh with <code>--game "/path/to/Strike Commander"</code>. Verification requires matching game files. Independent GOG installations and a complete campaign playthrough remain unverified.</p>
 <p>After an interrupted portable flight, keep <code>FDJOY.BAK</code> in place. The menu attempts recovery next time. To play the original game, start its normal Steam entry without the Flight Deck launch option. Retain your local profile for future flights.</p></article>
 <article id="history"><h2>Changelog</h2>
+<div class="rev"><small>1.6.2</small><div><h3>Check for updates when you choose</h3><p>On Windows, select Check for updates beside Flight Library. On the Steam Deck home screen, press R1 or RB (keyboard U) and use B to return. The menu check needs the Steam launch option that runs flight.py. For a direct DOSBox shortcut, run Check for updates.sh in Desktop Mode. Only your request triggers a version check. Flight Deck compares your copy with the latest stable version on GitHub. You choose whether to open the release page, download or install an update.</p></div></div>
 <div class="rev"><small>1.6.1</small><div><h3>Controller navigation</h3><p>Release L5 or View, then tap B for Escape. A selects. On Windows, move the highlighted outline with the left stick or D-pad. During calibration use the D-pad. In Jump to Mission, Left from the list returns to the campaign tabs and A highlights Fly. Names and amounts still need text entry. On Deck, click the left stick to open the mission list. Press Up or Down for one mission, Left or Right for seven.</p></div></div>
 <div class="rev"><small>1.6.0</small><div><h3>Custom saves for both campaigns</h3><p>Create or copy native .SAV and .TO1 files. Set cash, nine inventory values and a campaign checkpoint. All 75 choices loaded the expected mission in DOSBox. Windows and the portable kit generated identical test files.</p></div></div>
 <div class="rev"><small>1.5.0</small><div><h3>Every mission and custom saves</h3><p>Choose from 76 flights, read the briefings and enlarge guide maps. Create new pilots or copy main campaign saves. View and print the detected controller’s diagram. On Windows, Use matching Steam Input profile now sits below Launch game.</p></div></div>

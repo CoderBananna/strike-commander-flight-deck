@@ -60,14 +60,16 @@ partial class Flight {
   if(outlineLayer!=null){outline=new PadOutline(element);outlineLayer.Add(outline);}
  }
  static readonly string[][] homeRows=Rows("Integration Practice SaveLab Manual Controls PrintCards",
-  "Digital Analog Book0","CD Floppy Book1","Launch Book2","MatchInput Book3","Calibrate Assist Extras Saves","Browse Detect");
+  "Digital Analog CheckUpdates Book0","CD Floppy Book1","Launch Book2","MatchInput Book3","Calibrate Assist Extras Saves","Browse Detect");
  static readonly string[][] missionRows=Rows("BaseGame AddOn Back12","Sorties MapFrame","TrialAI TrialCampaign FlyChosen");
  static readonly string[][] saveRows=Rows("PilotSC PilotTO BackSave","BasedOn","ProgressPoint","Original Supply FullKit","OpenPilot Generate");
  static readonly string[][] calibrationRows=Rows("Zone","Measure","Defaults StickCancel StickSave");
  static readonly string[][] steamRows=Rows("OpenGL SteamBack","Account","Both","SteamGrid GetKey","RemoveSteam RepairInput AddSteam");
  static string[][] Rows(params string[] lines){return lines.Select(s=>s.Split(' ')).ToArray();}
  bool Showing(string name){return Get<Grid>(name).IsVisible;}
+ static readonly string[][] updateRows=Rows("UpdateRetry ReleaseLink UpdateBack");
  string[][] ActiveRows(){
+  if(Showing("UpdatePane"))return updateRows;
   if(Showing("Panel12"))return missionRows;
   if(Showing("SavePane"))return saveRows;
   if(Showing("SteamPane"))return steamRows;
@@ -115,7 +117,8 @@ partial class Flight {
    return true;
   }
   if(key==Key.Escape){
-   if(rows==missionRows)HideMenu();
+   if(rows==updateRows)HideUpdates();
+   else if(rows==missionRows)HideMenu();
    else if(rows==saveRows)CloseGenerator();
    else if(rows==calibrationRows)HideCalibration();
    else if(rows==steamRows)HideSteam();
@@ -123,7 +126,7 @@ partial class Flight {
    return true;
   }
   if(name==null||!Available(name)){
-   FocusPad(rows==homeRows?(launch.IsEnabled?"Launch":"Browse"):rows==missionRows?"Sorties":
+   FocusPad(rows==updateRows?"UpdateBack":rows==homeRows?(launch.IsEnabled?"Launch":"Browse"):rows==missionRows?"Sorties":
     rows==saveRows?"BasedOn":rows==calibrationRows?"Zone":"SteamBack");
    return true;
   }

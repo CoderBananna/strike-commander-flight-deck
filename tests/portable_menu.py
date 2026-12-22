@@ -8,21 +8,31 @@ image = (Path(__file__).resolve().parents[1]/'SC-Deck/DECK.COM').read_bytes()
 B, A, L3, X, Y = 1, 0x1c, 0x30, 0x11, 0x22
 up, down, left, right = 0x0d, 0x0c, 0x06, 0x0b
 
-def check(keys, expected, code=1, analog=False):
+def check(keys, expected, code=1, analog=False, updates=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_16)
     cpu.mem_map(0, 0x100000)
     cpu.mem_write(0x100, image)
     cpu.reg_write(UC_X86_REG_SP, 0xfffc)
     result = []
     pending = iter(keys)
+    requested = False
+    ticks = 0
     def bios(u, n, ctx):
+        nonlocal requested, ticks
         ax = u.reg_read(UC_X86_REG_AX)
         ah = ax >> 8
         flags = u.reg_read(UC_X86_REG_EFLAGS)
-        if n == 0x16:
+        if n == 0x1a:
+            ticks += 4
+            u.reg_write(UC_X86_REG_DX, ticks)
+        elif n == 0x16:
             if ah == 1:
-                u.reg_write(UC_X86_REG_EFLAGS, flags | 64 if analog and len(samples)==135 else flags & ~64)
+                u.reg_write(UC_X86_REG_EFLAGS, flags | 64 if (analog and len(samples)==135) or (requested and 0<ticks<8) else flags & ~64)
             else:
+                if updates and ticks:
+                    screen = bytes(u.mem_read(0xb8000,4000))[::2]
+                    assert b"Latest on GitHub    1.10.0" in screen and b"Update available" in screen
+                    ticks = 0
                 scan = next(pending, None)
                 assert scan is not None, (keys, result)
                 u.reg_write(UC_X86_REG_AX, scan << 8)
@@ -31,6 +41,24 @@ def check(keys, expected, code=1, analog=False):
             if ah == 0x4c:
                 result.append(ax & 255)
                 u.emu_stop()
+            elif ah == 0x3d:
+                assert bytes(u.mem_read(u.reg_read(UC_X86_REG_DX),10))==b'FDUPD.DAT\x00'
+                if updates is None:
+                    u.reg_write(UC_X86_REG_EFLAGS, flags | 1)
+                else:
+                    u.reg_write(UC_X86_REG_AX, 6)
+            elif ah == 0x3f:
+                size = u.reg_read(UC_X86_REG_CX)
+                data = b"FDCHK162"
+                if size>8:
+                    assert requested and size==141
+                    data += b"!" + b"Latest on GitHub    1.10.0".ljust(66) + b"Update available".ljust(66)
+                u.mem_write(u.reg_read(UC_X86_REG_DX),data)
+                u.reg_write(UC_X86_REG_AX,len(data))
+            elif ah == 0x40 and u.reg_read(UC_X86_REG_DX) and bytes(u.mem_read(u.reg_read(UC_X86_REG_DX),1))==b'?' and updates:
+                assert not requested
+                requested=True
+                u.reg_write(UC_X86_REG_AX,1)
             elif ah == 0x40:
                 result.append(u.mem_read(u.reg_read(UC_X86_REG_DX), 1)[0])
                 u.reg_write(UC_X86_REG_AX, 1)
@@ -50,6 +78,7 @@ def check(keys, expected, code=1, analog=False):
     cpu.hook_add(UC_HOOK_INTR, bios)
     cpu.hook_add(UC_HOOK_INSN, gameport, None, 1, 0, UC_X86_INS_IN)
     cpu.emu_start(0x100, 0xffff, count=3_000_000)
+    assert requested == bool(updates)
     assert next(pending, None) is None
     assert result == ([] if expected is None else [expected]) + [code], (keys, result, expected, code)
 
@@ -62,4 +91,7 @@ for analog in (False, True):
         check(first+[L3]+moves+[A,A],mission,code,analog)
     check(first+[L3,down,Y,B,A],0,code,analog)
     check(first+[0x39,right,left,B,0x25,down,up,B,0x14,B,X,A],0,code+1,analog)
-print("Verified 19 DOS menu sequences including both input modes, mission paging, confirm and Escape.")
+    check(first+[L3,down,A,0x34,B,A],1,code,analog,True)  # RB and back without losing selection
+    check(first+[0x16,A,A],0,code,analog,True)            # keyboard U
+    check(first+[0x34,B,A],0,code,analog)                 # direct DOSBox, no host
+print("Verified 25 DOS menu sequences, including controller and keyboard updates, offline fallback and retaining a mission.")

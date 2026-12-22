@@ -83,7 +83,20 @@ class IntegrationTests {
   Check(Transfer.Take(app,"--analogue").calibration,"Calibrate hand-off");
   Console.WriteLine("OK  Default and custom calibration, measured travel, both ports, options, interrupted recovery and Steam hand-off");
  }
+ static void TestReleaseStatus(){
+  var local=new Version(1,9,9);
+  Func<string,ReleaseStatus> read=tag=>ReleaseStatus.Read("{\"draft\":false,\"prerelease\":false,\"tag_name\":\""+tag+"\"}",local);
+  var newer=read("v1.10.0");
+  Check(newer.Available&&!newer.Failed&&newer.Link==ReleaseStatus.Releases+"/tag/v1.10.0","Numeric release ordering");
+  Check(!read("1.9.9").Available&&!read("1.9.9").Failed,"Current version");
+  Check(!read("v1.8.2").Available&&read("v1.8.2").Title!=read("v1.9.9").Title,"Ahead of public release");
+  foreach(var bad in new[]{"1.10.0-rc1","v1.2.3/other","1.2","https://invalid.example","9999999999999999999.1.1"})
+   Check(read(bad).Failed&&read(bad).Link==ReleaseStatus.Releases,"Untrusted tag");
+  Check(ReleaseStatus.Read("{\"draft\":false,\"prerelease\":true,\"tag_name\":\"v2.0.0\"}",local).Failed,"Preview ignored");
+  Check(ReleaseStatus.Read("not json",local).Failed,"Unreadable release");
+ }
  static void MainTest(){
+  TestReleaseStatus();
   Check(Practice.Codes.Distinct().Count()==76&&Practice.All.Count(x=>x.page==0)==30,"Mission coverage");
   Check(ConnectedPad.Identify("VID_28DE&PID_1304 Xbox 360")=="triton"&&ConnectedPad.Identify("VID_28DE&PID_1205")=="neptune"&&ConnectedPad.Identify("VID_28DE&PID_1142")=="steamcontroller_gordon"&&ConnectedPad.Identify("VID_045E&PID_0B12")=="xboxone"&&ConnectedPad.Identify("VID_045E&PID_028E")=="xbox360","Controller selection");
   var fdFolder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"FDpilot"+Guid.NewGuid().ToString("N"))).FullName;
@@ -242,6 +255,11 @@ partial class Flight {
   // An empty test profile means no DOSBox or physical controller is required.
   var app=new System.Windows.Application();
   var f=new Flight(false,"--analogue");
+  int checks=0;
+  f.requestRelease=token=>{
+   ++checks;
+   return System.Threading.Tasks.Task.FromResult(ReleaseStatus.Error("Test offline"));
+  };
   if(!f.IsAnalog||f.stickProbe!=1)throw new Exception("Controller check started before the window loaded.");
   if(!f.win.Title.Contains("\u2022"))throw new Exception("Launcher title encoding is incorrect.");
   foreach(string key in new[]{"Digital","Analog"}){
@@ -309,6 +327,19 @@ partial class Flight {
     if(f.Showing("SavePane"))throw new Exception("Exit generator");
     f.ShowSteam();f.win.UpdateLayout();f.Navigate(Key.Escape);
     if(f.Showing("SteamPane"))throw new Exception("Exit Steam settings");
+    if(checks!=0||f.Showing("UpdatePane"))throw new Exception("Unexpected automatic update check");
+    f.FocusPad("CheckUpdates");f.Navigate(Key.Enter);f.win.UpdateLayout();
+    if(!f.Showing("UpdatePane")||checks!=1||!f.Get<Button>("UpdateRetry").IsVisible)throw new Exception("Manual update check");
+    f.Navigate(Key.Escape);f.win.UpdateLayout();
+    if(f.Showing("UpdatePane")||checks!=1)throw new Exception("Back from updates");
+    var pending=new System.Threading.Tasks.TaskCompletionSource<ReleaseStatus>();
+    System.Threading.CancellationToken waiting=System.Threading.CancellationToken.None;
+    f.requestRelease=token=>{++checks;waiting=token;return pending.Task;};
+    f.CheckForUpdates();f.CheckForUpdates();f.HideUpdates();
+    if(checks!=2||!waiting.IsCancellationRequested)throw new Exception("Repeated check or cancellation");
+    pending.SetResult(ReleaseStatus.Error("Late"));
+    if(f.Showing("UpdatePane"))throw new Exception("Late reply");
+    Console.WriteLine("OK  Manual update, no startup check, Escape, timeout screen and duplicate suppression");
     Console.WriteLine("OK  Launcher focus, calibration, both campaigns, generator, Steam settings and Back");
     poll.Stop();f.win.Close();
    }else if(++ticks>=200){poll.Stop();f.win.Close();}
