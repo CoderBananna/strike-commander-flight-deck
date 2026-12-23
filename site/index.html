@@ -91,7 +91,7 @@
   <div>
     <div class="eyebrow">Community / libRealSpace</div>
     <h2 id="realspace-title">Rebuilding RealSpace</h2>
-    <p>Flight Deck extends the original DOS engine. <a href="https://remileonard.github.io/">Rémi Léonard</a> is rebuilding it in a separate open-source project, continuing <a href="https://github.com/fabiensanglard/libRealSpace">Fabien Sanglard’s work</a>.</p>
+    <p>Flight Deck extends the original DOS engine. <a href="https://remileonard.github.io/">Rémi Léonard</a> is rebuilding it in libRealSpace, continuing <a href="https://github.com/fabiensanglard/libRealSpace">Fabien Sanglard’s work</a>. The two projects are separate and aren’t affiliated.</p>
     <p>Open NeoSC in Flight Deck for Windows to install or locate the rebuild and pair your game files. Support is experimental. Choosing Continue mission can close the game unexpectedly. <a href="@@repo@@/issues">Report a problem to Flight Deck</a>.</p>
   </div>
   <div class="community-links">
@@ -125,18 +125,32 @@
       <div class="project-art original" aria-hidden="true"></div>
       <small>Original DOS engine</small>
       <h3>Flight Deck</h3>
-      <p>Flight Deck runs the original campaign in DOSBox. You get the missile fixes and modern controls, and you can switch on enhanced scenery before you fly.</p>
-      <a href="manual.html">@map Read the pilot’s manual @arrow</a>
+      <p>Our launcher runs the original game in DOSBox.</p>
+      <ul>
+        <li>AI timing and missile evasion fixes</li>
+        <li>Longer draw distance at 1280 × 800</li>
+        <li>Analogue joystick support and 9 Steam Input layouts</li>
+        <li>Custom mission maps and branching campaigns</li>
+        <li>Voice recording for briefings and radio calls</li>
+        <li>Save game generator and 76 practice flights</li>
+      </ul>
+      <a class="project-manual" href="manual.html">@map Read the pilot’s manual @arrow</a>
+      <a class="btn" href="@@repo@@/releases/latest" data-download>@download Download Flight Deck</a>
     </section>
     <section>
       <div class="project-art blueprint" aria-hidden="true"><svg viewBox="0 0 114 70" fill="none" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"><use href="#airframe"/></svg></div>
       <small>New engine · In development</small>
       <h3>libRealSpace</h3>
-      <p>Rémi Léonard is continuing Fabien Sanglard’s work on an independent, open-source engine. Watch it run the opening mission over Mauritania.</p>
-      <a href="https://www.youtube.com/watch?v=Hp_cA-aw7ng">@play Watch the first mission @external</a>
+      <p>Rémi Léonard is continuing Fabien Sanglard’s work on an open-source rebuild of Origin’s RealSpace engine. Watch NeoSC run the opening mission over Mauritania.</p>
+      <p><strong>libRealSpace is a separate project.</strong> It isn’t affiliated with Flight Deck.</p>
+      <div class="project-links">
+        <a href="https://remileonard.github.io/">Rémi’s development blog @external</a>
+        <a href="https://www.youtube.com/@remileonard/videos">YouTube updates @external</a>
+        <a href="https://github.com/remileonard/libRealSpace">Source code on GitHub @external</a>
+      </div>
+      <a class="btn ghost" href="https://www.youtube.com/watch?v=Hp_cA-aw7ng">@play Watch the first mission @external</a>
     </section>
   </div>
   <h3>Can I use the same game files?</h3>
-  <p>Yes. On Windows, Flight Deck can point NeoSC to your CD data. Both engines read the original aircraft, terrain and missions. They run separately, so Flight Deck’s patches only affect the DOS game. We haven’t tested moving saves or custom campaigns between them.</p>
-  <div class="project-links"><a href="https://remileonard.github.io/">Rémi’s development blog @external</a><a href="https://www.youtube.com/@remileonard/videos">@play YouTube updates @external</a><a href="https://github.com/remileonard/libRealSpace">@github Source code @external</a></div>
+  <p>Yes. Flight Deck for Windows can point NeoSC to your CD data. Our patches only affect the DOS game. We haven’t tested sharing saves or custom campaigns between the two.</p>
 </dialog>
