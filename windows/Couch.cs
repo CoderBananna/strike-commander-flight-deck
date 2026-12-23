@@ -39,25 +39,25 @@ partial class Flight {
   }
  }
  static readonly Dictionary<string,string> help=new Dictionary<string,string>{
-  {"Launch","Choose the final duel, graphics and Steam Input settings before you fly."},
+  {"Launch","Check your graphics, Steam Input layout and final duel settings before take-off."},
   {"Practice","Practise any of the 76 missions without changing your campaign."},
-  {"Pads","Choose keyboard or proportional steering, calibrate your stick and print the button diagram."},
+  {"Pads","Choose how the stick steers, calibrate it or print your controller diagram."},
   {"SaveLab","Create a new pilot with your choice of mission, cash and stores."},
-  {"Designer","Place aircraft and buildings, set objectives and record radio calls in your browser."},
-  {"Campaigns","Fly Operation Southwind or link your own missions by outcome."},
-  {"Archive","Browse models and movies or edit a map or a stock mission."},
+  {"Designer","Build a mission in your browser. You can even record your own radio calls."},
+  {"Campaigns","Fly Operation Southwind or build a campaign where each result decides your next flight."},
+  {"Archive","Inspect an aircraft, replay a film or edit an original map or mission."},
   {"LibraryPaneOpen","Read the manuals and extras supplied with your own copy."},
-  {"Integration","Add or update one Steam shortcut and its controller layout. Exit Steam first."},
+  {"Integration","Quit Steam first, then add or update the Flight Deck shortcut and controller layout."},
   {"NeoOpen","Try Rémi Léonard’s separate engine rebuild. Support is experimental."},
   {"Settings","Find your CD edition, switch display mode or open your saves."},
   {"Manual","Open the offline guide, mission walkthrough and project history."},
-  {"CheckUpdates","Check GitHub for a newer Flight Deck release. Nothing downloads automatically."},
+  {"CheckUpdates","Check GitHub for updates. You decide whether to download them."},
   {"Exit","Close Flight Deck. Save your Studio work first."},
   {"Controls","Open the diagram for the connected controller."},
   {"PrintCards","Print the diagram for the connected controller."},
   {"FlyNow","Launch using these settings."},
   {"CD","Keep the CD version’s loadout for the last duel."},
-  {"Floppy","Give Prideaux the harder floppy loadout in the last duel."},
+  {"Floppy","Give Prideaux his flares and chaff back for the last duel."},
   {"Calibrate","Measure your stick travel or restore recommended defaults."},
   {"Studio","Compare original and enhanced models from the game files."},
   {"Maps","Inspect regions, terrain and mission locations."},
@@ -73,7 +73,7 @@ partial class Flight {
   {"DetectGog","Search registered GOG installs."},
   {"RefreshBooks","Rescan the game and local bonus downloads."},
   {"AddSteam","Add or refresh the single Flight Deck shortcut with the selected control mode."},
-  {"RemoveSteam","Remove managed integration and restore previous entries. Saves stay in place."},
+  {"RemoveSteam","Remove the Flight Deck shortcut and restore earlier entries. Your saves stay put."},
   {"RepairInput","Check the selected layout and review a repair if needed."},
   {"Measure","Move the stick through its full range and return it to centre."},
   {"Defaults","Restore the recommended stick response."},
@@ -132,7 +132,7 @@ partial class Flight {
   Get<Button>("FlyNow").Click+=(o,e)=>{fromMission=false;CloseSheet();Play(selectedMission,selectedTrial);};
   Get<Button>("RefreshBooks").Click+=(o,e)=>Library(Folder);
   Get<Button>("DetectGog").Click+=(o,e)=>{
-   string target=Bonus.Gog();if(target==""){Error(new IOException("No installed GOG copy found. Run the GOG installer or choose Browse if the game is already installed. A downloaded installer alone is not a game folder."));return;}
+   string target=Bonus.Gog();if(target==""){Error(new IOException("Couldn’t find the GOG game. If you’ve installed it, choose Browse and find the folder with STRIKE.EXE. If you’ve only downloaded it, run the installer first."));return;}
    path.Text=target;Check();
   };
   Get<Button>("WindowMode").Click+=(o,e)=>SetScreen(!full);

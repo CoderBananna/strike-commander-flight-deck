@@ -54,16 +54,16 @@ function manifest(d){
 
 function defaultText(d,stage){
   switch(stage){
-    case 'success':return 'The mission was completed successfully. Review the original plan and starting positions before your next sortie.';
-    case 'failure':return 'Review your approach and the assigned objectives before trying again. The plan below shows the original positions.';
-    case 'incomplete':return 'The flight ended without a confirmed result. Your original flight plan is shown below.';
+    case 'success':return 'Mission complete. The map shows where everyone started so you can check your approach.';
+    case 'failure':return 'Before you try again, check the objectives against the starting positions on the map.';
+    case 'incomplete':return 'We couldn’t confirm the result of this flight. Here’s the original plan.';
     default:{
       const parts=[];
       if(d.points.length)parts.push(d.points.length===1?'Pass through the marked zone.':'Pass through all marked zones in any order.');
       if(d.actors.some(a=>a.goal==='destroy'))parts.push('Destroy every marked target.');
       if(d.actors.some(a=>a.goal==='protect'))parts.push('Keep the protected units alive until the mission ends.');
-      if(d.actors.some(a=>a.arrival))parts.push('Check the reserve arrivals before committing to your approach.');
-      return parts.join(' ')||'The mission designer has not assigned any objectives yet.';
+      if(d.actors.some(a=>a.arrival))parts.push('Check what brings in reinforcements before you pick your approach.');
+      return parts.join(' ')||'This mission has no objectives yet.';
     }
   }
 }
@@ -179,7 +179,7 @@ const frame=`
       </div>
     </div>
     <div class="bv-map">
-      <canvas data-brief="map" aria-label="Planned positions. Choose a marker or an item in the mission list for details."></canvas>
+      <canvas data-brief="map" aria-label="Select a marker or a list entry to see its planned position and orders."></canvas>
       <span class="bv-compass" aria-hidden="true">▲<br>N</span>
       <span class="bv-rule"><i data-brief="scale"></i><span data-brief="metres"></span></span>
       <span data-brief="mapStatus">Reading terrain…</span>
@@ -371,7 +371,7 @@ export async function showBriefing(host,api,design,stage,options={}){
   ui.ordersTitle.textContent=briefing?'Objectives':'Assigned objectives';
   ui.chartTitle.textContent=briefing?'Mission map':'Planned positions';
   ui.note.textContent=briefing?'Bearings and distances are measured from your starting position.'
-    :'The map shows the mission plan. Individual kills and flight paths are not recorded here.';
+    :'This map shows the original plan. It doesn’t track kills or flight paths.';
   ui.launch.hidden=typeof options.onLaunch!=='function';
   if(options.note)ui.note.textContent=options.note;
   if(options.launchLabel)ui.launch.textContent=options.launchLabel;

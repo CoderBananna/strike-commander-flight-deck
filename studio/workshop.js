@@ -80,7 +80,7 @@ export async function mount(root,api){
   <div class="toolbar"><button id="load">Import project</button><input hidden type="file" id="import" accept=".json,application/json">
   <button id="reset">Reset</button></div>
   <button id="example">Try Ridge Patrol · 1A</button>
-  <small>Drafts stay in this tab until you close or reload it. Save a project to keep your changes.</small>
+  <small>Save your project before you reload or close this tab, or you’ll lose your edits.</small>
   </aside>
   <section class="stage">
    <div class="panel wk-head"><div><label class="eyebrow" for="title">Custom practice flight</label><input id="title" maxlength="72"></div>
@@ -88,7 +88,7 @@ export async function mount(root,api){
     <div id="notice" role="status"></div></div>
    <div class="panel"><div class="wk-row"><h3>Player loadout</h3><small id="total"></small></div>
     <div id="stations"></div>
-    <small>Keep the template’s weapon groups. Use up to six stores per group, ten overall. Experimental combinations can affect mission balance.</small></div>
+    <small>Keep the template’s weapon groups. Fit up to six stores per group and ten in total. A different loadout can change how hard the mission is.</small></div>
    <div class="panel"><div class="wk-row"><h3>Cast &amp; starting positions</h3><small id="count"></small></div>
     <div class="wk-people"><div id="roster" class="listing"></div>
     <div class="wk-detail"><div class="eyebrow" id="part"></div><h2 id="who"></h2><p id="kit" class="muted"></p>
@@ -102,7 +102,7 @@ export async function mount(root,api){
     </div></div>
    </div>
    <details class="panel"><summary>Export game files for local testing</summary>
-    <p>These are individual CD-format files for your own tools. Keep the originals intact. Share the project JSON to let others rebuild them from their own copy.</p>
+    <p>Use these CD files with your own tools and keep the originals intact. Share the project JSON so other players can rebuild the files from their own copies.</p>
     <div class="toolbar"><button id="iff">Mission IFF</button><button id="inventory">Player inventory IFF</button><button id="pak">Terrain PAK</button></div>
     <p class="muted">Your custom name and route notes stay in the project. The mission keeps the original code, scripts and win conditions. Compatibility with Rémi’s engine is unverified.</p></details>
    </section></div>`;
@@ -121,7 +121,7 @@ export async function mount(root,api){
     $('total').textContent=p.stores.reduce((n,w)=>w.weapon==='20MM'?n:n+(w.count||0),0)+' / 10 external stores';
     try{
       check(api,m,base,p);
-      status(!api.info.canFly?'Export mode. Open this project in the Windows preview to fly.':
+      status(!api.info.canFly?'To fly this mission, export the project and open it in Flight Deck on Windows.':
         (p.map.heights.length?'Includes custom terrain. ':'')+'Confirm in Flight Deck to fly in a separate profile.');
       for(const id of ['save','fly','iff','inventory','pak'])$(id).disabled=false;
       return true;

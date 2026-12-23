@@ -32,7 +32,7 @@ const layout=`<section class="ops">
       </select></label>
     </div>
     <details><summary>Contract, repairs and stores</summary>
-      <p>Automatic inspection reads 24 systems during flight using the Flight Deck host with your chosen graphics. Switch it off for manual inspections and your usual DOSBox setup. Missing readings fall back to manual inspection.</p>
+      <p>Flight Deck checks 24 systems in flight using your chosen graphics. If it misses a reading, inspect the jet yourself. Turn off Automatic inspection to use manual checks and your usual DOSBox setup.</p>
       <p>Southwind charges $60,000 for 1–9 damage points or $180,000 for 10 or more, a disabled engine or failed flight controls. No damage means no charge. Unpaid repairs ground a jet. Lost aircraft cost $500,000 and cannot rejoin this operation. Changes to inspection and payment apply from the next flight.</p>
       <div class="toolbar"><label>Opening funds ($1,000)<input data-c="funds" type="number" min="0" max="99999"></label>
         <label>Per flight ($1,000)<input data-c="overhead" type="number" min="0" max="99999"></label>
@@ -72,16 +72,16 @@ const layout=`<section class="ops">
         <h3>Campaign setup</h3>
         <label>Campaign name<input type="text" data-c="title" maxlength="60" autocomplete="off"></label>
         <label>First mission<select data-c="start"></select></label>
-        <p class="muted">Save campaign downloads the missions, recordings and flight log together. Open that JSON file to resume. Your original pilot and saves stay separate.</p>
+        <p class="muted">Choose Save campaign before closing this tab. The JSON holds your missions, recordings and flight log. Open it to pick up where you left off. Your original pilot and saves stay separate.</p>
         <button data-c="share">Export fresh start</button>
       </div>
     </aside>
   </div>
   <details class="panel"><summary>How to link your own missions</summary>
-    <p>Build a mission in Mission designer. Return here, choose New campaign, then Add from designer. You can also import mission JSON files. Choose a first mission and set a destination for each outcome. Choose the same mission to allow a retry.</p>
-    <p>The highlighted next flight is the only one that counts towards your run. Preview any briefing without affecting your progress. A confirmed loss can lead to a different mission. An incomplete flight keeps your place.</p>
-    <p>On Windows, confirm each campaign flight in Flight Deck and leave this tab open. Save your campaign before closing the tab. Export fresh start shares the same missions without the log. Both files include any recordings you added.</p>
-    <p>Restart run clears the flight log and unlocks editing. Changing a mission in the designer affects your campaign only after you select its slot and choose Replace from designer.</p>
+    <p>Choose New campaign, then Add from designer to bring in your draft. You can also import a mission JSON. Pick a first mission and decide where a win or a loss sends the pilot. For a retry, point On failure back to the same mission.</p>
+    <p>Only the highlighted flight counts towards your run. You can read any briefing. A loss can send you on a different mission. If you leave a flight unfinished, you’ll pick up at the same spot.</p>
+    <p>On Windows, confirm each flight in Flight Deck and keep this tab open until you’re back. Save campaign keeps your progress. To give a mate the missions without your flight log, choose Export fresh start. Both files include your recordings.</p>
+    <p>Save a checkpoint before you choose Restart run. It clears your log so you can edit again. The designer works on a copy. To keep your edits, select the mission here and choose Replace from designer.</p>
   </details>
 </section>`;
 const num=i=>String(i+1).padStart(2,'0');
@@ -114,7 +114,7 @@ export async function mount(root,api){
   };
   function service(damage,repair){
     if(blocked())return;
-    try{inspect(c,damage,repair);status('Squadron updated. Save campaign to keep these changes.')}
+    try{inspect(c,damage,repair);status('Choose Save campaign to keep your squadron changes.')}
     catch(e){status('Cannot complete this repair. Check the balance and aircraft status.',true)}
     render();
   }
@@ -240,14 +240,14 @@ export async function mount(root,api){
       a.download=(c.title.replace(/[^a-z0-9_-]+/gi,'-')||'Campaign')+(fresh?'-start':'-flight-'+c.history.length)+'.flight-deck-campaign.json';
       a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      status(fresh?'Exported the campaign without results.':'Campaign download requested. Open the downloaded JSON to resume.');
+      status(fresh?'Exported the campaign without results.':'Once the download finishes, use Open campaign to resume from that JSON file.');
     }catch(e){status(e.message,true)}
   }
   function change(next){
     if(blocked()||disposed)return;
     if(!empty()&&!confirm('Replace the open campaign and its flight log? Save it first if you want to keep it.'))return;
     c=api.operation=next;selected=current()??c.start;
-    delete api.operationLast;delete api.editingSlot;render();status('Ready. Save campaign keeps your place between sessions.');
+    delete api.operationLast;delete api.editingSlot;render();status('Choose Save campaign before you close this tab.');
   }
   function update(mission,replace=false){
     if(locked()||disposed)return;
@@ -347,7 +347,7 @@ export async function mount(root,api){
     try{report=await api.flight(run.id);run.errors=0}
     catch(e){
       if(++run.errors<4){if(!disposed)timer=setTimeout(poll,2000);return}
-      report={stage:'cancelled',reason:'Could not retrieve the result. Your position has not changed.'};
+      report={stage:'cancelled',reason:'We couldn’t read the result. You’re still on the same mission.'};
     }finally{polling=false}
     if(disposed||api.operationPending!==run)return;
     if(['running','confirming'].includes(report.stage)){timer=setTimeout(poll,1500);return}
@@ -358,7 +358,7 @@ export async function mount(root,api){
       if(report.stage==='cancelled'){render();status(report.reason);return}
       selected=now??run.i;delete api.editingSlot;
       api.operationLast={...report,i:run.i};
-      render();status('Save campaign to keep this result when you close Studio.');
+      render();status('Choose Save campaign before closing Studio to keep this result.');
       await view(run.i,false,report);
     }catch(e){render();status(e.message,true)}
   }

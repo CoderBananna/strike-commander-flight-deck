@@ -48,7 +48,7 @@ const layout=`<section class="fd-design">
       <li>Choose <b>+ Building</b>, pick a model and click the map. Set Side to Enemy and Objective to <b>Destroy</b>.</li>
       <li>Add an enemy aircraft. Set <b>Arrival</b> to the building’s destruction if you want a second wave.</li>
       <li>Check the orders, open <b>Briefing room</b> and write the brief. <b>Save JSON</b> keeps the mission and your recordings.</li></ol>
-      <p>Try Silent Relay II for a working example. Use Campaigns to link your missions. Save before leaving this tab.</p>
+      <p>Open Silent Relay II to see how the MiGs arrive. Save your mission before closing this tab. You can link missions in Campaigns.</p>
     </details>
   </div>
   <div class="design-layout">
@@ -86,10 +86,10 @@ const layout=`<section class="fd-design">
         <div class="design-orders" data-key="orders"></div>
         <div class="design-waves" data-key="waves" hidden></div>
         <div class="radio-list" data-key="calls" hidden></div>
-        <p>Fly through every marked zone in any order and destroy every marked target. The mission ends five seconds after you complete the objectives or lose a protected unit.</p>
+        <p>Destroy every marked target and fly through all the zones in any order. The flight ends five seconds after you finish the job or lose a unit you had to protect.</p>
         <details class="design-rules"><summary>Who engages whom?</summary>
-          <p>The first enemy fighter on the map attacks the first protected aircraft present at the start. If all fighters arrive later, the first enemy fighter in the list gets that assignment. Other hostile fighters engage you. Friendly fighters target the first enemy aircraft present at the start. C-130 transports are unarmed.</p>
-          <p>Select an aircraft and set Arrival to a marked target or a zone. Aircraft with the same trigger arrive together. Mark an incoming enemy for destruction if the mission should wait for its defeat. Leaving all arrivals optional can end the flight five seconds after they appear.</p>
+          <p>The first enemy fighter on the map goes after the first protected aircraft there at take-off. If all the enemy fighters arrive later, the first one in the list gets that job. The rest come after you. Your fighters target the first enemy aircraft on the map at the start. C-130s carry no weapons.</p>
+          <p>Select an aircraft and set Arrival to a target or zone. Aircraft with the same trigger turn up together. If the pilot has to shoot down a reinforcement, set its objective to Destroy. Otherwise the flight can end five seconds after it arrives.</p>
         </details>
         <div class="design-load"><span class="eyebrow">F-16 loadout</span> 2 AIM-9J Sidewinders · 4 AGM-65D Mavericks · 4 Mk 82 bombs · Gun</div>
       </div>
@@ -134,12 +134,12 @@ const layout=`<section class="fd-design">
   </div>
   <div class="panel design-footer">
     <details><summary>How to fly and export</summary>
-      <p>Choose a placement tool, then click the map. Select a marker to move it or change its objective. Place at least one target or fly-through zone. Aircraft must start at least 200 m above the ground.</p>
+      <p>Pick a tool and click the map to place a unit. Select its marker to move it or change its orders. Give the pilot at least one target or fly-through zone. Start each aircraft at least 200 m above the ground.</p>
       <p>To place a unit with a keyboard, choose a tool and focus the map. Pan with the arrows, zoom with + or − and press Enter to place it at the centre. Esc cancels.</p>
       <p data-key="launchHelp"></p>
-      <p>For linked missions, choose Campaigns. Use Add from designer or select a mission and choose Replace from designer. Flying from this tab only tests a single mission.</p>
+      <p>A test flight here won’t advance your campaign. In Campaigns, choose Add from designer for a new mission. To update one, select it and choose Replace from designer.</p>
       <p>Open Briefing room to write or record a briefing and two debriefs. Apply &amp; preview shows the planned positions on your terrain map. Select a unit for its bearing and distance. Save JSON keeps all your voice recordings with the project. Anyone you share it with can hear them.</p>
-      <p>The IFF exports contain game data and script references only. Flight Deck builds the radio speech bank and captions for Windows test flights. The longer narration plays in Studio.</p>
+      <p>IFF files contain game data and script references only. For Windows test flights, Flight Deck adds the radio calls and captions. You’ll hear the longer recordings in Studio.</p>
       <div class="toolbar"><button data-key="mission">Export mission IFF</button><button data-key="inventory">Export inventory IFF</button></div>
     </details>
   </div>
@@ -173,7 +173,7 @@ export async function mount(root,api){
   if(!canFly)ui.fly.textContent='View briefing';
   ui.launchHelp.textContent=canFly
     ?'Choose Brief & fly, review the map, then select Test flight and confirm in Flight Deck. Leave this tab open. When your test ends, return here for the debrief.'
-    :'This copy supports design and export. Save a JSON file, then open it in the Windows preview for a test flight.';
+    :'You can build and export missions here. To fly one, save the JSON and open it in Flight Deck on Windows.';
   let centre={x:0,y:0},zoom=1,scale=1,width=0,height=0,cursor,drag,frame;
   const undo=[],redo=[];
   const entities=()=>[draft.player,...draft.actors,...draft.points];
@@ -241,11 +241,11 @@ export async function mount(root,api){
       for(const a of [draft.player,...draft.actors]){
         if(!building(a)&&a.z<elevation(a)+200)throw Error(title(a)+' needs 200 m of clearance. Raise its altitude or move it to lower ground.');
       }
-      watch(api.pendingTest?'Test flight pending. Leave this tab open for the debrief.':canFly?'Review the briefing and confirm your test flight in Flight Deck.':'Ready to preview and export this mission.');
+      watch(api.pendingTest?'Leave this tab open. Your debrief will appear here after the flight.':canFly?'Review the briefing and confirm your test flight in Flight Deck.':'Ready to preview and export this mission.');
       return true;
     }catch(e){
       const blank=!draft.points.length&&!draft.actors.length&&draft.title===blankDesign().title;
-      watch(blank?'Drag your F-16 to move the start. Place a target or fly-through zone to unlock Save and the briefing.':e.message,!blank);
+      watch(blank?'Drag your F-16 to where you want to start. Add a target or fly-through zone before you save or write the briefing.':e.message,!blank);
       return false;
     }
   }
@@ -598,7 +598,7 @@ export async function mount(root,api){
         if(!id)throw Error('Reopen Studio from the updated launcher to receive a flight result.');
         api.pendingTest={id,design,errors:0};
         api.trackReport?.();
-        watch('Ready to launch. Switch to Flight Deck and confirm your test flight.');
+        watch('Switch to Flight Deck to confirm your test flight.');
       }else{
         const name=which==='mission'?'MISN-1A.IFF':'OP2MISN.IFF';
         download(name,output[which]);

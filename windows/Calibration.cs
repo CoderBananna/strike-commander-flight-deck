@@ -86,7 +86,7 @@ partial class Flight {
    measurement.Sample(x,y);
    if(measurement.Complete){
     SetDraft(measurement.Result(draft.halfPercent));
-    hint="Stick measured. Check that the dot returns to the shaded centre, then save the calibration.";
+    hint="Let go of the stick. If the dot returns to the shaded centre, save the calibration.";
    }else PaintRange();
   }
   Get<Button>("Measure").IsEnabled=online;
@@ -94,9 +94,9 @@ partial class Flight {
   Get<Button>("StickSave").IsEnabled=measurement==null;
   var note=Get<TextBlock>("StickNote");
   note.Text=measurement!=null?(!measurement.Centred?"1 / 3    Let the stick rest in the centre for one second.":
-     !measurement.Range?"2 / 3    Move the stick all the way left, right, up and down. Trace the full outer edge.":
+     !measurement.Range?"2 / 3    Move the stick all the way left, right, up and down. Then move it round the rim.":
      "3 / 3    Release the stick and let it return to the centre."):
-     hint!=""?hint:online?"Move the left stick to check the dot. Measure stick sets the centre and travel. The game uses these settings at launch.":
+     hint!=""?hint:online?"Move the left stick and watch the dot. Choose Measure stick to set the centre and range for your next flight.":
      "Connect a joystick or Xbox controller, or open the Joystick shortcut in Steam. You can still save the recommended settings.";
  }
 }

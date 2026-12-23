@@ -291,9 +291,9 @@ partial class Flight{
   if(item==null)return;
   var m=item.Tag as Mission;
   string help=m==null?"Retains your original progress, roster and choices in the new copy.":
-   Get<ComboBox>("BasedOn").SelectedIndex>0?"Changing mission starts a fresh story checkpoint with your pilot details, cash and stores.":
+   Get<ComboBox>("BasedOn").SelectedIndex>0?"Changing missions resets story progress to that checkpoint. You keep your pilot details, cash and stores.":
    "Load this pilot in "+(saveExpansion?"Tactical Operations":"Strike Commander")+". Select the aircraft to fly.";
-  if(m!=null&&m.code=="14A")help="14B follows a successful 14A automatically. To practise 14B on its own, use Jump to Mission.";
+  if(m!=null&&m.code=="14A")help="Win 14A and you’ll go straight to 14B. To practise 14B by itself, choose Jump to Mission.";
   if(m!=null&&m.code=="5A")help="Select the truck to travel to the strike base. The briefing leads into 5A.";
   Get<TextBlock>("CheckpointHelp").Text=help;
  }

@@ -78,11 +78,11 @@
  </StackPanel></DockPanel></Button><Button x:Name="SaveLab" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Save generator">
  <DockPanel><Viewbox Width="34" Height="34" VerticalAlignment="Center" HorizontalAlignment="Left"><Path Data="M3,2 H17 L22,7 V22 H2 V2 Z M7,2 V9 H16 V2 M7,22 V14 H17 V22" Stroke="#FFBC54" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Viewbox><StackPanel Margin="17,0,0,0">
  <TextBlock Text="Save generator" FontSize="23" Foreground="#F1F7FF" FontWeight="SemiBold"/>
- <TextBlock Text="Pilots, funds and progress" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
+ <TextBlock Text="Choose a mission and funds" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
  </StackPanel></DockPanel></Button><Button x:Name="Designer" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Mission designer">
  <DockPanel><Viewbox Width="34" Height="34" VerticalAlignment="Center" HorizontalAlignment="Left"><Path Data="M16,2 H2 V22 H22 V11 M9,13 L19,3 22,6 12,16 8,17 Z M17,5 L20,8" Stroke="#71E0D0" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Viewbox><StackPanel Margin="17,0,0,0">
  <TextBlock Text="Mission designer" FontSize="23" Foreground="#F1F7FF" FontWeight="SemiBold"/>
- <TextBlock Text="Objectives, triggers and radio" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
+ <TextBlock Text="Build a mission and record calls" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
  </StackPanel></DockPanel></Button><Button x:Name="Campaigns" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Campaigns">
  <DockPanel><Viewbox Width="34" Height="34" VerticalAlignment="Center" HorizontalAlignment="Left"><Path Data="M7,4 A3,3 0 1 0 7.01,4 M19,1 A3,3 0 1 0 19.01,1 M19,17 A3,3 0 1 0 19.01,17 M7,10 V17 Q7,20 10,20 H16 M10,7 H12 Q14,7 14,5 L16,4" Stroke="#71E0D0" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Viewbox><StackPanel Margin="17,0,0,0">
  <TextBlock Text="Campaigns" FontSize="23" Foreground="#F1F7FF" FontWeight="SemiBold"/>
@@ -100,7 +100,7 @@
  </StackPanel></DockPanel></Button><Button x:Name="Manual" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Pilot handbook">
  <DockPanel><Viewbox Width="34" Height="34" VerticalAlignment="Center" HorizontalAlignment="Left"><Path Data="M3,4 Q3,2 5,2 H20 V22 H5 Q3,22 3,20 Z M3,20 Q3,18 5,18 H20 M8,7 H15 M8,11 H13" Stroke="#8BC3ED" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Viewbox><StackPanel Margin="17,0,0,0">
  <TextBlock Text="Pilot handbook" FontSize="23" Foreground="#F1F7FF" FontWeight="SemiBold"/>
- <TextBlock Text="Flight Deck guide and changes" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
+ <TextBlock Text="Flying tips and release notes" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
  </StackPanel></DockPanel></Button><Button x:Name="Integration" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Steam setup">
  <DockPanel><Viewbox Width="34" Height="34" VerticalAlignment="Center" HorizontalAlignment="Left"><Path Data="M1,15 L8,18 15,10 M1,11 L9,14 13,8 M17,1 A6,6 0 1 0 17.01,1 M17,4 A3,3 0 1 0 17.01,4 M8,14 A4,4 0 1 1 5,18" Stroke="#8BC3ED" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Viewbox><StackPanel Margin="17,0,0,0">
  <TextBlock Text="Steam setup" FontSize="23" Foreground="#F1F7FF" FontWeight="SemiBold"/>
@@ -128,7 +128,7 @@
     <TextBlock FontSize="19" Foreground="#E6EDF6" TextWrapping="Wrap" LineHeight="26"><Run FontWeight="SemiBold" Text="Flight Deck and NeoSC are separate projects."/> Our goal is to make Strike Commander easier to enjoy, so we’ve included a way to launch NeoSC with your own game files.</TextBlock>
     <DockPanel Margin="0,11,0,0">
      <Button x:Name="NeoReport" DockPanel.Dock="Right" Content="Report an issue on Flight Deck’s GitHub  ↗" FontSize="16" Height="40" Foreground="#CCD6FF" Background="#182641" BorderBrush="#60749D" Margin="12,0,0,0"/>
-     <TextBlock VerticalAlignment="Center" Text="NeoSC isn’t fully supported yet. Feedback is very welcome!" Foreground="#FFCD86" FontSize="18" FontWeight="SemiBold"/>
+     <TextBlock VerticalAlignment="Center" Text="NeoSC support is experimental. Please report any trouble." Foreground="#FFCD86" FontSize="18" FontWeight="SemiBold"/>
     </DockPanel>
     <Border Background="#091725" BorderBrush="#2B445B" BorderThickness="1" CornerRadius="6" Padding="18,13" Margin="0,16,0,0">
      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition Width="235"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -152,7 +152,7 @@
     <Border BorderThickness="0,1,0,0" BorderBrush="#354962" Padding="0,13,0,0">
      <StackPanel>
       <TextBlock FontWeight="SemiBold" FontSize="20" Text="Playing through Steam"/>
-      <TextBlock Text="Open NeoSC from Flight Deck in Steam. It inherits the active layout. NeoSC handles controls differently, so some buttons may need remapping." TextWrapping="Wrap" Height="50" FontSize="16" LineHeight="22" Margin="0,6,0,5" Foreground="#B4C9E1"/>
+      <TextBlock Text="Start Flight Deck through Steam, then open NeoSC. It uses your current Steam layout, but you may need to remap a few buttons." TextWrapping="Wrap" Height="50" FontSize="16" LineHeight="22" Margin="0,6,0,5" Foreground="#B4C9E1"/>
       <StackPanel Orientation="Horizontal">
        <Button x:Name="NeoFolder" Content="Open folder" FontSize="17" Margin="10,0,0,0"/>
        <Button x:Name="NeoProject" Content="Rémi’s project  ↗" FontSize="17" Margin="10,0,0,0"/>
@@ -186,7 +186,7 @@
       </DockPanel>
       <TextBlock x:Name="GraphicsInfo" FontSize="16" Foreground="#AFC5D5" Margin="0,2,0,0"/>
      </StackPanel>
-    </Border><TextBlock FontSize="17" Text="Enhanced scenery increases draw distance. Distant buildings can reappear after destruction." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><Button x:Name="FlyNow" Content="Start flight" FontSize="18" Height="49" Background="#FFBC54" BorderBrush="#FFCF71" Foreground="#191D23" FontWeight="Bold" Margin="0,7,0,6"/>    <CheckBox x:Name="MatchInput" IsChecked="True" Content="Use matching Steam Input profile" Foreground="#B9DFE8" Height="27" VerticalContentAlignment="Center" FontSize="17" FontWeight="SemiBold" Margin="1,7,0,0" ToolTip="Check integrated Steam shortcut before launch. Turn off to keep using your own Steam layout or play directly."/></StackPanel></Border></Grid><Grid x:Name="PadPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    </Border><TextBlock FontSize="17" Text="Enhanced scenery lets you see further. Distant buildings can reappear after you destroy them." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><Button x:Name="FlyNow" Content="Start flight" FontSize="18" Height="49" Background="#FFBC54" BorderBrush="#FFCF71" Foreground="#191D23" FontWeight="Bold" Margin="0,7,0,6"/>    <CheckBox x:Name="MatchInput" IsChecked="True" Content="Use matching Steam Input profile" Foreground="#B9DFE8" Height="27" VerticalContentAlignment="Center" FontSize="17" FontWeight="SemiBold" Margin="1,7,0,0" ToolTip="Check integrated Steam shortcut before launch. Turn off to keep using your own Steam layout or play directly."/></StackPanel></Border></Grid><Grid x:Name="PadPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="760" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="PadPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>
@@ -194,53 +194,53 @@
  <TextBlock Text="Control mappings" FontSize="35" FontWeight="Bold" Margin="0,3,0,13"/></StackPanel></DockPanel>
  <TextBlock FontWeight="SemiBold" FontSize="17" Text="Steering" Foreground="#FFC365" Margin="0,15,0,10"/>    <Grid Height="59" Margin="0,0,0,9">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <RadioButton Grid.Column="0" x:Name="Digital" GroupName="Flight" Style="{StaticResource flightChoice}" IsChecked="True" AutomationProperties.HelpText="The left stick acts like the arrow keys. Each direction is either on or off. Tap for small corrections. No calibration needed.">
+     <RadioButton Grid.Column="0" x:Name="Digital" GroupName="Flight" Style="{StaticResource flightChoice}" IsChecked="True" AutomationProperties.HelpText="The left stick works like the arrow keys. Even a small tilt gives full input, so tap for fine corrections. You can skip calibration.">
       <RadioButton.ToolTip>
        <ToolTip Style="{StaticResource flightHint}">
         <StackPanel Width="300">
          <TextBlock Text="Keyboard  ·  Arrow keys" FontWeight="SemiBold" FontSize="15" Foreground="#FFCA82" Margin="0,0,0,5"/>
-         <TextBlock Text="The left stick acts like the arrow keys. Each direction is either on or off. Tap for small corrections. No calibration needed." TextWrapping="Wrap" LineHeight="21" Foreground="#DFEAF2"/>
+         <TextBlock Text="The left stick works like the arrow keys. Even a small tilt gives full input, so tap for fine corrections. You can skip calibration." TextWrapping="Wrap" LineHeight="21" Foreground="#DFEAF2"/>
         </StackPanel>
        </ToolTip>
       </RadioButton.ToolTip>
       <TextBlock FontWeight="SemiBold" FontSize="19" Text="Controller → Keyboard"/>
      </RadioButton>
-     <RadioButton Grid.Column="2" x:Name="Analog" GroupName="Flight" Style="{StaticResource flightChoice}" AutomationProperties.HelpText="Tilt the left stick a little for gentle pitch or roll, or further for a stronger turn. Use Calibrate stick to adjust the centre and deadzone.">
+     <RadioButton Grid.Column="2" x:Name="Analog" GroupName="Flight" Style="{StaticResource flightChoice}" AutomationProperties.HelpText="The further you tilt the left stick, the more you pitch or roll. Use Calibrate stick to set the centre and deadzone.">
       <RadioButton.ToolTip>
        <ToolTip Style="{StaticResource flightHint}">
         <StackPanel Width="300">
          <TextBlock Text="Joystick  ·  Proportional stick" FontWeight="SemiBold" FontSize="15" Foreground="#FFCA82" Margin="0,0,0,5"/>
-         <TextBlock Text="Tilt the left stick a little for gentle pitch or roll, or further for a stronger turn. Use Calibrate stick to adjust the centre and deadzone." TextWrapping="Wrap" LineHeight="21" Foreground="#DFEAF2"/>
+         <TextBlock Text="The further you tilt the left stick, the more you pitch or roll. Use Calibrate stick to set the centre and deadzone." TextWrapping="Wrap" LineHeight="21" Foreground="#DFEAF2"/>
         </StackPanel>
        </ToolTip>
       </RadioButton.ToolTip>
       <TextBlock FontWeight="SemiBold" FontSize="19" Text="Controller → Joystick"/>
      </RadioButton>
-    </Grid><TextBlock FontSize="17" Text="Keyboard sends arrow keys at full strength. Joystick gives proportional pitch and roll. Buttons and views stay the same." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/>    <DockPanel Margin="0,5,0,0" LastChildFill="True">
+    </Grid><TextBlock FontSize="17" Text="Keyboard gives full input as soon as you steer. Joystick lets you ease into a turn. Both use the same buttons and views." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/>    <DockPanel Margin="0,5,0,0" LastChildFill="True">
      <Button x:Name="Calibrate" Content="Calibrate stick…" Padding="15,5" Height="44" Foreground="#F7C47E" ToolTip="Check the live analogue stick and adjust the deadzone. Opens in Joystick mode."/>
      <CheckBox x:Name="Assist" IsChecked="True" Content="Steering assist" VerticalContentAlignment="Center" Margin="14,0,5,0" FontWeight="SemiBold" FontSize="17" Foreground="#A4E0D8" ToolTipService.ShowDuration="20000">
-      <CheckBox.ToolTip><ToolTip Style="{StaticResource flightHint}"><TextBlock TextWrapping="Wrap" Width="300" LineHeight="21" Text="Keeps rolls steady and gives you more pitch when banking. Restores pitch travel beyond the centre deadzone and softens release bounce. Untick for the original joystick response."/></ToolTip></CheckBox.ToolTip>
+      <CheckBox.ToolTip><ToolTip Style="{StaticResource flightHint}"><TextBlock TextWrapping="Wrap" Width="300" LineHeight="21" Text="Helps you hold a roll and use full pitch beyond the deadzone, even in a bank. It also reduces bounce when you let go. Untick for the original response."/></ToolTip></CheckBox.ToolTip>
      </CheckBox>
      <TextBlock x:Name="PlayInfo" Text="Checking the controller…" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" Foreground="#93ABBF" HorizontalAlignment="Right"/>
-    </DockPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="Controller diagrams" Foreground="#FFC365" Margin="0,15,0,10"/><TextBlock FontSize="17" Text="View or print the diagram for your controller. GOG owners can use these layouts too. Choose Steam setup, then launch the shortcut through Steam." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Controls" Content="View controls" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="PrintCards" Content="Print diagram" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="LibraryPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    </DockPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="Controller diagrams" Foreground="#FFC365" Margin="0,15,0,10"/><TextBlock FontSize="17" Text="View or print your controller diagram. For the GOG edition, choose Steam setup and use the new shortcut in Steam to load these layouts." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Controls" Content="View controls" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="PrintCards" Content="Print diagram" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="LibraryPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="760" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="LibraryPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>
  <StackPanel><TextBlock Text="03    /    DOCUMENTS" Foreground="#72E2D4" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
  <TextBlock Text="Flight library" FontSize="35" FontWeight="Bold" Margin="0,3,0,13"/></StackPanel></DockPanel>
- <TextBlock FontSize="17" Text="Manuals come from your selected game folder. Grey entries are missing from this copy." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/>    <Button x:Name="Book0" Style="{StaticResource book}"/><Button x:Name="Book1" Style="{StaticResource book}"/><Button x:Name="Book2" Style="{StaticResource book}"/><Button x:Name="Book3" Style="{StaticResource book}"/><TextBlock FontWeight="SemiBold" FontSize="17" Text="GOG bonus downloads" Foreground="#FFC365" Margin="0,15,0,10"/><TextBlock FontSize="17" Text="Save the separate GOG ZIP files in Downloads or place the PDFs in Extras. Select a book to open your local copy." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/>    <Button x:Name="Book4" Style="{StaticResource book}"/><Button x:Name="Book5" Style="{StaticResource book}"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Extras" Content="Open extras folder" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="RefreshBooks" Content="Rescan library" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="AssetPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+ <TextBlock FontSize="17" Text="Grey titles are missing from the game folder you selected." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/>    <Button x:Name="Book0" Style="{StaticResource book}"/><Button x:Name="Book1" Style="{StaticResource book}"/><Button x:Name="Book2" Style="{StaticResource book}"/><Button x:Name="Book3" Style="{StaticResource book}"/><TextBlock FontWeight="SemiBold" FontSize="17" Text="GOG bonus downloads" Foreground="#FFC365" Margin="0,15,0,10"/><TextBlock FontSize="17" Text="Keep the GOG ZIPs in Downloads or put the PDFs in Extras. Select a book to read it." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/>    <Button x:Name="Book4" Style="{StaticResource book}"/><Button x:Name="Book5" Style="{StaticResource book}"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Extras" Content="Open extras folder" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="RefreshBooks" Content="Rescan library" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="AssetPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="760" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="AssetPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>
  <StackPanel><TextBlock Text="04    /    ORIGINAL GAME FILES" Foreground="#72E2D4" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
  <TextBlock Text="Asset Studio" FontSize="35" FontWeight="Bold" Margin="0,3,0,13"/></StackPanel></DockPanel>
- <TextBlock FontSize="17" Text="Explore the art in your own copy of Strike Commander. These tools open in a local browser tab. Keep Flight Deck running." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Studio" Content="Aircraft and buildings" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="Cinema" Content="Cinematics" FontSize="18" Height="49" /></Border></UniformGrid><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Maps" Content="Terrain and maps" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Workshop" Content="Mission workshop" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="ConfigPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+ <TextBlock FontSize="17" Text="These tools read your copy of Strike Commander. Keep Flight Deck open while you work in the browser." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Studio" Content="Aircraft and buildings" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="Cinema" Content="Cinematics" FontSize="18" Height="49" /></Border></UniformGrid><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Maps" Content="Terrain and maps" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Workshop" Content="Mission workshop" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="ConfigPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="835" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="ConfigPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>
  <StackPanel><TextBlock Text="05    /    SYSTEM" Foreground="#72E2D4" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
  <TextBlock Text="Settings" FontSize="35" FontWeight="Bold" Margin="0,3,0,13"/></StackPanel></DockPanel>
- <TextBlock FontWeight="SemiBold" FontSize="17" Text="Game folder" Foreground="#FFC365" Margin="0,15,0,10"/>     <Border BorderBrush="#304454" BorderThickness="1" CornerRadius="4" Background="#101F2C" Padding="11,0"><TextBox x:Name="Folder" AutomationProperties.Name="Game installation folder" FontFamily="Consolas" FontSize="14" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="#CAD9E6" CaretBrush="White" SelectionBrush="#A46C26"/></Border><TextBlock x:Name="FolderStatus" Foreground="#90D9D0" TextWrapping="Wrap" Margin="0,12,0,2" FontWeight="SemiBold" FontSize="17"/><TextBlock FontSize="17" Text="Find GOG looks up your installed CD edition. For a portable copy, browse to the folder containing STRIKE.EXE. Compatible editions share your Flight Deck saves." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="3" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Browse" Content="Browse..." FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Detect" Content="Find Steam" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="DetectGog" Content="Find GOG" FontSize="18" Height="49" /></Border></UniformGrid><TextBlock FontWeight="SemiBold" FontSize="17" Text="Launcher" Foreground="#FFC365" Margin="0,15,0,10"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="WindowMode" Content="Window / full screen" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Saves" Content="Open saves folder" FontSize="18" Height="49" /></Border></UniformGrid><TextBlock FontSize="17" Text="Press F11 or Alt+Enter for a window. Own the GOG edition? Open Steam setup on the home screen for optional controller layouts. You do not need to buy the game again." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/></StackPanel></Border></Grid><Grid><Rectangle Fill="#F5030F1E" Visibility="{Binding Visibility,ElementName=Panel12}"/><Rectangle Fill="#F5030F1E" Visibility="{Binding Visibility,ElementName=SavePane}"/><Grid Width="1040" Height="832" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="Panel12" Visibility="Collapsed" Grid.RowSpan="3" Background="#0A1621" KeyboardNavigation.TabNavigation="Cycle">
+ <TextBlock FontWeight="SemiBold" FontSize="17" Text="Game folder" Foreground="#FFC365" Margin="0,15,0,10"/>     <Border BorderBrush="#304454" BorderThickness="1" CornerRadius="4" Background="#101F2C" Padding="11,0"><TextBox x:Name="Folder" AutomationProperties.Name="Game installation folder" FontFamily="Consolas" FontSize="14" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="#CAD9E6" CaretBrush="White" SelectionBrush="#A46C26"/></Border><TextBlock x:Name="FolderStatus" Foreground="#90D9D0" TextWrapping="Wrap" Margin="0,12,0,2" FontWeight="SemiBold" FontSize="17"/><TextBlock FontSize="17" Text="Choose Find GOG to locate an installed copy. For a portable copy, browse to the folder with STRIKE.EXE. Compatible editions share your Flight Deck saves." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="3" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Browse" Content="Browse..." FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Detect" Content="Find Steam" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="DetectGog" Content="Find GOG" FontSize="18" Height="49" /></Border></UniformGrid><TextBlock FontWeight="SemiBold" FontSize="17" Text="Launcher" Foreground="#FFC365" Margin="0,15,0,10"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="WindowMode" Content="Window / full screen" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Saves" Content="Open saves folder" FontSize="18" Height="49" /></Border></UniformGrid><TextBlock FontSize="17" Text="Press F11 or Alt+Enter to play in a window. If you own the GOG edition, Steam setup on the home screen adds controller layouts without another purchase." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/></StackPanel></Border></Grid><Grid><Rectangle Fill="#F5030F1E" Visibility="{Binding Visibility,ElementName=Panel12}"/><Rectangle Fill="#F5030F1E" Visibility="{Binding Visibility,ElementName=SavePane}"/><Grid Width="1040" Height="832" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="Panel12" Visibility="Collapsed" Grid.RowSpan="3" Background="#0A1621" KeyboardNavigation.TabNavigation="Cycle">
  <Grid Margin="36,27,36,23">
   <Grid.RowDefinitions><RowDefinition Height="81"/><RowDefinition Height="*"/><RowDefinition Height="92"/></Grid.RowDefinitions>
   <StackPanel><TextBlock Foreground="#73DBCF" FontFamily="Consolas" FontWeight="Bold" FontSize="14" Text="FLIGHT DECK    /    OPERATIONS"/><TextBlock FontWeight="SemiBold" FontSize="32" Text="Jump to Mission" Margin="0,4,0,0"/></StackPanel>
@@ -315,7 +315,7 @@
   <Grid.RowDefinitions><RowDefinition Height="115"/><RowDefinition Height="*"/><RowDefinition Height="93"/></Grid.RowDefinitions>
   <StackPanel><TextBlock Foreground="#73DBCF" FontFamily="Consolas" FontSize="14" FontWeight="Bold" Text="FLIGHT DECK    /    CAMPAIGN"/>
    <TextBlock Text="Save Game Generator" FontWeight="SemiBold" FontSize="34" Margin="0,5"/>
-   <TextBlock Text="Start at a mission or make a custom copy of a saved pilot." Foreground="#B5CBD9" FontSize="16"/></StackPanel>
+   <TextBlock Text="Pick a starting mission or customise a copy of an existing pilot." Foreground="#B5CBD9" FontSize="16"/></StackPanel>
   <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,3,0,0">
      <Button x:Name="PilotSC" Height="42" Content="Strike Commander"/>
      <Button x:Name="PilotTO" Margin="8,0,14,0" Height="42" Content="Tactical Operations"/>
@@ -393,7 +393,7 @@
        </DockPanel>
        <Slider x:Name="Zone" AutomationProperties.Name="Stick deadzone percentage" Minimum="0" Maximum="35" TickFrequency="0.5" IsSnapToTickEnabled="True" SmallChange="0.5" LargeChange="2" Margin="0,9,0,3"/>
        <DockPanel><TextBlock Foreground="#9CB8CD" Text="0%   Full range"/><TextBlock Foreground="#9CB8CD" HorizontalAlignment="Right" Text="35%"/></DockPanel>
-       <TextBlock Text="Small movements inside the shaded bands are ignored. Increase the deadzone if the jet drifts or pitches when you roll." TextWrapping="Wrap" FontSize="15" LineHeight="21" Foreground="#B8CDDC" Margin="0,12,0,13"/>
+       <TextBlock Text="The stick won’t steer inside the shaded bands. Widen the deadzone if the jet drifts or pitches as you roll." TextWrapping="Wrap" FontSize="15" LineHeight="21" Foreground="#B8CDDC" Margin="0,12,0,13"/>
        <Border BorderThickness="0,1,0,0" BorderBrush="#294255" Padding="0,13,0,10">
         <StackPanel>
          <TextBlock Text="STICK TRAVEL    /    GAMEPORT COUNTS" Style="{StaticResource caption}"/>
@@ -428,7 +428,7 @@
        <Border Background="#112E3E" BorderBrush="#306975" BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,12">
         <StackPanel>
           <TextBlock Text="Playing the GOG edition?" FontWeight="SemiBold" FontSize="19" Foreground="#86EADB"/>
-          <TextBlock Text="Play directly, or add Flight Deck as a non-Steam shortcut to use our Steam Input layouts. Choose Joystick for proportional steering, or Keyboard for arrow keys. Start it from Steam to load the mapping. No second purchase needed." TextWrapping="Wrap" Foreground="#D8EAF5" Margin="0,5,0,0" FontSize="15" LineHeight="20"/>
+          <TextBlock Text="You can play straight from Flight Deck. For Steam Input, add a non-Steam shortcut and launch it through Steam. Pick Joystick for proportional steering or Keyboard for arrow keys. Your GOG copy works too." TextWrapping="Wrap" Foreground="#D8EAF5" Margin="0,5,0,0" FontSize="15" LineHeight="20"/>
         </StackPanel></Border>
        <TextBlock Text="STEAM ACCOUNT" Style="{StaticResource caption}"/>
        <ComboBox x:Name="Account" FontSize="15" Margin="0,9,0,7" Height="36" VerticalContentAlignment="Center" Padding="9,2" AutomationProperties.Name="Steam account number"/>
@@ -439,7 +439,7 @@
        <Border Background="#0C1925" Padding="15,12" CornerRadius="6" BorderBrush="#2A4356" BorderThickness="1">
         <StackPanel>
          <TextBlock Text="What we keep" FontSize="15" FontWeight="SemiBold"/>
-         <TextBlock Text="Setup keeps custom layouts. Repair can replace them with your approval. Changes are backed up first." Foreground="#AEC5D5" TextWrapping="Wrap" FontSize="14" LineHeight="21" Margin="0,4,0,0"/>
+         <TextBlock Text="Setup keeps your layouts. Repair asks before replacing them and backs them up first." Foreground="#AEC5D5" TextWrapping="Wrap" FontSize="14" LineHeight="21" Margin="0,4,0,0"/>
         </StackPanel>
        </Border>
       </StackPanel>
@@ -488,7 +488,7 @@
       </UniformGrid>
      </Border>
      <TextBlock x:Name="UpdateDetail" Margin="0,17,0,8" FontSize="16" Foreground="#DFEAF2" TextWrapping="Wrap" LineHeight="23"/>
-     <TextBlock FontSize="13" Foreground="#A3BACA" Text="Checks only when requested. No automatic downloads or installation."/>
+     <TextBlock FontSize="13" Foreground="#A3BACA" Text="You choose when to check for updates, download them and install them."/>
      <StackPanel Orientation="Horizontal" Margin="0,26,0,0" HorizontalAlignment="Right">
       <Button x:Name="UpdateRetry" Content="Try again" Height="40" Margin="0,0,9,0"/>
       <Button x:Name="ReleaseLink" Content="GitHub  ↗" Height="40" Margin="0,0,9,0" ToolTip="Open GitHub releases directly"/>

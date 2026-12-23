@@ -88,8 +88,8 @@ partial class Flight {
    Get<Grid>("SteamPane").Visibility=Visibility.Visible;
    Get<Grid>("SteamPane").Focus();RefreshAccount();
    Note(accounts.Length==0?"Sign in to Steam once, then reopen this panel.":!test&&SteamIntegration.Running()?
-     "Steam is running. Exit Steam completely before applying changes. If you opened Flight Deck through Steam, run the EXE directly instead.":
-     "Apply with Steam closed. Keep this launcher in its current folder. Start Steam again when setup finishes.");
+     "Quit Steam completely before applying changes. If that closes Flight Deck too, open Flight Deck.exe directly.":
+     "Leave Flight Deck in this folder. Quit Steam before applying changes, then restart it when setup finishes.");
    try{
     var hero=SteamArt.Cached(client,2);var logo=SteamArt.Cached(client,3);
     if(hero!=null)Get<Image>("SteamHero").Source=ImageFromBytes(hero.data);
@@ -107,7 +107,7 @@ partial class Flight {
   if(test||busySteam)return;
   var i=Get<ComboBox>("Account").SelectedIndex;
   if(i<0||i>=accounts.Length)return;
-  if(SteamIntegration.Running()){Note("Exit Steam before applying changes. Wait until Steam closes completely, then try again.");return;}
+  if(SteamIntegration.Running()){Note("Quit Steam and give it a moment to close before you try again.");return;}
   if(remove&&MessageBox.Show(win,"Remove the managed shortcut, layouts and artwork for this account? Previously upgraded shortcuts will be restored. Saves stay in place.","Remove integration",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
   try{
    var integration=new SteamIntegration(client,accounts[i],Executable);

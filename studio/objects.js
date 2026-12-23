@@ -343,7 +343,7 @@ function dossier(o,guide,mesh,pictures,objects) {
     card+=facts(Object.entries(guide.values))+'</div>';
   }
   card+='<div><div class="eyebrow">Game record · '+escape(o.kind)+'</div>'+facts(rows)+'</div>';
-  if (rows.some(([key])=>key==='WDAT · word 1')) card+='<small class="muted">These raw weapon fields differ from the guide. Actual damage may depend on other records.</small>';
+  if (rows.some(([key])=>key==='WDAT · word 1')) card+='<small class="muted">These weapon values differ from the guide. Other game data may affect how much damage a hit does.</small>';
   const related=id=>objects.has(id)?'<button class="btn" data-link="'+escape(id)+'">'+escape(id)+' ↗</button>':escape(id);
   const dest=step(p.DEST,14,i=>ascii(p.DEST,i)).filter(id=>objects.has(id));
   if (dest.length) card+='<div><div class="eyebrow">On destruction</div><div class="tabs">'+dest.map(related).join('')+'</div></div>';
@@ -484,7 +484,7 @@ export async function mount(root,api) {
       (pictures||[]).map((s,i)=>'<option>Frame '+(i+1)+' / '+pictures.length+' · '+s.w+' × '+s.h+'</option>').join('');
     level.disabled=level.length<2;
     $('.obj-note').textContent=mesh?
-      'Drag or use arrow keys to orbit. Scroll to zoom. Both previews reconstruct the same local model. The original style uses nearest pixels. Enhanced uses four times the resolution on each axis and filtered textures. Lighting and camera differ from gameplay.':
+      'Drag or use the arrow keys to turn the model. Scroll to zoom. Both views use the same model from your game. Original shows the nearest pixel. Enhanced filters the textures and draws four times as many pixels along each axis. The camera and lighting differ in flight.':
       pictures?.length?'Original sprite frames with the game palette. Playback is for inspection.'+(o.id==='GRNDEX3'?' This record ends early. Only complete frames are shown.':''):'';
     $('.obj-stats').innerHTML=dossier(o,api.stats?.[o.id],mesh,pictures,objects);
     $('.obj-details').innerHTML=details(o,mesh,objects);

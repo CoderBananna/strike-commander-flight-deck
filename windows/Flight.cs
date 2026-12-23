@@ -39,7 +39,7 @@ partial class Flight{
   s.Text=msg;s.ToolTip=msg;s.Foreground=c;Get<System.Windows.Shapes.Ellipse>("Lamp").Fill=c;
  }
  void Describe(){
-  Get<TextBlock>("Details").Text=Hard?"Restores Prideaux’s flares and chaff in the final duel. Expect a tougher fight against the YF-23.":"Keeps Prideaux’s original CD loadout in the final duel. All other flight and damage fixes stay active.";
+  Get<TextBlock>("Details").Text=Hard?"Prideaux gets his flares and chaff back. That makes his YF-23 harder to hit in the final duel.":"Prideaux flies the final duel with his CD loadout. You keep the other flight and damage fixes.";
  }
  void Error(Exception e){Status(e.Message,false);if(!test)MessageBox.Show(win,e.Message,"Flight Deck",MessageBoxButton.OK,MessageBoxImage.Warning);}
  void Open(string x){
@@ -364,7 +364,7 @@ partial class Flight{
    if(qa){Directory.CreateDirectory(dest);Engine.Root=dest;}
    bool granted;
    using(var guard=new Mutex(true,qa?"Local\\SCFlightTest"+Guid.NewGuid().ToString("N"):"Local\\SCFlightDeck_v1",out granted)){
-    if(!granted){MessageBox.Show("Flight Deck is already open. Use its flight controls selector to change modes.","Strike Commander");return 1;}
+    if(!granted){MessageBox.Show("Flight Deck is already open. Choose Control mappings there to switch modes.","Strike Commander");return 1;}
     if(!qa)Analogue.Restore();
     var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital"||args[0]=="--steam")?args[0]:null);
     if(qa)f.Test(dest,args[0]=="--verify");

@@ -35,14 +35,14 @@ partial class Flight {
     radio.IsEnabled=neo.Ready&&File.Exists(Path.Combine(neo.folder,Neo.Apps[i]));
    }
    Get<Button>("NeoPlay").Content="Play "+Neo.Names[neo.variant];
-   NeoMessage(neo.Ready?"Your game files are paired. NeoSC has its own saves and settings. Flight Deck missions and repairs stay in the original engine.":
+   NeoMessage(neo.Ready?"NeoSC can use your game files now. It keeps its own saves and settings. Use the original engine for Flight Deck missions and repairs.":
     "Install the latest Windows release in a folder you choose, or locate an existing copy. Flight Deck pairs it with your original CD data.");
   }finally{neoChanging=false;}
  }
  string ChooseNeo(bool install){
   using(var pick=new Forms.FolderBrowserDialog()){
    pick.ShowNewFolderButton=install;
-   pick.Description=install?"Choose where to install NeoSC. A new version folder will be created with a private copy of SC.DAT. Previous versions and saves stay in their own folders.":"Select a trusted NeoSC folder. If SC.DAT is missing, Flight Deck will copy it from your game.";
+   pick.Description=install?"Choose where to install NeoSC. Flight Deck puts this version and a copy of SC.DAT in a new folder. Your earlier versions and saves stay where they are.":"Select a trusted NeoSC folder. If SC.DAT is missing, Flight Deck will copy it from your game.";
    if(Directory.Exists(neo.folder))pick.SelectedPath=Path.GetDirectoryName(neo.folder);
    return pick.ShowDialog()==Forms.DialogResult.OK?pick.SelectedPath:null;
   }

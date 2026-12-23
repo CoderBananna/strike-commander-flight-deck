@@ -43,7 +43,7 @@ const narrationForm=`
       <button type="button" data-n="close">Close</button>
     </div>
     <h2 id="narrationHeading">Briefing &amp; debriefing</h2>
-    <p class="muted">Write a message, attach a recording or use both. Switch tabs to work on all three before applying.</p>
+    <p class="muted">Type the message, add a recording or do both. You can edit all three tabs before you apply your changes.</p>
     <div class="radio-tabs" data-n="tabs" role="group" aria-label="Mission message">
       <button type="button" data-n="briefing">Briefing</button>
       <button type="button" data-n="success">Success</button>
@@ -68,7 +68,7 @@ const narrationForm=`
         <input type="file" accept="audio/*,.wav,.mp3,.ogg" data-n="file" hidden>
       </div>
       <div class="radio-notice" role="status" data-n="note"></div>
-      <small>Up to 60 seconds per message. Imports up to 24 MB. Record uses your microphone. The recording stays local and travels with the mission JSON when you share it.</small>
+      <small>Record up to 60 seconds per message with your microphone or import a clip up to 24 MB. Audio stays on this device until you share the mission JSON, which includes your recordings.</small>
       <div class="toolbar narration-clear">
         <button type="button" data-n="clear">Clear script</button>
         <button type="button" data-n="remove">Remove audio</button>
@@ -88,7 +88,7 @@ function panel(host,download,apply,narrating){
   modal.innerHTML=narrating?narrationForm:`
     <div class="design-heading"><span class="eyebrow">Strike Base &nbsp; / &nbsp; Communications</span><button data-r="close" aria-label="Close radio editor">Close</button></div>
     <h2 id="radioHeading">Radio calls</h2>
-    <p class="muted">Send a voice message when a target falls or the player enters a zone.</p>
+    <p class="muted">Play a radio call when the pilot destroys a target or enters a zone.</p>
     <div class="radio-tabs" data-r="tabs"></div>
     <div data-r="body" class="radio-body">
       <label>Trigger<select data-r="trigger"></select></label>
@@ -107,7 +107,7 @@ function panel(host,download,apply,narrating){
       </div>
     </div>
     <div class="radio-notice" role="status" data-r="note"></div>
-    <small>Record uses your microphone for up to five seconds. Audio stays local. Anyone you share the mission JSON with can hear the attached calls.</small>
+    <small>Your microphone records up to five seconds per call. Audio stays on this device. Anyone you give the mission JSON to can hear the calls.</small>
     <div class="radio-footer">
       <button data-r="remove">Remove call</button>
       <button data-r="save" class="primary">Apply call</button>
@@ -238,7 +238,7 @@ function panel(host,download,apply,narrating){
       ui[name].dataset.filled=String(!!messages[name]);
     }
     controls();
-    note(bytes?'Play the take or replace it. Changing the script leaves the audio intact.':'Leave both fields empty to use the standard message.');
+    note(bytes?'Editing the text won’t change the audio. Play it back or record a new take.':'Leave both fields empty to use the standard message.');
   }
   async function commit(preview){
     if(mode!=='idle'||!stow())return;
@@ -264,7 +264,7 @@ function panel(host,download,apply,narrating){
     try{
       const clip=await convert(blob,recorded,narrating);
       if(token!==sequence)return;
-      bytes=clip;dirty=true;note(narrating?'Recording ready. Play it to check the sound, then apply your changes.':'Preview this take, then apply it. Save JSON to keep it with the mission.');
+      bytes=clip;dirty=true;note(narrating?'Recording ready. Play it to check the sound, then apply your changes.':'Play it back, apply the take and choose Save JSON to keep it with the mission.');
     }catch(e){if(token===sequence)note(e.message,true)}
     finally{if(token===sequence)idle()}
   }

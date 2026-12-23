@@ -370,15 +370,15 @@ export async function mount(root,api){
           <label data-field="stepField">Change per stroke<input data-field="step" type="number" value="400" min="1" max="4000"></label>
           <label hidden data-field="heightField">Target height<input data-field="height" type="number" value="1500" min="-12000" max="24000"></label>
           <label class="fdm-protect"><input data-field="protect" type="checkbox" checked>Protect airfields and objects</label>
-          <p class="muted">Drag to paint. Shift-drag to pan. Changes apply at matching terrain detail levels. The brush skips protected points in blue. Existing textures and buildings keep their positions.</p>
+          <p class="muted">Drag to paint or hold Shift and drag to pan. The brush skips protected blue points. Edits carry across matching terrain detail levels. Textures and buildings stay put.</p>
         </div>
         <div hidden data-section="area">
           <label>Mission area<select data-field="area"></select></label>
           <p class="muted" data-field="areaInfo"></p>
-          <p class="muted">Drag a marker or set its coordinates below. Moving an area can also move triggers or relative spawns. Scripts and fixed targets stay in place.</p>
+          <p class="muted">Drag a marker or enter its coordinates below. Triggers and units placed relative to the area may move with it. Scripts and fixed targets stay put.</p>
         </div>
         <div hidden data-section="route">
-          <p class="muted">Click to plot a flight plan. Drag points to move them. These notes stay in the JSON project and do not change the game.</p>
+          <p class="muted">Click to plot your route and drag points to adjust it. The JSON keeps these notes for you. They won’t change your flight in the game.</p>
           <label>Route point<select data-field="pin"></select></label>
           <label>Callout<input data-field="name" maxlength="36"></label>
           <button class="btn" data-field="remove">Delete point</button>
@@ -423,7 +423,7 @@ export async function mount(root,api){
         </div>
         <div role="status" class="fdm-status" data-field="message"></div>
         <details><summary>Local game files · experimental</summary>
-          <p>Share the JSON project only. These exports contain original game data for your own isolated test copy. The map editor exports terrain and mission areas. Use the workshop to include actor edits and weapons.</p>
+          <p>Share only the project JSON. These exports include original game data, so use them in a separate test copy of your game. Maps exports terrain and mission areas. Use Mission workshop to include unit and weapon changes.</p>
           <div class="fdm-row"><button class="btn" data-field="pak">Export terrain PAK</button><button class="btn" data-field="iff">Export mission IFF</button></div>
         </details>
       </div>

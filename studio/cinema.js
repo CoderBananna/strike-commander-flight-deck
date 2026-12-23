@@ -418,7 +418,7 @@ export async function mount(root, api) {
         </div>
         <div class="cine-roll" tabindex="0" aria-label="Credits"></div>
       </details>
-      <div class="muted cine-notes">Browse the original animation layers, recordings and script cards separately. Backdrops, colour choices and playback speed are previews. The game handles camera moves, timing and dialogue cues in code. Some sequences contain bright flashes.</div>
+      <div class="muted cine-notes">Some scenes contain bright flashes. You can look through the animation layers, recordings and script cards separately. The game controls the camera and cues the dialogue, so the timing, backdrops and colours here may differ from what you remember.</div>
     </div>`;
   root.replaceChildren(screen);
   const $ = q => screen.querySelector(q);
