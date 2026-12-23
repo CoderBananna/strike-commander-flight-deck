@@ -107,7 +107,11 @@ summary::-webkit-details-marker{display:none}
   #projects h2{font-size:38px}
   .project-grid{margin:10px 0}
   .project-art{height:clamp(68px,10vh,84px);margin-bottom:9px}
-  #projects p,.project-grid ul{font-size:16px}
+  #projects p,.project-grid ul{font-size:16px;line-height:1.28}
+  #projects p+p{margin-top:7px}
+  .project-links{padding-top:8px}
+  .project-links a,.project-manual{min-height:32px}
+  .project-grid .btn{margin-top:8px}
   .project-grid li+li{margin-top:3px}
 }
 @media(max-width:940px){.rebuild-link{gap:9px;padding:10px}.rebuild-link svg:first-child{width:58px}.rebuild-link strong{font-size:20px}}

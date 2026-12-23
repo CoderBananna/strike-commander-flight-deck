@@ -6,7 +6,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.5/Flight-Deck-2.0.5-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.5/Flight-Deck-2.0.5-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
-Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
+Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
 ## Still got your original CD?
 
@@ -245,7 +245,7 @@ I mowed about thirty lawns to buy Strike Commander as a kid. Years later, the co
 Open **NeoSC** on Windows to install a verified upstream package or locate your own. This experimental companion pairs the rebuild with your own CD data. It has its own controls, saves and settings. We’ve seen unexpected exits on **Continue mission**. Please [report issues to Flight Deck](https://github.com/CoderBananna/strike-commander-flight-deck/issues). [Compatibility notes](docs/engine/neosc-companion.md).
 
 
-Flight Deck extends the original DOS engine. [Rémi Léonard](https://remileonard.github.io/) is rebuilding that engine in a separate open-source project, **[libRealSpace](https://github.com/remileonard/libRealSpace)**, continuing [Fabien Sanglard’s work](https://github.com/fabiensanglard/libRealSpace).
+Flight Deck extends the original DOS engine. [Rémi Léonard](https://remileonard.github.io/) and his team are continuing [Fabien Sanglard’s work](https://github.com/fabiensanglard/libRealSpace) on **[libRealSpace](https://github.com/remileonard/libRealSpace)**, the independent open-source rebuild that powers NeoSC.
 
 The rebuild is a work in progress. If you’ve flown that first mission over Mauritania as often as I have, [watch Rémi fly it in his new engine](https://www.youtube.com/watch?v=Hp_cA-aw7ng). I reckon you’ll see why I’m excited about where he’s taking it. [Follow his development updates on YouTube](https://www.youtube.com/@remileonard/videos).
 
