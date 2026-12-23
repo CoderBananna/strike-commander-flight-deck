@@ -6,7 +6,7 @@
 
 **[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.3/Flight-Deck-1.7.3-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.3/Flight-Deck-1.7.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
-Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, Frank Savage and the original team at Origin.
+Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
 ## See what changes
 
@@ -220,6 +220,12 @@ To return to stock, use the original Steam entry and restore its previous launch
 I mowed about thirty lawns to buy Strike Commander as a kid. Years later, the copy I’d kept on floppy turned out to be the perfect way to answer a question about the CD game. Was it just me, or had those MiGs got very good at dodging Sidewinders?
 
 [Read the story](docs/JOURNEY.md) · [The original GOG discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) · [Fabien Sanglard interviews Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html)
+
+## Rebuilding RealSpace
+
+Flight Deck extends the original DOS engine. [Rémi Léonard](https://remileonard.github.io/) is rebuilding that engine in a separate open-source project, **[libRealSpace](https://github.com/remileonard/libRealSpace)**, continuing [Fabien Sanglard’s work](https://github.com/fabiensanglard/libRealSpace).
+
+The rebuild is a work in progress. If you’ve flown that first mission over Mauritania as often as I have, [watch Rémi fly it in his new engine](https://www.youtube.com/watch?v=Hp_cA-aw7ng). I reckon you’ll see why I’m excited about where he’s taking it. [Follow his development updates on YouTube](https://www.youtube.com/@remileonard/videos).
 
 ## For engine developers
 
