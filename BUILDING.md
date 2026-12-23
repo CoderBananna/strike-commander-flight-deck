@@ -114,9 +114,9 @@ The campaign and squadron checks need only Node.js. The two disc tests read a lo
 
 See [engine notes](docs/engine/README.md) for camera timing, script records, campaign transitions and the damage recorder.
 
-## Original CD import preview
+## Original CD import
 
-For a Windows build, put the CDRuntime folder from the Windows CD preview
+For a Windows build, put the CDRuntime folder from the Flight Deck 2.0.2 Windows
 ZIP in Build/CDRuntime. The importer checks the hashes of DOSBox 0.74-2.1,
 SDL 1.2.13 and SDL_net before use. The portable kit does not use these files.
 The original runtime and matching DOSBox source are also supplied in the

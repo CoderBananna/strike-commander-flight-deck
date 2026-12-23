@@ -162,6 +162,7 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV201 = {"DECK.COM":"c304a47d01e42e45ce7b2fec365b6959076ef83b230519ad94b13134fb35222c"}
 PREV200 = {"DECK.COM":"58bb319c23cbce3064da4bf844bb4e9f49bb7c5a6175b84f5eae6861a320d373"}
 PREV173 = {"DECK.COM":"bb3b552cd1ab28de99efa01a06c433aaa1c87922347d818a357ae2fd492badce"}
 PREV172 = {"DECK.COM":"1eee9b9b456116a284520f4f189c2d49a434c8017a96cf0185e244f1f60e7a63"}
@@ -341,7 +342,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -408,7 +409,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.0.1.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.0.2.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -467,7 +468,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -640,7 +641,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -701,7 +702,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.0.1, CD and Floppy.")
+        print("Verified Flight Deck 2.0.2, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

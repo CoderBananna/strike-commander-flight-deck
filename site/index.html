@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="hero-copy">
       <h1><img src="assets/title.webp" alt="Strike Commander" width="1280" height="606" fetchpriority="high"><span>Flight Deck</span></h1>
-      <p>Play Strike Commander on Windows or Steam Deck with a modern controller, missile fixes and a longer view from the cockpit. You can build your own missions and campaigns, too.</p>
+      <p>Still got your Strike Commander CD? You can import it on Windows. Fly with modern controls, missile fixes and a longer view from the cockpit.</p>
       <div class="actions">
         <a class="btn" href="@@repo@@/releases/latest" data-download>@download Download <span data-version>v@@version@@</span></a>
         <a class="btn ghost" href="trailer.html" id="watch">@play Watch trailer</a>
@@ -27,11 +27,11 @@
 <section class="slab wrap" id="studio" aria-labelledby="ops-title">
   <div class="eyebrow">New in 2.0 &nbsp; / &nbsp; Mission designer</div>
   <h2 id="ops-title">Operation Southwind</h2>
-  <p class="sortie-intro">You’re escorting a C-130. As soon as you knock out the radar, two MiGs turn up. Get the transport home and you’ll fly escort again. Lose the fight and Strike Base sends you after the depot. Either way, your squadron pays for the damage.</p>
+  <p class="sortie-intro">Operation Southwind is our first crack at a custom campaign. We scripted the opening mission so that blowing up the radar brings in two MiG-29s. We recorded our own radio calls and put the warning from Strike Base on the same trigger.</p>
   <div class="sortie-gallery">
     <a href="Designer.jpg"><img src="Designer.jpg" loading="lazy" alt="Silent Relay II with the radar station and two reinforcement markers"><em>01 &nbsp; / &nbsp; Mission designer</em><strong>Lay the trap</strong><span>Place the radar, set the objective and tell the MiGs when to arrive.</span></a>
     <a href="assets/orders.jpg"><img src="assets/orders.jpg" loading="lazy" alt="Mission briefing with the map, aircraft and voice recording"><em>02 &nbsp; / &nbsp; Briefing room</em><strong>Brief your pilots</strong><span>Write the orders, record the warning and fly the mission on Windows.</span></a>
-    <a href="Routes.jpg"><img src="Routes.jpg" loading="lazy" alt="Success and failure routes in the campaign editor"><em>03 &nbsp; / &nbsp; Campaigns</em><strong>Decide what follows</strong><span>Link the outcomes. Keep track of pilots, stores and repairs across flights.</span></a>
+    <a href="Routes.jpg"><img src="Routes.jpg" loading="lazy" alt="Success and failure routes in the campaign editor"><em>03 &nbsp; / &nbsp; Campaigns</em><strong>Decide what follows</strong><span>Win and you’re on escort duty. Lose and you’re off to hit the fuel depot.</span></a>
   </div>
   <div class="links"><a class="btn" href="manual.html#studio">@play Fly Southwind</a><a href="manual.html#designer">Make a mission @arrow</a><a href="manual.html#campaigns">Write a campaign @arrow</a></div>
 </section>
@@ -62,7 +62,7 @@
   <div class="copy"><div class="eyebrow">Inside the launcher</div>
     <h2>What do you want to fly?</h2>
     <p>Pick up your campaign where you left off, or practise any of the 76 missions with a separate pilot. You can even choose your starting balance and loadout. Steam setup adds a single shortcut. Pick your layout under Control mappings.</p>
-    <div class="row" id="screens"><button aria-pressed="true" data-shot="launcher-analogue">Launcher</button><button aria-pressed="false" data-shot="missions">Mission</button><button aria-pressed="false" data-shot="generator-to">Saves</button><button aria-pressed="false" data-shot="steam-integration">Steam</button><button aria-pressed="false" data-shot="mappings">Controls</button><button aria-pressed="false" data-shot="launch-options">Pre-flight</button><button aria-pressed="false" data-shot="neosc">NeoSC</button><button aria-pressed="false" data-shot="portable">Deck</button></div>
+    <div class="row" id="screens"><button aria-pressed="true" data-shot="launcher-analogue">Launcher</button><button aria-pressed="false" data-shot="cd-import">CD import</button><button aria-pressed="false" data-shot="missions">Mission</button><button aria-pressed="false" data-shot="generator-to">Saves</button><button aria-pressed="false" data-shot="steam-integration">Steam</button><button aria-pressed="false" data-shot="mappings">Controls</button><button aria-pressed="false" data-shot="launch-options">Pre-flight</button><button aria-pressed="false" data-shot="neosc">NeoSC</button><button aria-pressed="false" data-shot="portable">Deck</button></div>
     <a href="missions.html" class="more">Explore all 76 missions @arrow</a>
   </div>
   <a class="preview" href="assets/launcher-analogue.png"><img src="assets/launcher-analogue.png" alt="Full-screen launcher with controls, designer and campaigns" loading="lazy"><span>@expand</span></a>
@@ -77,7 +77,7 @@
 </section>
 <section class="slab wrap setup" id="install">
   <div class="eyebrow">Installation</div><h2>Getting started</h2>
-  <p>On Windows, choose Find GOG in Settings for the GOG edition, or browse to a compatible CD installation. If you own the Steam edition, start with the steps below for your device.</p>
+  <p>On Windows, <strong>Settings → Import original CD</strong> reads a compatible CD or image and sets up DOSBox. We’ve tested ISO and raw image files. We still need to try a physical drive. <a href="CD.html">Read the CD setup manual</a>.</p>
   @@steps@@
   <div class="links"><a class="btn" href="@@repo@@/releases/latest" data-download>@download Download <span data-version>v@@version@@</span></a><a class="more" href="manual.html">Read the pilot’s manual @arrow</a><a class="more" href="controls.html">Find your controls @arrow</a></div>
 </section>
@@ -103,7 +103,7 @@
 <section class="store" id="buy" aria-labelledby="buy-title"><div class="wrap">
   <div>
     <h2 id="buy-title">Buy Strike Commander</h2>
-    <p>Flight Deck requires a copy of the game. Windows supports compatible Steam and GOG installations. The Deck installer uses the Steam game.</p>
+    <p>If you already own a compatible CD, you can use it on Windows. Steam and GOG work too. The Steam Deck installer uses the Steam edition.</p>
   </div>
   <div class="store-links">
     <a class="btn ghost" href="https://www.gog.com/en/game/strike_commander">Buy on GOG @external</a>

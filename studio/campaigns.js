@@ -13,6 +13,7 @@ const layout=`<section class="ops">
       <button data-c="save">Save campaign</button>
     </div>
   </div>
+  <p data-c="southwindNote" class="muted" hidden>Operation Southwind is our go at a custom campaign. We scripted the two MiGs to arrive when you knock out the radar and recorded the warning from Strike Base ourselves. Open Silent Relay II in the designer to see how it works.</p>
   <div class="ops-next panel">
     <div><div class="eyebrow" data-c="phase"></div><h3 data-c="next"></h3><p data-c="blurb"></p></div>
     <div class="toolbar"><button data-c="last">Last debrief</button><button class="primary" data-c="fly"></button></div>
@@ -179,6 +180,7 @@ export async function mount(root,api){
     const slot=c.flights[selected],next=c.flights[now];
     api.operationSlot=selected;
     ui.heading.textContent=ui.title.value=c.title;
+    ui.southwindNote.hidden=c.title!=='Operation Southwind';
     ui.count.textContent=c.flights.length+' / '+maxFlights+' missions';
     ui.phase.textContent=blocked()?'Awaiting flight result':empty()?'Campaign setup':next?'Next flight   /   '+num(now):'End of route';
     ui.next.textContent=empty()?'Add your opening mission':next?next.mission.title:path.at(-1).outcome==='success'?'Campaign complete':'Campaign ended in defeat';

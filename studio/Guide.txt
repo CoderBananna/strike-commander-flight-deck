@@ -1,7 +1,11 @@
 STRIKE COMMANDER   /   FLIGHT DECK
-ASSET STUDIO   •   Flight Deck 2.0.1
+ASSET STUDIO   •   Flight Deck 2.0.2
 
 CAMPAIGNS   /   OPERATION SOUTHWIND
+
+Southwind is our go at scripting a custom campaign. In the first mission,
+we tied the arrival of two MiGs to the destruction of the radar station.
+We recorded the warning from Strike Base and put it on the same trigger.
 
 Choose Campaigns in Flight Deck or Studio. The example starts with Silent Relay II.
 Choose Brief & fly, review the map and choose Fly campaign mission. Confirm

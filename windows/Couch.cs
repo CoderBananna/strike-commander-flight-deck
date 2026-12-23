@@ -44,7 +44,7 @@ partial class Flight {
   {"Pads","Choose how the stick steers, calibrate it or print your controller diagram."},
   {"SaveLab","Create a new pilot with your choice of mission, cash and stores."},
   {"Designer","Build a mission in your browser. You can even record your own radio calls."},
-  {"Campaigns","Fly Operation Southwind or build a campaign where each result decides your next flight."},
+  {"Campaigns","We scripted Operation Southwind and recorded our own radio calls. Fly it or build your own campaign."},
   {"Archive","Inspect an aircraft, replay a film or edit an original map or mission."},
   {"LibraryPaneOpen","Read the manuals and extras supplied with your own copy."},
   {"Integration","Quit Steam first, then add or update the Flight Deck shortcut and controller layout."},

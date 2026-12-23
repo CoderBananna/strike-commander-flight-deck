@@ -1,4 +1,4 @@
-FLIGHT DECK 2.0.1   /   WINDOWS   /   CD IMPORT PREVIEW
+FLIGHT DECK 2.0.2   /   WINDOWS
 
 Got an original CD? Extract the whole kit and open Settings in Flight Deck.
 Choose Import original CD to read a drive or select a disc image. CD setup
@@ -9,6 +9,10 @@ archives and licences. No game disc or game executable is included.
 Start Flight Deck.exe. Choose Settings to find your game, then Launch game.
 Open Pilot handbook for the illustrated mission and campaign walkthroughs.
 Use Steam setup with Steam closed if you want controller layouts.
+
+Operation Southwind is our go at a custom campaign. We scripted the MiGs
+to turn up when you destroy the radar and recorded the warning you hear
+over the radio. Open Campaigns to give it a go.
 
 Automatic inspection is available in Campaigns > Operation Southwind.
 Squadron shows the 24-system inspection and the repair bill. To keep

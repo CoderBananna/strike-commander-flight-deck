@@ -110,7 +110,7 @@ def build(out):
     for font in (DOCS / 'assets/fonts').iterdir():
         if font.suffix in ['.txt', '.woff2']:
             copy(font, 'assets/fonts/' + font.name)
-    for name in ['launcher-analogue.png', 'missions.png', 'generator-to.png',
+    for name in ['launcher-analogue.png', 'cd-import.png', 'missions.png', 'generator-to.png',
                  'steam-integration.png', 'portable.png']:
         copy(DOCS / name, 'assets/' + name)
     for scene in ['training', 'mauritania', 'arizona', 'alaska']:
@@ -148,13 +148,14 @@ def build(out):
 
     parts = dict(re.findall(r'<article id="([^"]+)">(.*?)</article>', local(read(DECK / 'History.html')), re.S))
     quote = re.search('<p>(.*?)</p>', parts['journey'])[1]
+    copy(DECK / 'CD.html', 'CD.html')
     manual_body = local(manual.split('</nav>')[1].split('<footer>')[0].strip())
     steps = manual_body.split('<article id="hangar">')[0]
     page('index.html', 'overview', '', slots(read(SITE / 'index.html'), quote=quote, steps=steps, video=video))
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',
          section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,
-                 '<div class="links"><a href="#designer">Make a mission @arrow</a><a href="#campaigns">Write a campaign @arrow</a><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
+                 '<div class="links"><a href="CD.html">Original CD setup @arrow</a><a href="#designer">Make a mission @arrow</a><a href="#campaigns">Write a campaign @arrow</a><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
          article(manual_body), 'Set up Strike Commander Flight Deck, get into a practice flight, control your aircraft and protect your campaign saves.')
 
     # Use the offline controller viewer, including its diagrams, keyboard bindings and print CSS.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 2.0.1 • Pilot’s manual</title><style>
+<title>Flight Deck 2.0.2 • Pilot’s manual</title><style>
 :root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;background:#091521;color:#ccdce5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}main{width:min(1040px,92%);margin:auto;padding:26px 0 56px}
 header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #345065;padding-bottom:15px}
@@ -15,13 +15,13 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 #deck-command{display:block;overflow-wrap:anywhere;margin:.6em 0;padding:.7em;background:#081624;color:#9ae7dc;font-size:.9em}
 article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}figcaption{font-size:.92em;margin:6px 0}
 </style></head><body><main>
-<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.0.1</b><button onclick="print()">Print manual</button></header>
+<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.0.2</b><button onclick="print()">Print manual</button></header>
 <h1>Pilot’s manual</h1>
 <p>Choose <strong>Launch game</strong> to carry on with your campaign. If you fancy another go at a tricky flight, <strong>Jump to Mission</strong> lets you practise without touching your pilot or spending any of your cash.</p>
 <nav><a href="#designer">Make a mission</a><a href="#campaigns">Write a campaign</a><a href="#studio">Southwind</a><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
 <div class="cols"><article id="windows"><h3>Windows</h3><ol>
-<li>Start Strike Commander once, then close it. Extract the entire Flight Deck ZIP to a folder outside the game directory.</li>
-<li>In <strong>Flight Deck.exe</strong>, open <strong>Settings</strong> and look for your Steam or GOG installation. If it doesn’t show up, select <strong>Browse</strong> and pick the game folder.</li>
+<li>Extract the whole Windows ZIP outside the game folder. If you own the Steam or GOG edition, run the game once and close it.</li>
+<li>Open <strong>Flight Deck.exe → Settings</strong>. Choose <strong>Import original CD</strong> for a compatible disc or image. Otherwise choose <strong>Find Steam</strong>, <strong>Find GOG</strong> or <strong>Browse</strong>.</li>
 <li>Choose a mode under <strong>Control mappings</strong>. If you use Steam Input, quit Steam completely before opening <strong>Steam setup</strong>. Check the account, choose <strong>Apply integration</strong> or <strong>Refresh integration</strong>, then restart Steam.</li>
 <li>If you’ve made your own bindings, untick <strong>Use matching Steam Input profile</strong> before you launch the game or pick a mission.</li></ol></article>
 <article id="deck"><h3>Steam Deck</h3><ol>
@@ -50,6 +50,7 @@ article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}fi
 <tr><td>Back</td><td>B without a modifier</td><td>Esc</td></tr></tbody></table>
 <p>Check the aircraft name before you fire. T can pick a friendly, and the AIM-9J needs its own lock. Get behind the aircraft and wait for the seeker to lock on.</p></article>
 <article id="studio"><h2>Give Operation Southwind a crack</h2>
+<p>This was our first go at scripting a custom campaign. We recorded our own radio calls and put the warning from Strike Base into <em>Silent Relay II</em>. In Mission designer, open the example and look under <strong>Radio calls</strong>. You’ll see the warning and the two MiGs share a trigger. Blow up the radar and you’ll hear what happens.</p>
 <p>If you’re anything like me, you’ll want to blow the radar up first and read the instructions afterwards. Fair enough. Open <strong>Campaigns → Brief &amp; fly</strong>. Click a marker for the bearing and distance. Choose <strong>Fly campaign mission</strong> and confirm in Flight Deck. Leave the launcher and browser tab open.</p>
 <p>In <em>Silent Relay II</em>, take South pass and keep an eye on the C-130. Press <kbd>W</kbd> to select the AGM-65D and <kbd>T</kbd> to cycle through targets until you have the radar. As soon as you destroy it, you’ll have two MiG-29s to deal with. Keep the transport alive.</p>
 <p>Win and you’ll fly <em>Open Corridor</em>. Lose and you’re off to <em>Fuel Cut</em>. Return to the tab for the debrief. <strong>Save campaign</strong> downloads your checkpoint. <strong>Open campaign</strong> brings it back. Your original pilot and bank balance are safe.</p>

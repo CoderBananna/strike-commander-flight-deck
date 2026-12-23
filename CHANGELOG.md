@@ -2,11 +2,23 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.0.2 · Using your original CD
+
+Someone on the forums asked how to get their original CD working. By the time I’d written out which files to copy and what to rename, I figured we might as well get Flight Deck to do it.
+
+On Windows, open **Settings → Import original CD**. Choose a drive or a compatible image. Flight Deck saves a local ISO, sets up DOSBox and selects the game folder. **CD setup manual** has the instructions if you’d like to do it by hand.
+
+We tested the ISO and raw image imports, including switching back to Steam. Reading a physical CD still needs a hardware test. Steam Deck still uses the Steam edition.
+
+We’ve also added a bit more about how we scripted Operation Southwind and recorded the radio calls.
+
 ## 2.0.1
 
 Typos and spelling fixes.
 
 ## 2.0.0 · Operation Southwind
+
+Southwind was our first crack at a custom campaign. We scripted the opening mission so that blowing up the radar brought in two MiG-29s. We recorded our own radio calls and put the warning from Strike Base on that same trigger. Win the fight and you’re back on escort duty. Lose it and you’re off to the fuel depot.
 
 - Reworked Windows around a full-screen home screen, pre-flight options, controller diagrams, save generator, mission tools and the flight library. Added GOG discovery and detection of separately downloaded extras.
 - Combined managed Windows Steam entries into **Strike Commander - Flight Deck**. Refresh integration with Steam closed to migrate. The shortcut keeps the chosen steering layout. The original Steam game and personal layouts stay in place.

@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  2.0.1" Width="1280" Height="800" MinWidth="790" MinHeight="490" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  2.0.2" Width="1280" Height="800" MinWidth="790" MinHeight="490" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
@@ -47,7 +47,7 @@
 <Button x:Name="CheckUpdates" Content="Check for updates" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/><Button x:Name="Settings" Content="Settings" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/><Button x:Name="Exit" Content="Exit" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/>
 </StackPanel>
 <StackPanel Margin="54,40,52,0" VerticalAlignment="Top">
- <TextBlock Text="FLIGHT DECK     /     2.0.1     /     CD IMPORT PREVIEW" FontSize="16" FontFamily="Consolas" Foreground="#ADDCF2" FontWeight="Bold"/>
+ <TextBlock Text="FLIGHT DECK     /     2.0.2     /     COMMUNITY EDITION" FontSize="16" FontFamily="Consolas" Foreground="#ADDCF2" FontWeight="Bold"/>
  <Grid Margin="0,30,0,0" HorizontalAlignment="Left" Width="650" Height="199">
  <Image x:Name="Art" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
  <StackPanel x:Name="Wordmark" Visibility="Collapsed"><TextBlock Text="STRIKE COMMANDER" FontSize="54" FontWeight="Bold"/></StackPanel>
@@ -86,7 +86,7 @@
  </StackPanel></DockPanel></Button><Button x:Name="Campaigns" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Campaigns">
  <DockPanel><Viewbox Width="34" Height="34" VerticalAlignment="Center" HorizontalAlignment="Left"><Path Data="M7,4 A3,3 0 1 0 7.01,4 M19,1 A3,3 0 1 0 19.01,1 M19,17 A3,3 0 1 0 19.01,17 M7,10 V17 Q7,20 10,20 H16 M10,7 H12 Q14,7 14,5 L16,4" Stroke="#71E0D0" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Viewbox><StackPanel Margin="17,0,0,0">
  <TextBlock Text="Campaigns" FontSize="23" Foreground="#F1F7FF" FontWeight="SemiBold"/>
- <TextBlock Text="Operation Southwind" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
+ <TextBlock Text="Southwind  /  Custom campaign" FontSize="15" Foreground="#ACC3D7" Margin="0,4,0,0" FontWeight="Normal"/>
  </StackPanel></DockPanel></Button></UniformGrid>
  <DockPanel Margin="0,15,0,0"><TextBlock FontFamily="Consolas" FontWeight="Bold" FontSize="17" Foreground="#86C5EB" Text="LIBRARY   /   TOOLS"/><Border Background="#334B61" Height="1" Margin="20,3,0,0"/></DockPanel>
  <UniformGrid Columns="4" Margin="-7,6,-7,0"><Button x:Name="Archive" Height="108" Margin="7,6" Padding="19,8" Background="#11263A" BorderBrush="#2C4458" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Asset Studio">

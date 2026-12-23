@@ -1,16 +1,26 @@
 # Strike Commander • Flight Deck
 
-**Fly the CD edition with the community missile fix, modern controller layouts and optional longer-range scenery.** Play your campaign, practise any of the 76 missions or make a pilot for either *Strike Commander* or *Tactical Operations*.
+Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with modern controllers, the community missile fix and optional longer-range scenery. Practise any of the 76 missions with a separate pilot or have a go at writing your own.
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.1/Flight-Deck-2.0.1-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.1/Flight-Deck-2.0.1-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.2/Flight-Deck-2.0.2-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.2/Flight-Deck-2.0.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
-## New in 2.0 · Operation Southwind
+## Still got your original CD?
 
-Blow up the radar station and two MiGs turn up. Win the fight and you’re escorting a C-130 next. Lose it and you’re off to hit the fuel depot. Bring the F-16 home in one piece if you can. You’re paying for the repairs.
+Someone on the forums asked how to use theirs. I got as far as explaining why you had to rename SCCD.DAT to SCCD.EXE and thought, hang on, we can do that for you.
+
+In **2.0.2 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
+
+We’ve tested a compatible ISO and a raw image. We still need to test a physical drive. Other pressings may differ. The [CD setup manual](https://coderbananna.github.io/strike-commander-flight-deck/CD.html) covers the supported formats and the old-fashioned way of doing it by hand.
+
+## Operation Southwind
+
+Southwind was our first go at scripting a custom campaign. I wanted two MiGs to turn up when I blew up a radar station. Once that worked, we recorded our own radio calls and put the warning from Strike Base on the same trigger.
+
+Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be flying escort next. Lose and Strike Base sends you after the fuel depot. Either way, try to bring the F-16 home in one piece. You’re paying for the repairs.
 
 [![The new full-screen Flight Deck launcher](docs/launcher-analogue.png)](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
 
@@ -51,12 +61,12 @@ All 147 paired graphics tests kept the same launch ticks, tracks, damage records
 
 ## Start here
 
-Bring your own CD edition from [Steam](https://store.steampowered.com/app/3067110/) or [GOG](https://www.gog.com/en/game/strike_commander). Run the game once and close it. Allow about 600 MB for the launcher and profile, plus about 650 MB if you fly Studio missions. No floppy disks required. Leave **Experimental manoeuvres** off for normal play.
+On Windows, import a compatible original CD or use the CD edition from [Steam](https://store.steampowered.com/app/3067110/) or [GOG](https://www.gog.com/en/game/strike_commander). For the store editions, run the game once and close it. Allow about 600 MB for the launcher and profile, plus about 650 MB if you fly Studio missions. No floppy disks required. Leave **Experimental manoeuvres** off for normal play.
 
 ## Windows
 
 1. Extract the Windows ZIP to a permanent folder outside the game installation.
-2. Open **Flight Deck.exe**. Under **Settings**, choose **Find on Steam**, **Find GOG** or **Browse**.
+2. Open **Flight Deck.exe**. Under **Settings**, choose **Import original CD**, **Find Steam**, **Find GOG** or **Browse**.
 3. Open **Control mappings**. Choose **Keyboard** for keyboard controls or **Joystick** for a proportional stick. Choose **Launch game → Start flight**. Both modes share your Flight Deck pilot and saves.
 
 One Windows app handles both control modes and remembers your choice when opened directly. The launcher is unsigned and requires .NET Framework 4.8. No Python or administrator access is required.
