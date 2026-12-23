@@ -10,7 +10,9 @@ using System.Windows.Controls;
 
 internal sealed class ReleaseStatus {
  internal const string Website="https://coderbananna.github.io/strike-commander-flight-deck/";
- internal const string Releases="https://github.com/CoderBananna/strike-commander-flight-deck/releases";
+ const string Repository="https://github.com/CoderBananna/strike-commander-flight-deck";
+ internal const string Releases=Repository+"/releases";
+ internal const string Issues=Repository+"/issues/new";
  const string Endpoint="https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest";
  internal static readonly Version Installed=LocalVersion();
  static Version LocalVersion(){

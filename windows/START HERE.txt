@@ -1,6 +1,26 @@
-FLIGHT DECK 1.7.3   /   WINDOWS
+FLIGHT DECK 2.0.0   /   WINDOWS
 
-On Windows, tick Enhanced scenery before Launch game or Jump to Mission.
+Start Flight Deck.exe. Choose Settings to find your game, then Launch game.
+Open Pilot handbook for the illustrated mission and campaign walkthroughs.
+Use Steam setup with Steam closed if you want controller layouts.
+
+Automatic inspection is available in Campaigns > Operation Southwind.
+Squadron shows the 24-system inspection and the repair bill. To keep
+control of spending, clear Pay for repairs on return before flying.
+
+GOG owners can play directly. To use the Flight Deck Steam Input layouts,
+open Settings > Find GOG. Exit Steam and choose Steam setup in Flight Deck.
+Restart Steam and use your Flight Deck shortcut. No extra purchase is
+needed. Joystick gives proportional steering. Keyboard sends arrow keys.
+
+Flight Deck starts full screen. F11 or Alt+Enter toggles a window.
+Open Settings to choose an installed Steam or GOG CD copy. Control mappings
+opens the controller diagram, print command and steering settings.
+Campaigns opens Operation Southwind. Save campaign before closing Studio.
+Flight library detects the GOG Strategy Guide and Chris Roberts bibliography
+in Downloads or Extras. These bonus books are separate GOG downloads.
+
+Select Launch game or choose a mission, then tick Enhanced scenery.
 The setting is remembered. Turn it off for the original DOSBox.
 The experimental view renders the world at 1280 x 800 with longer
 terrain range. Enhanced flights start full screen. Alt+Enter switches
@@ -15,11 +35,11 @@ calibration. Text fields still need the keyboard.
 
 1  Run the original game once and close it. Back up your pilot.
 2  Extract this ZIP to a permanent folder outside the game installation.
-3  Open Flight Deck.exe. Choose Keyboard for arrow keys or Joystick for a
+3  Open Flight Deck.exe > Control mappings. Choose Keyboard for arrow keys or Joystick for a
    proportional stick. Both modes share the same pilot and saves.
-4  Press Launch game. Keep standard AI for normal play.
+4  Press Launch game, choose Prideaux difficulty and press Start flight.
 
-Choose Check for updates beside Flight Library to compare versions on
+Choose Check for updates on the home screen to compare versions on
 GitHub. View update opens the project’s downloads. GitHub opens the
 release directly. Nothing downloads or installs automatically.
 https://coderbananna.github.io/strike-commander-flight-deck/
@@ -27,10 +47,23 @@ https://coderbananna.github.io/strike-commander-flight-deck/
 UPGRADING STEAM SHORTCUTS
 
 Keep Flight Deck.exe and the Steering folder together. Exit Steam, open
-Flight Deck.exe and choose Integrate with Steam, then Refresh integration.
-The Keyboard and Joystick shortcuts keep their existing IDs. Custom layouts
-are preserved. If you use one, select the new Strike Commander template
-in Steam to try the menus. Restart Steam when the upgrade is complete.
+Flight Deck.exe and choose Steam setup, then Refresh integration.
+The shortcut is Strike Commander - Flight Deck. This combines older managed
+Keyboard, Joystick and NeoSC entries. Personal layouts are kept.
+Restart Steam after applying changes.
+
+NeoSC is an independent project from Rémi Léonard and the libRealSpace
+contributors. Flight Deck makes Strike Commander easier to enjoy by
+giving you a choice of engines. Launch game uses the original engine.
+Open NeoSC to try the rebuild. Choose Install latest, select a drive and
+folder, or choose Locate for an existing installation. Each version has
+its own settings and saves. Locate also lets you return to an older copy.
+You will need the original Steam or GOG CD files. Check for updates on
+the NeoSC page checks Rémi’s releases only when you ask.
+
+NeoSC is experimental. It uses the active Steam layout, with different
+controls and saves. Continue mission can exit unexpectedly. Please report
+issues through the Flight Deck link in the NeoSC panel.
 
 STEERING ASSIST   /   WINDOWS JOYSTICK MODE
 
@@ -85,23 +118,17 @@ Steam button layouts are for Steam Controller and Steam Deck.
 
 STEAM LIBRARY   /   OPTIONAL
 
-Exit Steam fully. Start Flight Deck.exe directly and click Integrate with
-Steam. Check your account. Keep both presets for separate Steam Input
-layouts or untick the box to add only your selected mode. Apply integration
-and restart Steam. The shortcuts both point to the same executable.
-
-Use matching Steam Input profile is on by default. For integrated users,
-Flight Deck checks the selected shortcut and controller templates before
-launch. If you switch modes, Steam reopens Flight Deck through the right
-shortcut and resumes the requested launch. Opening Calibrate stick selects
-Joystick. Use Keyboard on the original two-grip Steam Controller.
+Exit Steam. Run Flight Deck.exe directly. Choose Control mappings, then
+Joystick for proportional steering or Keyboard for arrow keys. Use Keyboard
+on the original two-grip Steam Controller. Open Steam setup and check the
+account. Apply or refresh integration. Restart Steam and run the Flight
+Deck shortcut. Repeat this procedure if you change Steam Input modes.
 
 For custom layouts or direct play without Steam, untick Use matching Steam
 Input profile. This is remembered. Standalone installs need no Steam setup.
 
 If the check reports a problem, exit Steam from its Steam menu. Open
-Flight Deck.exe directly, choose the affected mode, then Integrate with
-Steam and Check / repair. Confirm the account and approve replacement
+Flight Deck.exe directly, choose the affected mode, then Steam setup and Check / repair. Confirm the account and approve replacement
 only if you want the supplied bindings. Start Steam again afterwards.
 
 STEAM OVERLAY   /   WINDOWS 1.3.3

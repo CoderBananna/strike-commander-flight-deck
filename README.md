@@ -4,9 +4,27 @@
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.3/Flight-Deck-1.7.3-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.3/Flight-Deck-1.7.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.0/Flight-Deck-2.0.0-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.0/Flight-Deck-2.0.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
+
+## New in 2.0 · Operation Southwind
+
+Blow up the radar station and two MiGs turn up. Win the fight and you’re escorting a C-130 next. Lose it and you’re off to hit the fuel depot. Bring the F-16 home in one piece if you can. You’re paying for the repairs.
+
+[![The new full-screen Flight Deck launcher](docs/launcher-analogue.png)](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
+
+- **[Make a mission](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#designer)**. Place aircraft, buildings and fly-through zones. Trigger reinforcements, record a radio warning and write the briefing and both debriefs.
+- **[Link a campaign](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#campaigns)**. Pick the next mission for each outcome. Try the [two-flight example](studio/Lights%20Out.campaign.json) in the Examples folder. Save and resume the squadron’s progress or share a fresh start.
+- **Asset Studio** opens models, cinematics, terrain and a workshop for existing missions. Keep the launcher open and save your projects as JSON before closing the browser tab.
+- **Windows** flies custom missions in a separate profile. Southwind carries cash, pilots, jets and remaining stores forward, with automatic inspection of 24 systems. The full-screen launcher handles Steam and GOG detection, one Steam shortcut and optional access to Rémi’s separate NeoSC rebuild.
+- **Steam Deck** keeps its gamepad menu and original campaigns. Run **Asset Studio.sh** in Desktop Mode after setup to view, create, preview and export. Play custom flights on Windows. Physical Deck testing is pending.
+
+| Mission designer | Campaign routes |
+| --- | --- |
+| [![Silent Relay II in the editor](SC-Deck/Designer.jpg)](SC-Deck/Designer.jpg) | [![Operation Southwind branches](SC-Deck/Routes.jpg)](SC-Deck/Routes.jpg) |
+
+**Fly the trailer pass.** Import [Intercept.json](studio/Intercept.json) into Mission designer. Press W, T, K and Y once in the cockpit. F1 looks forward again. [Watch the uncut flight](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.0/Flight-Deck-2.0.0-Dogfight.mp4).
 
 ## See what changes
 
@@ -24,7 +42,7 @@ Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fa
 
 | Platform | Campaign and practice |
 | --- | --- |
-| Windows | Tick **Enhanced scenery** on the home screen, then **Launch game** or **Jump to Mission**. The launcher remembers the choice. |
+| Windows | Choose **Launch game** or **Jump to Mission**, tick **Enhanced scenery** and choose **Start flight**. The launcher remembers the choice. |
 | Steam Deck | Use the Flight Deck Steam launch option and 64-bit Proton. Press **L1** or **comma** on the home screen before launching or picking a mission. Each session starts with original graphics. |
 
 **Distant buildings** is a second, optional preview. It can show a static building after the game has destroyed it. Targeting and collision distances stay the same. A short pause can remain when an external camera loads. Enhanced sessions start full screen on Windows and Steam Deck. **Alt+Enter** switches between full screen and a window. **Ctrl+F10** releases the mouse.
@@ -33,33 +51,23 @@ All 147 paired graphics tests kept the same launch ticks, tracks, damage records
 
 ## Start here
 
-Bring your own [Steam copy of Strike Commander](https://store.steampowered.com/app/3067110/). Run it once, then close it. Allow about 600 MB for the extracted launcher and profile. A matching CD installation can be selected manually. Other editions, including GOG, remain unverified. You don’t need floppy disks. Leave **Experimental manoeuvres** off for normal play.
-
-![Flight Deck with enhanced scenery selected and distant buildings off](docs/launcher-analogue.png)
-
+Bring your own CD edition from [Steam](https://store.steampowered.com/app/3067110/) or [GOG](https://www.gog.com/en/game/strike_commander). Run the game once and close it. Allow about 600 MB for the launcher and profile, plus about 650 MB if you fly Studio missions. No floppy disks required. Leave **Experimental manoeuvres** off for normal play.
 
 ## Windows
 
 1. Extract the Windows ZIP to a permanent folder outside the game installation.
-2. Open **Flight Deck.exe**. It finds your Steam library. Use **Browse** for a manual installation.
-3. Choose **Keyboard** for keyboard controls or **Joystick** for a proportional stick. Click **Launch game**. Both modes share your Flight Deck pilot and saves.
+2. Open **Flight Deck.exe**. Under **Settings**, choose **Find on Steam**, **Find GOG** or **Browse**.
+3. Open **Control mappings**. Choose **Keyboard** for keyboard controls or **Joystick** for a proportional stick. Choose **Launch game → Start flight**. Both modes share your Flight Deck pilot and saves.
 
 One Windows app handles both control modes and remembers your choice when opened directly. The launcher is unsigned and requires .NET Framework 4.8. No Python or administrator access is required.
 
 ### Add Flight Deck to Steam
 
-Exit Steam fully, open **Flight Deck.exe** directly and click **Integrate with Steam**. Check the selected account, click **Apply integration** and restart Steam. The original game stays in your library.
+Exit Steam fully. Open **Flight Deck.exe** directly and select **Control mappings**. Choose **Joystick** for a proportional stick or **Keyboard** for arrow keys. Open **Steam setup**, check the account and choose **Apply integration**. Restart Steam and play **Strike Commander - Flight Deck**. GOG owners can use Steam Input this way too.
 
-| Steam shortcut | Flight controls | Steam Input template |
-| --- | --- | --- |
-| Strike Commander - Flight Deck (Keyboard) | Arrow keys | Controller to Keyboard |
-| Strike Commander - Flight Deck (Joystick) | Proportional stick | Controller to Joystick |
+**Upgrading?** Close the game and launcher. Back up your profile and extract the full Windows ZIP over the existing launcher. With Steam closed, use **Steam setup → Refresh integration** to combine the old managed Keyboard, Joystick and NeoSC shortcuts. The original Steam game stays in your library. Keep Steering and Scenery beside the launcher.
 
-Both entries use the same app. The original two-grip Steam Controller uses Keyboard. **Joystick** provides proportional steering with optional steering assist. Open **Calibrate stick** to measure your own centre, deadzone and travel or restore recommended defaults.
-
-**Upgrading from 1.4.4 or later?** Close the game and launcher and extract the complete ZIP over your existing launcher in the same folder. You can keep the existing Steam shortcuts.
-
-**For earlier versions**, with Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering and Scenery folders beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile** beneath **Launch game**. To undo managed changes, use **Remove integration** with Steam closed.
+Steam loads one layout at a time. To change modes, exit Steam, open Flight Deck directly, choose the mode and refresh integration. The original two-grip Steam Controller uses Keyboard. For personal layouts, untick **Use matching Steam Input profile** in Launch options. **Remove integration** restores previous managed settings with Steam closed.
 
 **Can’t check for updates on 1.7.1 or 1.7.2?** [Get the Windows ZIP from the project website](https://coderbananna.github.io/strike-commander-flight-deck/#download) and upgrade using the instructions above. Version 1.7.3 fixes the Windows connection issue.
 
@@ -90,7 +98,7 @@ The kit uses Python 3.8+, Proton and the DOSBox supplied with your game for the 
 
 ### Library artwork on both platforms
 
-Windows uses available local Steam artwork for the shortcuts. The Deck keeps the original game artwork by default. To download [community artwork for Strike Commander](https://www.steamgriddb.com/game/5247485), enter a [personal SteamGridDB API key](https://www.steamgriddb.com/profile/preferences/api) during integration. The key is used for that session only. Custom artwork takes priority. On Windows, open the original game page in Steam to populate its cache, exit Steam and choose **Refresh integration** to fill missing images.
+Windows uses available local Steam artwork for the shortcut. The Deck keeps the original game artwork by default. To download [community artwork for Strike Commander](https://www.steamgriddb.com/game/5247485), enter a [personal SteamGridDB API key](https://www.steamgriddb.com/profile/preferences/api) during integration. The key is used for that session only. Custom artwork takes priority. On Windows, open the original game page in Steam to populate its cache, exit Steam and choose **Refresh integration** to fill missing images.
 
 ![Flight Deck on DOSBox showing the input check and main menu](docs/portable.png)
 
@@ -222,6 +230,9 @@ I mowed about thirty lawns to buy Strike Commander as a kid. Years later, the co
 [Read the story](docs/JOURNEY.md) · [The original GOG discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) · [Fabien Sanglard interviews Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html)
 
 ## Rebuilding RealSpace
+
+Open **NeoSC** on Windows to install a verified upstream package or locate your own. This experimental companion pairs the rebuild with your own CD data. It has its own controls, saves and settings. We’ve seen unexpected exits on **Continue mission**. Please [report issues to Flight Deck](https://github.com/CoderBananna/strike-commander-flight-deck/issues). [Compatibility notes](docs/engine/neosc-companion.md).
+
 
 Flight Deck extends the original DOS engine. [Rémi Léonard](https://remileonard.github.io/) is rebuilding that engine in a separate open-source project, **[libRealSpace](https://github.com/remileonard/libRealSpace)**, continuing [Fabien Sanglard’s work](https://github.com/fabiensanglard/libRealSpace).
 

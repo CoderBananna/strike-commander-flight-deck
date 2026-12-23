@@ -1,0 +1,51 @@
+.cine .rail{display:grid;gap:10px}
+.cine .listing{max-height:clamp(350px,70vh,850px)}
+.cine .listing button{display:grid;grid-template-columns:84px 1fr;column-gap:10px;padding:6px;line-height:1.16;align-items:end;font-size:15px}
+.cine .listing small{align-self:start;font-weight:400;margin-top:3px}
+.cine .listing canvas{grid-row:1 / span 2;width:100%;background:#050b11;border-radius:3px}
+.cine .muted{font-size:14px}
+.cine .stage header{margin-bottom:12px}
+.cine [data-heading]{margin-right:auto}
+.cine [data-preview]{color:var(--aqua)}
+.cine [data-player]:fullscreen{background:#020608;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center}
+.cine [data-player]:fullscreen .cine-screen{display:grid;place-items:center;flex:auto;min-height:0}
+.cine [data-player]:fullscreen canvas{height:100%;width:auto;max-width:100%;object-fit:contain;min-height:0}
+.cine [data-player]:fullscreen [data-caption]{display:none}
+.cine .cine-stops label{display:flex;align-items:center;gap:8px;min-width:0}
+.cine [data-source],.cine output{font:500 12px var(--mono)}
+.cine .cine-screen{overflow:hidden;border:1px solid var(--edge);background:#020608;border-radius:5px}
+.cine .cine-screen canvas{display:block;width:min(100%,max(56vh,440px));margin:auto;aspect-ratio:4/3;image-rendering:pixelated;background:#0b131e}
+.cine .cine-play{margin:12px 0}
+.cine [data-play]{min-width:76px}
+.cine .cine-play input{flex:1 1 110px;cursor:pointer}
+.cine output{text-align:center;color:var(--aqua);min-width:77px}
+.cine .cine-display{gap:14px;border-top:1px solid var(--edge);padding-top:12px}
+.cine .cine-display label{display:flex;align-items:center;gap:8px;min-width:0}
+.cine [data-back]{width:216px}
+.cine [data-track],.cine [data-caption]{margin-top:8px}
+.cine [data-audio] .eyebrow{margin-right:8px}
+.cine [data-audio] details{margin-top:10px}
+.cine [data-credits] .toolbar{margin:10px 0}
+.cine .cine-roll{max-height:360px;overflow:auto;background:var(--bg);text-align:center;padding:12px 0 22px}
+.cine .cine-roll h3{color:var(--gold);margin:14px 0 8px}
+.cine .cine-role{color:var(--aqua);font-weight:600;margin-top:12px}
+.cine summary{width:fit-content;cursor:pointer;color:var(--aqua);font-weight:600}
+.cine ol{margin:10px 0 0;max-height:260px;overflow:auto;padding-left:32px}
+.cine li{padding:6px 8px;overflow-wrap:anywhere;border-bottom:1px solid var(--edge)}
+.cine li::marker{font:500 12px var(--mono);color:var(--gold)}
+.cine [role=alert]{color:var(--gold)}
+@media(max-width:900px){
+  .cine .listing{display:flex;overflow:auto;padding-bottom:4px}
+  .cine .listing button{flex:0 0 130px;display:flex;flex-direction:column;align-items:start;gap:4px}
+  .cine .listing small{display:none}
+  .cine .cine-screen canvas{width:min(100%,620px)}
+}
+@media(max-width:620px){
+  .cine .cine-play input{order:-1;flex-basis:100%}
+  .cine .cine-play{gap:5px}
+  .cine .cine-play .btn,.cine .cine-play select{padding:7px}
+  .cine [data-play],.cine output{min-width:60px}
+  .cine .cine-display label{width:100%;justify-content:space-between}
+  .cine .cine-display select{width:65%}
+}
+

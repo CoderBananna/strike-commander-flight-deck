@@ -14,6 +14,26 @@ These are observations from running and inspecting legally installed copies of t
 | [Paired shot experiments](testing.md) | Compare changes to grid size, elapsed time, DOSBox accounting and a second renderer |
 | [Read-only field checker](inspect_sc.py) | Inspect your own files locally with Python 3.10 or newer |
 
+## Studio and campaign research
+
+| Start with | What you can check |
+|---|---|
+| [Asset Studio](asset-studio.md) | TRE locations, model levels, texture mapping, sprites and editable terrain |
+| [Mission scripting](mission-scripting.md) | Building a mission, scheduling arrivals and firing a radio event once |
+| [Briefings](briefings.md) | Map coordinates, local narration and result-driven debriefs |
+| [Campaign progression](campaign-progression.md) | How the original scenes branch and how Southwind selects a flight |
+| [In-flight inspection](in-flight-inspection.md) | How the damage record survives teardown, with [observations](inspection-results.csv) |
+| [NeoSC companion](neosc-companion.md) | Current installation boundary and input limitations |
+| [Original feasibility study](librealspace-feasibility.md) | Earlier design options for the separate engine |
+
+The Studio examples contain editable instructions. Supply your own disc to run the read-only checks. From the project root, run `node tests/studio.mjs /path/to/SC.DAT` and `node tests/campaign-flow.mjs /path/to/SC.DAT`. A prepared CD.ISO works too. The routing and accounting tests run without game data with `node tests/campaign.mjs` and `node tests/squadron.mjs`.
+
+### Repeating the cockpit camera pass
+
+The trailer uses the CD flight engine and the [Intercept scenario](../../studio/Intercept.json). In the enhanced DOSBox host a test frame counts one call to retro_run. The video callback runs at about 70.087 Hz in this test. The flight engine can submit fewer distinct views. Recording only distinct frames and assuming 30 fps will change the timing of a pan. Keep each completed view until its successor arrives and preserve the 4:3 display aspect of the 1280 × 800 buffer.
+
+We selected the Sidewinder (W at host frame 1350), selected the MiG (T at 1400), requested single target track (K at 1440), enabled cockpit eye tracking (Y at 1500) and returned to the forward view (F1 at 1950). Each key was released after six host frames. These are capture timings for our test profile. They are not simulation ticks or universal offsets. The radar track and the camera lock are separate controls. Starting the sequence during the automatic external view can miss the cockpit inputs.
+
 ## Locating the flight code
 
 The tested CD game enters the simulator with a mission description and writes results for the campaign program when it exits. Inspect `STRIKE.EXE` while flying. The front end, game setup and Flight Deck's mission launcher are separate contexts. An address that works in flight can point to something entirely different at a menu.

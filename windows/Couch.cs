@@ -1,0 +1,146 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Threading.Tasks;
+
+partial class Flight {
+ readonly Dictionary<string,string[][]> sheets=new Dictionary<string,string[][]>{
+  {"NeoPane",Rows("NeoPaneBack","NeoReport","Neo0 Neo1 Neo2","NeoPlay NeoCheck NeoInstall NeoLocate","NeoFolder NeoProject NeoNotes")},
+  {"Preflight",Rows("PreflightBack","CD Floppy","Enhanced Distant","FlyNow","MatchInput")},
+  {"PadPane",Rows("PadPaneBack","Digital Analog","Calibrate Assist","Controls PrintCards")},
+  {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop")},
+  {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","WindowMode Saves")},
+  {"LibraryPane",Rows("LibraryPaneBack","Book0","Book1","Book2","Book3","Book4","Book5","Extras RefreshBooks")}
+ };
+ readonly Dictionary<string,string> openers=new Dictionary<string,string>{
+  {"NeoPane","NeoOpen"},{"Preflight","Launch"},{"PadPane","Pads"},{"AssetPane","Archive"},{"LibraryPane","LibraryPaneOpen"},{"ConfigPane","Settings"}
+ };
+ string sheetName,selectedMission;
+ bool full,selectedTrial,fromMission;
+ void ExplainControls(DependencyObject parent){
+  foreach(var child in LogicalTreeHelper.GetChildren(parent)){
+   var view=child as FrameworkElement;if(view==null)continue;
+   var button=view as System.Windows.Controls.Primitives.ButtonBase;
+   if(view.ToolTip==null){
+    string text;
+    if(help.TryGetValue(view.Name,out text))view.ToolTip=text;
+    else if(button!=null&&button.Content is string)
+     view.ToolTip=view.Name.Contains("Back")?"Return to the previous screen.":button.Content;
+   }
+   if(view.ToolTip!=null){
+    ToolTipService.SetShowOnDisabled(view,true);
+    ToolTipService.SetShowDuration(view,17000);
+   }
+   ExplainControls(view);
+  }
+ }
+ static readonly Dictionary<string,string> help=new Dictionary<string,string>{
+  {"Launch","Choose the final duel, graphics and Steam Input settings before you fly."},
+  {"Practice","Practise any of the 76 missions without changing your campaign."},
+  {"Pads","Choose keyboard or proportional steering, calibrate your stick and print the button diagram."},
+  {"SaveLab","Create a new pilot with your choice of mission, cash and stores."},
+  {"Designer","Place aircraft and buildings, set objectives and record radio calls in your browser."},
+  {"Campaigns","Fly Operation Southwind or link your own missions by outcome."},
+  {"Archive","Browse models and movies or edit a map or a stock mission."},
+  {"LibraryPaneOpen","Read the manuals and extras supplied with your own copy."},
+  {"Integration","Add or update one Steam shortcut and its controller layout. Exit Steam first."},
+  {"NeoOpen","Try Rémi Léonard’s separate engine rebuild. Support is experimental."},
+  {"Settings","Find your CD edition, switch display mode or open your saves."},
+  {"Manual","Open the offline guide, mission walkthrough and project history."},
+  {"CheckUpdates","Check GitHub for a newer Flight Deck release. Nothing downloads automatically."},
+  {"Exit","Close Flight Deck. Save your Studio work first."},
+  {"Controls","Open the diagram for the connected controller."},
+  {"PrintCards","Print the diagram for the connected controller."},
+  {"FlyNow","Launch using these settings."},
+  {"CD","Keep the CD version’s loadout for the last duel."},
+  {"Floppy","Give Prideaux the harder floppy loadout in the last duel."},
+  {"Calibrate","Measure your stick travel or restore recommended defaults."},
+  {"Studio","Compare original and enhanced models from the game files."},
+  {"Maps","Inspect regions, terrain and mission locations."},
+  {"Cinema","Browse original game cinematics."},
+  {"Workshop","Adapt an existing game mission and loadout."},
+  {"NeoReport","Report an integration issue to Flight Deck on GitHub."},
+  {"NeoCheck","Check for a new libRealSpace release on request."},
+  {"NeoInstall","Set up a separate Windows installation using your own copy of SC.DAT."},
+  {"NeoLocate","Pair an existing NeoSC installation with your CD data."},
+  {"NeoPlay","Play the selected build with its own settings and saves."},
+  {"Browse","Choose the folder containing the original game."},
+  {"Detect","Look for the game in your Steam libraries."},
+  {"DetectGog","Search registered GOG installs."},
+  {"RefreshBooks","Rescan the game and local bonus downloads."},
+  {"AddSteam","Add or refresh the single Flight Deck shortcut with the selected control mode."},
+  {"RemoveSteam","Remove managed integration and restore previous entries. Saves stay in place."},
+  {"RepairInput","Check the selected layout and review a repair if needed."},
+  {"Measure","Move the stick through its full range and return it to centre."},
+  {"Defaults","Restore the recommended stick response."},
+  {"Generate","Write the new save to the selected game profile."},
+  {"Account","Choose which local Steam account to update."},
+  {"ArtKey","Optional SteamGridDB key for additional artwork."}
+ };
+ void SetScreen(bool fill){
+  full=fill;
+  win.WindowStartupLocation=WindowStartupLocation.Manual;
+  win.WindowState=WindowState.Normal;
+  win.WindowStyle=fill?WindowStyle.None:WindowStyle.SingleBorderWindow;
+  win.ResizeMode=fill?ResizeMode.NoResize:ResizeMode.CanResize;
+  var area=SystemParameters.WorkArea;
+  win.Width=fill?SystemParameters.PrimaryScreenWidth:Math.Min(area.Width,1280);
+  win.Height=fill?SystemParameters.PrimaryScreenHeight:Math.Min(area.Height,806);
+  win.Top=fill?0:area.Top+(area.Height-win.Height)/2;
+  win.Left=fill?0:area.Left+(area.Width-win.Width)/2;
+ }
+ void OpenSheet(string id){
+  if(working||sheetName!=null)return;
+  sheetName=id;
+  Get<Grid>("Hangar").IsEnabled=false;
+  var sheet=Get<Grid>(id);sheet.Visibility=Visibility.Visible;
+  if(id=="NeoPane")RefreshNeo();
+  if(id=="LibraryPane")Library(Folder);
+  sheet.UpdateLayout();
+  if(!test||win.IsVisible)FocusPad(id=="NeoPane"?(neo.Ready?"NeoPlay":"NeoInstall"):id=="Preflight"?"FlyNow":id=="PadPane"?"Controls":id=="ConfigPane"?"Browse":
+     id=="AssetPane"?"Studio":sheets[id].Skip(1).SelectMany(r=>r).First(Available));
+ }
+ void CloseSheet(){
+  if(sheetName==null)return;
+  var id=sheetName;sheetName=null;
+  Get<Grid>(id).Visibility=Visibility.Collapsed;
+  Get<Grid>("Hangar").IsEnabled=true;
+  if(id=="Preflight"&&fromMission){fromMission=false;Get<Grid>("Panel12").Visibility=Visibility.Visible;Get<CheckBox>("TrialAI").IsChecked=selectedTrial;FocusPad("FlyChosen");}
+  else FocusPad(openers[id]);
+ }
+ void Preflight(string mission,bool ai){
+  selectedMission=mission;selectedTrial=ai;fromMission=mission!=null||ai;
+  Get<Button>("FlyNow").Content=mission!=null?"Fly mission "+mission:ai?"Start experimental campaign":"Start flight";
+  OpenSheet("Preflight");
+ }
+ async void OpenBook(int i){
+  var button=Get<Button>("Book"+i);string file=docs[i];button.IsEnabled=false;
+  try{Open(i<4?file:await Task.Run(()=>Bonus.Extract(file,i-4)));}
+  catch(Exception ex){Error(ex);}
+  finally{button.IsEnabled=docs[i]!=null;}
+ }
+ void WireCouch(){
+  foreach(var pair in openers){
+   string id=pair.Key;
+   if(id!="Preflight")Get<Button>(pair.Value).Click+=(o,e)=>OpenSheet(id);
+   Get<Button>(id+"Back").Click+=(o,e)=>CloseSheet();
+  }
+  Get<Button>("FlyNow").Click+=(o,e)=>{fromMission=false;CloseSheet();Play(selectedMission,selectedTrial);};
+  Get<Button>("RefreshBooks").Click+=(o,e)=>Library(Folder);
+  Get<Button>("DetectGog").Click+=(o,e)=>{
+   string target=Bonus.Gog();if(target==""){Error(new IOException("No installed GOG copy found. Run the GOG installer or choose Browse if the game is already installed. A downloaded installer alone is not a game folder."));return;}
+   path.Text=target;Check();
+  };
+  Get<Button>("WindowMode").Click+=(o,e)=>SetScreen(!full);
+  Get<Button>("Exit").Click+=(o,e)=>{if(!busySteam&&!working)win.Close();};
+  win.PreviewKeyDown+=(o,e)=>{
+   if(e.Key==Key.F11||e.SystemKey==Key.Enter&&Keyboard.Modifiers==ModifierKeys.Alt){
+    e.Handled=true;if(!working&&!e.IsRepeat)SetScreen(!full);
+   }
+  };
+ }
+}

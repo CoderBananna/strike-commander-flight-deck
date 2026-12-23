@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("1.7.3.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.0.0.0")]
 
 partial class Flight{
  Window win;
@@ -25,7 +25,7 @@ partial class Flight{
  DispatcherTimer delay=new DispatcherTimer();
  bool test,working;
  int serial;
- string[] docs=new string[4];
+ string[] docs=new string[6];
  string extras;
  string trusted="";
  string steam="";
@@ -35,7 +35,8 @@ partial class Flight{
  static Brush Tint(string hex){return (Brush)new BrushConverter().ConvertFromString(hex);}
  void Status(string msg,bool good){
   var c=Tint(good?"#83D9BD":"#F6BD79");
-  var s=Get<TextBlock>("Status");s.Text=msg;s.ToolTip=msg;s.Foreground=c;Get<System.Windows.Shapes.Ellipse>("Lamp").Fill=c;
+  var s=Get<TextBlock>("Status");var state=Get<TextBlock>("FolderStatus");state.Text=msg;state.Foreground=c;
+  s.Text=msg;s.ToolTip=msg;s.Foreground=c;Get<System.Windows.Shapes.Ellipse>("Lamp").Fill=c;
  }
  void Describe(){
   Get<TextBlock>("Details").Text=Hard?"Restores Prideaux’s flares and chaff in the final duel. Expect a tougher fight against the YF-23.":"Keeps Prideaux’s original CD loadout in the final duel. All other flight and damage fixes stay active.";
@@ -48,16 +49,17 @@ partial class Flight{
   }catch(Exception e){Error(e);}
  }
  void Library(string p){
-  docs=Engine.Books(p);
-  var names=new[]{"Pilot’s manual","Reference card","Tactical Operations","Playtesters’ guide"};
-  for(int i=0;i<4;i++){
+  docs=Engine.Books(p).Concat(Bonus.Find(p)).ToArray();
+  var names=new[]{"Pilot’s manual","Reference card","Tactical Operations","Playtesters’ guide","Strategy guide","Chris Roberts bibliography"};
+  for(int i=0;i<6;i++){
    var b=Get<Button>("Book"+i);bool ok=docs[i]!=null;
    DockPanel d=new DockPanel();
    var icon=new System.Windows.Shapes.Path {Data=Geometry.Parse(i==1?"M0,2 L20,2 20,17 0,17Z M4,7 L16,7 M4,11 L9,11 M12,11 L16,11":"M2,0 H13 L18,5 V21 H2 Z M13,0 V6 H18 M6,10 H14 M6,14 H13"),Stroke=Tint("#EDB870"),StrokeThickness=1.4,VerticalAlignment=VerticalAlignment.Center,Width=22,Margin=new Thickness(0,0,12,0)};
    DockPanel.SetDock(icon,Dock.Left);d.Children.Add(icon);
-   var label=new TextBlock{Text=ok?"PDF   ↗":"Missing",FontFamily=new FontFamily("Segoe UI"),Foreground=Tint("#95ADBF"),FontSize=12,VerticalAlignment=VerticalAlignment.Center};
+   string src=i>3?"GOG bonus":i==1||i==3?"Steam extra":"Game manual";
+   var label=new TextBlock{Text=src+(ok?"   /   PDF   ↗":"   /   Missing"),FontFamily=new FontFamily("Segoe UI"),Foreground=Tint("#B0C9D9"),FontSize=15,VerticalAlignment=VerticalAlignment.Center};
    DockPanel.SetDock(label,Dock.Right);d.Children.Add(label);
-   d.Children.Add(new TextBlock{Text=names[i],VerticalAlignment=VerticalAlignment.Center,FontSize=15});
+   d.Children.Add(new TextBlock{Text=names[i],VerticalAlignment=VerticalAlignment.Center,FontSize=19});
    b.Content=d;b.IsEnabled=ok;b.ToolTip=docs[i]??"Document missing in this installation";
    System.Windows.Automation.AutomationProperties.SetName(b,names[i]);
   }
@@ -73,15 +75,15 @@ partial class Flight{
   Status("Checking game files…",true);
   string err=await Task.Run(()=>Engine.Check(p));
   if(n!=serial||working||p!=Folder)return;
-  if(err==null){trusted=p;launch.IsEnabled=true;Status(String.Equals(p,steam,StringComparison.OrdinalIgnoreCase)?"Steam installation verified":"Compatible CD installation verified",true);
+  if(err==null){trusted=p;launch.IsEnabled=true;Status(String.Equals(p,steam,StringComparison.OrdinalIgnoreCase)?"Steam installation verified":File.Exists(Path.Combine(p,"goggame-1207659195.info"))?"GOG installation verified":"Compatible CD installation verified",true);
    try{Engine.Save(p,Hard);}catch(Exception e){Status(e.Message,false);}
    if(win.IsActive&&!win.IsKeyboardFocusWithin&&ActiveRows()==homeRows)FocusPad("Launch");
    ResumeLaunch();
-  }else{resume=null;Status(err,false);}
+  }else{resume=null;Status(err,false);if(ActiveRows()==homeRows)FocusPad("Settings");}
  }
  void Change(){
   ++serial;delay.Stop();launch.IsEnabled=false;trusted="";
-  foreach(var label in new[]{"Book0","Book1","Book2","Book3","Extras"})Get<Button>(label).IsEnabled=false;
+  foreach(var label in new[]{"Book0","Book1","Book2","Book3","Book4","Book5","Extras"})Get<Button>(label).IsEnabled=false;
   Status("Checking folder…",true);delay.Start();
  }
  void Find(){
@@ -125,7 +127,7 @@ partial class Flight{
    }catch(IOException){}catch(UnauthorizedAccessException){}
    stick=dev=="none"?"Check Steam Input":
      dev==""?"Connect your controller":"Stick ready";
-   line.ToolTip=dev=="none"?"Check that Steam Input is enabled for the Joystick shortcut.":dev;
+   line.ToolTip=dev=="none"?"Check that Steam Input is enabled for Flight Deck.":dev;
    if(dev=="none")line.Foreground=Tint("#F6BD79");
    else if(dev!="")line.Foreground=Tint("#83D9BD");
   }catch(Exception e){
@@ -135,7 +137,7 @@ partial class Flight{
   if(!working)line.Text=stick;
  }
  void Lock(bool value){
-  working=value;
+  working=value;Get<Button>("Studio").IsEnabled=!value;
   Get<CheckBox>("Enhanced").IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Distant").IsEnabled=!value&&Enhanced;
   Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
@@ -149,41 +151,64 @@ partial class Flight{
  void HideMenu(){Get<Grid>("Panel12").Visibility=Visibility.Collapsed;Get<CheckBox>("TrialAI").IsChecked=false;Get<Button>("Practice").Focus();}
  void Fly12(string code){
   bool ai=Get<CheckBox>("TrialAI").IsChecked==true;
-  HideMenu();Play(code,ai);
+  HideMenu();Preflight(code,ai);
  }
- async void Play(string mission=null,bool ai=false){
-  if(working||trusted==""||Folder!=trusted)return;
+ async void Play(string mission=null,bool ai=false,StudioFlight custom=null){
+  if(working||trusted==""||Folder!=trusted){if(custom!=null)custom.Notify("cancelled","The game folder changed.");return;}
   string p=trusted;bool mode=Hard,analog=IsAnalog,enhanced=Enhanced,distant=Distant;
+  bool recorder=custom!=null&&custom.TrackDamage&&Scenery.Available;
+  bool host=enhanced||recorder;
   try{
-   Engine.Save(p,mode);SaveControls();
-   if(!ReadyForInput(false,mission,ai))return;
+   if(custom==null){
+    Engine.Save(p,mode);SaveControls();
+    if(!ReadyForInput(false,mission,ai))return;
+   }
   }catch(Exception e){Error(e);return;}
-  Lock(true);
+  Lock(true);Engine.Studio=custom!=null;
   try{
    bool gl=SteamGL&&cliMode!=null;
    string app=await Task.Run(()=>Engine.Prepare(p,mode,gl));
    bool assist=analog&&Assist;
-   if(assist&&!enhanced)app=Steering.Prepare(app);
+   if(assist&&!host)app=Steering.Prepare(app);
    if(mission!=null||ai)await Task.Run(()=>Practice.Configure(mission,ai,analog));
    Library(p);
    Get<TextBlock>("PlayInfo").Text="Game running  •  return here when you finish flying.";
    var si=new ProcessStartInfo(app,(mission!=null||ai)?@"-conf ..\dosboxSC.conf -conf ..\FD12.conf -noconsole":!analog?@"-conf ..\dosboxSC.conf -conf ..\Flight.conf -noconsole":@"-conf ..\dosboxSC.conf -conf ..\FlightAnalog.conf -noconsole"){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false};
-   if(enhanced)si=await Task.Run(()=>Scenery.Prepare(mode,analog,assist,mission!=null,ai,distant,stickSettings));
+   if(host)si=await Task.Run(()=>Scenery.Prepare(mode,analog,assist,mission!=null,ai,distant,stickSettings));
    else if(assist)Steering.Configure(si,stickSettings,gl);
+   if(custom!=null){
+    var target=await Task.Run(()=>custom.Apply(Engine.Profile,mode,host));
+    if(host)si.WorkingDirectory=target;
+    if(recorder){
+     if(!enhanced)si.Arguments+=" --original";
+     custom.ArmInspection(si);
+    }
+   }
    int exitCode;
    Analogue.Begin(analog,stickSettings,assist);
    try{if(mission!=null)Practice.Controls();using(var proc=Process.Start(si)){
+    if(custom!=null)custom.Notify("running");
     win.WindowState=WindowState.Minimized;
     await Task.Run(()=>proc.WaitForExit());
     exitCode=proc.ExitCode;
     win.WindowState=WindowState.Normal;win.Activate();
    }}finally{Analogue.Restore();}
    if(exitCode!=0){
+    if(custom!=null)custom.Notify("incomplete","The game closed unexpectedly. No result was recorded.");
     Error(new Exception((enhanced?"Enhanced scenery exited with code 0x":"DOSBox exited with code 0x")+exitCode.ToString("X8")+". Unsaved mission progress may be lost."+
      (enhanced?" Try original graphics or check your controller.":assist?" If this happens again, try turning off Steering assist for one flight.":"")));
+   }else if(custom!=null&&custom.design!=null){
+    string stage;
+    var result=custom.Debrief(Engine.Profile,out stage);
+    custom.Notify(stage,result);
+    Status(result,true);
+    MessageBox.Show(win,custom.design.title+"\n\n"+result+"\n\nReturn to the Studio tab for the mission map and debrief. Your original game saves are unchanged.",
+     "Flight Deck   /   Mission debrief",MessageBoxButton.OK,MessageBoxImage.Information);
    }else Status("DOSBox closed. Ready to fly again.",true);
-  }catch(Exception e){Error(e);}
-  finally{Lock(false);}
+  }catch(Exception e){
+   if(custom!=null)custom.Notify("incomplete","The launcher could not complete this flight. Check Flight Deck for details.");
+   Error(e);
+  }finally{if(custom!=null)custom.ClearInspection();Engine.Studio=false;Lock(false);}
  }
  void PickMode(){
   Describe();
@@ -201,19 +226,22 @@ partial class Flight{
    }
    Get<Image>("Art").Source=bmp;
   }catch{Get<StackPanel>("Wordmark").Visibility=Visibility.Visible;}
-  InitPanel();InitModes(preset);InitCalibration();WireGraphics();
+  using(var s=Engine.Resource("Sunset.jpg")){
+   var sky=new BitmapImage();sky.BeginInit();sky.CacheOption=BitmapCacheOption.OnLoad;sky.StreamSource=s;sky.EndInit();sky.Freeze();Get<Image>("Sunset").Source=sky;
+  }
+  InitPanel();InitModes(preset);InitCalibration();WireGraphics();WireStudio();WireCouch();WireNeo();ExplainControls(win);
   if(!test)resume=Transfer.Take(Executable,preset);
   var settings=Engine.Settings();
   steam=Engine.FindSteam().FirstOrDefault()??"";
-  path.Text=Directory.Exists(settings[0])?settings[0]:steam;
+  path.Text=File.Exists(Path.Combine(settings[0],"STRIKE.EXE"))?settings[0]:steam!=""?steam:Bonus.Gog();
   if(settings[1]=="Floppy")floppy.IsChecked=true;
   Describe();
   cd.Checked+=(o,e)=>PickMode();floppy.Checked+=(o,e)=>PickMode();
   Get<Button>("Browse").Click+=(o,e)=>Pick();Get<Button>("Detect").Click+=(o,e)=>Find();
   Get<Button>("Extras").Click+=(o,e)=>Open(extras);
   Get<Button>("Saves").Click+=(o,e)=>Open(Engine.Profile);
-  for(int j=0;j<4;j++){int k=j;Get<Button>("Book"+j).Click+=(o,e)=>Open(docs[k]);}
-  launch.Click+=(o,e)=>Play();
+  for(int j=0;j<6;j++){int k=j;Get<Button>("Book"+j).Click+=(o,e)=>OpenBook(k);}
+  launch.Click+=(o,e)=>Preflight(null,false);
   Get<Button>("Practice").Click+=(o,e)=>{
    if(working||trusted==""||trusted!=Folder){Status("Select a verified game folder first.",false);return;}
    OpenMissions();
@@ -237,14 +265,15 @@ partial class Flight{
    watchStick.Tick+=(o,e)=>{
     if(!working&&win.IsActive&&IsAnalog&&cliMode!="--digital")RefreshStick(CurrentPort());
    };
+   SetScreen(true);
    win.Loaded+=(o,e)=>{Check();ControlsChanged();watchStick.Start();};
    win.Closed+=(o,e)=>{watchStick.Stop();++stickProbe;};
   }
  }
  void Render(string filename){
   var pane=(FrameworkElement)((Viewbox)win.Content).Child;
-  pane.Measure(new Size(1040,832));pane.Arrange(new Rect(0,0,1040,832));pane.UpdateLayout();
-  var image=new RenderTargetBitmap(1040,832,96,96,PixelFormats.Pbgra32);image.Render(pane);
+  pane.Measure(new Size(1440,864));pane.Arrange(new Rect(0,0,1440,864));pane.UpdateLayout();
+  var image=new RenderTargetBitmap(1440,864,96,96,PixelFormats.Pbgra32);image.Render(pane);
   var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(image));using(var s=File.Create(filename))enc.Save(s);
  }
  void Test(string folder,bool prepare){
@@ -252,7 +281,7 @@ partial class Flight{
   var log=new List<string>();
   string er=Engine.Check(steam);if(er!=null)throw new Exception(er);
   log.Add(steam);Library(steam);log.AddRange(docs);
-  if(docs.Any(x=>x==null))throw new Exception("Missing installed book");
+  if(docs.Take(4).Any(x=>x==null))throw new Exception("Missing installed book");
   if(Engine.Check(folder)==null)throw new Exception("Unsupported folder accepted");
   foreach(bool hard in new[]{false,true,false}){
    if(hard)floppy.IsChecked=true;else cd.IsChecked=true;
@@ -294,6 +323,9 @@ partial class Flight{
    Render(Path.Combine(folder,hard?"Floppy.png":"Deck.png"));
   }
   Get<RadioButton>("Analog").IsChecked=true;
+  foreach(var sheet in sheets.Keys){
+   OpenSheet(sheet);Render(Path.Combine(folder,sheet+".png"));CloseSheet();
+  }
   Render(Path.Combine(folder,"Analogue.png"));
   if(Scenery.Available){
    Get<CheckBox>("Enhanced").IsChecked=true;
@@ -328,12 +360,13 @@ partial class Flight{
   bool qa=args.Length==2 && (args[0]=="--verify"||args[0]=="--render");
   string dest=qa?Path.GetFullPath(args[1]):"";
   try{
+   if(args.Length==1&&args[0]=="--neosc")return Neo.Direct();
    if(qa){Directory.CreateDirectory(dest);Engine.Root=dest;}
    bool granted;
    using(var guard=new Mutex(true,qa?"Local\\SCFlightTest"+Guid.NewGuid().ToString("N"):"Local\\SCFlightDeck_v1",out granted)){
     if(!granted){MessageBox.Show("Flight Deck is already open. Use its flight controls selector to change modes.","Strike Commander");return 1;}
     if(!qa)Analogue.Restore();
-    var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital")?args[0]:null);
+    var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital"||args[0]=="--steam")?args[0]:null);
     if(qa)f.Test(dest,args[0]=="--verify");
     else app.Run(f.win);
    }

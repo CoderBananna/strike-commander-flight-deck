@@ -1,4 +1,8 @@
-FLIGHT DECK 1.7.3   /   STEAM DECK
+FLIGHT DECK 2.0.0   /   STEAM DECK   /   DESKTOP STUDIO
+
+In Desktop Mode run Setup.sh, then open Asset Studio.sh to browse models,
+write missions and plan campaigns. Flying custom missions needs Windows.
+Open Manual.html for illustrated walkthroughs. Physical Deck testing is pending.
 
 Use the Flight Deck Steam launch option and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
@@ -53,7 +57,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.7.3.
+The portable menu and installer are version 2.0.0.
 
 CHECK FOR UPDATES
 
@@ -79,7 +83,7 @@ Use --art to request community artwork. For multiple Steam accounts use
 
 4  Under Controller Settings > Templates choose Strike Commander - Controller to Joystick - Steam Deck
    or Strike Commander - Controller to Keyboard - Steam Deck for digital flight. Press Play. Centre the
-   stick, move it halfway and release. Press A to start.
+   stick, move it halfway and release. Press A for Launch options. X changes the duel. A starts, B goes back.
 
 L3 opens Jump to Mission. R2 opens control cards. R5 opens the manual.
 Manual.html has the full changelog. Read me.txt covers Proton and the

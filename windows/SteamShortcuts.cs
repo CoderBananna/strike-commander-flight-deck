@@ -92,8 +92,8 @@ internal sealed class SteamShortcuts {
  }
  static bool Same(string a,string b){return String.Equals(a,b,StringComparison.OrdinalIgnoreCase);}
  internal bool Has(string name){return rows.Any(x=>Same(x.Get("appname"),name));}
- internal bool Matches(Entry entry,string app,bool analog){
-  string title=analog?Other:Title,options=analog?"--analogue":"--digital";
+ internal bool Matches(Entry entry,string app){
+  string title=Legacy,options="--steam";
   if(entry==null||entry.id==0||!Same(entry.exe,app)||entry.title!=title||entry.options!=options)return false;
   var found=rows.Where(x=>x.Id==entry.id||Same(x.Get("appname"),title)).ToArray();
   if(found.Length!=1)return false;
@@ -106,18 +106,30 @@ internal sealed class SteamShortcuts {
   public uint id;
   public string title,original,exe,options,previousTitle;
  }
- internal void RenamePreset(Entry e){
-  bool analog=e.title==LegacyAnalog;
-  if(e.title!=Legacy&&!analog)return;
-  string title=analog?Other:Title;
-  if(Has(title))throw new IOException("A shortcut already uses "+title+". Kept both shortcuts unchanged.");
+ // Retire only shortcuts covered by a verified installation record.
+ internal void Retire(Entry e,bool keep){
   var row=rows.SingleOrDefault(x=>x.Id==e.id);
-  if(row!=null){
-   if(!Same(row.Get("appname"),e.title)||!Same(row.Get("Exe").Trim('"'),e.exe)||row.Get("LaunchOptions")!=e.options)
-    throw new IOException("The old Flight Deck shortcut was customised. Kept your changes.");
-   row.Put("AppName",title);
-  }else if(Has(e.title))throw new IOException("The old Flight Deck shortcut ID has changed.");
-  e.previousTitle=e.title;e.title=title;
+  if(row==null){
+   if(Has(e.title))throw new IOException("The shortcut ID changed. Check your Steam shortcuts.");
+   return;
+  }
+  if(!Same(row.Get("appname"),e.title)||!Same(row.Get("Exe").Trim('"'),e.exe)||row.Get("LaunchOptions")!=e.options)
+   throw new IOException("A managed shortcut was customised. Kept your changes.");
+  if(keep){
+   if(e.title!=Legacy&&Has(Legacy))throw new IOException("The new shortcut name is already in use.");
+   row.Put("AppName",Legacy);e.title=Legacy;e.previousTitle=null;
+  }else{
+   rows.Remove(row);
+   for(int i=0;i<rows.Count;i++)rows[i].Key=i.ToString();
+  }
+ }
+ internal void Restore(Entry entry){
+  if(entry.original==null)return;
+  var prior=Parse(Convert.FromBase64String(entry.original));
+  if(prior.Id!=entry.id||rows.Any(x=>x.Id==entry.id)||Has(prior.Get("appname")))
+    throw new IOException("A previous Steam shortcut already exists. Kept your settings.");
+  prior.Key=(rows.Select(x=>int.Parse(x.Key)).DefaultIfEmpty(-1).Max()+1).ToString();
+  rows.Add(prior);
  }
  internal Entry Add(string title,string app,string options,Entry prior){
   string exe="\""+app+"\"";

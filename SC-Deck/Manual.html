@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.7.3 • Pilot’s manual</title><style>
+<title>Flight Deck 2.0.0 • Pilot’s manual</title><style>
 :root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;background:#091521;color:#ccdce5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}main{width:min(1040px,92%);margin:auto;padding:26px 0 56px}
 header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #345065;padding-bottom:15px}
@@ -13,27 +13,35 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 @media(max-width:730px){.cols{grid-template-columns:1fr;gap:0}td,th{padding:6px 3px;font-size:14px}}
 @media print{*{background:white!important;color:black!important}main{padding:0;width:100%;font-size:11pt}article{break-inside:avoid;padding:8px;margin-bottom:9px}header button,nav{display:none}details>*{display:block!important}}
 #deck-command{display:block;overflow-wrap:anywhere;margin:.6em 0;padding:.7em;background:#081624;color:#9ae7dc;font-size:.9em}
+article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}figcaption{font-size:.92em;margin:6px 0}
 </style></head><body><main>
-<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 1.7.3</b><button onclick="print()">Print manual</button></header>
+<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.0.0</b><button onclick="print()">Print manual</button></header>
 <h1>Pilot’s manual</h1>
 <p>Use <strong>Launch game</strong> to continue your campaign. Use <strong>Jump to Mission</strong> to practise without spending cash or changing your pilot.</p>
-<nav><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
+<nav><a href="#designer">Make a mission</a><a href="#campaigns">Write a campaign</a><a href="#studio">Southwind</a><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
 <div class="cols"><article id="windows"><h3>Windows</h3><ol>
 <li>Run the original game once. Close it. Extract the whole ZIP outside the game folder.</li>
-<li>Open <strong>Flight Deck.exe</strong>. Use <strong>Browse</strong> if the verified Steam installation isn’t found.</li>
-<li>Choose a control mode. To add shortcuts, close Steam, select <strong>Integrate with Steam</strong> and apply. Restart Steam.</li>
+<li>Open <strong>Flight Deck.exe</strong>. Use <strong>Settings</strong> to find Steam or GOG. Use <strong>Browse</strong> if the game isn’t found.</li>
+<li>Open <strong>Control mappings</strong> and choose a control mode. For Steam Input, exit Steam completely. Open <strong>Steam setup</strong>, check your account and choose <strong>Apply integration</strong> or <strong>Refresh integration</strong>. Restart Steam.</li>
 <li>Launch the game or choose a mission. If you use custom bindings, untick <strong>Use matching Steam Input profile</strong>.</li></ol></article>
 <article id="deck"><h3>Steam Deck</h3><ol>
 <li>Run the Steam game once. In Desktop Mode, close the game and exit Steam. Back up your profile before upgrading.</li>
 <li>Open <strong>Konsole</strong> and paste this line to install the latest stable build in Home and run <strong>Setup.sh</strong>.<code id="deck-command">curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash</code>The installer keeps a dated backup when upgrading an existing kit. Prefer a manual install? Extract the Steam Deck ZIP into Home and run <strong>SC-Deck/Setup.sh</strong> instead.</li>
 <li>Choose integration and a control mode. Restart Steam and play Strike Commander through Proton.</li>
-<li>Move the stick past halfway, then let it centre. Press <strong>A</strong> to play or <strong>L3</strong> to choose a mission. Confirm it with A, then press A to fly.</li>
+<li>Move the stick past halfway, then let it centre. Use <strong>L3</strong> to select a mission or keep your campaign. Press A for Launch options. X changes the final duel. A launches and B goes back.</li>
 <li>Press <strong>R2</strong> for controls, <strong>R5</strong> for help or <strong>R1</strong> to check for updates.</li></ol></article></div>
+<article id="hangar"><h2>Full-screen launcher</h2>
+<p><strong>Playing the GOG version?</strong> Select Settings and Find GOG. You can fly directly. To use the included Steam Input layouts, close Steam, select Steam setup in Flight Deck, then reopen Steam and launch the new shortcut. Joystick gives proportional steering. Keyboard maps the stick to the arrow keys. You can keep your own layout. No second purchase is needed.</p>
+<p>Windows opens full screen with or without Steam. Use F11 or Alt+Enter for a window. Press <strong>Launch game</strong> to review the final duel, graphics and Steam Input preference. Choose <strong>Start flight</strong>. Open <strong>Control mappings</strong> to view or print your controller diagram and calibrate your stick.</p>
+<p><strong>Flight library</strong> lists the manuals in your selected copy. The GOG Strategy Guide and Chris Roberts bibliography are separate downloads. Keep their original ZIPs in Downloads or place the extracted PDFs in Extras. Choose Rescan library.</p>
+<p><strong>NeoSC on Windows</strong> offers another way to enjoy your copy. Rémi Léonard and the <a href="https://github.com/remileonard/libRealSpace">libRealSpace contributors</a> are rebuilding the engine independently. Flight Deck’s Launch game button still uses the original engine. To try the rebuild, open NeoSC, choose Install latest and select a drive. A separate folder holds the verified Windows release and a copy of your original Steam or GOG CD image. Choose Locate to use an existing copy or switch back to a previous version. Saves and settings remain in their own folders. Check for updates on this page checks Rémi’s releases on request.</p>
+<p>Choose your edition and press Play. NeoSC uses the active Steam layout and has its own controls. The integration is experimental. We’ve seen exits on Continue mission. Please <a href="https://github.com/CoderBananna/strike-commander-flight-deck/issues">report problems to Flight Deck</a> with the edition and what you clicked.</p></article>
 <article id="graphics"><h2>Choose your view</h2>
 <p>Original graphics are the default. On Windows, tick <strong>Enhanced scenery</strong> before launching. This preference applies to campaigns and practice. On Deck, press <strong>L1</strong> or <kbd>,</kbd> at the main menu to cycle the options each session. Enhanced scenery requires the Flight Deck launch option and 64-bit Proton on Deck.</p>
 <p>The experimental renderer draws terrain farther out and renders the world at 1280 × 800. The cockpit, menus and effects retain their original artwork. The optional <strong>Distant buildings</strong> preview can show already destroyed structures. Weapon range stays the same.</p>
 <p>Enhanced flights start full screen. Press <kbd>Alt+Enter</kbd> to switch between a window and full screen. Use <kbd>Ctrl+F12</kbd> to compare views and <kbd>Ctrl+F10</kbd> to release the mouse. Click inside the window to capture it. A short pause can occur on camera cuts. For the original DOSBox, turn off the option and relaunch.</p></article>
 <article id="stick"><h2>Set up the controls</h2>
+<p>Windows adds one shortcut, <strong>Strike Commander - Flight Deck</strong>. Refresh integration to combine earlier managed shortcuts. It leaves the original Steam game alone. To change the Steam layout, exit Steam, run Flight Deck.exe directly, choose your mode under <strong>Control mappings</strong> and refresh in <strong>Steam setup</strong>. Restart Steam. Using your own layout? Untick <strong>Use matching Steam Input profile</strong> in Launch options.</p>
 <p><strong>Keyboard</strong> sends arrow keys. <strong>Joystick</strong> gives proportional steering. Match the Steam Input layout to your choice. Connect the controller before launching. For Windows stick drift, open <strong>Calibrate stick</strong>, measure the travel or restore the recommended defaults. Start with steering assist on.</p>
 <table><thead><tr><th>Action</th><th>Controller</th><th>Keyboard</th></tr></thead><tbody>
 <tr><td>Cycle target</td><td>Left trigger</td><td>T</td></tr><tr><td>Cycle weapon</td><td>X</td><td>W</td></tr>
@@ -41,6 +49,45 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 <tr><td>Chase / external</td><td>See your <a href="Controls.html">card</a></td><td>F2 / F6</td></tr>
 <tr><td>Back</td><td>B without a modifier</td><td>Esc</td></tr></tbody></table>
 <p>Check the target name. T can select friendlies. With an AIM-9J, get behind the target and wait for the seeker’s own lock before firing.</p></article>
+<article id="studio"><h2>Give Operation Southwind a crack</h2>
+<p>If you’re anything like me, you’ll want to blow the radar up first and read the instructions afterwards. Fair enough. Open <strong>Campaigns → Brief &amp; fly</strong>. Click a marker for the bearing and distance. Choose <strong>Fly campaign mission</strong> and confirm in Flight Deck. Leave the launcher and browser tab open.</p>
+<p>In <em>Silent Relay II</em>, fly south through South pass. Keep the C-130 alive. Use <kbd>W</kbd> for the AGM-65D and <kbd>T</kbd> to cycle targets. Check you’ve got the radar before you fire. Two MiG-29s turn up when it goes. Deal with both.</p>
+<p>Win and you’ll fly <em>Open Corridor</em>. Lose and you’re off to <em>Fuel Cut</em>. Return to the tab for the debrief. <strong>Save campaign</strong> downloads your checkpoint. <strong>Open campaign</strong> brings it back. Your original pilot and bank balance are safe.</p>
+<p><strong>Squadron</strong> keeps track of pilots, jets, stores and cash. Automatic inspection checks 24 systems in flight. Light repairs cost $60,000, heavy repairs $180,000. A lost F-16 costs $500,000. Clear <strong>Pay for repairs on return</strong> before take-off to defer a bill. That jet stays grounded until you choose Repair. If the recorder misses a reading, inspect it manually.</p>
+<p>On Steam Deck, run <strong>Asset Studio.sh</strong> in Desktop Mode after setup. You can build, preview and save projects there. Open the JSON on Windows to fly custom missions and campaigns. A keyboard and mouse make editing easier.</p>
+</article>
+<article id="intercept"><h2>Try the pass from the trailer</h2>
+<p>Choose <strong>Mission designer → Import JSON</strong> and open <strong>Intercept.json</strong> from Examples. Use <strong>Brief &amp; fly → Test flight</strong> on Windows. Once you’re in the cockpit, press <kbd>W</kbd> for the Sidewinder, <kbd>T</kbd> to select the MiG and <kbd>K</kbd> for single target track. Press <kbd>Y</kbd> to follow it as it goes past. <kbd>F1</kbd> gets you looking straight ahead again. You’ll want to be quick!</p>
+</article>
+<article id="designer"><h2>Make your first mission</h2>
+<p>I reckon the easiest way to get your head around this is to build a very small version of <em>Silent Relay II</em>. One radar station. One MiG. The MiG only turns up once you’ve knocked out the radar.</p>
+<ol>
+<li>Open <strong>Mission designer</strong>. Choose <strong>New blank</strong> and leave the region on Mauritania. Pick the region before you start placing things. Changing it clears the map. Call the mission <em>Lights Out</em>.</li>
+<li>The F-16 is you. Leave it pointing south. Drag it if you like, but keep aircraft at least 200 m above the ground.</li>
+<li>Choose <strong>+ Building → Radar station</strong>. Click the map a few kilometres south of your jet. Set <strong>Side</strong> to Enemy and <strong>Objective</strong> to Destroy.</li>
+<li>Choose <strong>+ Enemy aircraft</strong>, pick a MiG-29 and click beyond the radar. Set <strong>Arrival</strong> to the radar’s destruction. Set its objective to <strong>Destroy</strong> as well. Miss that last bit and the game can finish just as the MiG arrives.</li>
+<li>Open <strong>Radio calls</strong>. Pick the same trigger. Press <strong>Record</strong> and give yourself a warning. “Heads up. MiG coming in from the south.” Stop, preview and choose <strong>Apply call</strong>. You’ve got five seconds.</li>
+<li>In <strong>Briefing room</strong>, write the orders and the Success and Failure messages. You can record a minute for each. Choose <strong>Apply &amp; preview</strong>. The briefing plays here. The radio call plays in flight.</li>
+<li><strong>Save JSON</strong> downloads the editable mission, recordings and all. <strong>Import JSON</strong> opens it again. Choose <strong>Brief &amp; fly → Test flight</strong> on Windows. Confirm in Flight Deck.</li>
+</ol>
+<figure><a href="Designer.jpg"><img loading="lazy" src="Designer.jpg" alt="Silent Relay II with the radar, protected C-130 and two incoming MiGs on the mission map"></a><figcaption>Here’s the full version. The hollow triangles are the two MiGs waiting for you to hit the radar.</figcaption></figure>
+<p>Want to make it harder? Add a friendly C-130 and set its objective to <strong>Protect</strong>. Or add a <strong>Fly-through</strong> zone and use it to trigger the next wave. Load <strong>Silent Relay II</strong> to see how we did it.</p>
+</article>
+<article id="campaigns"><h2>Write your own campaign</h2>
+<p>What happens if you miss the radar? I’d send you back. Let’s give you a different job if you hit it. You can open <strong>Lights Out.campaign.json</strong> from the Examples folder to see the two routes.</p>
+<ol>
+<li>Save <em>Lights Out</em>. Make a second mission called <em>Get Them Home</em> with a friendly C-130 to protect and a MiG to destroy. Save that one too.</li>
+<li>Open <strong>Campaigns → New campaign</strong>. Give it a name under <strong>Campaign setup</strong>. Use <strong>+ Import mission</strong> for each JSON. <strong>+ Add from designer</strong> copies the draft you’ve already got open.</li>
+<li>Set <strong>First mission</strong> to <em>Lights Out</em>. Click it under <strong>Mission routes</strong>. Set <strong>On success</strong> to <em>Get Them Home</em> and <strong>On failure</strong> back to <em>Lights Out</em>.</li>
+<li>Select <em>Get Them Home</em>. Set both outcomes to <strong>End campaign</strong>. Check the warnings. If you can’t get to a mission, check the routes leading into it.</li>
+<li>Choose <strong>Save campaign</strong>. Test both routes from Campaigns. A single test flight in the designer won’t advance the campaign. When you’re happy, <strong>Export fresh start</strong> gives your mates a clean run. They’ll hear your recordings too.</li>
+</ol>
+<figure><a href="Routes.jpg"><img loading="lazy" src="Routes.jpg" alt="Southwind’s four missions with the two outcome selectors and first mission setting"></a><figcaption>Southwind takes it a step further. The two middle missions both lead to Last Light if you win.</figcaption></figure>
+<p><strong>Edit in designer</strong> opens a copy. Go back to Campaigns, check the selected slot and choose <strong>Replace from designer</strong> to keep your changes. A campaign can hold 24 missions and up to 24 MB including audio.</p>
+</article>
+<article id="assets"><h2>Have a look under the bonnet</h2>
+<p>Open <strong>Asset Studio</strong> for aircraft and buildings, Cinema for the original scenes, or Maps for terrain. Drag the divider in the object viewer to compare both views. <strong>Mission workshop</strong> adapts an existing mission. Use <strong>Mission designer</strong> for a new one. The two editors use different project files.</p></article>
+
 <article id="pilots"><h2>Difficulty and enemy pilots</h2>
 <p><strong>CD</strong> and <strong>Floppy</strong> change Prideaux’s final duel. Floppy restores his countermeasures. Change ordinary enemy difficulty in <kbd>Alt+O</kbd> → Gameplay. Both modes keep the flight and missile fixes.</p>
 <p>Leave <strong>Experimental manoeuvres</strong> off for normal play. It changes the turns enemy pilots choose and can leave you with fewer good missile shots. It is independent of the graphics switch.</p></article>
@@ -48,7 +95,7 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 <p>Select <strong>Jump to Mission</strong> on Windows or press <strong>L3</strong> in the Deck menu. Choose the campaign and flight. Check the aircraft, target and loadout before you launch. Practice uses a separate pilot. To advance the story, return to the launcher and use <strong>Launch game</strong> with your campaign save.</p>
 <p>For a clear view, press <kbd>Ctrl+I</kbd> to toggle the cockpit. To keep that setting, press <kbd>Alt+O</kbd> and select <strong>Save</strong>.</p></article>
 <article id="saves"><h2>Create, copy or protect a pilot</h2>
-<p>Open <strong>Save Game Generator</strong> or run <strong>Save Game Generator.sh</strong> in Desktop Mode. Choose the original game or Tactical Operations. Start a pilot or copy a save. Give the copy a new name, then choose a checkpoint, cash and stores. Use the saved progress option to keep your story when changing supplies.</p>
+<p>Open <strong>Save generator</strong> or run <strong>Save Game Generator.sh</strong> in Desktop Mode. Choose the original game or Tactical Operations. Start a pilot or copy a save. Give the copy a new name, then choose a checkpoint, cash and stores. Use the saved progress option to keep your story when changing supplies.</p>
 <p>Load the new file in the matching campaign. A successful 14A leads into 14B. Use practice for 14B alone. On 5A, select the truck to leave for the strike base.</p>
 <p>Flight Deck imports available saves once. Close the game and back up the whole profile before upgrading. On Windows use <strong>Open saves</strong>. On Deck keep <code>SC-Deck/profile</code>. Keep <code>FDJOY.BAK</code> after a forced exit so controls can be restored.</p></article>
 <article id="help"><h2>If a flight won’t start</h2>

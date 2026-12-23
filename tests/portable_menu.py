@@ -9,6 +9,7 @@ B, A, L3, X, Y = 1, 0x1c, 0x30, 0x11, 0x22
 up, down, left, right = 0x0d, 0x0c, 0x06, 0x0b
 
 def check(keys, expected, code=1, analog=False, updates=None):
+    if expected is not None:keys=keys+[A]
     cpu = Uc(UC_ARCH_X86, UC_MODE_16)
     cpu.mem_map(0, 0x100000)
     cpu.mem_write(0x100, image)
@@ -94,7 +95,9 @@ for analog in (False, True):
     check(first+[L3,down,A,0x34,B,A],1,code,analog,True)  # RB and back without losing selection
     check(first+[0x16,A,A],0,code,analog,True)            # keyboard U
     check(first+[0x34,B,A],0,code,analog)                 # direct DOSBox, no host
+    check(first+[A,X,B,A],0,code,analog)
+    check(first+[A,down],0,code+1,analog)
     for cycles in (1,2,3):
         check(first+[0x33]*cycles+[A],0,code+16*(cycles%3),analog)
         check(first+[0x33]*cycles+[X,L3,right,A,A],7,code+1+16*(cycles%3),analog)
-print("Verified 37 DOS menu sequences, including controller and keyboard updates, offline fallback and retaining a mission.")
+print("Verified 41 DOS menu sequences, including controller and keyboard updates, offline fallback and retaining a mission.")

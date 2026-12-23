@@ -1,4 +1,4 @@
-Enhanced scenery for Flight Deck 1.7
+Enhanced scenery for Flight Deck 2.0
 
 The exact upstream snapshot from the previous DOSBox test is supplied in DOSBox-core-d38fcb5.zip, from https://github.com/libretro/dosbox-core/tree/d38fcb5013e4dca8d119a9786279cf41465757f2. See COPYING.txt and the dependency notices. The DOSBox changes and test frontend are provided under GPL-2.0-or-later. Flight Deck launches this frontend from WPF on Windows or through Proton from Python on Steam Deck.
 
@@ -23,7 +23,8 @@ Headless diagnostics can be invoked from a prepared mission directory by passing
 
 Entry points and data
 
-Keep the headers and .inc files beside Air.cpp and near2.cpp, including maps.inc.
+Keep the headers and .inc files beside Air.cpp and near2.cpp, including maps.inc and inspection.h.
+The Windows Southwind option sets SC_SORTIE_ID to a fresh 32-character lowercase hex identifier for the host process. The recorder writes a 52-byte FDI1 reading to FD-<id>.dmg in the private flight profile. The launcher consumes it after a confirmed result. No sampling takes place without that variable. --original starts the host on the original picture. For standalone headless tests combine --verify with an isolated working directory and a unique ID. Existing files are never overwritten.
 The renderer uses one immutable scene per call. The six-lane cap includes the
 caller. FD_RENDER_THREADS allows 1 to 8 for profiling. Keep -ffp-contract=off.
 

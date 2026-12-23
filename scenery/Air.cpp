@@ -24,6 +24,7 @@ extern "C" unsigned retro_stages(unsigned*);
 extern "C" const void* retro_scene(unsigned);
 extern "C" int render(const void*,const int16_t*,uint32_t*,unsigned*);
 #include "steering.h"
+#include "inspection.h"
 #include "structures.inc"
 extern "C" int materials(const char*);
 extern "C" void terrain_counts(uint64_t*);
@@ -308,6 +309,12 @@ int main(int argc,char**argv){
  retro_set_input_poll(poll);retro_set_input_state(state);retro_init();retro_sc_set(0);
  retro_game_info file={conf.c_str(),nullptr,0,nullptr};
  if(!retro_load_game(&file)||!key){retro_deinit();return error("DOSBox startup failed.");}
+ const auto sortie=std::getenv("SC_SORTIE_ID");
+ const std::string ticket=sortie?sortie:"";
+ inspection::Recorder damage;
+ const bool startOriginal=flag("--original");
+ unsigned originalFrames=0;
+ if(startOriginal)enhanced=false;
  if(usingStick){if(test)std::puts("Attach gameport");retro_set_controller_port_device(0,517);}
  retro_system_av_info av{};retro_get_system_av_info(&av);
  double fps=av.timing.fps>20?av.timing.fps:70.086;
@@ -328,7 +335,9 @@ int main(int argc,char**argv){
    auto a=automation[frame];mouse[0]=a[0];mouse[1]=a[1];mouse[2]=a[2];if(a[3]==-1)toggleGraphics();else if(a[3])key(a[4],a[3],0,0);
   }
   getstick(frame);retro_run();frame++;
-  updateView(frame,fw,fh,test,pixels.data());
+  if(stop)break; // RETRO_ENVIRONMENT_SHUTDOWN may already have freed guest RAM.
+  if(!ticket.empty())damage.sample(static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+  if(!startOriginal||enhanced)updateView(frame,fw,fh,test,pixels.data());
   bool use=enhanced&&live;
 
   unsigned x=use?1280:fw,y=use?800:fh;
@@ -340,7 +349,7 @@ int main(int argc,char**argv){
    }
    if(SDL_UpdateTexture(texture,nullptr,use?picture:pixels.data(),w*4)!=0){displayError=stop=true;break;}
    SDL_RenderClear(renderer);SDL_RenderCopy(renderer,texture,nullptr,nullptr);SDL_RenderPresent(renderer);
-   if(use){displayed=newest;++presented;}
+   if(use){displayed=newest;++presented;}else ++originalFrames;
    dirty=false;
   }
   if(frame%35==1){
@@ -356,6 +365,7 @@ int main(int argc,char**argv){
   }
  }
  unsigned stats[9]={};retro_stages(stats);
+ bool recorded=ticket.empty()||damage.save(ticket);
  release();retro_unload_game();retro_deinit();
  std::printf("Frames %u, views %u/%u, external %u, other %u, presented %u. Cuts %u, gap %u, expired %u, refused %u, skipped %u. Ground %llu model %llu.\n",frame,used,stats[0],external,other,presented,changes,peak,falls,refused,missing,total[15],total[16]);
  std::printf("Held unchanged video for %u late refreshes.\n",holds);
@@ -363,6 +373,8 @@ int main(int argc,char**argv){
  auto &st3=structures::stats;
  std::printf("Graphics %llu scenes, %llu near faces, %llu near writes, %llu distant draws, %llu distant writes, %llu hidden. Materials %llu %llu %llu %llu %llu.\n",st3[0],st3[1],st3[2],st3[3],st3[4],st3[5],modes[0],modes[1],modes[2],modes[3],modes[4]);
  bool good=modes[6]==used&&st3[0]==used&&texture&&batches&&displayed&&used>=40&&used==stats[0]&&!refused&&!missing;
+ if(startOriginal)good=texture&&batches&&originalFrames>=40&&stats[0]>=40&&!displayError;
+ good=good&&recorded;
  if(journal)std::fclose(journal);
  if(controller)SDL_GameControllerClose(controller);
  if(sound)SDL_CloseAudioDevice(sound);

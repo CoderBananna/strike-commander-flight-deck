@@ -105,7 +105,7 @@ def build(out):
 
     for name in ['app.js', 'mark.svg', 'style.css', 'install.sh']:
         copy(SITE / name)
-    for name in ['sunset.webp', 'title.webp']:
+    for name in ['sunset.webp', 'title.webp', 'orders.jpg', 'radio.jpg', 'objects.jpg', 'southwind.jpg', 'world.jpg']:
         copy(DOCS / 'assets' / name, 'assets/' + name)
     for font in (DOCS / 'assets/fonts').iterdir():
         if font.suffix in ['.txt', '.woff2']:
@@ -119,24 +119,29 @@ def build(out):
             copy(DOCS / name, name)
     copy(DOCS / 'Flight-Deck-Controls.pdf')
     copy(DOCS / 'flight.jpg')
+    for shot in ['Designer.jpg','Routes.jpg']:
+        copy(DECK / shot)
+    for shot in ['neosc.png','launch-options.png','mappings.png']:
+        copy(DOCS / shot, 'assets/' + shot)
     copy(DECK / 'Campaign shots.csv', 'campaign.csv')
     # Give the player a fresh cache key. Keep the 1.7.0 URL in old forum links working.
-    movie = 'Flight-Deck-1.7.3-Trailer.mp4'
+    movie = f'Flight-Deck-{version}-Trailer.mp4'
     copy(DOCS / 'assets/trailer.mp4', movie)
     copy(DOCS / 'assets/trailer.mp4', 'Flight-Deck-1.7.0-Trailer.mp4')
+    copy(DOCS / 'assets/trailer.mp4', 'Flight-Deck-1.7.3-Trailer.mp4')
     video = f'<video aria-label="Flight Deck trailer" controls playsinline preload="none" poster="assets/flight.jpg" src="{movie}"></video>'
-    page('trailer.html', 'overview', 'Trailer', section('Official trailer &nbsp; / &nbsp; 00:50', 'Beyond the horizon') +
-         f'<div class="wrap cinema">{video}<div class="links"><a href="./#compare">Compare scenery @arrow</a><a download href="{movie}">Save video @download</a></div></div>')
+    page('trailer.html', 'overview', 'Trailer', section('Official trailer &nbsp; / &nbsp; 00:50', 'Operation Southwind') +
+         f'<div class="wrap cinema">{video}<div class="links"><a href="./#compare">Compare scenery @arrow</a><a href="manual.html#intercept">Fly the pass @arrow</a><a href="{REPO}/releases/download/v{version}/Flight-Deck-{version}-Dogfight.mp4">Uncut cockpit view @play</a><a download href="{movie}">Save video @download</a></div></div>')
 
     parts = dict(re.findall(r'<article id="([^"]+)">(.*?)</article>', local(read(DECK / 'History.html')), re.S))
     quote = re.search('<p>(.*?)</p>', parts['journey'])[1]
     manual_body = local(manual.split('</nav>')[1].split('<footer>')[0].strip())
-    steps = manual_body.split('<article id="graphics">')[0]
+    steps = manual_body.split('<article id="hangar">')[0]
     page('index.html', 'overview', '', slots(read(SITE / 'index.html'), quote=quote, steps=steps, video=video))
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',
          section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,
-                 '<div class="links"><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
+                 '<div class="links"><a href="#designer">Make a mission @arrow</a><a href="#campaigns">Write a campaign @arrow</a><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
          article(manual_body), 'Set up Strike Commander Flight Deck, get into a practice flight, control your aircraft and protect your campaign saves.')
 
     # Use the offline controller viewer, including its diagrams, keyboard bindings and print CSS.
@@ -199,13 +204,15 @@ def build(out):
     names = ['README', 'saves', 'graphics', 'foreground', 'materials', 'launch', 'rendering', 'testing']
     labels = ['Engine overview', 'Campaign & saves', 'Clock & terrain', 'Aircraft & cameras',
               'Textures & buildings', 'Map selection', 'Camera performance', 'Shot repeatability']
+    names += ['asset-studio','mission-scripting','briefings','campaign-progression','in-flight-inspection','neosc-companion','librealspace-feasibility']
+    labels += ['Asset Studio','Mission scripts','Briefings','Campaign branches','Damage inspection','NeoSC integration','Feasibility study']
     links = [(engine_page(Path(name)), label) for name, label in zip(names, labels)]
     for name, (target, label) in zip(names, links):
         doc = render_md(engine / (name + '.md'))
         h1 = re.search('<h1[^>]*>(.*?)</h1>', doc)[1]
         page(target, 'archive', label, section('Project archive &nbsp; / &nbsp; Engine field notes', h1) +
              article(doc.split('</h1>')[1], links))
-    for data in ['shots', 'mission-starts', 'foreground', 'terrain-r3', 'rendering-r4']:
+    for data in ['inspection-results', 'shots', 'mission-starts', 'foreground', 'terrain-r3', 'rendering-r4']:
         copy(engine / (data + '.csv'))
     rows = list(csv.DictReader(read(engine / 'rendering-r4.csv').splitlines()))
     assert len(rows) == 147 and all(r['all_fields'] == 'True' for r in rows)

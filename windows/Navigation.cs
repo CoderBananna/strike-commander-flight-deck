@@ -59,12 +59,11 @@ partial class Flight {
   outlineLayer=AdornerLayer.GetAdornerLayer(element);
   if(outlineLayer!=null){outline=new PadOutline(element);outlineLayer.Add(outline);}
  }
- static readonly string[][] homeRows=Rows("Integration Practice SaveLab Manual Controls PrintCards",
-  "Digital Analog CheckUpdates Book0","CD Floppy Book1","Enhanced Distant","Launch Book2","MatchInput Book3","Calibrate Assist Extras Saves","Browse Detect");
+ static readonly string[][] homeRows=Rows("CheckUpdates Settings Exit","Launch Pads NeoOpen","Practice SaveLab Designer Campaigns","Archive LibraryPaneOpen Manual Integration");
  static readonly string[][] missionRows=Rows("BaseGame AddOn Back12","Sorties MapFrame","TrialAI TrialCampaign FlyChosen");
  static readonly string[][] saveRows=Rows("PilotSC PilotTO BackSave","BasedOn","ProgressPoint","Original Supply FullKit","OpenPilot Generate");
  static readonly string[][] calibrationRows=Rows("Zone","Measure","Defaults StickCancel StickSave");
- static readonly string[][] steamRows=Rows("OpenGL SteamBack","Account","Both","SteamGrid GetKey","RemoveSteam RepairInput AddSteam");
+ static readonly string[][] steamRows=Rows("OpenGL SteamBack","Account","SteamGrid GetKey","RemoveSteam RepairInput AddSteam");
  static string[][] Rows(params string[] lines){return lines.Select(s=>s.Split(' ')).ToArray();}
  bool Showing(string name){return Get<Grid>(name).IsVisible;}
  static readonly string[][] updateRows=Rows("UpdateRetry ReleaseLink WebsiteLink UpdateBack");
@@ -74,6 +73,7 @@ partial class Flight {
   if(Showing("SavePane"))return saveRows;
   if(Showing("SteamPane"))return steamRows;
   if(Showing("StickPane"))return calibrationRows;
+  if(sheetName!=null)return sheets[sheetName];
   return homeRows;
  }
  bool Available(string name){
@@ -122,11 +122,12 @@ partial class Flight {
    else if(rows==saveRows)CloseGenerator();
    else if(rows==calibrationRows)HideCalibration();
    else if(rows==steamRows)HideSteam();
+   else if(sheetName!=null)CloseSheet();
    else FocusPad("Launch");
    return true;
   }
   if(name==null||!Available(name)){
-   FocusPad(rows==updateRows?"UpdateBack":rows==homeRows?(launch.IsEnabled?"Launch":"Browse"):rows==missionRows?"Sorties":
+   FocusPad(sheetName!=null&&rows==sheets[sheetName]?sheetName+"Back":rows==updateRows?"UpdateBack":rows==homeRows?(launch.IsEnabled?"Launch":"Settings"):rows==missionRows?"Sorties":
     rows==saveRows?"BasedOn":rows==calibrationRows?"Zone":"SteamBack");
    return true;
   }
@@ -150,12 +151,8 @@ partial class Flight {
   if(name=="Sorties"&&key==Key.Right&&!Available("MapFrame")){FocusPad("FlyChosen");return true;}
   if(!vertical&&element is Slider){var s=(Slider)element;s.Value+=delta*s.SmallChange;return true;}
   if(!vertical&&combo!=null){Step(combo,delta);return true;}
-  if(vertical&&rows==homeRows){
-   if(key==Key.Down&&(name=="CD"||name=="Floppy")&&launch.IsEnabled){FocusPad(Scenery.Available?"Enhanced":"Launch");return true;}
-   if(key==Key.Up&&name=="Launch"){FocusPad(Scenery.Available?"Enhanced":Hard?"Floppy":"CD");return true;}
-   if(key==Key.Down&&name=="Book1"&&Available("Book2")){FocusPad("Book2");return true;}
-   if(key==Key.Up&&name=="Book2"&&Available("Book1")){FocusPad("Book1");return true;}
-  }
+  if(rows==homeRows&&key==Key.Up&&(name=="Launch"||name=="Pads")){FocusPad("Settings");return true;}
+  if(rows==homeRows&&key==Key.Down&&name=="NeoOpen"&&Available("Campaigns")){FocusPad("Campaigns");return true;}
   int y=Array.FindIndex(rows,r=>r.Contains(name)),x=Array.IndexOf(rows[y],name);
   for(int i=1;i<=(vertical?rows.Length:rows[y].Length);i++){
    if(vertical){

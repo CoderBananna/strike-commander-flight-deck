@@ -30,7 +30,7 @@ with TemporaryDirectory() as tmp, patch("urllib.request.build_opener") as http:
     request = http.return_value.open
     response = request.return_value.__enter__.return_value
     response.status = 200
-    response.read.return_value = json.dumps(release("v2.0.0")).encode()
+    response.read.return_value = json.dumps(release("v2.1.0")).encode()
     def simulated_game(*args, **kwargs):
         time.sleep(0.5)
         request.assert_not_called()
@@ -44,7 +44,7 @@ with TemporaryDirectory() as tmp, patch("urllib.request.build_opener") as http:
                 result=port.read()
                 if result[8:9]==b"!":
                     break
-            assert len(result)==141 and result.startswith(b"FDCHK162!Latest on GitHub    2.0.0")
+            assert len(result)==141 and result.startswith(b"FDCHK162!Latest on GitHub    2.1.0")
             assert b"Update available" in result
         time.sleep(.45)
         request.assert_called_once()

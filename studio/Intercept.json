@@ -1,0 +1,26 @@
+{
+  "format": "flight-deck-mission",
+  "version": 1,
+  "title": "Intercept",
+  "pack": "MAURITAN.PAK",
+  "player": {
+    "x": -66000,
+    "y": 123000,
+    "z": 3550,
+    "heading": 180,
+    "speed": 220
+  },
+  "actors": [
+    {
+      "model": "MIG29",
+      "team": "enemy",
+      "x": -66365,
+      "y": 114420,
+      "z": 3365,
+      "heading": 0,
+      "speed": 194,
+      "goal": "destroy"
+    }
+  ],
+  "points": []
+}

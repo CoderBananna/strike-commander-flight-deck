@@ -1,0 +1,657 @@
+{
+  "C130DES": {
+    "name": "C-130 Hercules",
+    "page": 88,
+    "values": {
+      "Kill number": 69,
+      "Cockpit": 17,
+      "Fuselage": 75,
+      "Engine": 30,
+      "Left wing": 30,
+      "Right wing": 30
+    }
+  },
+  "C130GRN": {
+    "name": "C-130 Hercules",
+    "page": 88,
+    "values": {
+      "Kill number": 69,
+      "Cockpit": 17,
+      "Fuselage": 75,
+      "Engine": 30,
+      "Left wing": 30,
+      "Right wing": 30
+    }
+  },
+  "AWACS": {
+    "name": "E-3 AWACS",
+    "page": 88,
+    "values": {
+      "Kill number": 54,
+      "Cockpit": 20,
+      "Fuselage": 96,
+      "Engine": 45,
+      "Left wing": 35,
+      "Right wing": 35
+    }
+  },
+  "747": {
+    "name": "Boeing 747",
+    "page": 88,
+    "values": {
+      "Kill number": 58,
+      "Cockpit": 20,
+      "Fuselage": 55,
+      "Engine": 20,
+      "Left wing": 23,
+      "Right wing": 25
+    }
+  },
+  "LEARJET": {
+    "name": "Learjet",
+    "page": 88,
+    "values": {
+      "Kill number": 19,
+      "Cockpit": 12,
+      "Fuselage": 41,
+      "Engine": 15,
+      "Left wing": 11,
+      "Right wing": 11
+    }
+  },
+  "A-10": {
+    "name": "A-10 Thunderbolt",
+    "page": 89,
+    "values": {
+      "Kill number": 47,
+      "Cockpit": 13,
+      "Fuselage": 53,
+      "Engine": 20,
+      "Left wing": 22,
+      "Right wing": 23
+    }
+  },
+  "F-15": {
+    "name": "F-15 Eagle",
+    "page": 89,
+    "values": {
+      "Kill number": 37,
+      "Cockpit": 12,
+      "Fuselage": 66,
+      "Engine": 20,
+      "Left wing": 18,
+      "Right wing": 18
+    }
+  },
+  "F-18": {
+    "name": "F-18 Hornet",
+    "page": 89,
+    "values": {
+      "Kill number": 32,
+      "Cockpit": 13,
+      "Fuselage": 55,
+      "Engine": 20,
+      "Left wing": 17,
+      "Right wing": 18
+    }
+  },
+  "F-22": {
+    "name": "F-22 Lightning II",
+    "page": 90,
+    "values": {
+      "Kill number": 90,
+      "Cockpit": 16,
+      "Fuselage": 103,
+      "Engine": 20,
+      "Left wing": 15,
+      "Right wing": 17
+    }
+  },
+  "YF23": {
+    "name": "YF-23 Black Widow",
+    "page": 90,
+    "values": {
+      "Kill number": 54,
+      "Cockpit": 15,
+      "Fuselage": 82,
+      "Engine": 25,
+      "Left wing": 17,
+      "Right wing": 20
+    }
+  },
+  "MIRAGE": {
+    "name": "Mirage 2000",
+    "page": 90,
+    "values": {
+      "Kill number": 27,
+      "Cockpit": 12,
+      "Fuselage": 40,
+      "Engine": 10,
+      "Left wing": 16,
+      "Right wing": 19
+    }
+  },
+  "MIG21": {
+    "name": "MiG-21 Fishbed",
+    "page": 90,
+    "values": {
+      "Kill number": 22,
+      "Cockpit": 13,
+      "Fuselage": 41,
+      "Engine": 15,
+      "Left wing": 16,
+      "Right wing": 16
+    }
+  },
+  "MIG29": {
+    "name": "MiG-29 Fulcrum",
+    "page": 91,
+    "values": {
+      "Kill number": 31,
+      "Cockpit": 12,
+      "Fuselage": 53,
+      "Engine": 15,
+      "Left wing": 17,
+      "Right wing": 19
+    }
+  },
+  "MIG29GRA": {
+    "name": "MiG-29 Fulcrum",
+    "page": 91,
+    "values": {
+      "Kill number": 31,
+      "Cockpit": 12,
+      "Fuselage": 53,
+      "Engine": 15,
+      "Left wing": 17,
+      "Right wing": 19
+    }
+  },
+  "SU27": {
+    "name": "Su-27 Flanker",
+    "page": 91,
+    "values": {
+      "Kill number": 40,
+      "Cockpit": 12,
+      "Fuselage": 64,
+      "Engine": 20,
+      "Left wing": 21,
+      "Right wing": 19
+    }
+  },
+  "TORNCG": {
+    "name": "Tornado",
+    "page": 91,
+    "values": {
+      "Kill number": 39,
+      "Cockpit": 12,
+      "Fuselage": 66,
+      "Engine": 20,
+      "Left wing": 19,
+      "Right wing": 20
+    }
+  },
+  "TU-20": {
+    "name": "Tu-95 Bear",
+    "page": 91,
+    "values": {
+      "Kill number": 60,
+      "Cockpit": 12,
+      "Fuselage": 70,
+      "Engine": 15,
+      "Left wing": 26,
+      "Right wing": 26
+    }
+  },
+  "F-16DES": {
+    "name": "F-16 Fighting Falcon",
+    "page": 89,
+    "values": {
+      "Kill no. (friendly)": 77,
+      "Kill no. (enemy)": 36,
+      "Cockpit": 12,
+      "Fuselage": 80,
+      "Engine": 15,
+      "Left wing": 22,
+      "Right wing": 22
+    }
+  },
+  "F-16GRAY": {
+    "name": "F-16 Fighting Falcon",
+    "page": 89,
+    "values": {
+      "Kill no. (friendly)": 77,
+      "Kill no. (enemy)": 36,
+      "Cockpit": 12,
+      "Fuselage": 80,
+      "Engine": 15,
+      "Left wing": 22,
+      "Right wing": 22
+    }
+  },
+  "SA2": {
+    "name": "SA-2",
+    "page": 84,
+    "values": {
+      "Damage": 65,
+      "Radius (m)": 75,
+      "Range (m)": 6000,
+      "Proximity (m)": 50,
+      "Speed (m/s)": 700,
+      "Cone (deg)": 60
+    }
+  },
+  "SA6": {
+    "name": "SA-6",
+    "page": 84,
+    "values": {
+      "Damage": 75,
+      "Radius (m)": 80,
+      "Range (m)": 6000,
+      "Proximity (m)": 60,
+      "Speed (m/s)": 700,
+      "Cone (deg)": 60
+    }
+  },
+  "SWINDERJ": {
+    "name": "AIM-9J Sidewinder",
+    "page": 85,
+    "values": {
+      "Damage": 40,
+      "Radius (m)": 25,
+      "Range (m)": 5000,
+      "Proximity (m)": 12,
+      "Speed (m/s)": 800,
+      "Cone (deg)": 40,
+      "Mass (kg)": 85
+    }
+  },
+  "SWINDERM": {
+    "name": "AIM-9M Sidewinder",
+    "page": 85,
+    "values": {
+      "Damage": 60,
+      "Radius (m)": 30,
+      "Range (m)": 8000,
+      "Proximity (m)": 15,
+      "Speed (m/s)": 900,
+      "Cone (deg)": 45,
+      "Mass (kg)": 85
+    }
+  },
+  "AMRAAM": {
+    "name": "AIM-120 AMRAAM",
+    "page": 85,
+    "values": {
+      "Damage": 90,
+      "Radius (m)": 35,
+      "Range (m)": 45000,
+      "Proximity (m)": 30,
+      "Speed (m/s)": 1150,
+      "Cone (deg)": 45,
+      "Mass (kg)": 152
+    }
+  },
+  "AGM-65D": {
+    "name": "AGM-65D Maverick",
+    "page": 85,
+    "values": {
+      "Damage": 250,
+      "Radius (m)": 40,
+      "Range (m)": 6000,
+      "Proximity (m)": 0,
+      "Speed (m/s)": 330,
+      "Cone (deg)": 25,
+      "Mass (kg)": 210
+    }
+  },
+  "GBU-15G": {
+    "name": "GBU-15",
+    "page": 85,
+    "values": {
+      "Damage": 1200,
+      "Radius (m)": 200,
+      "Range (m)": 6000,
+      "Proximity (m)": 0,
+      "Cone (deg)": 25,
+      "Mass (kg)": 1187
+    }
+  },
+  "MK82": {
+    "name": "Mk82",
+    "page": 85,
+    "values": {
+      "Damage": 370,
+      "Radius (m)": 75,
+      "Mass (kg)": 223
+    }
+  },
+  "MK20": {
+    "name": "Mk20 Rockeye",
+    "page": 85,
+    "values": {
+      "Damage": 100,
+      "Radius (m)": 100,
+      "Mass (kg)": 222
+    }
+  },
+  "DURANDAL": {
+    "name": "Durandal",
+    "page": 85,
+    "values": {
+      "Damage": 400,
+      "Radius (m)": 28,
+      "Mass (kg)": 195
+    }
+  },
+  "20MM": {
+    "name": "20MM",
+    "page": 86,
+    "values": {
+      "Range (m)": 1000,
+      "Damage / round": 3,
+      "Rounds / tracer": 5
+    }
+  },
+  "23MM": {
+    "name": "23MM",
+    "page": 86,
+    "values": {
+      "Range (m)": 1500,
+      "Damage / round": 3,
+      "Rounds / tracer": 5
+    }
+  },
+  "27MM": {
+    "name": "27MM",
+    "page": 86,
+    "values": {
+      "Range (m)": 1500,
+      "Damage / round": 4,
+      "Rounds / tracer": 5
+    }
+  },
+  "30MM": {
+    "name": "30MM",
+    "page": 86,
+    "values": {
+      "Range (m)": 1500,
+      "Damage / round": 4,
+      "Rounds / tracer": 5
+    }
+  },
+  "30MMGAU": {
+    "name": "30MMGAU",
+    "page": 86,
+    "values": {
+      "Range (m)": 1500,
+      "Damage / round": 8,
+      "Rounds / tracer": 5
+    }
+  },
+  "40MM": {
+    "name": "40MM",
+    "page": 86,
+    "values": {
+      "Range (m)": 1500,
+      "Damage / round": 5,
+      "Rounds / tracer": 2
+    }
+  },
+  "ZSU-23": {
+    "name": "ZSU-23/4 Shilka",
+    "page": 87,
+    "values": {
+      "Resistance": 40,
+      "Explosion damage": 100,
+      "Radius (m)": 50,
+      "Range (m)": 1500
+    }
+  },
+  "MOBSAMLN": {
+    "name": "Mobile SAM launcher",
+    "page": 87,
+    "values": {
+      "Resistance": 20,
+      "Explosion damage": 100,
+      "Radius (m)": 50,
+      "Range (m)": 6000
+    }
+  },
+  "STASAMLN": {
+    "name": "Fixed SAM launcher",
+    "page": 87,
+    "values": {
+      "Resistance": 30,
+      "Explosion damage": 20,
+      "Radius (m)": 40,
+      "Range (m)": 6000
+    }
+  },
+  "40MMAA": {
+    "name": "40 mm AA",
+    "page": 87,
+    "values": {
+      "Resistance": 20,
+      "Explosion damage": 100,
+      "Radius (m)": 50,
+      "Range (m)": 1500
+    }
+  },
+  "T-72": {
+    "name": "T-72",
+    "page": 87,
+    "values": {
+      "Resistance": 50,
+      "Explosion damage": 20,
+      "Radius (m)": 20
+    }
+  },
+  "ABRAMS-G": {
+    "name": "Abrams",
+    "page": 87,
+    "values": {
+      "Resistance": 60,
+      "Explosion damage": 20,
+      "Radius (m)": 20
+    }
+  },
+  "BMP-2": {
+    "name": "BMP-2",
+    "page": 87,
+    "values": {
+      "Resistance": 35,
+      "Explosion damage": 100,
+      "Radius (m)": 50
+    }
+  },
+  "TRUCK": {
+    "name": "Truck",
+    "page": 87,
+    "values": {
+      "Resistance": 20,
+      "Explosion damage": 10,
+      "Radius (m)": 10
+    }
+  },
+  "JEEP": {
+    "name": "Jeep",
+    "page": 87,
+    "values": {
+      "Resistance": 20,
+      "Explosion damage": 100,
+      "Radius (m)": 50
+    }
+  },
+  "SPARTGUN": {
+    "name": "Mobile howitzer",
+    "page": 87,
+    "values": {
+      "Resistance": 30,
+      "Explosion damage": 100,
+      "Radius (m)": 50
+    }
+  },
+  "BOATX": {
+    "name": "PT boat",
+    "page": 87,
+    "values": {
+      "Resistance": 500,
+      "Explosion damage": 200,
+      "Radius (m)": 50,
+      "Range (m)": 1500
+    }
+  },
+  "DESTROYS": {
+    "name": "Destroyer",
+    "page": 87,
+    "values": {
+      "Resistance": 300,
+      "Explosion damage": 300,
+      "Radius (m)": 100,
+      "Range (m)": 6000
+    }
+  },
+  "CARRIERW": {
+    "name": "Carrier",
+    "page": 87,
+    "values": {
+      "Resistance": 4000,
+      "Explosion damage": 400,
+      "Radius (m)": 1000,
+      "Range (m)": 1500
+    }
+  },
+  "OILTANKR": {
+    "name": "Supertanker",
+    "page": 87,
+    "values": {
+      "Resistance": 1000,
+      "Explosion damage": 500,
+      "Radius (m)": 500
+    }
+  },
+  "HANGAR3": {
+    "name": "Hangar",
+    "page": 92,
+    "values": {
+      "Resistance": 150,
+      "Collateral damage": 0,
+      "Radius (m)": 20
+    }
+  },
+  "HANGB22": {
+    "name": "Hangar",
+    "page": 92,
+    "values": {
+      "Resistance": 150,
+      "Collateral damage": 0,
+      "Radius (m)": 20
+    }
+  },
+  "FORT30": {
+    "name": "Desert fort",
+    "page": 92,
+    "values": {
+      "Resistance": 300,
+      "Collateral damage": 100,
+      "Radius (m)": 100
+    }
+  },
+  "FORTT10": {
+    "name": "Fort tower",
+    "page": 92,
+    "values": {
+      "Resistance": 100,
+      "Collateral damage": 50,
+      "Radius (m)": 50
+    }
+  },
+  "FORTW2": {
+    "name": "Fort wall",
+    "page": 92,
+    "values": {
+      "Resistance": 100,
+      "Collateral damage": 10,
+      "Radius (m)": 10
+    }
+  },
+  "FORTWB2": {
+    "name": "Fort wall",
+    "page": 92,
+    "values": {
+      "Resistance": 100,
+      "Collateral damage": 10,
+      "Radius (m)": 10
+    }
+  },
+  "NUC28": {
+    "name": "Cooling tower",
+    "page": 92,
+    "values": {
+      "Resistance": 400,
+      "Collateral damage": 30,
+      "Radius (m)": 100
+    }
+  },
+  "OILA8": {
+    "name": "Oil derrick",
+    "page": 92,
+    "values": {
+      "Resistance": 200
+    }
+  },
+  "OILOF23": {
+    "name": "Oil platform",
+    "page": 92,
+    "values": {
+      "Resistance": 2300,
+      "Collateral damage": 100,
+      "Radius (m)": 200
+    }
+  },
+  "RDRSTL2": {
+    "name": "Radar",
+    "page": 92,
+    "values": {
+      "Resistance": 150,
+      "Collateral damage": 0,
+      "Radius (m)": 10
+    }
+  },
+  "PYRAMID4": {
+    "name": "Ancient structure",
+    "page": 92,
+    "values": {
+      "Resistance": 2500
+    }
+  },
+  "SPHINX55": {
+    "name": "Ancient structure",
+    "page": 92,
+    "values": {
+      "Resistance": 2500
+    }
+  },
+  "WCB78": {
+    "name": "Wildcat base",
+    "page": 92,
+    "values": {
+      "Resistance": 1500,
+      "Collateral damage": 0,
+      "Radius (m)": 400
+    }
+  },
+  "M261": {
+    "name": "LAU-3 rocket",
+    "page": 85,
+    "values": {
+      "Damage": 30,
+      "Radius (m)": 36,
+      "Range (m)": 3000,
+      "Proximity (m)": 0,
+      "Speed (m/s)": 700,
+      "Mass (kg)": 171
+    }
+  }
+}

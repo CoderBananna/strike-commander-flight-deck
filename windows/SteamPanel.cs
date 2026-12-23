@@ -20,12 +20,13 @@ partial class Flight {
  string preferences {get{return Path.Combine(Engine.Root,"flight-controls.txt");}}
  string Executable {get{return Assembly.GetExecutingAssembly().Location;}}
  void ControlsChanged(){
+  Get<TextBlock>("PadSummary").Text=IsAnalog?"Joystick   /   Proportional":"Keyboard   /   Digital";
   ++stickProbe;
   Get<CheckBox>("Assist").Visibility=IsAnalog?Visibility.Visible:Visibility.Collapsed;
   var info=Get<TextBlock>("PlayInfo");
-  bool mismatch=!String.IsNullOrEmpty(cliMode)&&IsAnalog!=(cliMode=="--analogue");
+  bool mismatch=(cliMode=="--analogue"||cliMode=="--digital")&&IsAnalog!=(cliMode=="--analogue");
   info.Foreground=Tint(mismatch?"#FFCA82":"#A6C5D6");
-  stick=mismatch?(MatchInput?"Steam will switch profile":"Check custom layout"):
+  stick=mismatch?(MatchInput?"Refresh Steam setup":"Check custom layout"):
     IsAnalog?"Proportional stick":"Arrow-key steering   •   Shared pilot";
   info.Text=stick;info.ToolTip=stick;
   if(IsAnalog&&!mismatch&&win.IsLoaded){lastPort=CurrentPort();ProbeStick();}
@@ -48,7 +49,7 @@ partial class Flight {
    catch(Exception ex){Note(ex.Message);}
   };
   Get<CheckBox>("MatchInput").IsChecked=saved.Length<3||saved[2]!="manual";
-  if(preset=="--analogue"||preset==null&&saved.Length>0&&saved[0]=="analogue")Get<RadioButton>("Analog").IsChecked=true;
+  if(preset=="--analogue"||(preset==null||preset=="--steam")&&saved.Length>0&&saved[0]=="analogue")Get<RadioButton>("Analog").IsChecked=true;
   RoutedEventHandler update=(o,e)=>{ControlsChanged();try{SaveControls();}catch(Exception x){Error(x);}};
   Get<RadioButton>("Analog").Checked+=update;Get<RadioButton>("Digital").Checked+=update;
   Get<CheckBox>("MatchInput").Click+=update;
@@ -69,8 +70,7 @@ partial class Flight {
   Get<Button>("RepairInput").IsEnabled=old;
   Get<Button>("RepairInput").Content="Check / repair "+ControlMode;
   Get<TextBlock>("AccountStatus").Text=old?"Integrated   •   Changes can be removed":selected?"Ready to add or update Flight Deck":accounts!=null&&accounts.Length>0?"Select your Steam account":"No local Steam account found";
-  Get<TextBlock>("PresetHelp").Text=Get<CheckBox>("Both").IsChecked==true?
-    "Two Steam entries open the same app with the matching control mode and Steam Input layout.":"Add the "+(IsAnalog?"Joystick":"Keyboard")+" shortcut. Existing entries are kept. Add both for automatic switching.";
+  Get<TextBlock>("PresetHelp").Text="Apply the "+ControlMode+" layout to one shortcut. This replaces older managed entries. To switch, choose a mode in Controls and refresh here with Steam closed. Personal layouts are kept.";
  }
  static BitmapImage ImageFromBytes(byte[] data){
   using(var stream=new MemoryStream(data)){
@@ -108,14 +108,14 @@ partial class Flight {
   var i=Get<ComboBox>("Account").SelectedIndex;
   if(i<0||i>=accounts.Length)return;
   if(SteamIntegration.Running()){Note("Exit Steam before applying changes. Wait until Steam closes completely, then try again.");return;}
-  if(remove&&MessageBox.Show(win,"Remove managed shortcuts, layouts and artwork for this account? Previously upgraded shortcuts will be restored. Saves stay in place.","Remove integration",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+  if(remove&&MessageBox.Show(win,"Remove the managed shortcut, layouts and artwork for this account? Previously upgraded shortcuts will be restored. Saves stay in place.","Remove integration",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
   try{
    var integration=new SteamIntegration(client,accounts[i],Executable);
    var box=Get<PasswordBox>("ArtKey");string key=box.Password.Trim();box.Clear();
-   bool both=Get<CheckBox>("Both").IsChecked==true,analog=IsAnalog;
+   bool analog=IsAnalog;
    busySteam=true;Get<Grid>("SteamPane").IsEnabled=false;
    Note(remove?"Restoring your previous Steam settings…":key==""?"Preparing local artwork and controller layouts…":"Checking SteamGridDB for Strike Commander artwork…");
-   string message=await Task.Run(()=>integration.Apply(remove,remove?null:SteamArt.Prepare(client,key),both,analog));
+   string message=await Task.Run(()=>integration.Apply(remove,remove?null:SteamArt.Prepare(client,key),analog));
    Note(message,true);
   }catch(Exception e){Note(e.Message);}
   finally{busySteam=false;Get<Grid>("SteamPane").IsEnabled=true;RefreshAccount();}
@@ -132,7 +132,7 @@ partial class Flight {
   Get<Button>("AddSteam").Click+=(o,e)=>SteamChange(false);
   Get<Button>("RemoveSteam").Click+=(o,e)=>SteamChange(true);
   Get<ComboBox>("Account").SelectionChanged+=(o,e)=>RefreshAccount();
-  Get<CheckBox>("Both").Click+=(o,e)=>RefreshAccount();
+
   win.Closing+=(o,e)=>{if(busySteam)e.Cancel=true;};
  }
 }

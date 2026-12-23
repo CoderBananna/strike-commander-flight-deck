@@ -2,6 +2,16 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.0.0 · Operation Southwind
+
+- Reworked Windows around a full-screen home screen, pre-flight options, controller diagrams, save generator, mission tools and the flight library. Added GOG discovery and detection of separately downloaded extras.
+- Combined managed Windows Steam entries into **Strike Commander - Flight Deck**. Refresh integration with Steam closed to migrate. The shortcut keeps the chosen steering layout. The original Steam game and personal layouts stay in place.
+- Built Asset Studio for local objects, original cinematics, maps and mission edits. Added a mission designer for 11 regions, objectives, reinforcement triggers, radio recordings and voiced briefing and debrief maps. Added a first-mission guide and contextual help.
+- Added the four-mission Operation Southwind example and a campaign editor. Routes follow the game’s result. Squad finances, aircraft losses, pilot casualties, repairs and stores persist in a saved campaign. Automatic inspection reads 24 aircraft systems during flight.
+- Added experimental access to Rémi Léonard’s independent NeoSC project on Windows. Continue mission may exit unexpectedly. NeoSC has separate saves, input and campaign support.
+- Added a Steam Deck Desktop Mode viewer and editor. Use Windows to fly custom missions. Physical Steam Deck testing remains pending.
+- Updated the shared handbook, screenshots, trailer and engine notes.
+
 ## 1.7.3 · Steam Deck quick install and Windows updates
 
 - In Desktop Mode, use the [Konsole command](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#deck) to install or upgrade the Steam Deck kit and run Setup.sh. The installer checks GitHub’s SHA-256 digest and makes a backup on upgrades. Manual ZIP installation remains available.

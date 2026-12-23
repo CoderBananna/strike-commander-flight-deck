@@ -5,9 +5,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "1.7.3"
-DECK_VERSION = "1.7.3"
-GUIDES = ["StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
+WINDOWS_VERSION = "2.0.0"
+DECK_VERSION = "2.0.0"
+GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
     f"Layouts/SC_Flight_Joystick_controller_{name}.vdf" for name in MODELS[:-1]]
@@ -20,7 +20,7 @@ KIT = [
 ]
 
 ENGINE = ['Air.exe', 'SDL.dll', 'SDL2.dll', 'SDL3.dll', 'SDL_net.dll', 'libdl.dll', 'libgcc_s_seh-1.dll', 'libiconv-2.dll', 'libmpg123-0.dll', 'libmt32emu-2.dll', 'libogg-0.dll', 'libopus-0.dll', 'libopusfile-0.dll', 'libstdc++-6.dll', 'libvorbis-0.dll', 'libvorbisfile-3.dll', 'libwinpthread-1.dll', 'near2.dll', 'test.dll']
-SOURCE = ['Air.cpp', 'BUILD.txt', 'COPYING.txt', 'DOSBox.patch', 'Packages.txt', 'local.mk', 'maps.inc', 'materials.inc', 'near2.cpp', 'sc17.inc', 'stage.inc', 'stage.py', 'steering.h', 'structures.inc', 'terrain.inc']
+SOURCE = ['Air.cpp', 'BUILD.txt', 'COPYING.txt', 'DOSBox.patch', 'Packages.txt', 'local.mk', 'maps.inc', 'materials.inc', 'near2.cpp', 'sc17.inc', 'stage.inc', 'stage.py', 'steering.h', 'inspection.h', 'structures.inc', 'terrain.inc']
 NOTICES = ['Notices/SDL3/LICENSE.txt', 'Notices/dlfcn/LICENSE', 'Notices/gcc/COPYING.RUNTIME', 'Notices/gcc/COPYING3', 'Notices/libffi/LICENSE', 'Notices/libgcc/COPYING.RUNTIME', 'Notices/libgcc/COPYING3', 'Notices/libiconv/COPYING', 'Notices/libiconv/COPYING.LIB', 'Notices/libiconv/README', 'Notices/libiconv/libcharset/COPYING.LIB', 'Notices/libogg/COPYING', 'Notices/libstdc++/COPYING.RUNTIME', 'Notices/libstdc++/COPYING3', 'Notices/libtasn1/COPYING', 'Notices/libtasn1/COPYING.LESSERv2', 'Notices/libwinpthread/COPYING', 'Notices/mpg123/COPYING', 'Notices/munt-mt32emu/LICENSE', 'Notices/opus/COPYING', 'Notices/opusfile/LICENSE', 'Notices/sdl-net/COPYING', 'Notices/sdl12-compat/LICENSE.txt', 'Notices/sdl2-compat/LICENSE.txt', 'Notices/winpthreads/COPYING', 'Notices/zlib/LICENSE', 'Notices/zstd/LICENSE']
 
 def scenery():
@@ -46,7 +46,7 @@ def archive(name, folder, assets, version):
     with ZipFile(path, "w", ZIP_DEFLATED) as output:
         for relative, file in sorted(assets.items()):
             file.resolve(strict=True).relative_to(ROOT)
-            if file.is_symlink() or not file.is_file() or file.stat().st_size > (26_000_000 if relative.startswith("Scenery/") else 3_000_000 if relative=="Steering/SDL-source.zip" else 1_500_000):
+            if file.is_symlink() or not file.is_file() or file.stat().st_size > (26_000_000 if relative.startswith("Scenery/") else 3_000_000 if relative=="Steering/SDL-source.zip" else 4_300_000 if relative=="Flight Deck.exe" else 1_500_000):
                 raise ValueError(f"Unexpected release input {file}")
             info = ZipInfo(f"{folder}/{relative}")
             info.create_system = 3
@@ -60,8 +60,31 @@ def archive(name, folder, assets, version):
                 raise ValueError(f"Contents changed for {file}")
     print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
 
+def studio_assets(portable=False):
+    files = {"Examples/Intercept.json": ROOT/"studio"/"Intercept.json",
+             "Examples/Lights Out.campaign.json": ROOT/"studio"/"Lights Out.campaign.json",
+             "Asset Studio.txt": ROOT/"studio"/"Guide.txt",
+             "Examples/Silent Relay.json": ROOT/"studio"/"Silent Relay.json",
+             "Examples/Silent Relay II.json": ROOT/"studio"/"Silent Relay II.json",
+             "Examples/Ridge Patrol.json": ROOT/"studio"/"Ridge Patrol.json"}
+    fonts = ROOT/"docs/assets/fonts"
+    for name in ("barlow", "barlow-condensed", "ibm-plex-mono"):
+        files["Studio/fonts/"+name+".txt"] = fonts/(name+".txt")
+    if portable:
+        for name in ("Asset Studio.sh","asset_studio.py"):
+            files[name] = DECK/name
+        files["Studio/mark.svg"] = ROOT/"site/mark.svg"
+        for font in fonts.glob("*.woff2"):
+            files["Studio/fonts/"+font.name] = font
+        for name in ("index.html","stats.json","studio.css","studio.js","maps.css","maps.js",
+                     "objects.css","objects.js","cinema.css","cinema.js","workshop.css","workshop.js","designer.js","designer.css","compiler.js","radio.js","inbound.js","brief-view.css","brief-view.js","campaign.js","squadron.js","campaigns.js","campaigns.css"):
+            files["Studio/"+name] = ROOT/"studio"/name
+    return files
+
+
 def windows_archive():
     windows = {"Flight Deck.exe": ROOT / "Build" / "Flight Deck.exe"}
+    windows.update(studio_assets())
     windows["START HERE.txt"] = ROOT / "windows" / "START HERE.txt"
     windows.update({name: DECK / name for name in LAYOUTS})
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})
@@ -73,6 +96,7 @@ def windows_archive():
 def main():
     windows_archive()
     deck = {name: DECK / name for name in KIT + LAYOUTS + GUIDES}
+    deck.update(studio_assets(True))
     deck.update({"Steering/"+f: ROOT/"Build"/"PortableSteering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
     deck["Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
     archive("Steam-Deck", "SC-Deck", deck, DECK_VERSION)

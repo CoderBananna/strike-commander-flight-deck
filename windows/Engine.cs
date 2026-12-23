@@ -10,12 +10,13 @@ using Microsoft.Win32;
 
 static class Engine {
  public static string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Strike Commander Missile Fix");
- public static string Profile {get{return Path.Combine(Root,"Flight Deck 1");}}
+ public static bool Studio;
+ public static string Profile {get{return Path.Combine(Root,Studio?"Studio flights":"Flight Deck 1");}}
  public static string Here=AppDomain.CurrentDomain.BaseDirectory;
  public static string Prefs {get{return Path.Combine(Root,"flight-deck-v1.txt");}}
  public const string Stock="883270cd0038fe571376202233b8abf5efb77889e27f4f0caf97dfab7e529cb5";
  public const string Final="a29d8fbcac61436eb4b67b430886122db74cb63568790f99aa4b49d0c05d7c7f";
- const string Raw="f917f6b79a906fbf187155eaa906f5cb5818551bab2c50c771f2f3ebf3eeab5e";
+ internal const string Raw="f917f6b79a906fbf187155eaa906f5cb5818551bab2c50c771f2f3ebf3eeab5e";
  const string Cooked="bcdbf5aae1bf1cb29c84434b3fb5fa7f8f6304bc6c2a02293638938ef820852d";
  const string Hard="53ce4b9ad861f50fe16b90a014995f5fba268ea622f29225b1d0c92da34189ec";
  const string Easy="c16e55df4680367579c901d0e39180fa8e0b6dc5763e2a45f6c929e5d8b31365";
@@ -65,7 +66,7 @@ static class Engine {
     foreach(var p in Directory.GetFiles(folder,"*.pdf").OrderBy(x=>x.Length)){
      if(!Path.GetExtension(p).Equals(".pdf",StringComparison.OrdinalIgnoreCase))continue;
      var nm=Regex.Replace(Path.GetFileNameWithoutExtension(p).ToLowerInvariant(),"[^a-z0-9]","");
-     int i=nm.Contains("tactical")||nm.Contains("tomanual")?2:nm.Contains("playtest")||nm.Contains("guide")?3:nm.Contains("reference")||nm.Contains("refcard")||nm.Contains("quickref")?1:nm.Contains("manual")?0:-1;
+     int i=nm.Contains("tactical")||nm.Contains("tomanual")?2:nm.Contains("playtest")?3:nm.Contains("reference")||nm.Contains("refcard")||nm.Contains("quickref")?1:nm.Contains("manual")?0:-1;
      if(i>=0 && f[i]==null)f[i]=p;
     }
    }catch{}
@@ -87,9 +88,9 @@ static class Engine {
    if(String.IsNullOrWhiteSpace(p)||!Directory.Exists(p))return "Choose your Strike Commander installation folder.";
    var exe=Path.Combine(p,"STRIKE.EXE");
    if(!File.Exists(exe))return "Choose the folder containing STRIKE.EXE.";
-   if(new FileInfo(exe).Length!=745920 || Hash(exe)!=Stock)return "Unrecognised STRIKE.EXE. Select the original, unmodified Steam CD build.";
-   foreach(var s in Files)if(!File.Exists(Path.Combine(p,s)))return "Missing "+s+". This preview requires the Steam-compatible CD layout.";
-   if(DiscPath(p)==null)return "Unrecognised game disc. Select the original Steam CD files.";
+   if(new FileInfo(exe).Length!=745920 || Hash(exe)!=Stock)return "Unrecognised STRIKE.EXE. Select the original, unmodified Steam or GOG CD build.";
+   foreach(var s in Files)if(!File.Exists(Path.Combine(p,s)))return "Missing "+s+". This preview requires the Steam or GOG CD layout.";
+   if(DiscPath(p)==null)return "Unrecognised game disc. Select the original Steam or GOG CD files.";
    if(Inside(Profile,p)||Inside(p,Profile))return "Select the original game folder outside this profile.";
    return null;
   }catch(Exception e){return e.Message;}
@@ -159,10 +160,12 @@ static class Engine {
    Directory.CreateDirectory(Path.Combine(stage,"DOSBOX"));
    foreach(string f in Files.Concat(Optional))if(File.Exists(Path.Combine(p,f)))File.Copy(Path.Combine(p,f),Path.Combine(stage,f));
    File.WriteAllBytes(Path.Combine(stage,"STRIKE.EXE"),Build(p));
-   Saves(p,stage,true);Saves(Path.Combine(p,"cloud_saves"),stage,false);
-   foreach(string mode in new[]{"Late Campaign","Seeker","Sidewinder","Airframes"}){
-    string prev=Path.Combine(Root,mode);
-    if(Directory.Exists(prev)){Saves(prev,stage,true);break;}
+   if(!Studio){
+    Saves(p,stage,true);Saves(Path.Combine(p,"cloud_saves"),stage,false);
+    foreach(string mode in new[]{"Late Campaign","Seeker","Sidewinder","Airframes"}){
+     string prev=Path.Combine(Root,mode);
+     if(Directory.Exists(prev)){Saves(prev,stage,true);break;}
+    }
    }
    Disc(p,stage,floppy);
    File.WriteAllText(Path.Combine(stage,"flight-deck.version"),Final);

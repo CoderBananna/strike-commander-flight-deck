@@ -31,7 +31,9 @@ for name, key, total, matches in [("Training flights", "match", 32, 29), ("Groun
 for filename in ("Manual.html", "Campaign comparison.html", "Controls.html"):
     text = (DECK / filename).read_text(encoding="utf-8-sig")
     for ref in re.findall(r'(?:href|src)="([^"]+)"', text):
-        if ref.startswith("#"):
+        if ref.startswith("https://"):
+            assert ref.startswith("https://github.com/"), ref
+        elif ref.startswith("#"):
             assert ('id="' + ref[1:] + '"') in text, ref
         else:
             assert (DECK / unquote(ref)).is_file(), ref

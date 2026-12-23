@@ -15,6 +15,7 @@ internal sealed class SteamIntegration {
   public List<string> bindings=new List<string>();
   public Dictionary<string,string> previous=new Dictionary<string,string>();
   public bool created;
+  public List<SteamShortcuts.Entry> retired=new List<SteamShortcuts.Entry>();
  }
  static readonly string[] Devices={"triton","neptune","steamcontroller_gordon","xboxone","xbox360"};
  static readonly Encoding Utf8=new UTF8Encoding(false,true);
@@ -83,7 +84,7 @@ internal sealed class SteamIntegration {
   return Pre[file];
  }
  void Change(string file,byte[] later){
-  if(!Match(Before(file),later))After[file]=later;
+  if(!Match(Before(file),later))After[file]=later;else After.Remove(file);
  }
  static void Write(string path,byte[] previous,byte[] bytes){
   CheckPath(path);
@@ -170,15 +171,13 @@ internal sealed class SteamIntegration {
  // Reading bindings is safe while the Steam client is active. Never edit a live configset.
  internal string CheckProfile(bool analog,out uint id){
   id=0;
-  string title=analog?SteamShortcuts.Other:SteamShortcuts.Title;
+  string title=SteamShortcuts.Legacy;
   string mode=analog?"Joystick":"Keyboard";
   if(!Installed)return "Steam integration is missing.";
   var state=Json.Deserialize<State>(Utf8.GetString(Read(Record)));
   var entry=state.entries.SingleOrDefault(e=>e.title==title);
-  if(entry==null&&state.entries.Any(e=>e.title==(analog?SteamShortcuts.LegacyAnalog:SteamShortcuts.Legacy)))
-   return "Use Refresh integration with Steam closed to upgrade your previous shortcuts.";
-  if(!new SteamShortcuts(Read(Short)).Matches(entry,App,analog))
-   return "The "+mode+" shortcut is missing or points to another launcher.";
+  if(!new SteamShortcuts(Read(Short)).Matches(entry,App))
+   return "Refresh integration with Steam closed to install the single Flight Deck shortcut.";
   foreach(string device in Devices){
    string file=Path.Combine(Settings,Config(device));
    var bytes=Read(file);
@@ -197,29 +196,16 @@ internal sealed class SteamIntegration {
   id=entry.id;return null;
  }
  internal string RepairProfile(bool analog){
-  Offline();
   if(!Installed)throw new IOException("Apply Steam integration before repairing a profile.");
-  Pre.Clear();After.Clear();custom=0;
-  var state=Json.Deserialize<State>(Utf8.GetString(Before(Record)));
-  var sc=new SteamShortcuts(Before(Short));
-  string title=analog?SteamShortcuts.Other:SteamShortcuts.Title;
-  if(state.entries.Any(e=>e.title==SteamShortcuts.Legacy||e.title==SteamShortcuts.LegacyAnalog))
-   throw new IOException("Use Refresh integration to upgrade the previous shortcuts first.");
-  var old=state.entries.SingleOrDefault(e=>e.title==title);
-  var entry=sc.Add(title,App,analog?"--analogue":"--digital",old);
-  if(old==null)state.entries.Add(entry);
-  foreach(string device in Devices)Controller(state,new List<SteamShortcuts.Entry>{entry},device,false,true);
-  Change(Short,sc.Encode());
-  Change(Record,Utf8.GetBytes(Json.Serialize(state)));
-  Commit();
+  Apply(false,null,analog,true);
   uint id;var error=CheckProfile(analog,out id);
   if(error!=null)throw new IOException(error);
   return (analog?"Joystick":"Keyboard")+" profile verified. Start Steam again to load the layout.";
  }
  int custom;
- void Controller(State state,List<SteamShortcuts.Entry> entries,string device,bool remove,bool repair=false){
+ void Controller(State state,List<SteamShortcuts.Entry> entries,string device,bool remove,bool repair=false,bool joystick=false){
   string file=Path.Combine(Settings,Config(device));
-  var raw=Before(file);if(raw==null&&remove)return;
+  var raw=After.ContainsKey(file)?After[file]:Before(file);if(raw==null&&remove)return;
   string data=raw==null?"\"controller_config\"\r\n{\r\n}\r\n":Utf8.GetString(raw);
   Validate(data);
   string nl=data.Contains("\r\n")?"\r\n":"\n";
@@ -228,19 +214,25 @@ internal sealed class SteamIntegration {
    string label=Label(device,entry.title),title=Regex.Escape(entry.title);
    string section="(?i)\""+title+"\"\\s*\\{";
    var key=state.bindings.FirstOrDefault(x=>x.StartsWith(label+"|",StringComparison.Ordinal));
-   bool analog=entry.options=="--analogue"&&device!="steamcontroller_gordon";
+   bool analog=joystick&&device!="steamcontroller_gordon";
    string name=remove?null:Template(state,device,analog);
+   if(!remove&&device!="steamcontroller_gordon")Template(state,device,!analog);
    if(!remove){
     var matches=Regex.Matches(data,section);
     if(matches.Count>0){
      bool correct=Regex.IsMatch(data,section+"\\s*\"template\"\\s*\""+Regex.Escape(name)+"\"\\s*\\}");
-     if(!repair){if(!correct)custom++;continue;}
+     bool owned=key!=null&&Regex.IsMatch(data,section+@"\s*""template""\s*"""+Regex.Escape(key.Substring(label.Length+1))+@"""\s*\}");
+     // Early releases predate binding records for some pads. Save the exact
+     // former block for uninstall, just as for a confirmed profile repair.
+     bool legacy=state.retired.Any(e=>e.previousTitle==SteamShortcuts.Legacy)&&
+       Regex.IsMatch(data,section+@"\s*""template""\s*""SC_Flight_10_controller_"+device+@"\.vdf""\s*\}");
+     if(!repair&&!owned&&!legacy){if(!correct)custom++;continue;}
      if(matches.Count!=1)throw new IOException("Duplicate controller bindings. Check Steam Input.");
      if(correct)continue;
      // Only replace a single flat binding. Never consume nested or neighbouring entries.
      var old=Regex.Match(data.Substring(matches[0].Index),"^"+section+"(?:\\s*\"[^\"{}]*\"\\s*\"[^\"{}]*\")*\\s*\\}");
      if(!old.Success)throw new IOException("Complex custom binding detected. Keep your layout or change it in Steam Input.");
-     state.previous[label]=old.Value;
+     if(!owned)state.previous[label]=old.Value;
      data=data.Remove(matches[0].Index,old.Length).Insert(matches[0].Index,Binding(entry.title,name,nl).Trim());
     }else data=data.Insert(data.LastIndexOf('}'),Binding(entry.title,name,nl));
     if(key!=null)state.bindings.Remove(key);
@@ -293,7 +285,8 @@ internal sealed class SteamIntegration {
   foreach(var pair in state.files){
    string name=pair.Key;
    bool grid=entries.Any(entry=>SteamArt.Suffix.Any(s=>name==entry.id+s+".png"||name==entry.id+s+".jpg"));
-   bool template=Devices.Any(dev=>new[]{true,false}.Any(a=>name==Layout(dev,a)||name=="FD13_"+Layout(dev,a)||name=="FD14_"+Layout(dev,a)));
+   bool template=entries.Any(e=>e.title==NeoTitle)&&Devices.Any(d=>new[]{"Neo_","FD14_Neo_"}.Any(prefix=>name==prefix+Layout(d,d!="steamcontroller_gordon")));
+   template=template||Devices.Any(dev=>new[]{true,false}.Any(a=>name==Layout(dev,a)||name=="FD13_"+Layout(dev,a)||name=="FD14_"+Layout(dev,a)));
    template=template||Devices.Any(dev=>new[]{"SC_Flight_10_controller_","SC_Flight_Analogue_controller_"}.Any(
     prefix=>name==prefix+dev+".vdf"||name=="FD13_"+prefix+dev+".vdf"));
    if(!grid&&!template)continue;
@@ -304,41 +297,58 @@ internal sealed class SteamIntegration {
    Change(path,null);
   }
  }
- internal string Apply(bool remove,SteamArt art,bool both=true,bool analog=false){
+ internal const string NeoTitle="Strike Commander - NeoSC";
+ // One Steam application. Templates can be changed offline without
+ // replacing the shortcut, losing its artwork or changing its ID.
+ internal string Apply(bool remove,SteamArt art,bool analog=true,bool repair=false){
   Offline();Pre.Clear();After.Clear();custom=installedArt=keptArt=0;
   var raw=Before(Short);var sc=new SteamShortcuts(raw);var saved=Before(Record);
-  if(remove&&saved==null)return "No managed Steam integration for this account.";
+  var neoFile=Path.Combine(Root,"neosc.json");var neoData=Before(neoFile);
+  if(remove&&saved==null&&neoData==null)return "No managed Steam integration for this account.";
   var state=saved==null?new State{created=raw==null}:Json.Deserialize<State>(Utf8.GetString(saved));
   var known=new[]{SteamShortcuts.Title,SteamShortcuts.Other,SteamShortcuts.Legacy,SteamShortcuts.LegacyAnalog};
-  if(state==null||state.entries.Any(x=>!known.Contains(x.title)||(x.previousTitle!=null&&x.previousTitle!=SteamShortcuts.Legacy&&x.previousTitle!=SteamShortcuts.LegacyAnalog)))
-    throw new InvalidDataException("Unrecognised integration record.");
-  var touched=new List<SteamShortcuts.Entry>();
-  if(remove){
-   foreach(var item in state.entries)if(sc.Undo(item))touched.Add(item);else custom++;
-  }else{
-   if(!File.Exists(App))throw new IOException("The launcher has moved.");
-   foreach(var item in state.entries)sc.RenamePreset(item);
-   foreach(bool a in new[]{false,true}){
-    string title=a?SteamShortcuts.Other:SteamShortcuts.Title;
-    var prev=state.entries.SingleOrDefault(x=>x.title==title);
-    if(!both&&analog!=a&&prev==null)continue;
-    var entry=sc.Add(title,App,a?"--analogue":"--digital",prev);
-    if(prev==null)state.entries.Add(entry);
-    touched.Add(entry);
+  if(state==null||state.entries.Any(x=>!known.Contains(x.title)||x.id==0)||
+     state.entries.Select(e=>e.id).Distinct().Count()!=state.entries.Count)
+   throw new InvalidDataException("Unrecognised integration record.");
+  if(neoData!=null){
+   var neo=Json.Deserialize<State>(Utf8.GetString(neoData));var e=neo.entries.Single();
+   if(e.title!=NeoTitle||e.options!="--neosc"||!sc.Undo(e))throw new IOException("The old NeoSC shortcut was customised. No changes made.");
+   foreach(var d in Devices)Controller(neo,neo.entries,d,true);
+   RemoveAssets(neo,neo.entries);Change(neoFile,null);
+  }
+  var active=state.entries.FirstOrDefault(e=>e.title==SteamShortcuts.Legacy)??
+    state.entries.FirstOrDefault(e=>e.title==(analog?SteamShortcuts.Other:SteamShortcuts.Title))??state.entries.FirstOrDefault();
+  var retiring=state.entries.Where(e=>remove||e!=active||e.title!=SteamShortcuts.Legacy).ToList();
+  var labels=retiring.Select(e=>e.title).Concat(retiring.Select(e=>e.previousTitle).Where(t=>known.Contains(t))).Distinct().ToList();
+  var old=labels.Select(t=>new SteamShortcuts.Entry{title=t}).ToList();
+  if(old.Count>0){
+   foreach(var d in Devices)Controller(state,old,d,true);
+   foreach(var d in Devices)foreach(var title in labels){
+    string label=Label(d,title);
+    state.previous.Remove(label);state.bindings.RemoveAll(k=>k.StartsWith(label+"|",StringComparison.Ordinal));
    }
   }
-  // Preserve earlier bindings during upgrades. Remove only entries we
-  // originally managed if the user later uninstalls the integration.
-  var controllerEntries=new List<SteamShortcuts.Entry>(touched);
-  if(remove)foreach(var item in touched.Where(x=>x.previousTitle!=null))
-    controllerEntries.Add(new SteamShortcuts.Entry{title=item.previousTitle});
-  foreach(var device in Devices)Controller(state,controllerEntries,device,remove);
-  if(remove)RemoveAssets(state,touched);else foreach(var entry in touched)Artwork(state,entry.id,art);
+  if(remove){
+   foreach(var item in state.entries)if(!sc.Undo(item))throw new IOException("A managed shortcut was customised. No changes made.");
+   foreach(var e in state.retired)sc.Restore(e);
+   RemoveAssets(state,state.entries.Concat(state.retired).ToList());
+  }else{
+   if(!File.Exists(App))throw new IOException("The launcher has moved.");
+   foreach(var item in state.entries.Where(e=>e!=active)){
+    sc.Retire(item,false);state.retired.Add(item);
+   }
+   if(active!=null&&active.title!=SteamShortcuts.Legacy){
+    sc.Retire(active,true);active.title=SteamShortcuts.Legacy;active.previousTitle=null;
+   }
+   var single=sc.Add(SteamShortcuts.Legacy,App,"--steam",active);
+   state.entries=new List<SteamShortcuts.Entry>{single};
+   foreach(var d in Devices)Controller(state,state.entries,d,false,repair,analog);
+   Artwork(state,single.id,art);
+  }
   Change(Short,remove&&sc.Empty&&state.created?null:sc.Encode());
   Change(Record,remove?null:Utf8.GetBytes(Json.Serialize(state)));
   Commit();
-  string report=remove?"Steam changes removed. Prior shortcuts restored.":"Ready. "+touched.Count+" Steam shortcut"+(touched.Count==1?"":"s")+" and matching layouts. "+
-    (art==null?"":art.status+installedArt+" artwork files applied. "+(keptArt>0?keptArt+" kept. ":""));
-  return report+(custom>0?" Kept "+custom+" customised or shared items. ":" ")+"Restart Steam to refresh your library.";
+  return (remove?"Steam changes removed. Prior shortcuts restored.":"Ready. One Flight Deck shortcut with the "+(analog?"Joystick":"Keyboard")+" layout. ")+
+   (custom>0?"Personal or shared items kept. ":"")+"Restart Steam to refresh your library.";
  }
 }

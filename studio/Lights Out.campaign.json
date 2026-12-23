@@ -1,0 +1,93 @@
+{
+  "format": "flight-deck-campaign",
+  "version": 1,
+  "title": "Lights Out",
+  "start": 0,
+  "flights": [
+    {
+      "success": 1,
+      "failure": 0,
+      "mission": {
+        "format": "flight-deck-mission",
+        "version": 2,
+        "title": "Lights Out",
+        "pack": "MAURITAN.PAK",
+        "player": {
+          "x": -66000,
+          "y": 123000,
+          "z": 4050,
+          "heading": 180,
+          "speed": 215
+        },
+        "actors": [
+          {
+            "x": -72059,
+            "y": 90540,
+            "team": "enemy",
+            "model": "RDRSTL2",
+            "z": 2601,
+            "speed": 0,
+            "heading": 0,
+            "goal": "destroy"
+          },
+          {
+            "x": -53812,
+            "y": 78078,
+            "team": "enemy",
+            "model": "MIG29",
+            "z": 4707,
+            "speed": 220,
+            "heading": 345,
+            "goal": "destroy",
+            "arrival": {
+              "event": "destroy",
+              "index": 0
+            }
+          }
+        ],
+        "points": []
+      }
+    },
+    {
+      "success": null,
+      "failure": null,
+      "mission": {
+        "format": "flight-deck-mission",
+        "version": 1,
+        "title": "Get Them Home",
+        "pack": "MAURITAN.PAK",
+        "player": {
+          "x": -66000,
+          "y": 123000,
+          "z": 4050,
+          "heading": 180,
+          "speed": 215
+        },
+        "actors": [
+          {
+            "x": -81181,
+            "y": 97463,
+            "team": "friendly",
+            "model": "C130DES",
+            "z": 4050,
+            "speed": 220,
+            "heading": 180,
+            "goal": "protect"
+          },
+          {
+            "x": -41646,
+            "y": 73925,
+            "team": "enemy",
+            "model": "MIG29",
+            "z": 5278,
+            "speed": 220,
+            "heading": 334,
+            "goal": "destroy"
+          }
+        ],
+        "points": []
+      }
+    }
+  ],
+  "history": []
+}

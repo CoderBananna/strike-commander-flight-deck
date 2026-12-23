@@ -1,0 +1,63 @@
+.obj-rail{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.obj-rail .listing{max-height:clamp(360px,calc(100vh - 410px),800px)}
+.obj-rail .listing button{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.obj-rail .listing small,.obj-rail .listing b{display:block;font:500 11px/1.4 var(--mono);margin-top:3px;color:var(--muted)}
+.obj-rail .listing b{color:var(--aqua)}
+.obj-count{font-size:14px}
+.obj-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(258px,25%);gap:16px;align-items:start}
+.obj-header,.obj-compare{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.obj-header h2{font:italic 800 clamp(30px,3vw,43px)/1.04 var(--cond);margin-top:3px;text-transform:uppercase}
+.obj-id{font:500 14px var(--mono);color:var(--aqua);border-left:3px solid currentColor;padding-left:9px}
+.obj-column{min-width:0}
+.obj-display{border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--panel)}
+.obj-screen{position:relative;aspect-ratio:8/5;isolation:isolate;touch-action:none;cursor:grab;overflow:hidden;user-select:none;
+  background:linear-gradient(90deg,#88c8ea0e 1px,transparent 1px) center/40px 40px,
+    linear-gradient(#88c8ea0e 1px,transparent 1px) center/40px 40px,
+    radial-gradient(ellipse 62% 7% at 50% 86%,#01090f92,transparent 66%),
+    radial-gradient(ellipse at 50% 35%,#305370,#152f44 61%,#0a1927)}
+.obj-screen:focus-visible{outline-offset:-3px}
+.obj-screen:active{cursor:grabbing}
+.obj-screen canvas{width:100%;height:100%;position:absolute;inset:0;display:block}
+.obj-low{image-rendering:pixelated;clip-path:inset(0 calc(100% - var(--divider)) 0 0)}
+.obj-high{clip-path:inset(0 0 0 var(--divider))}
+.obj-label{position:absolute;top:12px;background:#061420d9;padding:4px 8px;border-radius:3px;font:500 11px/1.45 var(--mono);text-transform:uppercase}
+.obj-old{left:12px}
+.obj-new{right:12px;color:var(--aqua)}
+.obj-divider{position:absolute;inset:0 auto 0 var(--divider);width:20px;margin-left:-10px;background:linear-gradient(90deg,transparent 46%,#a1fff395 46% 53%,transparent 53%);cursor:ew-resize}
+.obj-divider:after,.obj-divider:before{content:"";position:absolute;left:5.5px;bottom:0;width:9px;height:7px;background:var(--aqua);clip-path:polygon(0 100%,50% 0,100% 100%)}
+.obj-divider:before{top:0;bottom:auto;transform:rotate(180deg)}
+.obj-compare,.obj-controls{border-top:1px solid var(--edge);padding:12px;gap:8px}
+.obj-compare input{flex:1 0 100px;cursor:ew-resize}
+.obj-controls select{margin-left:auto}
+.obj-column button,.obj-controls select,.obj-stats button{font-size:15px;padding:7px 10px}
+.obj-controls [aria-label^=Zoom]{min-width:34px}
+.obj-note{font-size:14px;line-height:1.45;margin:12px 0}
+.obj-stats,.obj-details{display:grid;gap:16px}
+.obj-stats>div+div{border-top:1px solid var(--edge);padding-top:16px}
+.obj-stats h3,.obj-stats .tabs{margin-top:7px}
+.obj-stats .eyebrow{letter-spacing:.04em}
+.obj-stats dl,.obj-extra dl{margin:8px 0 0;font-size:15px}
+.obj-stats dl>div,.obj-extra dl>div{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;gap:8px;border-bottom:1px solid #ffffff0d}
+.obj-stats dl>div:last-child,.obj-extra dl>div:last-child{border:none}
+.obj-stats dt,.obj-extra dt{color:var(--muted);overflow-wrap:anywhere}
+.obj-stats dd,.obj-extra dd{font:500 13px var(--mono);color:var(--aqua);margin:0;text-align:right;overflow-wrap:anywhere}
+.obj-extra{border-top:1px solid var(--edge);padding-top:12px}
+.obj-extra summary{cursor:pointer;font-weight:600}
+.obj-extra dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));column-gap:24px}
+@media (min-width:901px) and (max-width:1180px),(max-width:740px){
+  .obj-content{grid-template-columns:minmax(0,1fr)}
+  .obj-stats{grid-row:2;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+  .obj-stats>div+div{padding:0;border:none}
+}
+@media (max-width:900px){
+  .obj-rail{grid-template-columns:1fr 1fr}
+  .obj-rail>.eyebrow,.obj-rail .listing,.obj-count{grid-column:1/-1}
+  .obj-rail .listing{max-height:132px;grid-template-columns:repeat(auto-fit,minmax(min(194px,100%),1fr))}
+}
+@media (max-width:530px){
+  .obj-label{font-size:9px;top:6px;padding:3px 4px}
+  .obj-old{left:6px}.obj-new{right:6px}
+  .obj-compare,.obj-controls{gap:5px;padding:8px}
+  .obj-column button,.obj-controls select{font-size:14px;padding:7px 8px}
+  .obj-controls select{margin-left:0}
+}

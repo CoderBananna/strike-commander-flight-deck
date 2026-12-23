@@ -1,0 +1,62 @@
+{
+  "format": "flight-deck-sortie",
+  "version": 1,
+  "title": "Ridge Patrol",
+  "map": {
+    "format": "flight-deck-map",
+    "version": 1,
+    "pack": "MAURITAN.PAK",
+    "mission": "1A",
+    "heights": [
+      {
+        "col": 114,
+        "row": 53,
+        "z": 3800
+      },
+      {
+        "col": 113,
+        "row": 54,
+        "z": 3450
+      },
+      {
+        "col": 114,
+        "row": 54,
+        "z": 3580
+      }
+    ],
+    "areas": [
+      {
+        "id": 4,
+        "x": -46000,
+        "y": 45100
+      }
+    ],
+    "route": [
+      {
+        "name": "Ridge",
+        "x": -66000,
+        "y": 127000
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": 4,
+      "x": -555,
+      "y": 8000,
+      "z": 1250,
+      "heading": 130,
+      "speed": 180
+    }
+  ],
+  "stores": [
+    {
+      "weapon": "SWINDERM",
+      "count": 6
+    },
+    {
+      "weapon": "20MM",
+      "count": 1000
+    }
+  ]
+}

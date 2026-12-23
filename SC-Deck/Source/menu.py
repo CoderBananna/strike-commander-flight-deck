@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.7.3',0x17)
+    line(1,62,'PORTABLE 2.0.0',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -27,14 +27,15 @@ def panel(mode):
     line(7,50,'[                     ]',0x17)
     if mode<2:
         line(9,7,'Move the stick to detect keyboard or joystick control.',0x17)
-        line(11,7,'PRIDEAUX    /    FINAL ENCOUNTER',0x1e)
-        for i,(name,desc) in enumerate([('CD','Original CD difficulty'),('FLOPPY','Tougher last duel with the YF-23')]):
-            line(13+i*2,7,(('  >  ' if mode==i else '     ')+name.ljust(15)+desc).ljust(66),0x30 if mode==i else 0x1f)
-        line(17,7,'X / W   Change duel      L2 / T    Input test',0x1b)
-        line(18,7,'L3 click / keyboard B   Jump to Mission    R2 / Space   Controls',0x1e)
-        line(19,7,'R5 / K  Manual  (Xbox View + Y)       R1 / U   Check for updates',0x1b)
-        line(20,7,'Desktop tools   /   Briefings.sh and Save Game Generator.sh',0x17)
-        line(23,6,'A / Enter   Launch                                  B / Esc   Exit',0x1b)
+        line(10,7,'FLIGHT OPERATIONS    /    A OR ENTER TO REVIEW AND FLY',0x1e)
+        line(11,7,'  L3 / B     Jump to mission       R2 / Space   Control maps'.ljust(66),0x30)
+        line(12,7,'  L2 / T     Test controller       L1 / ,       Graphics',0x1f)
+        line(13,7,'  R5 / K     Pilot handbook        R1 / U       Updates',0x1f)
+        line(14,7,'  X  / W     Prideaux   '+('CD  /  Standard' if not mode else 'Floppy  /  Harder duel'),0x1b)
+        line(15,7,'SELECTED FLIGHT',0x1e)
+        line(18,7,'DESKTOP MODE    /    ASSET STUDIO AND SAVE GENERATOR',0x1b)
+        line(19,7,'Mission designer, campaigns, aircraft, maps and cinematics',0x17)
+        line(23,6,'A / Enter   Launch options                          B / Esc   Exit',0x1b)
     else:
         line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
         line(11,7,'    Waiting for input ...'.ljust(66),0x30)
@@ -49,6 +50,24 @@ def panel(mode):
     line(22,4,'─'*72,0x19)
     return buf(b''.join(rows)+b'\xff\xff')
 screens=[panel(i) for i in range(3)]
+# Preflight reuses the renderer and preserves the selected route and stick type.
+def options(selected):
+    rows=[]
+    def line(y,t,attr):
+        assert len(t)<=66
+        rows.append(struct.pack('<HBB',160*y+14,attr,66)+t.ljust(66).encode('ascii'))
+    line(2,'FLIGHT DECK    /    LAUNCH OPTIONS',0x1e)
+    line(4,'PRIDEAUX    /    FINAL DUEL',0x1b)
+    for i,t in enumerate(['CD          Standard encounter','FLOPPY      Harder duel with flares and chaff']):
+        line(6+i*2,('  >  ' if selected==i else '     ')+t,0x30 if selected==i else 0x1f)
+    line(10,'This choice only affects the last duel. The fixes stay on.',0x17)
+    line(13,'X or D-pad   Change difficulty         B / Esc   Back',0x1b)
+    line(15,'SELECTED FLIGHT',0x1e)
+    line(19,'  A / Enter     Start flight',0x30)
+    return buf(b''.join(rows)+b'\xff\xff')
+previews=buf(struct.pack('<HH',options(0),options(1)))
+review=buf(b'\0')
+pending=buf(b'\0')
 records=json.loads((out/'Missions.json').read_text('ascii'))
 def plain(t):
     return t.replace('’',"'").replace('·','/').encode('ascii','replace').decode()
@@ -73,7 +92,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           1.7.3','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.0.0','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -146,9 +165,9 @@ Y changes roll sensitivity. Pitch keeps full travel.
 Steady roll filters drift. Full roll needs a clean centre.
 
 > CHOOSE YOUR FLIGHT
-A / Enter starts the campaign with your local saves.
+A / Enter opens Launch options. X switches the final duel.
 L3 click or keyboard B opens all 76 missions. A selects.
-Press A again to launch. End a flight with Menu / Alt+O
+Choose Launch options, then A to fly. Menu / Alt+O
 and End Game. Practice uses a separate pilot and preset weapons.
 
 > IN THE COCKPIT
@@ -235,7 +254,7 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("GRAPHICS AND CHANGES", """> 1.7.3   /   ENHANCED SCENERY
+("GRAPHICS AND CHANGES", """> 2.0.0   /   ENHANCED SCENERY
 Press L1 or comma on the launch screen before choosing a
 mission. Cycle Original, Enhanced or Enhanced + far buildings.
 Use the Steam launch option and 64-bit Proton. Start full screen.
@@ -329,6 +348,13 @@ start:
  cld
  rep stosw
  xor bx,bx
+ cmp byte ptr [{review}],0
+ je mainpage
+ mov bl,byte ptr [{pending}]
+ shl bx,1
+ mov si,word ptr [bx+{previews}]
+ jmp draw
+mainpage:
  mov bl,byte ptr [{sel}]
  mov si,{uppage}
  cmp bl,255
@@ -352,6 +378,8 @@ chars:
  jmp draw
 
 drawn:
+ cmp byte ptr [{review}],0
+ jne preflight
  cmp byte ptr [{sel}],255
  je checkversion
  cmp byte ptr [{sel}],3
@@ -783,9 +811,9 @@ notgraphics:
  cmp ah,0x1c
  jne poll
  cmp byte ptr [{style}],1
- je begin
+ je optionscreen
  cmp byte ptr [{style}],2
- je begin
+ je optionscreen
  mov byte ptr [{style}],3
  jmp poll
 tryupdate:
@@ -932,6 +960,44 @@ quit:
  int 0x10
  mov ax,0x4c07
  int 0x21
+optionscreen:
+ mov al,byte ptr [{choice}]
+ mov byte ptr [{pending}],al
+ mov byte ptr [{review}],1
+ jmp start
+preflight:
+ mov di,2574
+ call status12
+reviewkey:
+ xor ah,ah
+ int 0x16
+ cmp ah,1
+ je dismiss
+ cmp ah,0x1c
+ je approve
+ cmp ah,0x11
+ je difficulty
+ cmp ah,0x48
+ je difficulty
+ cmp ah,0x50
+ je difficulty
+ cmp ah,0x0d
+ je difficulty
+ cmp ah,0x0c
+ je difficulty
+ cmp ah,0x06
+ je difficulty
+ cmp ah,0x0b
+ jne reviewkey
+difficulty:
+ xor byte ptr [{pending}],1
+ jmp start
+dismiss:
+ mov byte ptr [{review}],0
+ jmp back
+approve:
+ mov al,byte ptr [{pending}]
+ mov byte ptr [{choice}],al
 begin:
  mov ah,0x3c
  xor cx,cx

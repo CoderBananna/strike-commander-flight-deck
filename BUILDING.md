@@ -100,3 +100,16 @@ For the three portable DOS programs, run the corresponding Python scripts in SC-
 ### Check full screen without opening a visible game
 
 Use the same compiler, include paths and libraries as the Air.exe command in [the scenery build notes](scenery/BUILD.txt). Substitute tests/display.cpp for Air.cpp and name the executable display.exe. Keep assertions enabled and run it next to the matching engine libraries. The test uses SDL's dummy display and sends Alt+Enter to the event handler. It checks desktop full screen, windowed mode, return to full screen, the 4:3 logical picture and hidden replay windows on both launch paths. Physical monitor handling and Proton still require interactive testing.
+
+## Flight Deck 2.0 and Studio
+
+Run the Windows build after editing Studio or the handbook. Build.ps1 embeds the local browser assets and manual illustrations. The portable kit copies them from the same sources. Run tools/package.py to verify the engine manifest and build both ZIPs.
+
+The campaign and squadron checks need only Node.js. The two disc tests read a locally supplied supported SC.DAT or CD.ISO. They export no game files.
+
+    node tests/campaign.mjs
+    node tests/squadron.mjs
+    node tests/studio.mjs "/path/to/SC.DAT"
+    node tests/campaign-flow.mjs "/path/to/SC.DAT"
+
+See [engine notes](docs/engine/README.md) for camera timing, script records, campaign transitions and the damage recorder.

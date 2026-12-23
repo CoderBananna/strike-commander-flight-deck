@@ -26,7 +26,7 @@ static class Practice {
  public static void Manual(bool show){
   string dir=Path.Combine(Engine.Root,"Reference 1.2");
   Directory.CreateDirectory(dir);
-  foreach(string name in new[]{"StrikeCommander.png","Manual.html","History.html","Controls.html","Campaign comparison.html","Campaign shots.csv"})
+  foreach(string name in new[]{"StrikeCommander.png","Manual.html","History.html","Designer.jpg","Routes.jpg","Controls.html","Campaign comparison.html","Campaign shots.csv"})
    Write(Path.Combine(dir,name),Asset(name));
   if(show)Process.Start(new ProcessStartInfo(Path.Combine(dir,"Manual.html")){UseShellExecute=true});
  }

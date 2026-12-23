@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 
 static class Analogue {
- internal static string Folder {get{return Path.Combine(Engine.Root,"Analogue controls");}}
+ internal static string Folder {get{return Path.Combine(Engine.Studio?Engine.Profile:Engine.Root,"Analogue controls");}}
  static string Stash {get{return Path.Combine(Folder,"session");}}
  static string Cfg {get{return Path.Combine(Engine.Profile,"OPTIONS.CFG");}}
  static readonly string[] Ports={"JOYA.DAT","JOYB.DAT"};

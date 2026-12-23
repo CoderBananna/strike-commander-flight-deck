@@ -7,12 +7,12 @@ $bin = Join-Path $PSScriptRoot 'Build'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $fx 'WPF'
-$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','History.html','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
+$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','History.html','Designer.jpg','Routes.jpg','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
 $name = 'Flight Deck.exe'
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
    "/r:$wpf\WindowsBase.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.Windows.Forms.dll",
-   "/r:$fx\System.Net.Http.dll","/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/resource:$source\Flight.xaml,Flight.xaml")
+   "/r:$fx\System.Net.Http.dll","/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/resource:$source\Sunset.jpg,Sunset.jpg","/resource:$source\Flight.xaml,Flight.xaml")
 if (Test-Path -LiteralPath "$bin\Steering\SDL.dll") {
    $fingerprint = (Get-FileHash -LiteralPath "$bin\Steering\SDL.dll" -Algorithm SHA256).Hash
    [IO.File]::WriteAllText("$bin\steering.sha256",$fingerprint)
@@ -28,7 +28,17 @@ foreach ($item in $assets) { $flags += "/resource:$deck\$item,$item" }
 foreach ($layout in (Get-ChildItem -LiteralPath "$deck\Layouts" -Filter 'SC_Flight_*.vdf' -File)) {
    $flags += "/resource:$($layout.FullName),$($layout.Name)"
 }
-foreach ($file in 'Scenery','Operations','Practice','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Flight') {
+$studio = Join-Path $PSScriptRoot 'studio'
+foreach ($asset in 'index.html','studio.css','studio.js','cinema.css','cinema.js','maps.css','maps.js','objects.css','objects.js','workshop.css','workshop.js','designer.js','designer.css','compiler.js','radio.js','inbound.js','brief-view.js','brief-view.css','campaign.js','campaigns.js','campaigns.css','squadron.js','stats.json') {
+   $flags += "/resource:$studio\$asset,Studio/$asset"
+}
+$flags += "/resource:$studio\Ridge Patrol.json,Studio/ridge.json"
+$flags += "/resource:$studio\Silent Relay II.json,Studio/relay.json"
+$flags += "/resource:$PSScriptRoot\site\mark.svg,Studio/mark.svg"
+foreach ($file in (Get-ChildItem -LiteralPath "$PSScriptRoot\docs\assets\fonts" -Filter "*.woff2")) {
+   $flags += "/resource:$($file.FullName),Studio/fonts/$($file.Name)"
+}
+foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

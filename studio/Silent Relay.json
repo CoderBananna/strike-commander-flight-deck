@@ -1,0 +1,63 @@
+{
+  "format": "flight-deck-mission",
+  "version": 1,
+  "title": "Silent Relay",
+  "pack": "MAURITAN.PAK",
+  "player": {
+    "x": -66000,
+    "y": 123000,
+    "z": 2970,
+    "heading": 180,
+    "speed": 150
+  },
+  "actors": [
+    {
+      "model": "RDRSTL2",
+      "team": "enemy",
+      "x": -66000,
+      "y": 117000,
+      "z": 2590,
+      "heading": 0,
+      "speed": 0,
+      "goal": "destroy"
+    },
+    {
+      "model": "HANGAR3",
+      "team": "enemy",
+      "x": -64800,
+      "y": 117500,
+      "z": 2555,
+      "heading": 90,
+      "speed": 0,
+      "goal": "none"
+    },
+    {
+      "model": "MIG21",
+      "team": "enemy",
+      "x": -61700,
+      "y": 101000,
+      "z": 4250,
+      "heading": 345,
+      "speed": 190,
+      "goal": "none"
+    },
+    {
+      "model": "C130DES",
+      "team": "friendly",
+      "x": -69900,
+      "y": 119000,
+      "z": 3900,
+      "heading": 180,
+      "speed": 145,
+      "goal": "protect"
+    }
+  ],
+  "points": [
+    {
+      "name": "South pass",
+      "x": -66000,
+      "y": 120000,
+      "radius": 1000
+    }
+  ]
+}

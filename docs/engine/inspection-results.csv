@@ -1,0 +1,13 @@
+Enemy rear offset,Height offset,Lateral offset,Enemy speed,Video,Damage,Total points,Repair USD,Matches independent trace,Identical game report
+125,0,0,152,Enhanced,"fuel 7/15, brakes 5/5, gun 2/15",14,180000,Yes,Yes
+200,0,0,152,Original,"engine 7/15, landing-gear 7/15, brakes 5/5, gun 9/15",28,180000,Yes,Yes
+200,40,0,165,Enhanced,Clean,0,0,Yes,Yes
+280,40,5,163,Enhanced,Clean,0,0,Yes,Yes
+320,0,0,149,Original,fuel 12/15,12,180000,Yes,Yes
+325,15,0,150,Enhanced,Clean,0,0,Yes,Yes
+430,0,0,175,Enhanced,fuel 12/15,12,180000,Yes,Yes
+460,0,20,150,Original,Clean,0,0,Yes,Yes
+500,35,0,153,Enhanced,Clean,0,0,Yes,Yes
+600,0,0,165,Enhanced,brakes 5/5,5,60000,Yes,Yes
+700,0,0,165,Original,Clean,0,0,Yes,Yes
+820,30,0,169,Enhanced,Clean,0,0,Yes,Yes

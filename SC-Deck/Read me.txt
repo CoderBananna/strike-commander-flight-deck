@@ -1,5 +1,8 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 1.7.3   •   Steam Deck preview
+Portable 2.0.0   •   Steam Deck
+
+Run Asset Studio.sh after setup in Desktop Mode to view, edit and export.
+Custom flights require Windows. See Manual.html for the walkthroughs.
 
 Use the Flight Deck Steam launch option and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
@@ -45,8 +48,9 @@ AT EVERY LAUNCH
    Both keep full pitch travel. Input Test shows filtered gameport input.
    Y selects guns in flight. In the mission menu, Y toggles experimental AI.
 
-4. Press X to toggle Prideaux's final fight between CD and Floppy. A launches
-   the game. B exits. Keyboard equivalents are W, Enter and Esc. T tests input.
+4. Press A for Launch options. X or the D-pad changes Prideaux's final
+   duel. Press A again to fly. B goes back. The keyboard equivalents are
+   Enter, W and Esc. T tests input.
    Both difficulties include the same Flight Deck 1.0 missile and aircraft
    fixes. Floppy changes Prideaux's loadout for a harder last encounter.
 
@@ -64,8 +68,7 @@ JUMP TO MISSION AND CONTROLS
 
 Click L3 or press the B key for the mission menu. Press X or W for the
 next flight. D-pad Up or Down moves one flight. Left or Right moves
-seven. A or Enter accepts,
-then A launches. B on the controller or Esc cancels. The top item loads
+seven. A or Enter accepts. Press A for Launch options, then A to fly. B on the controller or Esc cancels. The top item loads
 your local campaign. All 76 missions start in flight with preset
 weapons and a separate pilot. Choose 1A for the C-130 escort, 1B for a
 ground strike, 10C for the A-10 encounter, 12B for a Su-27 intercept or
@@ -140,7 +143,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.7.3.
+The portable menu and installer are version 2.0.0.
 
 CHECK FOR UPDATES
 

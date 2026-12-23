@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 // A short-lived, single-use hand-off. Steam selects the layout on launching
-// the other shortcut. No runtime profile changes or Steam shutdown commands.
+// the shared shortcut. No runtime profile changes or Steam shutdown commands.
 internal sealed class Transfer {
  static string FileName {get{return Path.Combine(Engine.Root,"switch-mode.txt");}}
  internal bool calibration,ai;
@@ -71,7 +71,7 @@ partial class Flight {
    }
    return false;
   }
-  string preset=IsAnalog?"--analogue":"--digital";
+  string preset="--steam";
   if(cliMode==preset&&SteamIntegration.Running())return true;
   if(!SteamIntegration.Running()&&MessageBox.Show(win,"Start Steam to load the "+ControlMode+" layout?\n\nTo play directly, cancel and untick Use matching Steam Input profile.",
      "Start Steam",MessageBoxButton.OKCancel,MessageBoxImage.Question)!=MessageBoxResult.OK)return false;
@@ -83,7 +83,7 @@ partial class Flight {
  }
  void ResumeLaunch(){
   var request=resume;resume=null;
-  if(request==null||!MatchInput||cliMode!=(IsAnalog?"--analogue":"--digital"))return;
+  if(request==null||!MatchInput||cliMode!="--steam")return;
   if(request.calibration)ShowCalibration();
   else Play(request.mission,request.ai);
  }

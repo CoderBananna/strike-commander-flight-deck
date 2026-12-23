@@ -1,0 +1,280 @@
+STRIKE COMMANDER   /   FLIGHT DECK
+ASSET STUDIO   •   Flight Deck 2.0.0
+
+CAMPAIGNS   /   OPERATION SOUTHWIND
+
+Choose Campaigns in Flight Deck or Studio. The example starts with Silent Relay II.
+Choose Brief & fly, review the map and choose Fly campaign mission. Confirm
+in Flight Deck. Leave the Studio tab open. Your selected graphics and
+controls apply to each flight.
+
+Win Silent Relay II to escort the C-130 in Open Corridor. Lose it and
+Strike Base sends you after the depot in Fuel Cut. Win either follow-up
+to reach Last Light, the final patrol. A loss after the first mission ends
+this run. An interrupted or cancelled flight leaves you in the same place.
+
+After the flight, return to Campaigns. The debrief shows the next mission.
+Save campaign downloads a JSON checkpoint with the flight log, missions,
+briefings and recordings. Choose Next briefing to keep flying. Save before
+closing Studio. Open campaign resumes a downloaded file. Export fresh
+start makes a copy with no results. Anyone with the file can hear its
+recordings. The original game saves and pilot finances stay separate.
+
+SQUADRON   /   SOUTHWIND
+Before flight one, expand Contract, repairs and stores to edit opening
+cash, cost per sortie and win fee. Entries use thousands of dollars.
+Your three F-16s and three callsigns belong to this operation only.
+A lost F-16 costs $500,000. Choose Continue after ejecting to keep
+your pilot. Continue after death retires that pilot. Abort leaves
+the ledger alone. A failed protection objective alone costs no jet.
+
+Automatic inspection samples 24 systems on your F-16 during flight.
+Open Squadron after the debrief for the damaged parts and cost. For
+example, Brakes 5/5 means five damage points out of five capacity.
+The recorder uses the Flight Deck host with original or enhanced video.
+Turn off Automatic inspection for manual checks and the usual runtime.
+If a reading is missing, inspect the jet manually before the next sortie.
+
+Southwind charges $60,000 for 1 to 9 points or $180,000 for 10 or more.
+A failed engine or flight controls always counts as heavy damage.
+A clean return costs nothing in repairs. These are Southwind prices.
+Clear Pay for repairs on return to defer the cost. Unpaid jets stay
+grounded until you choose Repair. A lost jet incurs only the loss charge.
+Save campaign to keep your bill, inspection and remaining weapons.
+
+Save campaign keeps this ledger. Older campaign files still work with
+their original routes. Choose Load Southwind for the new squadron rules.
+
+Open Examples/Lights Out.campaign.json for the two-flight walkthrough.
+To build a campaign, save any run you want to keep. Choose New campaign
+and add your Mission designer draft or import a saved mission. Add the
+other flights. Set First mission and choose On success and On failure for
+each slot. Point back to the same mission for a retry, or select End
+campaign. The editor flags unreachable missions and routes with no exit.
+You can link up to 24 missions in a file of up to 24 MB.
+
+Edit in designer opens a copy. Use Return to campaign, then Replace from
+designer to update its slot. Routes are locked after the first result.
+Restart run clears this log and unlocks editing. Standalone Mission
+designer test flights never advance a campaign.
+
+Desktop Mode on Steam Deck supports editing, saving and previews. Use the
+Windows launcher for playable campaign flights.
+
+THE TRAILER FLIGHT
+
+In Mission designer, import Examples/Intercept.json. Start the Windows
+test flight. Once in the cockpit use W, T, K and Y for the tracking pass.
+F1 brings the HUD back. The MiG is a live opponent and its path can vary.
+
+FIRST FLIGHT
+
+Windows
+Close any older Flight Deck window and run Flight Deck.exe from the complete
+folder. Use Steam setup to merge older managed entries. Select your original
+game folder if needed. Once the installation is verified, choose Asset Studio
+from the home screen. Keep Flight Deck open while you use the browser.
+
+Try Mission workshop → Try Ridge Patrol · 1A. This is the Mauritania escort
+with a small ridge, a moved area, a different MiG approach and six AIM-9Ms.
+Choose Edit in Maps to inspect it. Use Open in workshop to return.
+
+Choose Test flight and confirm in Flight Deck. Set Enhanced scenery in the
+launcher before confirming to use the longer view distance. Custom sorties
+use the current input layout. They do not restart Steam or switch profiles.
+If you're outside Steam, use the keyboard or an already active layout.
+
+Your campaign is separate. Test flights use a generated Studio flights
+profile in the Flight Deck application data folder. The first flight needs
+room for local copies of the game disc. Allow about 650 MB for both
+difficulty options, terrain and support files. Later flights reuse the
+workspace. Normal Launch game and Jump to Mission keep their usual behaviour.
+
+Steam Deck / Desktop Mode
+Use a separate SC-Deck folder. Run Setup.sh if a prepared profile
+isn't already there. Run Asset Studio.sh in Desktop Mode. You can also use
+an existing prepared 2.0.0 profile from Konsole without reinstalling.
+
+    ./Asset\ Studio.sh --profile "/path/to/SC-Deck/profile"
+
+Leave the helper running while browsing. It stops after an hour without
+requests. Ctrl+C in Konsole stops it immediately. This desktop companion can
+view, edit, import and export. Load the saved project in the Windows launcher
+for a playable test. Physical Deck behaviour has not been verified.
+
+MISSION DESIGNER   /   CREATE A NEW FLIGHT
+
+Open tab 05 and select Silent Relay to try the original example. Fly south through
+South pass, destroy the radar and keep the C-130 alive. Use W to select
+the AGM-65D, then T to select a target. Check the target before firing.
+The hangar near the radar is scenery. The MiG is a threat, not a required
+kill. Test flight uses your selected graphics mode and an isolated profile.
+
+To start from scratch, choose New blank and a region. Place or drag your
+F-16, add other aircraft and buildings, and choose their objectives. Click
+Set heading on map to aim a unit. Use Undo if you change your mind.
+Blue units are friendly and orange units are hostile. A protected unit
+must survive until you complete the required tasks. Cross all required
+zones in any order and destroy every marked target. The game ends the
+flight after a short delay and Flight Deck reads its result file.
+
+The player starts airborne with a mixed F-16 loadout. The first hostile
+fighter engages a protected aircraft if present. Other hostile fighters
+engage you. A C-130 is unarmed. Check the objective bearings before launch.
+A poor starting altitude, difficult approach or impossible escort can
+make a mission unwinnable. Terrain clearance is checked at launch points.
+
+Save JSON writes the editable mission design. Import JSON restores it.
+Flight Deck keeps the full title. The game uses a 14-character short name.
+This is independent of the older Mission workshop and map project formats.
+Flight Deck builds new scripts for 11 original campaign regions using the
+1A practice entry as a temporary slot. It does not add a campaign chapter.
+Airfields and terrain come from the selected world. A ground target can be
+placed separately from the buildings already in that world.
+
+BRIEFING ROOM   /   BEFORE AND AFTER YOUR FLIGHT
+
+Choose Mission designer → Silent Relay II → Brief & fly. On Desktop Mode
+use View briefing. Choose Play voice to hear the sample. The map uses
+the game's own terrain. Click a marker or an order for its bearing and
+distance from your starting position. Region shows the wider area.
+Detail centres on your selection. Hollow markers show later arrivals.
+
+To make your own, choose Briefing room or Edit message. Select Briefing,
+Success or Failure and write up to 2,400 characters per message. Choose
+Record and allow microphone access, then Stop when finished. You can
+also import audio up to 24 MB. Each take can last 0.2 to 60 seconds.
+Play checks the take. Save WAV exports the processed voice separately.
+Editing the words leaves the audio unchanged. Remove audio keeps the
+script. Clearing both restores the standard message.
+
+Switch between the three tabs to edit one set of messages. Choose Apply
+& preview to see the map and hear your work. Save JSON keeps everything,
+including your voice. Anyone with the file can listen. The sample uses
+synthetic narration. Record your own take to replace it.
+
+On Windows, choose Test flight from the map and confirm in Flight Deck.
+Keep this browser tab and the launcher open. Return to Mission designer
+after flying. The game's result selects your success or failure message.
+An unfinished flight has a neutral summary. Last debrief reopens the
+report during this session. It shows the map as planned at launch.
+Flight tracks and individual kill locations are not recorded.
+
+The briefing and debrief play here in Studio. Only short radio calls
+play inside the flight. This keeps the CD campaign scenes intact.
+
+REINFORCEMENTS   /   SILENT RELAY II
+
+Choose Silent Relay II for a harder version. Fly south through South pass,
+destroy the radar and protect the C-130. Two MiG-29s will arrive from
+the south as soon as the radar is destroyed. Defeat both to finish.
+Save your Sidewinders for the fighters. The original MiG-21 is optional.
+
+To design your own ambush, mark an enemy target for destruction or place
+a fly-through zone. Add an aircraft, select it and set Arrival. Planes with
+the same trigger arrive together. You can bring in friendly support too.
+A hollow triangle marks the arrival position. Dashed gold lines connect
+it to the trigger. The aircraft first appears there when the event occurs.
+
+Mark a reinforcement for destruction if the player must defeat it to win.
+You can then use its destruction to bring in a later wave. Each trigger
+fires once. Optional arrivals alone do not delay normal mission completion.
+Use Save JSON to keep a copy. Old designs still open. Reinforcement events
+use version 2 projects. Radio calls use version 3. Briefing room messages
+use version 4 and can include both of the earlier features.
+
+RADIO CALLS   /   RECORD YOUR OWN
+
+Open Silent Relay II and choose Radio calls. Preview the warning, then
+try a test flight. When the radar goes down, Strike Base warns you that
+two MiG-29s are inbound. The voice is a new synthetic performance made
+for this example. The game plays it through the original speech system.
+
+To create a call, mark an enemy for destruction or add a fly-through
+zone. Choose Radio calls and select New call if another call exists.
+Pick the trigger and write the line in up to 40 plain English characters.
+This is a text cue. It does not generate a voice or force subtitles.
+
+Press Record, grant microphone access in your browser, then speak.
+Press Stop or wait five seconds. Switching away cancels a recording.
+Use Preview to check the game-quality sound. You can also import a
+short WAV or another format your browser can read, up to 6 MB.
+Choose Apply call, then Save JSON to keep it with the mission. Save WAV
+exports the processed take separately. The original recording stays on
+your device. Anyone with the project JSON can hear the included takes.
+
+Use up to four calls per mission, one per trigger, each 0.2 to 5 seconds.
+Allow time between transmissions. Game speech settings and other calls
+can affect what you hear. Only Windows Test flight installs custom speech
+in its separate practice profile. The two IFF exports alone do not carry
+the voice bank. For Desktop Mode use the JSON to transfer your design.
+
+THE ORIGINAL FOUR TOOLS
+
+Object viewer
+Search for F-16, A-10, hangar or a file name. Drag to orbit and scroll to
+zoom. The split slider compares the same model at 320 × 200 with nearest
+pixels and 1280 × 800 with filtered textures. Studio supplies its own camera
+and lighting. Neither side is a captured frame from the running game.
+Try a lower detail level, wireframe, or the damaged version where available.
+
+The gallery indexes 343 distinct object records across both games. It
+includes 236 meshes, 40 sprite containers and 67 data records. Data records
+such as loadouts may have no artwork. GRNDEX3 has a short stream on the
+tested CD. Only its six complete frames are displayed.
+
+Guide numbers are credited to the printed pages of Origin's Playtesters'
+Guide, pp. 84–92. The guide sometimes lists a type rather than a specific
+variant. Look at the separate game fields for the actual disc entry.
+A damage field and a guide kill number can describe different quantities.
+
+Cinema
+Contains spoilers. Choose a reel, play or step through a track, change the
+backdrop, or inspect the original layer. Preview reel is a silent montage
+with reconstructed colour choices, timing and cuts. Recordings, script
+cards and credits are independent. These are not complete synchronised
+in-game movies. Turn your volume down before playing old voice samples.
+
+Maps
+Choose a region and a mission. Zoom in and select an object to inspect its
+model. Toggle Spawns for actors with known locations. Player-relative
+spawns depend on the live simulation. The training arena has no campaign
+script. Use Terrain to sculpt heights, Mission areas to move triggers,
+and Flight plan for notes. Keep protection enabled near airfields.
+A moved trigger or raised mountain can make a scenario impossible to finish.
+
+Mission workshop
+Start with one of the 76 original scenarios. Name your variant, choose
+weapons and quantities, then change actor positions, headings or speeds.
+The selected actor's coordinate reference is shown under its fields. Keep
+ground units on the ground. The template still controls mission logic,
+objectives, briefings, dialogue, team membership and victory conditions.
+Some scripts reposition their actors as soon as they activate.
+
+SAVE AND SHARE
+
+Save project before closing or refreshing. Map projects contain height,
+area and route changes. Workshop projects include the map, actors and
+loadout. Use the workshop to save a complete template variant. Custom names and
+route notes stay in JSON. Import a project to continue editing.
+
+Share the JSON file. Each player supplies their own supported CD edition.
+Native IFF and PAK exports contain game data. Keep those for local tools,
+in a separate folder away from game files. A standalone mission IFF or
+PAK does not install itself or add a new campaign slot.
+
+Rémi Léonard's readers understood exported terrain, actor records and
+mission script links in the comparison tests. His older Python script
+misreads four cylindrical areas on both unmodified and edited missions.
+The exported files have not been flown in his engine. Flight Deck project
+JSON is a separate format.
+
+ACKNOWLEDGEMENTS
+
+Origin Systems and the original Strike Commander team
+GraveGambit and the Flight Deck community
+Fabien Sanglard's reverse engineering and Rémi Léonard's ongoing work
+https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php
+https://remileonard.github.io/librealspace/2025/03/16/strike-commander-remake-missions-copy.html
+https://github.com/remileonard/strike_commander_re
+https://github.com/remileonard/libRealSpace

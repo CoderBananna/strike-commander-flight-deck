@@ -96,7 +96,47 @@ class IntegrationTests {
   Check(ReleaseStatus.Read("{\"draft\":false,\"prerelease\":true,\"tag_name\":\"v2.0.0\"}",local).Failed,"Preview ignored");
   Check(ReleaseStatus.Read("not json",local).Failed,"Unreadable release");
  }
+ static void TestReports(){
+  // A miniature FORM INVN with a 16-byte STAT and a padded one-byte EXIT.
+  byte[] b=new byte[46];
+  foreach(var item in new[]{new{tag="FORM",start=0},new{tag="INVNSTAT",start=8},new{tag="EXIT",start=36}})
+   Encoding.ASCII.GetBytes(item.tag).CopyTo(b,item.start);
+  b[7]=38;b[19]=16;b[43]=1;b[44]=1;b[20]=1;b[32]=122;
+  string stage;
+  StudioFlight.ReadReport(b,out stage);Check(stage=="success","Success debrief");
+  b[34]=1;StudioFlight.ReadReport(b,out stage);Check(stage=="failure","Protection takes precedence");
+  b[34]=0;b[32]=0;StudioFlight.ReadReport(b,out stage);Check(stage=="incomplete","Unmarked result");
+  b[44]=2;StudioFlight.ReadReport(b,out stage);Check(stage=="incomplete","Unmarked aircraft loss");
+  var crash=b.Concat(new byte[]{74,69,84,83,0,0,0,2,1,0}).ToArray();crash[7]=48;crash[32]=122;
+  var reason=StudioFlight.ReadReport(crash,out stage);Check(stage=="failure"&&reason.Contains("ejected"),"Surviving pilot");
+  crash[44]=3;reason=StudioFlight.ReadReport(crash,out stage);Check(stage=="failure"&&reason.Contains("killed"),"Pilot lost");
+  crash[44]=4;StudioFlight.ReadReport(crash,out stage);Check(stage=="incomplete","Abort ignores JETS");
+  var sparse=crash.Concat(new byte[]{87,80,78,83,0,0,0,10,1,0,65,77,82,65,65,77,0,0}).ToArray();
+  sparse[7]=66;sparse[44]=3;
+  var account=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(StudioFlight.Accounting(sparse));
+  Check(account.Contains("\"stock\":[0,0,0,0,0,0,0,0,1]")&&account.Contains("\"killed\":true"),"Sparse inventory stays indexed by name");
+  b[44]=0;StudioFlight.ReadReport(b,out stage);Check(stage=="incomplete","Early exit");
+  b[44]=1;b[32]=122;
+  for(int n=0;n<b.Length;n++){
+   StudioFlight.ReadReport(b.Take(n).ToArray(),out stage);Check(stage=="incomplete","Partial report");
+  }
+  StudioFlight.ReadReport(null,out stage);Check(stage=="incomplete","Missing report");
+  var d=Encoding.ASCII.GetBytes("FDI1").Concat(Enumerable.Repeat((byte)10,24)).Concat(new byte[24]).ToArray();
+  d[51]=3;
+  Check(StudioFlight.ReadInspection(d)[47]==3,"Independent FLCS value");
+  Check(StudioFlight.ReadInspection(d.Take(51).ToArray())==null,"Truncated damage sample");
+  d[51]=11;Check(StudioFlight.ReadInspection(d)==null,"Out of range damage");
+  d[51]=0;d[0]=0;Check(StudioFlight.ReadInspection(d)==null,"Wrong damage schema");
+  var dir=Engine.FindSteam().FirstOrDefault();
+  if(dir!=null){
+   Check(Bonus.ReadGamePath((k,v)=>k==@"GOG.com\Games\1207659195"&&v=="path"?"\""+dir+"\"":null)==dir,"GOG product path");
+   Check(Bonus.ReadGamePath((k,v)=>k.EndsWith("1207659195_is1")&&v=="InstallLocation"?dir:@"Z:\missing")==dir,"Stale GOG product path with uninstall fallback");
+  }
+  Check(Bonus.ReadGamePath((k,v)=>@"..\missing")=="","Unusable GOG entry");
+  Console.WriteLine("OK  GOG registry fixtures, sparse stores, casualty reports and damage record validation");
+ }
  static void MainTest(){
+  TestReports();
   TestReleaseStatus();
   Check(Practice.Codes.Distinct().Count()==76&&Practice.All.Count(x=>x.page==0)==30,"Mission coverage");
   Check(ConnectedPad.Identify("VID_28DE&PID_1304 Xbox 360")=="triton"&&ConnectedPad.Identify("VID_28DE&PID_1205")=="neptune"&&ConnectedPad.Identify("VID_28DE&PID_1142")=="steamcontroller_gordon"&&ConnectedPad.Identify("VID_045E&PID_0B12")=="xboxone"&&ConnectedPad.Identify("VID_045E&PID_028E")=="xbox360","Controller selection");
@@ -155,23 +195,35 @@ class IntegrationTests {
   manager.TestStep=n=>{if(n==5)throw new IOException("Simulated interruption");};
   try{manager.Apply(false,null);throw new Exception("Fault injection failed.");}catch(IOException){}
   Equal(start,Files(steam));manager.TestStep=null;
-  manager.Apply(false,null,false,true);
+  manager.Apply(false,null,false);
   var test=new SteamShortcuts(File.ReadAllBytes(shortFile));
-  Check(test.Has(SteamShortcuts.Other)&&!test.Has(SteamShortcuts.Title),"Individual shortcut choice");
+  Check(test.Has(SteamShortcuts.Legacy)&&!test.Has(SteamShortcuts.Title)&&!test.Has(SteamShortcuts.Other),"One shortcut");
+  uint digital,analog;
+  Check(manager.CheckProfile(false,out digital)==null&&digital!=0,"Digital profile");
   manager.Apply(false,null);
+  string rel="{\"tag_name\":\"december_081_fixes\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"NeoSC-0.8.1-win64.zip\",\"size\":1024,\"id\":321,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Neo.Project+"/releases/download/december_081_fixes/NeoSC-0.8.1-win64.zip\"}]}";
+  Check(Neo.Parse(rel).version=="0.8.1","NeoSC release detection");
+  foreach(string badData in new[]{rel.Replace("false","true"),rel.Replace("sha256","test"),rel.Replace("github.com/","invalid/"),rel.Replace("win64","linux")}){
+   try{Neo.Parse(badData);throw new Exception("Unexpected package accepted");}catch(IOException){}
+  }
+  var archive=Path.Combine(root,"unsafe.zip");
+  using(var z=System.IO.Compression.ZipFile.Open(archive,System.IO.Compression.ZipArchiveMode.Create)){
+   z.CreateEntry("neosc.exe");z.CreateEntry("../outside.txt");
+  }
+  try{Neo.Extract(archive,Path.Combine(root,"extract"));throw new Exception("Archive escape");}catch(IOException){}
+  Check(!File.Exists(Path.Combine(root,"outside.txt")),"Unexpected extraction");
+  Console.WriteLine("OK  NeoSC release selection, unverified sources and ZIP paths");
   foreach(var xbox in new[]{"xboxone","xbox360"}){
    string xboxCfg=File.ReadAllText(Path.Combine(settings,"configset_controller_"+xbox+".vdf"));
    foreach(var mode in new[]{"Joystick","Keyboard"}){
     string name="SC_Flight_"+mode+"_controller_"+xbox+".vdf";
-    Check(xboxCfg.Contains(name)&&File.Exists(Path.Combine(tmp,name)),"Missing Xbox layout");
+    Check((mode=="Keyboard"||xboxCfg.Contains(name))&&File.Exists(Path.Combine(tmp,name)),"Missing Xbox layout");
    }
   }
   Check(File.ReadAllText(cfg).Contains("SC_Flight_Joystick_controller_triton.vdf"),"Missing analogue layout");
-  Check(File.ReadAllText(cfg).Contains("SC_Flight_Keyboard_controller_triton.vdf"),"Missing digital layout");
   var installed=Files(steam);manager.Apply(false,null);Equal(installed,Files(steam));
-  uint digital,analog;
-  Check(manager.CheckProfile(false,out digital)==null&&digital!=0,"Digital profile");
-  Check(manager.CheckProfile(true,out analog)==null&&analog!=0&&analog!=digital,"Analogue profile");
+  Check(manager.CheckProfile(true,out analog)==null&&analog==digital,"Same ID after layout switch");
+  Check(manager.CheckProfile(false,out digital)!=null,"Reject wrong layout");
   File.Delete(Path.Combine(tmp,"SC_Flight_Joystick_controller_triton.vdf"));
   Check(manager.CheckProfile(true,out analog)!=null,"Detect absent template");
   var absent=Files(steam);
@@ -181,24 +233,42 @@ class IntegrationTests {
   manager.RepairProfile(true);Equal(installed,Files(steam));
   File.Delete(shortFile);
   Check(manager.CheckProfile(false,out digital)!=null,"Detect absent shortcut");
-  manager.RepairProfile(true);manager.RepairProfile(false);Equal(installed,Files(steam));
+  manager.RepairProfile(false);manager.RepairProfile(true);Equal(installed,Files(steam));
   Console.WriteLine("OK  Both preset checks, missing shortcut and template repairs, running Steam blocks repair");
   manager.Apply(true,null);Equal(start,Files(steam));
-  Console.WriteLine("OK  Fresh install, one then both presets, offline check, idempotence, rollback, removal");
+  Console.WriteLine("OK  Fresh install, one shortcut, both modes, offline check, idempotence, rollback, removal");
   var upgrade=new SteamShortcuts(null);
-  var before=upgrade.Add(SteamShortcuts.Legacy,app,"",null);
-  var originalUpgrade=upgrade.Encode();
-  var entry=upgrade.Add(SteamShortcuts.Legacy,app,"--digital",null);
-  upgrade.RenamePreset(entry);
-  Check(entry.id==before.id&&upgrade.Matches(entry,app,false),"Preserve shortcut identity");
-  Check(upgrade.Undo(entry)&&upgrade.Encode().SequenceEqual(originalUpgrade),"Restore previous shortcut name");
-  Console.WriteLine("OK  Shortcut names upgraded without changing IDs and restored");
+  var prior=new SteamIntegration.State{created=true};
+  var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+  var records=Path.Combine(Engine.Root,"Steam integration",user);
+  prior.entries.Add(upgrade.Add(SteamShortcuts.Title,app,"--digital",null));
+  prior.entries.Add(upgrade.Add(SteamShortcuts.Other,app,"--analogue",null));
+  prior.entries[0].previousTitle=SteamShortcuts.Legacy;
+  var neoRecord=new SteamIntegration.State();
+  neoRecord.entries.Add(upgrade.Add(SteamIntegration.NeoTitle,app,"--neosc",null));
+  File.WriteAllBytes(shortFile,upgrade.Encode());
+  File.WriteAllText(Path.Combine(records,"installed.json"),js.Serialize(prior));
+  File.WriteAllText(Path.Combine(records,"neosc.json"),js.Serialize(neoRecord));
+  string v10="\"controller_config\"\n{\n\t\"strike commander - flight deck\"\n\t{\n\t\t\"template\" \"SC_Flight_10_controller_triton.vdf\"\n\t}\n}\n";
+  File.WriteAllText(cfg,v10);
+  var three=Files(steam);
+  manager.TestStep=n=>{if(n==3)throw new IOException("Interruption");};
+  try{manager.Apply(false,null);throw new Exception("Merge rollback failed");}catch(IOException){}
+  manager.TestStep=null;Equal(three,Files(steam));
+  manager.Apply(false,null);
+  var merged=new SteamShortcuts(File.ReadAllBytes(shortFile));
+  Check(manager.CheckProfile(true,out analog)==null&&analog==prior.entries[1].id&&
+    !merged.Has(SteamShortcuts.Title)&&!merged.Has(SteamShortcuts.Other)&&!merged.Has(SteamIntegration.NeoTitle),"3 to 1 migration");
+  manager.Apply(true,null);
+  Check(File.ReadAllText(cfg)==v10,"Pre-record controller binding not restored");
+  File.Delete(cfg);Equal(start,Files(steam));
+  Console.WriteLine("OK  Three managed shortcuts consolidated, rollback and remove");
   var file=new SteamShortcuts(null);
   file.Add("My other game",app,"",null);
-  var legacy=file.Add(SteamShortcuts.Title,Path.Combine(root,"older","Flight Deck.exe"),"",null);
+  var legacy=file.Add(SteamShortcuts.Legacy,Path.Combine(root,"older","Flight Deck.exe"),"",null);
   file.Add(SteamShortcuts.Other,Path.Combine(root,"older","Flight Deck Analogue.exe"),"",null);
   File.WriteAllBytes(shortFile,file.Encode());
-  File.WriteAllText(cfg,"\"controller_config\"\n{\n\t\"strike commander - flight deck (keyboard)\"\n\t{\n\t\t\"template\" \"my_custom.vdf\"\n\t}\n}\n");
+  File.WriteAllText(cfg,"\"controller_config\"\n{\n\t\"strike commander - flight deck\"\n\t{\n\t\t\"template\" \"my_custom.vdf\"\n\t}\n}\n");
   Directory.CreateDirectory(Path.Combine(config,"grid"));
   var savedGrid=Path.Combine(config,"grid",legacy.id+"p.jpg");
   File.WriteAllText(savedGrid,"hand chosen");
@@ -212,7 +282,7 @@ class IntegrationTests {
   Check(File.ReadAllText(cfg).Contains("my_custom.vdf")&&File.ReadAllText(template)=="modified template","Modified control settings");
   Check(File.ReadAllText(savedGrid)=="hand chosen"&&!File.Exists(Path.ChangeExtension(savedGrid,"png")),"Custom grid art");
   var first=Files(steam);manager.Apply(false,mock);Equal(first,Files(steam));
-  Check(manager.CheckProfile(true,out analog)==null,"Alternative template name");
+  Check(Directory.GetFiles(tmp,"FD14_*triton*").Length>0,"Alternative template name");
   Check(manager.CheckProfile(false,out digital)!=null,"Custom binding was mistaken for stock");
   manager.TestStep=n=>{if(n==1)throw new IOException("Simulated interruption");};
   try{manager.RepairProfile(false);throw new Exception("Interruption ignored");}catch(IOException){}
@@ -224,7 +294,7 @@ class IntegrationTests {
   manager.Apply(true,null);Equal(orig,Files(steam));
   Console.WriteLine("OK  Custom profile detected, repair rolled back, backed up, applied, original restored");
   Console.WriteLine("OK  Upgrade and reverse, foreign shortcut, custom artwork, template collision, offline fallback and simulated remote art");
-  var other=new SteamShortcuts(null);other.Add(SteamShortcuts.Title,Path.Combine(root,"other.exe"),"",null);
+  var other=new SteamShortcuts(null);other.Add(SteamShortcuts.Legacy,Path.Combine(root,"other.exe"),"",null);
   File.WriteAllBytes(shortFile,other.Encode());
   try{manager.Apply(false,null);throw new Exception("Allowed shortcut conflict");}catch(IOException){}
   File.WriteAllBytes(shortFile,new byte[]{0,1,2});
@@ -312,6 +382,27 @@ partial class Flight {
     f.Get<Button>("Practice").IsEnabled=true;
     f.FocusPad("Practice");f.Navigate(Key.Right);
     if(FocusManager.GetFocusedElement(f.win)!=f.Get<Button>("SaveLab"))throw new Exception("D-pad focus");
+    var neoButton=f.Get<Button>("NeoOpen");
+    if(neoButton.Width!=137||neoButton.Height!=37||neoButton.HorizontalAlignment!=System.Windows.HorizontalAlignment.Right)throw new Exception("NeoSC button layout");
+    f.Get<Button>("Campaigns").IsEnabled=true;
+    f.FocusPad("Pads");f.Navigate(Key.Right);
+    if(FocusManager.GetFocusedElement(f.win)!=neoButton)throw new Exception("NeoSC focus");
+    f.Navigate(Key.Down);
+    if(FocusManager.GetFocusedElement(f.win)!=f.Get<Button>("Campaigns"))throw new Exception("Right-hand column focus");
+    f.Navigate(Key.Up);f.Navigate(Key.Enter);f.win.UpdateLayout();
+    f.FocusPad("NeoPaneBack");f.Navigate(Key.Down);
+    if(FocusManager.GetFocusedElement(f.win)!=f.Get<Button>("NeoReport")||ReleaseStatus.Issues!="https://github.com/CoderBananna/strike-commander-flight-deck/issues/new")throw new Exception("Flight Deck issue link");
+    f.Navigate(Key.Escape);
+    Console.WriteLine("OK  Compact NeoSC button, controller navigation and Flight Deck issue link");
+    foreach(var pair in f.openers){
+     var opener=f.Get<Button>(pair.Value);opener.IsEnabled=true;
+     f.FocusPad(pair.Value);f.Navigate(Key.Enter);f.win.UpdateLayout();
+     if(!f.Showing(pair.Key)||!f.Get<Grid>(pair.Key).IsKeyboardFocusWithin)throw new Exception("Sheet focus "+pair.Key);
+     f.Navigate(Key.Escape);
+     if(f.Showing(pair.Key)||FocusManager.GetFocusedElement(f.win)!=opener)throw new Exception("Back "+pair.Key);
+    }
+    if(f.win.WindowStyle!=System.Windows.WindowStyle.None||f.win.Width!=System.Windows.SystemParameters.PrimaryScreenWidth||f.win.Height!=System.Windows.SystemParameters.PrimaryScreenHeight)throw new Exception("Launcher did not fill screen");
+    f.SetScreen(false);f.SetScreen(true);
     f.ShowCalibration();f.win.UpdateLayout();f.FocusPad("Zone");
     var zone=f.Get<Slider>("Zone");double old=zone.Value;f.Navigate(Key.Left);
     if(zone.Value>=old)throw new Exception("Slider step");
