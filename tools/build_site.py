@@ -111,14 +111,14 @@ def build(out):
         if font.suffix in ['.txt', '.woff2']:
             copy(font, 'assets/fonts/' + font.name)
     for name in ['launcher-analogue.png', 'missions.png', 'generator-to.png',
-                 'steam-integration.png', 'portable.png', 'flight.jpg']:
+                 'steam-integration.png', 'portable.png']:
         copy(DOCS / name, 'assets/' + name)
     for scene in ['training', 'mauritania', 'arizona', 'alaska']:
         for mode in ['original', 'enhanced']:
             name = 'views/' + scene + '-' + mode + '.png'
             copy(DOCS / name, name)
     copy(DOCS / 'Flight-Deck-Controls.pdf')
-    copy(DOCS / 'flight.jpg')
+    copy(DOCS / 'assets/intercept.jpg', 'flight.jpg')
     for shot in ['Designer.jpg','Routes.jpg']:
         copy(DECK / shot)
     for shot in ['neosc.png','launch-options.png','mappings.png']:
@@ -126,33 +126,25 @@ def build(out):
     copy(DECK / 'Campaign shots.csv', 'campaign.csv')
     # Keep shared film URLs stable when the launcher version changes.
     movie = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
-    original = 'Flight-Deck-2.0.0-Trailer.mp4'
     dogfight = REPO + '/releases/download/v2.0.0/Flight-Deck-2.0.0-Dogfight.mp4'
     copy(DOCS / 'assets/intercept.mp4', movie)
     copy(DOCS / 'assets/intercept.jpg', 'assets/intercept.jpg')
     copy(SITE / 'intercept.vtt')
-    for alias in [original, 'Flight-Deck-1.7.0-Trailer.mp4', 'Flight-Deck-1.7.3-Trailer.mp4']:
-        copy(DOCS / 'assets/trailer.mp4', alias)
-
-    def player(title, filename, poster, track=''):
-        return (f'<video aria-label="{title} trailer" controls playsinline preload="none" '
-                f'poster="assets/{poster}" src="{filename}">{track}</video>')
-
-    video = player('Intercept', movie, 'intercept.jpg',
-                   '<track kind="captions" label="English · Radio calls" srclang="en" src="intercept.vtt">')
+    # Older forum posts link straight to an MP4. Serve the current cut at those URLs too.
+    for alias in ['1.7.0', '1.7.3', '2.0.0']:
+        copy(DOCS / 'assets/intercept.mp4', f'Flight-Deck-{alias}-Trailer.mp4')
+    video = (f'<video aria-label="Intercept trailer" controls playsinline preload="none" '
+             f'poster="assets/intercept.jpg" src="{movie}">'
+             '<track kind="captions" label="English · Radio calls" srclang="en" src="intercept.vtt"></video>')
     page('trailer.html', 'overview', 'Intercept trailer',
          section('Official trailer &nbsp; / &nbsp; 01:00', 'Intercept') +
          f'<div class="wrap cinema">{video}<div class="links">'
-         '<a href="trailer-original.html">Original 2.0 trailer @play</a>'
          '<a href="./#compare">Compare scenery @arrow</a><a href="manual.html#intercept">Fly the pass @arrow</a>'
          f'<a href="{dogfight}">Uncut cockpit view @play</a><a download href="{movie}">Save video @download</a></div></div>',
          'Watch the MiG flyby from the F-16 cockpit, compare the graphics and see Flight Deck’s controls and mission editor in action.')
-    page('trailer-original.html', 'overview', 'Operation Southwind trailer',
-         section('Original 2.0 trailer &nbsp; / &nbsp; 00:50', 'Operation Southwind') +
-         f'<div class="wrap cinema">{player("Operation Southwind", original, "flight.jpg")}<div class="links">'
-         '<a href="trailer.html">Watch Intercept @play</a><a href="manual.html#campaigns">Build a campaign @arrow</a>'
-         f'<a download href="{original}">Save original video @download</a></div></div>',
-         'Watch the original Flight Deck 2.0 trailer featuring Operation Southwind.')
+    save('trailer-original.html', '<!doctype html><html lang="en"><meta charset="utf-8">'
+         '<meta http-equiv="refresh" content="0;url=trailer.html"><title>Flight Deck</title>'
+         '<a href="trailer.html">Watch Intercept</a></html>')
 
     parts = dict(re.findall(r'<article id="([^"]+)">(.*?)</article>', local(read(DECK / 'History.html')), re.S))
     quote = re.search('<p>(.*?)</p>', parts['journey'])[1]
@@ -246,7 +238,7 @@ def build(out):
     save('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + WEB + 'sitemap.xml\n')
     save('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
          ''.join('<url><loc>' + WEB + ('' if path.name == 'index.html' else path.name) + '</loc></url>'
-                 for path in sorted(out.glob('*.html')) if path.name != 'cards.html') + '</urlset>')
+                 for path in sorted(out.glob('*.html')) if path.name not in ('cards.html', 'trailer-original.html')) + '</urlset>')
     save('.nojekyll', '')
 
 

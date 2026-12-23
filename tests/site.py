@@ -48,14 +48,15 @@ for source, page in pages.items():
 
 assert not problems, '\n'.join(problems)
 current = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
-original = 'Flight-Deck-2.0.0-Trailer.mp4'
 for page in ['index.html', 'trailer.html']:
-    assert current in pages[page].links and 'trailer-original.html' in pages[page].links
+    assert current in pages[page].links
     assert 'intercept.vtt' in pages[page].links
-assert original in pages['trailer-original.html'].links
+assert not any('trailer-original.html' in page.links for page in pages.values())
+assert pages['trailer-original.html'].links == ['trailer.html']
+assert 'trailer-original.html' not in (out / 'sitemap.xml').read_text(encoding='utf-8')
 assert (out / 'intercept.vtt').read_text(encoding='utf-8').count('-->') == 7
-for filename, source in [(current, 'intercept.mp4'), (original, 'trailer.mp4')]:
-    assert (out / filename).read_bytes() == (ROOT / 'docs/assets' / source).read_bytes()
+for film in out.glob('*.mp4'):
+    assert film.read_bytes() == (ROOT / 'docs/assets/intercept.mp4').read_bytes()
 deck = ROOT / 'SC-Deck'
 online = pages['manual.html'].words()
 manual = (deck / 'Manual.html').read_text(encoding='utf-8')
