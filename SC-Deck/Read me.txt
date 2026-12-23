@@ -1,10 +1,10 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.0.2   •   Steam Deck
+Portable 2.0.3   •   Steam Deck
 
 Run Asset Studio.sh after setup in Desktop Mode to view, edit and export.
 Custom flights require Windows. See Manual.html for the walkthroughs.
 
-Use the Flight Deck Steam launch option and 64-bit Proton. At the main
+Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
 far buildings. Choose before A or L3. Each session starts on Original.
 Direct DOSBox shortcuts only support original graphics.
@@ -133,23 +133,27 @@ STEAM INTEGRATION   /   OPTIONAL
 
 Run Setup.sh with Steam closed. Choose automatic integration in the setup
 dialogue or run bash Integrate.sh in Desktop Mode. Choose Keyboard or Joystick.
-The original Strike Commander entry launches Flight Deck through Proton.
-Custom launch options are preserved. If they conflict, use the manual
-instructions below. A saved custom controller layout takes priority.
-Choose the matching Strike Commander layout in Steam if needed.
+Open Library > Non-Steam > Strike Commander - Flight Deck. Keep forced
+compatibility off on this shortcut. Flight Deck starts its own Proton
+session. Install Proton Experimental in Steam Tools if you need Proton.
+
+Choose the original Strike Commander entry to play the unmodified game.
+Setup restores settings it recognises from earlier Flight Deck installs.
+It keeps custom settings. If you added the old flight.py play command
+yourself, remove just that command from the original game's Launch Options.
 
 Choose No at the artwork prompt to use Steam art. For optional SteamGridDB
 art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.0.2.
+The portable menu and installer are version 2.0.3.
 
 CHECK FOR UPDATES
 
 At the home screen press R1 / RB or the U key to check the latest
 stable version on GitHub. Press B or Esc to return. This uses the
-Steam launch option with flight.py. A direct DOSBox shortcut runs
+Flight Deck shortcut with flight.py. A direct DOSBox shortcut runs
 without the helper. In Desktop Mode, run Check for updates.sh to
 compare versions and open the project website. Steam can stay open.
 Checks are manual. No updates are downloaded or installed for you.
@@ -163,14 +167,11 @@ Use --art to request community artwork. For multiple Steam accounts use
 
 MANUAL SETUP ONLY
 
-Start Steam. In the original game's Properties → General, record any existing
-launch options, then paste the line from Steam launch option.txt. For the default folder, use
+To add the shortcut by hand, choose Add a Non-Steam Game in Desktop
+Mode and browse to SC-Deck/Flight Deck.sh. Name it Strike Commander - Flight Deck.
+Leave forced compatibility off. Do not change the original game's settings.
+If it fails to launch, check SC-Deck/launch-error.txt.
 
-   python3 -I "$HOME/SC-Deck/flight.py" play %command%
-
-The wrapper expects a Proton launch and the original Steam DOSBox launcher.
-If necessary, select Proton under Properties → Compatibility. If launch fails,
-read SC-Deck/launch-error.txt and use the non-Steam method if necessary.
 Verify a prepared profile with this command.
 
    python3 -I "$HOME/SC-Deck/flight.py" verify
@@ -239,8 +240,7 @@ game directory. Desktop Mode also supports this command.
 
    python3 -I "$HOME/SC-Deck/flight.py" manuals
 
-To revert, restore the previous launch options, controller layout and any
-compatibility setting you changed, or remove the non-Steam shortcut. Keep
+To remove the shortcut, exit Steam and run bash Integrate.sh remove. Keep
 your pilot backup. To remove unchanged templates installed by this kit,
 exit Steam and run the following. The selected layout remains a Steam setting.
 

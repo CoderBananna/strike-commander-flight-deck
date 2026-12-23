@@ -4,7 +4,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.2/Flight-Deck-2.0.2-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.2/Flight-Deck-2.0.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.3/Flight-Deck-2.0.3-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.3/Flight-Deck-2.0.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
@@ -12,7 +12,7 @@ Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fa
 
 Someone on the forums asked how to use theirs. I got as far as explaining why you had to rename SCCD.DAT to SCCD.EXE and thought, hang on, we can do that for you.
 
-In **2.0.2 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
+In **2.0.3 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
 
 We’ve tested a compatible ISO and a raw image. We still need to test a physical drive. Other pressings may differ. The [CD setup manual](https://coderbananna.github.io/strike-commander-flight-deck/CD.html) covers the supported formats and the old-fashioned way of doing it by hand.
 
@@ -53,7 +53,7 @@ Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be fly
 | Platform | Campaign and practice |
 | --- | --- |
 | Windows | Choose **Launch game** or **Jump to Mission**, tick **Enhanced scenery** and choose **Start flight**. The launcher remembers the choice. |
-| Steam Deck | Use the Flight Deck Steam launch option and 64-bit Proton. Press **L1** or **comma** on the home screen before launching or picking a mission. Each session starts with original graphics. |
+| Steam Deck | Use the Flight Deck shortcut and 64-bit Proton. Press **L1** or **comma** on the home screen before launching or picking a mission. Each session starts with original graphics. |
 
 **Distant buildings** is a second, optional preview. It can show a static building after the game has destroyed it. Targeting and collision distances stay the same. A short pause can remain when an external camera loads. Enhanced sessions start full screen on Windows and Steam Deck. **Alt+Enter** switches between full screen and a window. **Ctrl+F10** releases the mouse.
 
@@ -93,13 +93,13 @@ curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.s
 
 [Review the installer](site/install.sh). It downloads the latest stable Steam Deck kit, checks its SHA-256 digest against GitHub, installs it in `~/SC-Deck` and runs **Setup.sh**. A recognised existing installation is backed up in Home. No sudo required.
 
-Choose **Yes** to connect Flight Deck, then **Joystick** or **Keyboard**. Open Steam if needed and press **Play** on the existing **Strike Commander** entry through Proton. On Deck there’s no separate non-Steam shortcut. Move the stick past halfway and let it centre. Press **A** to fly, **L3** to choose a mission, **R2** for controls, **R5** for help or **R1** to check for updates.
+Choose **Yes**, then **Joystick** or **Keyboard**. Open **Library → Non-Steam → Strike Commander - Flight Deck**. Leave forced compatibility off for this shortcut. It starts Proton itself. If you used an earlier version, run setup again to restore the original game’s settings wherever they still match what Flight Deck installed. Move the stick past halfway and let it centre. Press **A** to fly, **L3** to choose a mission, **R2** for controls, **R5** for help or **R1** to check for updates.
 
 ### Manual ZIP installation
 
 1. In Desktop Mode, exit Steam fully. Extract the Steam Deck ZIP into Home. When upgrading, keep your existing `SC-Deck/profile` folder.
 2. Open **SC-Deck** and run **Setup.sh**. If it opens in an editor, run `bash "$HOME/SC-Deck/Setup.sh"` in Konsole.
-3. Choose automatic integration, then **Joystick** or **Keyboard**. Restart Steam and press **Play** on the existing **Strike Commander** entry. Move the stick past halfway, release it and press **A**.
+3. Choose automatic integration, then **Joystick** or **Keyboard**. Restart Steam and select **Strike Commander - Flight Deck** under **Non-Steam**. Move the stick past halfway, release it and press **A**.
 4. To change modes or restore previous settings, exit Steam and run **Integrate.sh** again.
 
 If you have custom launch options or prefer manual setup, see [the Deck instructions](SC-Deck/START%20HERE.txt). The installer preserves custom controller settings. Select **Strike Commander - Controller to Joystick - Steam Deck** or **Controller to Keyboard** in Steam if needed.
@@ -230,7 +230,7 @@ Flight Deck verifies the original files, prepares a separate copy and imports av
 - Windows uses **Open saves** or `%LOCALAPPDATA%\Strike Commander Missile Fix\Flight Deck 1`.
 - The portable kit uses `SC-Deck/profile`. Preserve this folder when upgrading. Never upload a prepared profile.
 
-To return to stock, use the original Steam entry and restore its previous launch options. If you encounter a problem, [open an issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new) with your platform, build, mission, weapon and steps to reproduce it. Leave personal saves, account information and game files out of the report.
+To play the original game, choose its usual Steam entry. If you encounter a problem, [open an issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new) with your platform, build, mission, weapon and steps to reproduce it. Leave personal saves, account information and game files out of the report.
 
 
 ## How this started

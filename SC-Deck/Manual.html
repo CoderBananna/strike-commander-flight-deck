@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 2.0.2 • Pilot’s manual</title><style>
+<title>Flight Deck 2.0.3 • Pilot’s manual</title><style>
 :root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;background:#091521;color:#ccdce5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}main{width:min(1040px,92%);margin:auto;padding:26px 0 56px}
 header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #345065;padding-bottom:15px}
@@ -15,7 +15,7 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 #deck-command{display:block;overflow-wrap:anywhere;margin:.6em 0;padding:.7em;background:#081624;color:#9ae7dc;font-size:.9em}
 article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}figcaption{font-size:.92em;margin:6px 0}
 </style></head><body><main>
-<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.0.2</b><button onclick="print()">Print manual</button></header>
+<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.0.3</b><button onclick="print()">Print manual</button></header>
 <h1>Pilot’s manual</h1>
 <p>Choose <strong>Launch game</strong> to carry on with your campaign. If you fancy another go at a tricky flight, <strong>Jump to Mission</strong> lets you practise without touching your pilot or spending any of your cash.</p>
 <nav><a href="#designer">Make a mission</a><a href="#campaigns">Write a campaign</a><a href="#studio">Southwind</a><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
@@ -27,7 +27,7 @@ article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}fi
 <article id="deck"><h3>Steam Deck</h3><ol>
 <li>If you’re upgrading, back up your profile first. Run Strike Commander once through Steam, then close your games and switch to Desktop Mode. The command below closes Steam and reopens it afterwards if it was running.</li>
 <li>Open <strong>Konsole</strong> and paste this line to install the latest stable build in Home and run <strong>Setup.sh</strong>.<code id="deck-command">curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash</code>When you upgrade, the installer keeps a dated backup. To install by hand, quit Steam first, extract the Steam Deck ZIP into Home and run <strong>SC-Deck/Setup.sh</strong> instead.</li>
-<li>Choose <strong>Yes</strong> to connect Flight Deck, then pick your control mode. Open Steam if needed and press <strong>Play</strong> on your existing <strong>Strike Commander</strong> entry with Proton enabled. There’s no separate shortcut on Deck.</li>
+<li>Choose <strong>Yes</strong> and pick your control mode. In Steam, open <strong>Library → Non-Steam → Strike Commander - Flight Deck</strong>. Leave forced compatibility off for this shortcut. It starts Proton itself. Choose the original Strike Commander entry to play without Flight Deck.</li>
 <li>Push the stick past halfway and let it spring back to centre. Press <strong>L3</strong> to pick a mission or keep your campaign, then A for Launch options. Here X changes the final duel, A launches the flight and B takes you back.</li>
 <li>Press <strong>R2</strong> for controls, <strong>R5</strong> for help or <strong>R1</strong> to check for updates.</li></ol></article></div>
 <article id="hangar"><h2>Full-screen launcher</h2>
@@ -37,7 +37,7 @@ article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}fi
 <p><strong>NeoSC on Windows</strong> offers another way to enjoy your copy. Rémi Léonard and the <a href="https://github.com/remileonard/libRealSpace">libRealSpace contributors</a> are rebuilding the engine independently. Flight Deck’s Launch game button still uses the original engine. To try the rebuild, open NeoSC, choose Install latest and select a drive. A separate folder holds the verified Windows release and a copy of your original Steam or GOG CD image. Choose Locate to use an existing copy or switch back to a previous version. Saves and settings remain in their own folders. Check for updates on this page checks Rémi’s releases on request.</p>
 <p>Choose your edition and press Play. NeoSC uses the active Steam layout and has its own controls. The integration is experimental. We’ve seen exits on Continue mission. Please <a href="https://github.com/CoderBananna/strike-commander-flight-deck/issues">report problems to Flight Deck</a> with the edition and what you clicked.</p></article>
 <article id="graphics"><h2>Choose your view</h2>
-<p>Original graphics are the default. On Windows, tick <strong>Enhanced scenery</strong> before launching. This preference applies to campaigns and practice. On Deck, press <strong>L1</strong> or <kbd>,</kbd> at the main menu to cycle the options each session. Enhanced scenery requires the Flight Deck launch option and 64-bit Proton on Deck.</p>
+<p>Original graphics are the default. On Windows, tick <strong>Enhanced scenery</strong> before launching. This preference applies to campaigns and practice. On Deck, press <strong>L1</strong> or <kbd>,</kbd> at the main menu to cycle the options each session. Enhanced scenery requires the Flight Deck shortcut and 64-bit Proton on Deck.</p>
 <p>The experimental renderer draws terrain farther out and renders the world at 1280 × 800. The cockpit, menus and effects retain their original artwork. The optional <strong>Distant buildings</strong> preview can show already destroyed structures. Weapon range stays the same.</p>
 <p>Enhanced flights start full screen. Press <kbd>Alt+Enter</kbd> to switch between a window and full screen. Use <kbd>Ctrl+F12</kbd> to compare views and <kbd>Ctrl+F10</kbd> to release the mouse. Click inside the window to capture it. A short pause can occur on camera cuts. For the original DOSBox, turn off the option and relaunch.</p></article>
 <article id="stick"><h2>Set up the controls</h2>

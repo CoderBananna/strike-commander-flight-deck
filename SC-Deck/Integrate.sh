@@ -1,5 +1,5 @@
 #!/bin/bash
-# Optional integration for the existing Strike Commander app on SteamOS.
+# Optional integration for the separate Flight Deck shortcut on SteamOS.
 set -eu
 cd -- "$(dirname -- "$0")"
 if (( $# )); then
@@ -9,10 +9,10 @@ if ! command -v kdialog >/dev/null || [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]
     printf 'Run bash Integrate.sh analogue, bash Integrate.sh digital or bash Integrate.sh remove.\nUse --art to request SteamGridDB artwork.\n'
     exit 0
 fi
-mode=$(kdialog --title 'Flight Deck / Steam integration' --menu 'Exit Steam first. Choose what to do with your Strike Commander library entry.' \
+mode=$(kdialog --title 'Flight Deck / Steam integration' --menu 'Choose a layout for Strike Commander - Flight Deck. The original game stays separate.' \
     analogue 'Controller to Joystick - proportional steering' \
     digital 'Controller to Keyboard - arrow keys' \
-    remove 'Restore previous launch settings and remove managed artwork') || exit 0
+    remove 'Remove the Flight Deck shortcut and managed artwork') || exit 0
 options=()
 if [[ "$mode" != remove ]] && kdialog --title 'Flight Deck / Library artwork' --yesno 'Use community art from SteamGridDB? This needs a personal API key. Choose No to keep the artwork from Steam.'; then
     options+=(--art)

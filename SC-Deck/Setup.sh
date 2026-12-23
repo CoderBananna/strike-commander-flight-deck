@@ -23,14 +23,14 @@ $result
 See Read me.txt for manual installation."
 fi
 printf '%s\n' "$result"
-line=$(python3 -I -c 'import pathlib,shlex; print("python3 -I "+shlex.quote(str(pathlib.Path("flight.py").resolve()))+" play %command%")')
-printf '%s\n' "$line" > 'Steam launch option.txt'
-printf '\nRun bash Integrate.sh for automatic setup or use this manual Steam launch option.\n%s\n\nSelect Strike Commander - Controller to Joystick or Strike Commander - Controller to Keyboard in Controller Settings > Templates.\n' "$line"
+chmod +x 'Flight Deck.sh'
+printf '%s\n' 'Flight Deck uses its own non-Steam shortcut. Leave compatibility overrides off on that shortcut.'
 if command -v kdialog >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-    if kdialog --title 'Flight Deck' --yesno 'Connect Flight Deck to your existing Strike Commander entry now? Choose No for manual setup.'; then
-        exec bash ./Integrate.sh
+    if ! kdialog --title 'Flight Deck' --yesno 'Add Strike Commander - Flight Deck to your Non-Steam library? This also restores the original game if an earlier setup connected it. Choose No for manual setup.'; then
+        printf '%s\n' 'For manual setup, add Flight Deck.sh as a non-Steam game. See START HERE.txt.'
+        exit 0
     fi
-    kdialog --title 'Manual setup' --inputbox 'Copy this line into Strike Commander > Properties > General > Launch Options.
-Choose a Strike Commander template in Controller Settings, then press Play.
-The line is also saved in Steam launch option.txt.' "$line" >/dev/null || true
+    exec bash ./Integrate.sh
 fi
+printf '%s\n' 'Adding the Joystick shortcut. Run bash Integrate.sh digital for Keyboard.'
+exec bash ./Integrate.sh analogue

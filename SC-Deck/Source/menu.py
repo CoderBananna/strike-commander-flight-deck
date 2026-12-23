@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 2.0.2',0x17)
+    line(1,62,'PORTABLE 2.0.3',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -92,7 +92,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.0.2','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.0.3','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -244,8 +244,8 @@ available saves once. Later progress stays on this device.
 Back up the entire profile with the game closed.
 
 > RETURN TO THE ORIGINAL
-Remove the Flight Deck launch option from the Steam game or
-launch the original entry instead of the separate shortcut.
+Choose Strike Commander in Steam for the original game.
+Choose Strike Commander - Flight Deck under Non-Steam for this menu.
 Keep the profile if you want to continue your Flight Deck pilot.
 
 > IF SOMETHING GOES WRONG
@@ -254,10 +254,10 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("GRAPHICS AND CHANGES", """> 2.0.2   /   ENHANCED SCENERY
+("GRAPHICS AND CHANGES", """> 2.0.3   /   ENHANCED SCENERY
 Press L1 or comma on the launch screen before choosing a
 mission. Cycle Original, Enhanced or Enhanced + far buildings.
-Use the Steam launch option and 64-bit Proton. Start full screen.
+Use the Flight Deck shortcut and 64-bit Proton. Start full screen.
 Alt+Enter switches between full screen and a window.
 Use Ctrl+F12 in flight to compare. The cockpit stays original.
 Far buildings can include targets already destroyed. The preview

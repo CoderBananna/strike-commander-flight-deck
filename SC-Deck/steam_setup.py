@@ -1,4 +1,4 @@
-"""Optional SteamOS integration for the existing Strike Commander app.
+"""Optional SteamOS integration for the separate Flight Deck shortcut.
 Use only in Desktop Mode with Steam fully closed. No Steam credentials are used.
 """
 from pathlib import Path
@@ -101,17 +101,17 @@ def put_setting(text, names, field, value, original=None):
     return text[:start]+nl+'\t'*len(names)+'"'+field+'"\t\t'+value+text[start:], ""
 
 
-def controller(text, template, remove):
+def controller(text, template, remove, app=APP):
     node = section(text, CONFIG)
     require(node, "Unrecognised Steam Input configuration.")
-    existing = section(text, CONFIG+(APP,))
+    existing = section(text, CONFIG+(app,))
     if existing:
         if not remove:
             return text, False
         start, end, fields = existing
         if len(fields) != 1 or len(fields.get('template', [])) != 1 or fields['template'][0][2] != json.dumps(template):
             return text, False
-        keypos = text.rfind('"'+APP+'"', 0, start)
+        keypos = text.rfind('"'+app+'"', 0, start)
         require(keypos > 0, "Cannot safely locate template.")
         end += 1
         if text[keypos-1:keypos] == '\t':
@@ -124,7 +124,7 @@ def controller(text, template, remove):
     if remove:
         return text, False
     nl = "\r\n" if "\r\n" in text else "\n"
-    line = nl.join(['\t"'+APP+'"', '\t{', '\t\t"template"\t\t"'+template+'"', '\t}', ''])
+    line = nl.join(['\t"'+app+'"', '\t{', '\t\t"template"\t\t"'+template+'"', '\t}', ''])
     return text[:node[1]]+line+text[node[1]:], True
 
 
@@ -134,7 +134,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 
 def fetch(url, limit, key=None):
-    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.0.2"}
+    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.0.3"}
     if key:
         headers["Authorization"] = "Bearer "+key
     with request.build_opener(NoRedirect).open(request.Request(url, headers=headers), timeout=7) as r:
@@ -195,55 +195,80 @@ def configure(client, user, state, choice, key="", guard=offline):
     pad = client/"steamapps/common/Steam Controller Configs"/user/"config/configset_controller_neptune.vdf"
     state = state/user
     marker = state/"installed.json"
-    before = {f: read(f) for f in (opts, pad, marker)}
+    import shortcuts
+    shortcut_file = conf/"shortcuts.vdf"
+    before = {f: read(f) for f in (pad, marker, shortcut_file)}
     old = json.loads(before[marker]) if before[marker] else None
     remove = choice == "remove"
-    require(before[opts], "Run Strike Commander once using Steam first.")
     require(not remove or old, "Flight Deck has no recorded changes for this account.")
-    val = json.dumps("python3 -I "+shlex.quote(str(ROOT/"flight.py"))+" play %command%", ensure_ascii=False)
+    prior = old.get("shortcut") if old else None
+    legacy = old and not prior
+    script = ROOT/"Flight Deck.sh"
+    require(remove or script.is_file(), "Extract the full Steam Deck ZIP and run Setup.sh.")
+    changes = {}
+    if not (legacy and remove):
+        changes[shortcut_file], entry = shortcuts.update(before[shortcut_file], script, prior, remove)
     selected = "SC_Flight_"+("Joystick" if choice=="analogue" else "Keyboard")+"_controller_neptune.vdf"
-    current = before[opts].decode("utf-8")
-    if old:
-        new, unused = put_setting(current, GAME, "LaunchOptions", old["value"], old["original"])
-    else:
-        new = current
-    if not remove:
-        new, original = put_setting(new, GAME, "LaunchOptions", val)
-        require((client/"controller_base/templates"/selected).is_file(), "Run Setup.sh before integrating.")
-    new_state = dict(value=val, original=None if remove else original, template=selected, managed=False,
-                     padCreated=old['padCreated'] if old else before[pad] is None,
-                     artwork=dict(old["artwork"]) if old else {})
-    changes = {opts:new.encode("utf-8")}
+    report = ""
+    if legacy:
+        # Undo only a previously recorded launch option that still matches.
+        before[opts] = read(opts)
+        text = (before[opts] or b"").decode("utf-8")
+        node = section(text, GAME)
+        values = node[2].get("launchoptions", []) if node else []
+        if len(values)==1 and values[0][2]==old["value"]:
+            changes[opts] = put_setting(text, GAME, "LaunchOptions", old["value"], old["original"])[0].encode()
+        elif values:
+            report += "Kept your changed launch options on the original game. "
     blank = '"controller_config"\n{\n}\n'
     layout = before[pad].decode("utf-8") if before[pad] is not None else blank
+    title = shortcuts.TITLE.lower()
     if old and old["managed"]:
-        layout, removed = controller(layout, old["template"], True)
+        layout, removed = controller(layout, old["template"], True, APP if legacy else title)
+    created = old["padCreated"] if old else before[pad] is None
+    art = dict(old["artwork"]) if old else {}
     if not remove:
-        layout, new_state["managed"] = controller(layout, selected, False)
-    changes[pad] = None if remove and new_state["padCreated"] and layout==blank else layout.encode("utf-8")
-    report = "Existing custom layout preserved. " if not remove and not new_state['managed'] else ""
-    for i,suffix in enumerate(SUFFIXES):
-        stem = APP+suffix
-        existing = [conf/"grid"/(stem+ext) for ext in (".jpg",".png",".jpeg",".webp",".gif")]
-        if remove:
-            for p in existing:
-                if p.name in old["artwork"]:
-                    data=read(p)
-                    if data and hashlib.sha256(data).hexdigest()==old["artwork"][p.name]:
-                        before[p]=data
-                        changes[p]=None
-        elif key and not any(p.exists() for p in existing):
-            try:
-                art=artwork(key,i)
-            except (OSError,TypeError,KeyError,ValueError,AttributeError):
-                report += "SteamGridDB unavailable. Kept Steam artwork. "
-                break
-            if art:
-                ext,data=art
-                p=conf/"grid"/(stem+ext)
-                before[p]=None
-                changes[p]=data
-                new_state['artwork'][p.name]=hashlib.sha256(data).hexdigest()
+        require((client/"controller_base/templates"/selected).is_file(), "Run Setup.sh before integrating.")
+        layout, managed = controller(layout, selected, False, title)
+        if not managed:
+            report += "Existing custom layout preserved. "
+        new_state = dict(shortcut=entry, template=selected, managed=managed, padCreated=created, artwork=art)
+    changes[pad] = None if remove and created and layout==blank else layout.encode("utf-8")
+    grid = conf/"grid"
+    for name, expected in list(art.items()):
+        require(re.fullmatch(r"[0-9]+(?:p|_hero|_logo)?[.](?:jpg|png|jpeg|webp|gif)", name), "Unexpected artwork name.")
+        path = grid/name
+        data = read(path)
+        if not data or hashlib.sha256(data).hexdigest()!=expected:
+            del art[name]
+        elif remove or legacy:
+            before[path]=data
+            changes[path]=None
+            del art[name]
+    if not remove:
+        for i,suffix in enumerate(SUFFIXES):
+            stem = str(entry["id"])+suffix
+            if any((grid/(stem+ext)).exists() for ext in (".jpg",".png",".jpeg",".webp",".gif")):
+                continue
+            result = None
+            if key:
+                try:
+                    result=artwork(key,i)
+                except (OSError,TypeError,KeyError,ValueError,AttributeError):
+                    report += "SteamGridDB unavailable. "
+                    key=""
+            if not result:
+                for ext in (".jpg",".png"):
+                    cached=client/"appcache/librarycache"/(APP+{"":"_header","p":"_library_600x900","_hero":"_library_hero","_logo":"_logo"}[suffix]+ext)
+                    if cached.is_file() and cached.stat().st_size<=12000000:
+                        result=(ext,read(cached))
+                        break
+            if result:
+                ext,data=result
+                path=grid/(stem+ext)
+                before[path]=None
+                changes[path]=data
+                art[path.name]=hashlib.sha256(data).hexdigest()
     changes[marker]=None if remove else json.dumps(new_state,sort_keys=True).encode()
     changed=[p for p in changes if before[p]!=changes[p]]
     if changed:
@@ -263,7 +288,7 @@ def configure(client, user, state, choice, key="", guard=offline):
             for p in reversed(done):
                 replace(p,changes[p],before[p])
             raise
-    return report+("Removed Flight Deck launch settings." if remove else "Flight Deck is ready in Strike Commander.")+" Restart Steam."
+    return report+("Removed Flight Deck integration." if remove else "Look for Strike Commander - Flight Deck under Library > Non-Steam when Steam reopens.")
 
 
 def main():

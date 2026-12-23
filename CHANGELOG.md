@@ -2,6 +2,16 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.0.3 · A separate shortcut on Steam Deck
+
+If you went looking for Flight Deck under Non-Steam on your Deck, you’d have had a job finding it. We’d given it a shortcut on Windows and hooked it up to the original game on the Deck.
+
+Run the Deck installer again and choose **Yes**. You’ll find **Strike Commander - Flight Deck** under **Library → Non-Steam**. The original **Strike Commander** entry is there when you fancy flying the game as it came.
+
+Setup restores launch options and controller settings it recognises from earlier installs. It leaves your own changes alone. The shortcut starts Proton itself and keeps a separate Proton folder. The one-line installer now closes Steam during setup and reopens it afterwards if it was running.
+
+We tested the upgrade with simulated Steam folders. We still need to give the new shortcut a run on a physical Deck.
+
 ## 2.0.2 · Using your original CD
 
 Someone on the forums asked how to get their original CD working. By the time I’d written out which files to copy and what to rename, I figured we might as well get Flight Deck to do it.

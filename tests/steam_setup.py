@@ -1,10 +1,12 @@
 """Exercise Deck integration against temporary Steam data, without a Steam process."""
-import sys
+import sys, json, os
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'SC-Deck'))
 import steam_setup as s
+import shortcuts, flight
 
 def run():
     with TemporaryDirectory() as tmp:
@@ -40,31 +42,59 @@ def run():
             except ValueError as e:
                 assert 'Steam active' in str(e)
             assert files()==initial
+        vdf=local.parent/'shortcuts.vdf'
+        marker=root/"state"/uid/"installed.json"
         apply("analogue")
-        assert "SC_Flight_Joystick" in pad.read_text() and "%command%" in local.read_text()
+        assert "SC_Flight_Joystick" in pad.read_text() and local.read_bytes()==base
+        rows=shortcuts.parse(vdf.read_bytes())
+        assert len(rows)==1 and shortcuts.fields(rows[0][1])[b'appname']==shortcuts.TITLE.encode()
         snapshot=files()
         apply("analogue")
         assert snapshot==files()
         apply("digital")
-        assert "SC_Flight_Keyboard" in pad.read_text() and local.read_text().count("LaunchOptions")==1
+        assert "SC_Flight_Keyboard" in pad.read_text() and local.read_bytes()==base
+        assert len(shortcuts.parse(vdf.read_bytes()))==1
         apply("remove")
         assert files()==initial
         local.write_bytes(base.replace(b'"MySetting"',b'"LaunchOptions" "my custom setup"\n"MySetting"'))
-        try:
-            apply("digital")
-            raise AssertionError()
-        except ValueError as e:
-            assert "Custom Steam" in str(e)
         pad.write_text('"controller_config"\n{\n "3067110" { "workshop" "custom" }\n}\n')
-        local.write_bytes(base.replace(b'"MySetting"',b'"LaunchOptions" ""\n"MySetting"'))
+        foreign=b'\x00shortcuts\x00'+b'\x000\x00'+shortcuts.encode(b'appname',b'Other game')+b'\x00tags\x00\x08\x08\x08\x08'
+        vdf.write_bytes(foreign)
         custom=files()
         s.artwork=lambda key,i:(".png",b"test only")
         apply("digital",key="fixture")
-        assert "custom" in pad.read_text()
+        assert "custom" in pad.read_text() and local.read_bytes()==custom[local]
         assert len(list((local.parent/"grid").glob('*.png')))==4
+        assert len(shortcuts.parse(vdf.read_bytes()))==2
         apply("remove")
         assert files()==custom
-    print("Verified Steam Deck presets, no duplicates, custom options, art, rollback and removal.")
+        value=json.dumps("python3 -I /test/flight.py play %command%")
+        old,original=s.put_setting(base.decode(),s.GAME,"LaunchOptions",value)
+        for edited in (False,True):
+            current=old.replace(value,'"personal"') if edited else old
+            local.write_bytes(current.encode())
+            marker.write_text(json.dumps(dict(value=value,original=original,template='prior.vdf',managed=True,padCreated=True,artwork={})))
+            pad.write_bytes(s.controller('"controller_config"\n{\n}\n','prior.vdf',False)[0].encode())
+            apply('analogue')
+            assert local.read_bytes()==(current.encode() if edited else base)
+            assert '3067110' not in pad.read_text()
+            apply('remove')
+            assert vdf.read_bytes()==foreign
+        vdf.write_bytes(b'bad')
+        try:
+            apply("digital")
+            raise AssertionError("Bad shortcut file accepted")
+        except ValueError:
+            assert vdf.read_bytes()==b'bad'
+        proton=client/'steamapps/common/Proton 10.0/proton'
+        proton.parent.mkdir(parents=True)
+        proton.write_text("fixture")
+        proton.chmod(0o755)
+        with patch.dict(os.environ,{}):
+            cmd=flight.shortcut_command([client],root/'prefix')
+            assert os.environ['STEAM_COMPAT_DATA_PATH']==str((root/'prefix').resolve())
+            assert flight.rewritten(cmd,root)[0]==str(proton)
+    print("Verified shortcut, migration, controller modes, Proton command, other games, art, rollback and removal.")
 
 if __name__=="__main__":
     run()

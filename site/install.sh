@@ -16,7 +16,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shlex
 import shutil
 import stat
 import subprocess
@@ -132,21 +131,23 @@ def pause_steam():
 
 
 def integration_found(home, dest):
-    expected = json.dumps("python3 -I " + shlex.quote(str((dest / "flight.py").resolve())) +
-                          " play %command%", ensure_ascii=False)
+    expected = '"'+str((dest / "Flight Deck.sh").resolve())+'"'
     state = home / ".local/state/strike-commander-flight-deck"
     for marker in state.glob("*/installed.json"):
         account = marker.parent.name
         if not account.isdigit():
             continue
         try:
-            if json.loads(marker.read_text(encoding="utf-8")).get("value") != expected:
+            shortcut = json.loads(marker.read_text(encoding="utf-8")).get("shortcut", {})
+            if shortcut.get("exe") != expected:
                 continue
             for rel in (".local/share/Steam", ".steam/steam", ".steam/root"):
-                config = home / rel / "userdata" / account / "config/localconfig.vdf"
-                if config.is_file() and re.search(r'"LaunchOptions"\s+' + re.escape(expected),
-                                                   config.read_text(encoding="utf-8"), re.I):
-                    return True
+                config = home / rel / "userdata" / account / "config/shortcuts.vdf"
+                if config.is_file():
+                    data = config.read_bytes()
+                    if (b"Strike Commander - Flight Deck\0" in data and
+                            expected.encode()+b"\0" in data):
+                        return True
         except (OSError, ValueError, AttributeError):
             continue
     return False
@@ -165,7 +166,7 @@ def install(home):
         archive = Path(work) / "flight.zip"
         download(archive)
         with pause_steam():
-            print("Choose Yes when asked to connect Flight Deck to Strike Commander.", flush=True)
+            print("Choose Yes to add Strike Commander - Flight Deck to your Non-Steam library.", flush=True)
             staged = Path(work) / "SC-Deck"
             if upgrading:
                 # Copy the entire kit first, retaining saves, custom files and integration state.
@@ -193,11 +194,11 @@ def install(home):
             require(status == 0, "Setup did not finish. Correct the issue above, then run bash \"$HOME/SC-Deck/Setup.sh\".")
             connected = integration_found(home, dest)
     if connected:
-        print("Found Flight Deck launch options for a Steam account. Press Play on Strike Commander.")
+        print("Open Library > Non-Steam > Strike Commander - Flight Deck and press Play.")
+        print("Keep forced compatibility off for this shortcut. Flight Deck starts Proton itself.")
     else:
-        print("Could not confirm automatic integration. In Strike Commander > Properties > General,")
-        print("check Launch Options against", dest / "Steam launch option.txt")
-    print("On Deck, Flight Deck uses the existing Strike Commander entry in your library.")
+        print("Shortcut not confirmed. Quit Steam and run bash Integrate.sh in SC-Deck.")
+    print("Use the original Strike Commander entry to play without Flight Deck.")
 
 
 if __name__ == "__main__":

@@ -129,13 +129,12 @@ with TemporaryDirectory() as tmp:
     root = Path(tmp)
     folder = root/'SC-Deck'
     marker = root/'.local/state/strike-commander-flight-deck/12/installed.json'
-    conf = root/'.local/share/Steam/userdata/12/config/localconfig.vdf'
+    conf = root/'.local/share/Steam/userdata/12/config/shortcuts.vdf'
     marker.parent.mkdir(parents=True)
     conf.parent.mkdir(parents=True)
-    import shlex
-    option = json.dumps('python3 -I '+shlex.quote(str((folder/'flight.py').resolve()))+' play %command%')
-    marker.write_text(json.dumps(dict(value=option)))
+    option = '"'+str((folder/'Flight Deck.sh').resolve())+'"'
+    marker.write_text(json.dumps(dict(shortcut=dict(exe=option))))
     assert not installer['integration_found'](root,folder)
-    conf.write_text('"LaunchOptions"  '+option)
+    conf.write_bytes(b'Strike Commander - Flight Deck\0'+option.encode()+b'\0')
     assert installer['integration_found'](root,folder)
-print('Checked Steam shutdown, restart, failed setup, timeout, download failure and integration detection.')
+print('Checked Steam shutdown, restart, failed setup, timeout, download failure and shortcut detection.')

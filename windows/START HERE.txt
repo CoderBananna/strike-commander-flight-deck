@@ -1,4 +1,4 @@
-FLIGHT DECK 2.0.2   /   WINDOWS
+FLIGHT DECK 2.0.3   /   WINDOWS
 
 Got an original CD? Extract the whole kit and open Settings in Flight Deck.
 Choose Import original CD to read a drive or select a disc image. CD setup
