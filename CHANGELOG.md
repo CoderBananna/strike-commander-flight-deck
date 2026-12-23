@@ -1,5 +1,7 @@
 # Flight Deck changelog
 
+[Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
+
 ## 1.7.3 · Steam Deck quick install and Windows updates
 
 - In Desktop Mode, use the [Konsole command](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#deck) to install or upgrade the Steam Deck kit and run Setup.sh. The installer checks GitHub’s SHA-256 digest and makes a backup on upgrades. Manual ZIP installation remains available.
@@ -111,3 +113,70 @@ A camera transition can still pause for about 0.64 seconds. The original game to
 
 - Combined missile awareness, countermeasure timing, proximity, tracking, aircraft damage and live simulation clock changes.
 - Added Steam detection, manual folder selection, extras and a choice of final encounter loadouts.
+
+## Before 1.0
+
+These were private test builds. We named them after the question we were trying to answer. The first public release came later, with 1.2.0.
+
+### The twelve shots that started it
+
+[Harr-Nuta’s first fix](https://www.gog.com/forum/strike_commander/missile_gullibility/post10) got us started. We recovered the F1.4 flight executable from the original eight-disk floppy set and compared it with the Steam CD edition. Then we flew the same twelve Training shots against one Veteran F/A-18 at 25,000 feet. Six AIM-120s, six AIM-9Ms, one missile per flight.
+
+The stock CD game credited **one kill in twelve**. The floppy game credited **seven** with the same firing delays and **eight** when we matched the launch ranges instead. From then on we kept track of *which* shots matched. A match means the two debriefs agreed on whether the player earned a kill. A missile could hit and still leave the aircraft flying.
+
+### Floppy Timing, Balanced and Awareness
+
+- **Floppy Timing** restored a limit on how often pilots could release countermeasures. The CD game still rolled for pilot skill, but the next check always gave permission. On floppy, even a failed attempt reset the pilot’s timer.
+- **Balanced** tried making some computer-controlled decoys less persuasive. Both early builds scored five kills, yet the CD pilot still knew about all twelve launches.
+- **Awareness** traced that warning to the launch routines. For player-fired missiles, we replaced the instant notification with the pilot’s four-second search and skill check. The Veteran now spotted three missiles, just as on floppy. He spotted three *different* missiles.
+
+### Proximity, Flight Timing and Aircraft
+
+The proximity fuse already had the same radius in both editions. The difference was in a second check that predicted whether the missile and aircraft could meet during the next movement step. We restored the more precise distance calculation and corrected a blast-damage lookup that could use the wrong component’s remaining strength.
+
+**Proximity** scored eight kills, one more than floppy, but matched only **5 of 12** outcomes. The steering and acceleration routines agreed when we gave them identical inputs. We raised the DOSBox budget from 25,000 to 26,500 fixed cycles, then followed the *aircraft*. The CD F/A-18 spent its first few updates using the wrong air density for its altitude. Correcting that and its opening throttle behaviour brought **Aircraft** to **10 of 12**.
+
+### Evasion, Sequence and Live Clock
+
+- **Evasion** got the pilot to brake and roll as soon as he recognised a threat. Agreement fell to **7 of 12**. We needed to know why he was seeing different missiles in the first place.
+- **Sequence** found the same random-number arithmetic in both games. By update 100, the floppy had advanced 303 places in the sequence and our CD build had advanced six. We restored the order of the pilot’s searches and skill checks. That gave us **9 of 12** on the live clock and **12 of 12** in a diagnostic run supplied with the floppy’s recorded time steps.
+- **Live Clock** let the game measure its own elapsed time again. Both editions had the same 25-update-per-second ceiling. The work done between clock readings differed. Compensating for that timing in normal play matched **11 of 12** with no replay. The extra kill was shot 11.
+
+### Shot 11 and the AdLib driver
+
+We went back to shot 11, an AIM-9M, and lined up the launch clock and the random numbers. At the end of update 22, both games were at simulation tick **4,379**, exactly **1,404** draws into the random sequence. One update later the floppy was a tick ahead. Each simulation tick represents 1/256 of a game second.
+
+**It was the music.**
+
+The floppy game was counting time spent servicing the Miles AdLib music driver as part of the simulation interval. In a separate instrumented run, five calls to the driver took **8,427 hardware timer counts**, about **7 milliseconds**. That was enough to cross the boundary between a ten-tick step and an eleven-tick step.
+
+The CD game spent just 152 hardware timer counts on music in that same interval. Two updates later it spent 8,791. Both games had to do the work. They did it at different points in the flight.
+
+We repeated the shot with just that music callback suspended from the moment we pressed fire. Here’s what happened on update 23.
+
+| Test build | Music callback | Simulation ticks advanced | Ending tick |
+| --- | --- | ---: | ---: |
+| Floppy F1.4 | Running | 11 | 4,390 |
+| Floppy F1.4 | Suspended | 10 | 4,389 |
+| CD with Live Clock | Running | 10 | 4,389 |
+| CD with Live Clock | Suspended | 10 | 4,389 |
+
+**Music Timing** gave the driver a 100 ms head start and preserved the longer step under specific conditions. The clocks and random draws stayed together through update 25, then split again at 26. **Both aligned CD runs missed**, just as the floppy did. That isolates the cause of a timing difference without proving what caused the extra kill in the original run.
+
+We took the experiment back to the original launch inputs. Agreement fell from **11 to 8** on the twelve F/A-18 shots and rose from **14 to 15** on twenty shots against ten other aircraft.
+
+We kept **Live Clock**. The AdLib finding explained one tick in this sound configuration. It didn’t explain every missed missile. Flight Deck leaves the music driver alone. You don’t need to turn the music off.
+
+[Update-by-update measurements](https://github.com/CoderBananna/strike-commander-flight-deck/blob/main/docs/engine/adlib-isolation.csv) · [Music callback timings](https://github.com/CoderBananna/strike-commander-flight-deck/blob/main/docs/engine/adlib-probe.csv)
+
+### Airframes, Sidewinder and Seeker
+
+- **Airframes** expanded Training to 32 shots across 11 aircraft types. The A-10 exposed a problem in the CD component table. Its flight controls (`FLCS`) could overwrite the engine record. Repairing that lookup alone restored both A-10 kills in the test copy. Across the full set, 29 of 32 kill outcomes matched floppy.
+- **Sidewinder** began with a real complaint from the first campaign mission. The C-130 escort gave us six AIM-9Js. Two damage checks covered the AIM-9M and AIM-120 we’d tested in Training and missed the J. We added it to both.
+- **Seeker** separated radar selection from infrared lock. Both editions could show a MiG on radar and let you fire without an assigned target. We tested the escort’s cruise power and kept the original seeker rules. The revised build matched 11 of 17 debrief outcomes in the opening mission. Formation position and friendly contacts could still change what the same presses of **T** selected.
+
+### Late Campaign and the road to Flight Deck
+
+We followed the player into the F-22. The missile fixes followed too. In the final mission, nine CD loadout records were eight bytes out of place. Correcting Prideaux’s record restored his flares and chaff. He used them in all six matched trials, compared with none on the CD loadout. That became the launcher’s **CD / Floppy** choice.
+
+For the Windows preview we moved the component repair into aircraft loading and separated flight-control damage from engine damage. All **1,560** controlled F-16 and F-22 damage comparisons agreed with floppy. We also checked all 46 original and 30 Tactical Operations mission starts and tested ground weapons separately. Twelve of fourteen ground-attack results matched the stock CD game. Two Maverick shots still differed, one in each direction.

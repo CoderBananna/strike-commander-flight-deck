@@ -1,0 +1,66 @@
+profile,update,tick,step,rate_q8,last_display_timestamp
+F1.4 active,18,4339,10,6400,236
+F1.4 active,19,4349,10,6400,226
+F1.4 active,20,4359,10,6400,229
+F1.4 active,21,4369,10,6400,229
+F1.4 active,22,4379,10,6400,233
+F1.4 active,23,4390,11,5565,275
+F1.4 active,24,4400,10,6400,225
+F1.4 active,25,4410,10,6168,249
+F1.4 active,26,4421,11,5605,274
+F1.4 active,27,4431,10,6373,241
+F1.4 active,28,4442,11,5796,265
+F1.4 active,29,4452,10,6400,234
+F1.4 active,30,4463,11,5585,275
+F1.4 slot 1 suspended after fire input,18,4339,10,6400,221
+F1.4 slot 1 suspended after fire input,19,4349,10,6400,223
+F1.4 slot 1 suspended after fire input,20,4359,10,6400,226
+F1.4 slot 1 suspended after fire input,21,4369,10,6400,225
+F1.4 slot 1 suspended after fire input,22,4379,10,6400,230
+F1.4 slot 1 suspended after fire input,23,4389,10,6400,233
+F1.4 slot 1 suspended after fire input,24,4399,10,6400,234
+F1.4 slot 1 suspended after fire input,25,4409,10,6400,239
+F1.4 slot 1 suspended after fire input,26,4419,10,6269,245
+F1.4 slot 1 suspended after fire input,27,4429,10,6144,250
+F1.4 slot 1 suspended after fire input,28,4440,11,5930,259
+F1.4 slot 1 suspended after fire input,29,4450,10,6400,226
+F1.4 slot 1 suspended after fire input,30,4461,11,5862,261
+Live Clock active,18,4339,10,6400,214
+Live Clock active,19,4349,10,6400,211
+Live Clock active,20,4359,10,6400,227
+Live Clock active,21,4369,10,6400,215
+Live Clock active,22,4379,10,6400,218
+Live Clock active,23,4389,10,6400,226
+Live Clock active,24,4399,10,6400,221
+Live Clock active,25,4409,10,6400,230
+Live Clock active,26,4420,11,5688,280
+Live Clock active,27,4430,10,6400,230
+Live Clock active,28,4440,10,6400,240
+Live Clock active,29,4450,10,6269,252
+Live Clock active,30,4460,10,6400,230
+Live Clock slot 1 suspended after fire input,18,4339,10,6400,207
+Live Clock slot 1 suspended after fire input,19,4349,10,6400,210
+Live Clock slot 1 suspended after fire input,20,4359,10,6400,214
+Live Clock slot 1 suspended after fire input,21,4369,10,6400,213
+Live Clock slot 1 suspended after fire input,22,4379,10,6400,217
+Live Clock slot 1 suspended after fire input,23,4389,10,6400,219
+Live Clock slot 1 suspended after fire input,24,4399,10,6400,220
+Live Clock slot 1 suspended after fire input,25,4409,10,6400,229
+Live Clock slot 1 suspended after fire input,26,4419,10,6400,235
+Live Clock slot 1 suspended after fire input,27,4429,10,6400,234
+Live Clock slot 1 suspended after fire input,28,4439,10,6400,235
+Live Clock slot 1 suspended after fire input,29,4449,10,6347,248
+Live Clock slot 1 suspended after fire input,30,4459,10,6144,266
+First prototype aligned,18,4339,10,6400,210
+First prototype aligned,19,4349,10,6400,211
+First prototype aligned,20,4359,10,6400,222
+First prototype aligned,21,4369,10,6400,214
+First prototype aligned,22,4379,10,6400,218
+First prototype aligned,23,4390,11,5818,264
+First prototype aligned,24,4400,10,6400,198
+First prototype aligned,25,4410,10,6400,234
+First prototype aligned,26,4420,10,6400,240
+First prototype aligned,27,4430,10,6071,252
+First prototype aligned,28,4440,10,6400,202
+First prototype aligned,29,4450,10,6243,246
+First prototype aligned,30,4460,10,6144,264
