@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.7.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.7.1.0")]
 
 partial class Flight{
  Window win;

@@ -1,9 +1,10 @@
-FLIGHT DECK 1.7.0   /   WINDOWS
+FLIGHT DECK 1.7.1   /   WINDOWS
 
 On Windows, tick Enhanced scenery before Launch game or Jump to Mission.
 The setting is remembered. Turn it off for the original DOSBox.
 The experimental view renders the world at 1280 x 800 with longer
-terrain range. Ctrl+F12 compares views. Alt+Enter toggles full screen.
+terrain range. Enhanced flights start full screen. Alt+Enter switches
+to a window or back. Ctrl+F12 compares views.
 Ctrl+F10 releases the mouse. Distant buildings can include destroyed
 objects. Keep standard AI for normal flights. Keep the complete Scenery
 folder with the launcher. Physical Steam Deck testing remains open.

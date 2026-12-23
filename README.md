@@ -2,7 +2,7 @@
 
 **Fly the CD edition with the community missile fix, modern controller layouts and optional longer-range scenery.** Play your campaign, practise any of the 76 missions or make a pilot for either *Strike Commander* or *Tactical Operations*.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.0/Flight-Deck-1.7.0-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.0/Flight-Deck-1.7.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.1/Flight-Deck-1.7.1-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.1/Flight-Deck-1.7.1-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit** with **OpenAI Codex**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, Frank Savage and the original team at Origin.
 
@@ -25,7 +25,7 @@ Community project by **GraveGambit** with **OpenAI Codex**. Thanks to Harr-Nuta,
 | Windows | Tick **Enhanced scenery** on the home screen, then **Launch game** or **Jump to Mission**. The launcher remembers the choice. |
 | Steam Deck | Use the Flight Deck Steam launch option and 64-bit Proton. Press **L1** or **comma** on the home screen before launching or picking a mission. Each session starts with original graphics. |
 
-**Distant buildings** is a second, optional preview. It can show a static building after the game has destroyed it. Targeting and collision distances stay the same. A short pause can remain when an external camera loads. Use **Alt+Enter** for full screen and **Ctrl+F10** to release the mouse in enhanced mode.
+**Distant buildings** is a second, optional preview. It can show a static building after the game has destroyed it. Targeting and collision distances stay the same. A short pause can remain when an external camera loads. Enhanced sessions start full screen on Windows and Steam Deck. **Alt+Enter** switches between full screen and a window. **Ctrl+F10** releases the mouse.
 
 All 147 paired graphics tests kept the same launch ticks, tracks, damage records and outcomes as standard Flight Deck. All 76 practice missions reached flight on Windows. These tests cover mission starts and selected encounters. Full campaigns and physical Steam Deck use remain unverified.
 

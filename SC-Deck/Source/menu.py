@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 1.7.0',0x17)
+    line(1,62,'PORTABLE 1.7.1',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -73,7 +73,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           1.7.0','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           1.7.1','','',
     'Checking GitHub...','','','','',
     '> RELEASES','','github.com/CoderBananna/strike-commander-flight-deck/releases','',
     'Check for updates.sh opens the release page in Desktop Mode.',
@@ -235,10 +235,11 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("GRAPHICS AND CHANGES", """> 1.7.0   /   ENHANCED SCENERY
+("GRAPHICS AND CHANGES", """> 1.7.1   /   ENHANCED SCENERY
 Press L1 or comma on the launch screen before choosing a
 mission. Cycle Original, Enhanced or Enhanced + far buildings.
-Enhanced needs the Steam launch option and 64-bit Proton.
+Use the Steam launch option and 64-bit Proton. Start full screen.
+Alt+Enter switches between full screen and a window.
 Use Ctrl+F12 in flight to compare. The cockpit stays original.
 Far buildings can include targets already destroyed. The preview
 does not extend weapon range. Original is the default each time.

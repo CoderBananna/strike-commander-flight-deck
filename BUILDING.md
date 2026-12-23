@@ -96,3 +96,7 @@ Both public downloads contain a 64-bit Windows frontend, the patched DOSBox core
 Rebuild the launcher after changing any runtime binary. The Windows launcher embeds a hash list, and the portable kit reads the same list from the release folder. The packaging tool compares all engine files with that list, checks the upstream archive and includes only named source and runtime files. Never package a live profile, generated map caches or diagnostic frames.
 
 For the three portable DOS programs, run the corresponding Python scripts in SC-Deck/Source with keystone-engine 0.9.2. Retain previous menu and batch hashes for upgrades. Run tests/portable_menu.py with Unicorn, tests/scenery.py and the Windows integration tests. Recheck both menu modes, an expansion sortie and a main campaign launch when changing the host or DOS environment.
+
+### Check full screen without opening a visible game
+
+Use the same compiler, include paths and libraries as the Air.exe command in [the scenery build notes](scenery/BUILD.txt). Substitute tests/display.cpp for Air.cpp and name the executable display.exe. Keep assertions enabled and run it next to the matching engine libraries. The test uses SDL's dummy display and sends Alt+Enter to the event handler. It checks desktop full screen, windowed mode, return to full screen, the 4:3 logical picture and hidden replay windows on both launch paths. Physical monitor handling and Proton still require interactive testing.

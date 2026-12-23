@@ -1,5 +1,11 @@
 # Flight Deck changelog
 
+## 1.7.1 · Full screen at launch
+
+- On Windows, enhanced campaigns and practice flights now start in borderless full screen at the desktop resolution. Steam Deck already used this mode. The 4:3 image keeps its proportions.
+- Press Alt+Enter to switch to a window and back. The launcher stays windowed, and original graphics remain the default for new installations.
+- If the display cannot open full screen, the enhanced host retries in a window. The simulation, rendering resolution, saves and controller profiles are unchanged.
+
 ## 1.7.0 · Optional enhanced scenery
 
 - Windows now offers Enhanced scenery on the home screen. Steam Deck uses L1 or comma through the Flight Deck Steam launch option. Both support the normal game and Jump to Mission. Original graphics stay selected on first use.

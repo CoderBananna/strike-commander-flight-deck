@@ -245,6 +245,18 @@ static void events(){
  }
 }
 static int error(const char* why){std::fprintf(stderr,"%s   %s\n",why,SDL_GetError());if(!test)SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Flight Deck",why,nullptr);SDL_Quit();return 1;}
+// Use the desktop display mode, preserving the 4:3 logical viewport. The
+// hidden replay path must never switch displays or steal keyboard focus.
+static SDL_Window *openDisplay(){
+ auto create=[](Uint32 flags){
+  return SDL_CreateWindow("Flight Deck  |  Experimental scenery",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,
+                          1120,840,SDL_WINDOW_RESIZABLE|flags);
+ };
+ if(test)return create(SDL_WINDOW_HIDDEN);
+ SDL_Window *win=create(SDL_WINDOW_FULLSCREEN_DESKTOP);
+ if(!win)win=create(0);
+ return win;
+}
 int main(int argc,char**argv){
  test=argc>=2 && std::string(argv[1])=="--verify";
  if(test){SDL_setenv("SDL_VIDEODRIVER","dummy",1);SDL_setenv("SDL_AUDIODRIVER","dummy",1);}
@@ -282,7 +294,7 @@ int main(int argc,char**argv){
   }
   if(!controller)return error("No SDL controller was detected. Choose keyboard input or connect a compatible controller.");
  }
- SDL_Window*win=SDL_CreateWindow("Flight Deck  |  Experimental scenery",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1120,840,SDL_WINDOW_RESIZABLE|(test?SDL_WINDOW_HIDDEN:(deck?SDL_WINDOW_FULLSCREEN_DESKTOP:0)));
+ SDL_Window*win=openDisplay();
  if(!win)return error("Window unavailable.");
  auto renderer=SDL_CreateRenderer(win,-1,test?SDL_RENDERER_SOFTWARE:0);
  if(!renderer)return error("No renderer.");
