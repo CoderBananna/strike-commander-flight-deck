@@ -45,17 +45,17 @@
 <button class="close plain" aria-label="Close download options">@close</button>
 <div class="eyebrow">Latest release · <span data-version>v@@version@@</span></div>
 <h2 id="get-title">Download Flight Deck</h2>
-<p>Bring your own copy of Strike Commander. Steam is verified. Other CD editions, including GOG, are unverified.</p>
+<p>Requires Strike Commander. Steam is verified. Other CD editions, including GOG, are unverified.</p>
 <div class="choices">
 <a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@windows Windows <small>ZIP</small> @download</a>
-<a class="btn" data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">@deck Steam Deck <small>Preview · ZIP</small> @download</a>
 </div>
-<details class="quick-deck">
-<summary>Steam Deck · Install with Konsole @down</summary>
-<p>Run the game once, then exit the game and Steam. In Desktop Mode, paste this into Konsole. It downloads the latest stable kit and runs Setup.sh.</p>
+<section class="quick-deck" aria-labelledby="deck-install-title">
+<h3 id="deck-install-title">@deck Steam Deck <small>Preview</small></h3>
+<p>Run the game once, then close it and exit Steam. In Desktop Mode, paste this into <strong>Konsole</strong> to download and run the installer.</p>
 <code class="install-command">@@command@@</code>
-</details>
-<p>Back up your profile before updating. For manual installs, extract the entire ZIP. Physical Deck testing is pending.</p>
+<p class="deck-alternative">Rather not run a script straight from the internet?<br><a data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">Download the Steam Deck ZIP @download</a> and review Setup.sh first.</p>
+</section>
+<p class="download-note">Back up your profile before updating. Extract the full ZIP for manual installs. Physical Deck testing is pending.</p>
 <div class="links"><a href="manual.html">Installation guide @arrow</a><a href="@@repo@@/releases">All releases @external</a></div>
 </dialog>
 </body>

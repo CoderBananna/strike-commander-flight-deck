@@ -252,9 +252,36 @@ dialog{padding:34px 20px}.bottom .wrap{font-size:15px}
 .choices small{font-size:12px}.choices .btn{font-size:16px;padding:0 10px}
 }
 #deck-command,.install-command{display:block;overflow-wrap:anywhere;user-select:all;line-height:1.7}
-.quick-deck{border-block:1px solid var(--edge);margin-top:-8px;padding:12px 0}
-.quick-deck summary{font-weight:600;color:var(--gold);font-size:17px;justify-content:space-between}
-.quick-deck[open] summary svg{transform:rotate(180deg)}
+#get{width:min(94vw,560px);padding:30px clamp(18px,4vw,32px);max-height:94vh;overscroll-behavior:contain}
+#get button.close{width:40px;height:40px;top:8px;right:8px}
+#get svg.close{position:static;padding:0;width:20px;height:20px}
+#get .eyebrow{margin-bottom:10px}
+#get p{line-height:1.4;margin:12px 0}
+#get .choices{margin:18px 0}
+.quick-deck{border-block:1px solid var(--edge);padding:18px 0}
+.quick-deck h3{display:flex;align-items:center;gap:9px;font:700 20px/1.1 Barlow,sans-serif}
+.quick-deck h3 .deck{color:var(--gold)}
+.quick-deck small{font:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-left:auto}
+#get .quick-deck .command-panel{margin:12px 0}
+#get .quick-deck button{background:var(--gold);color:#071423;padding:8px 14px;border-radius:3px;line-height:1.3}
+#get .quick-deck button:hover{background:#ffda8c}
+#get .deck-alternative{font-size:16px;margin:0}
+.deck-alternative a{font-weight:600;color:var(--gold)}
+.deck-alternative a:hover{text-decoration:underline}
+.deck-alternative .download{width:.95em;height:.95em}
+#get .download-note{color:var(--soft);font-size:15px}
+@media(max-height:760px),(max-width:480px){
+  #get{padding-block:18px}
+  #get h2{font-size:clamp(27px,8vw,34px)}
+  #get p{margin:9px 0;font-size:16px}
+  #get .choices{margin:12px 0}
+  #get .choices .btn{min-height:46px}
+  .quick-deck{padding:10px 0}
+  #get .quick-deck .command-panel{padding:9px 11px;margin:8px 0}
+  #get .quick-deck code{font-size:13px}
+  #get .quick-deck button{margin-right:10px}
+  #get .command-panel a{margin-right:0}
+}
 .command-panel{background:#071423;border:1px solid #2f5062;border-radius:4px;margin:14px 0;padding:12px 15px}
 .command-panel code{font:500 14px/1.7 Plex,monospace;color:#a4ebdb}
 .command-panel button,.command-panel a{display:inline-block;font-weight:600;font-size:15px;margin:10px 14px 0 0}
