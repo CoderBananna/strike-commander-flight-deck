@@ -4,7 +4,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.3/Flight-Deck-2.0.3-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.3/Flight-Deck-2.0.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.4/Flight-Deck-2.0.4-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.4/Flight-Deck-2.0.4-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
@@ -12,7 +12,7 @@ Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fa
 
 Someone on the forums asked how to use theirs. I got as far as explaining why you had to rename SCCD.DAT to SCCD.EXE and thought, hang on, we can do that for you.
 
-In **2.0.3 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
+In **2.0.4 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
 
 We’ve tested a compatible ISO and a raw image. We still need to test a physical drive. Other pressings may differ. The [CD setup manual](https://coderbananna.github.io/strike-commander-flight-deck/CD.html) covers the supported formats and the old-fashioned way of doing it by hand.
 
@@ -44,6 +44,7 @@ Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be fly
 
 - **Enhanced scenery** renders the 3D world at 1280 × 800 and draws terrain farther out using your own game files. The cockpit, menus and effects retain the original artwork. Compare in flight with **Ctrl+F12**.
 - **Missiles and damage** use fixes informed by comparisons with the original floppy game. Enemy pilots still evade missiles. You still need a good lock.
+- **Logitech Extreme 3D Pro on Windows** — Plug it in and select **Joystick** in **Control mappings**. Twist for rudder and use the hat to look around. [Print the one-page button guide](docs/Extreme-3D-Pro-Controls.pdf).
 - **Steam Input** supports keyboard steering and proportional joysticks. The downloads include nine layouts, calibration tools on Windows and printable cards for Steam Controller, Steam Deck and Xbox.
 - **Jump to Mission** opens briefings and standalone practice flights. **Save Game Generator** creates or copies pilots, with control over progress, cash and nine stores.
 - **Original graphics are the default.** The scenery experiment uses more CPU and a separate DOSBox core. It leaves the game installation and the simulation patch alone. Turn it off before launching to go back to the bundled game DOSBox.

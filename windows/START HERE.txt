@@ -1,4 +1,6 @@
-FLIGHT DECK 2.0.3   /   WINDOWS
+FLIGHT DECK 2.0.4   /   WINDOWS
+
+Plug in your Logitech Extreme 3D Pro, open Control mappings and choose Joystick. Hit Print diagram and sit the sheet beside the stick. The six buttons on the base are drawn as you see them from above. Hold 12 for the extra commands.
 
 Got an original CD? Extract the whole kit and open Settings in Flight Deck.
 Choose Import original CD to read a drive or select a disc image. CD setup

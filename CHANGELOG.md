@@ -2,6 +2,12 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.0.4 · Logitech Extreme 3D Pro on Windows
+
+I've had the Extreme 3D Pro out for a fly. You can look over your shoulder with the hat, twist the grip for rudder and push the throttle past halfway for afterburner.
+
+Plug it in, open Control mappings and choose Joystick. Hit Print diagram and sit the sheet beside the stick. The six buttons on the base are drawn as you see them from above. Hold 12 for the extra commands.
+
 ## 2.0.3 · A separate shortcut on Steam Deck
 
 If you went looking for Flight Deck under Non-Steam on your Deck, you’d have had a job finding it. We’d given it a shortcut on Windows and hooked it up to the original game on the Deck.
