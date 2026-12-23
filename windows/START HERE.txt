@@ -1,4 +1,4 @@
-FLIGHT DECK 1.7.2   /   WINDOWS
+FLIGHT DECK 1.7.3   /   WINDOWS
 
 On Windows, tick Enhanced scenery before Launch game or Jump to Mission.
 The setting is remembered. Turn it off for the original DOSBox.
@@ -20,7 +20,9 @@ calibration. Text fields still need the keyboard.
 4  Press Launch game. Keep standard AI for normal play.
 
 Choose Check for updates beside Flight Library to compare versions on
-GitHub. You decide when to check, download and install each release.
+GitHub. View update opens the project’s downloads. GitHub opens the
+release directly. Nothing downloads or installs automatically.
+https://coderbananna.github.io/strike-commander-flight-deck/
 
 UPGRADING STEAM SHORTCUTS
 

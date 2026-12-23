@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 internal sealed class ReleaseStatus {
+ internal const string Website="https://coderbananna.github.io/strike-commander-flight-deck/";
  internal const string Releases="https://github.com/CoderBananna/strike-commander-flight-deck/releases";
  const string Endpoint="https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest";
  internal static readonly Version Installed=LocalVersion();
@@ -33,7 +34,7 @@ internal sealed class ReleaseStatus {
    int diff=latest.CompareTo(installed);
    return new ReleaseStatus{Latest=latest.ToString(),Failed=false,Available=diff>0,
     Title=diff>0?"An update is available":diff==0?"You’re up to date":"You’re ahead of the public release",
-    Detail=diff>0?"Open the release on GitHub to read the changes and download the Windows ZIP.":
+    Detail=diff>0?"Choose View update for the Windows download, or GitHub for release notes and all files.":
      diff==0?"You have the latest stable release of Flight Deck.":"This copy is newer than the latest stable version on GitHub.",
     Link=diff>0?Releases+"/tag/"+tag:Releases};
   }catch(ArgumentException){return bad;}catch(InvalidOperationException){return bad;}
@@ -52,7 +53,12 @@ internal sealed class ReleaseStatus {
     }
    }
   }catch(OperationCanceledException){return Error("The check timed out. You can keep playing offline and try again later.");}
-  catch(HttpRequestException){return Error("Couldn’t reach GitHub. Check your connection or try again later.");}
+  catch(HttpRequestException e){
+   var web=e.InnerException as System.Net.WebException;
+   if(web!=null&&(web.Status==System.Net.WebExceptionStatus.SecureChannelFailure||web.Status==System.Net.WebExceptionStatus.TrustFailure))
+    return Error("Windows couldn’t make a secure connection to GitHub. Open the project website to check manually.");
+   return Error("Couldn’t reach GitHub. Check your connection or open the project website.");
+  }
   catch(Exception){return Error("Couldn’t read the release information. You can open the releases page manually.");}
  }
 }
@@ -61,11 +67,13 @@ partial class Flight {
  Func<CancellationToken,Task<ReleaseStatus>> requestRelease=ReleaseStatus.Check;
  CancellationTokenSource updateCheck;
  string releaseLink=ReleaseStatus.Releases;
+ bool releaseAvailable;
  void WireUpdates(){
   Get<TextBlock>("UpdateLocal").Text=ReleaseStatus.Installed.ToString();
   Get<Button>("CheckUpdates").Click+=(o,e)=>CheckForUpdates();
   Get<Button>("UpdateRetry").Click+=(o,e)=>CheckForUpdates();
   Get<Button>("ReleaseLink").Click+=(o,e)=>OpenWeb(releaseLink);
+  Get<Button>("WebsiteLink").Click+=(o,e)=>OpenWeb(ReleaseStatus.Website+(releaseAvailable?"#download":""));
   Get<Button>("UpdateBack").Click+=(o,e)=>HideUpdates();
   win.Closed+=(o,e)=>CancelCheck();
  }
@@ -100,7 +108,10 @@ partial class Flight {
   Get<Button>("UpdateRetry").Visibility=status!=null&&status.Failed?Visibility.Visible:Visibility.Collapsed;
   var open=Get<Button>("ReleaseLink");
   open.Visibility=status==null?Visibility.Collapsed:Visibility.Visible;
-  open.Content=status!=null&&status.Available?"View update on GitHub  ↗":"All releases  ↗";
+  releaseAvailable=status!=null&&status.Available;
+  var website=Get<Button>("WebsiteLink");
+  website.Visibility=open.Visibility;
+  website.Content=releaseAvailable?"View update  ↗":"Project website  ↗";
   releaseLink=status==null?ReleaseStatus.Releases:status.Link;
  }
 }

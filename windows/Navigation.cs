@@ -67,7 +67,7 @@ partial class Flight {
  static readonly string[][] steamRows=Rows("OpenGL SteamBack","Account","Both","SteamGrid GetKey","RemoveSteam RepairInput AddSteam");
  static string[][] Rows(params string[] lines){return lines.Select(s=>s.Split(' ')).ToArray();}
  bool Showing(string name){return Get<Grid>(name).IsVisible;}
- static readonly string[][] updateRows=Rows("UpdateRetry ReleaseLink UpdateBack");
+ static readonly string[][] updateRows=Rows("UpdateRetry ReleaseLink WebsiteLink UpdateBack");
  string[][] ActiveRows(){
   if(Showing("UpdatePane"))return updateRows;
   if(Showing("Panel12"))return missionRows;

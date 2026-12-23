@@ -55,6 +55,45 @@ for (const link of all('[data-download]')) link.onclick = event => {
   latest();
 };
 
+function openDownloads() {
+  if (location.hash === '#download' && !$('#get').open) {
+    $('#get').showModal();
+    latest();
+  }
+}
+$('#get').addEventListener('close', () => {
+  if (location.hash === '#download') history.replaceState(null, '', location.pathname + location.search);
+});
+if ($('#get').showModal) {
+  window.addEventListener('hashchange', openDownloads);
+  openDownloads();
+}
+for (const code of all('#deck-command, .install-command')) {
+  const panel = document.createElement('div'), copy = document.createElement('button');
+  panel.className = 'command-panel';
+  code.replaceWith(panel);
+  copy.type = 'button';
+  copy.textContent = 'Copy command';
+  copy.setAttribute('aria-live','polite');
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      copy.textContent = 'Copied ✓';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      copy.textContent = 'Selected · press Ctrl+C';
+    }
+    setTimeout(() => copy.textContent = 'Copy command', 3800);
+  };
+  const review = document.createElement('a');
+  review.href = 'https://github.com/CoderBananna/strike-commander-flight-deck/blob/main/site/install.sh';
+  review.textContent = 'Review script ↗';
+  panel.append(code, copy, review);
+}
+
 if ($('#watch')) {
   const movie = $('#movie'), video = $('#movie video');
   $('#watch').onclick = event => {

@@ -13,7 +13,9 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using Forms=System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.7.2.0")]
+// Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+[assembly: System.Reflection.AssemblyFileVersion("1.7.3.0")]
 
 partial class Flight{
  Window win;

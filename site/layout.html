@@ -50,7 +50,12 @@
 <a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@windows Windows <small>ZIP</small> @download</a>
 <a class="btn" data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">@deck Steam Deck <small>Preview · ZIP</small> @download</a>
 </div>
-<p>Extract the entire ZIP. Back up your profile before updating. The Deck build still needs testing on physical hardware.</p>
+<details class="quick-deck">
+<summary>Steam Deck · Install with Konsole @down</summary>
+<p>Run the game once, then exit the game and Steam. In Desktop Mode, paste this into Konsole. It downloads the latest stable kit and runs Setup.sh.</p>
+<code class="install-command">@@command@@</code>
+</details>
+<p>Back up your profile before updating. For manual installs, extract the entire ZIP. Physical Deck testing is pending.</p>
 <div class="links"><a href="manual.html">Installation guide @arrow</a><a href="@@repo@@/releases">All releases @external</a></div>
 </dialog>
 </body>

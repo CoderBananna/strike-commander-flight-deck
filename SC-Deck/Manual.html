@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.7.2 • Pilot’s manual</title><style>
+<title>Flight Deck 1.7.3 • Pilot’s manual</title><style>
 :root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;background:#091521;color:#ccdce5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}main{width:min(1040px,92%);margin:auto;padding:26px 0 56px}
 header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #345065;padding-bottom:15px}
@@ -12,8 +12,9 @@ p{margin:6px 0 12px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}ar
 ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #335362;vertical-align:top}th{color:#9dd8e9}td:first-child{color:#fff;font-weight:600}code,kbd{color:#ffcf93;overflow-wrap:anywhere}footer{font-size:14px}details{margin:10px 0}summary{font-weight:600;color:#f0f8fc;cursor:pointer}
 @media(max-width:730px){.cols{grid-template-columns:1fr;gap:0}td,th{padding:6px 3px;font-size:14px}}
 @media print{*{background:white!important;color:black!important}main{padding:0;width:100%;font-size:11pt}article{break-inside:avoid;padding:8px;margin-bottom:9px}header button,nav{display:none}details>*{display:block!important}}
+#deck-command{display:block;overflow-wrap:anywhere;margin:.6em 0;padding:.7em;background:#081624;color:#9ae7dc;font-size:.9em}
 </style></head><body><main>
-<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 1.7.2</b><button onclick="print()">Print manual</button></header>
+<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 1.7.3</b><button onclick="print()">Print manual</button></header>
 <h1>Pilot’s manual</h1>
 <p>Use <strong>Launch game</strong> to continue your campaign. Use <strong>Jump to Mission</strong> to practise without spending cash or changing your pilot.</p>
 <nav><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
@@ -23,7 +24,8 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 <li>Choose a control mode. To add shortcuts, close Steam, select <strong>Integrate with Steam</strong> and apply. Restart Steam.</li>
 <li>Launch the game or choose a mission. If you use custom bindings, untick <strong>Use matching Steam Input profile</strong>.</li></ol></article>
 <article id="deck"><h3>Steam Deck</h3><ol>
-<li>In Desktop Mode, close Steam. Extract <strong>SC-Deck</strong> into Home and run <strong>Setup.sh</strong>.</li>
+<li>Run the Steam game once. In Desktop Mode, close the game and exit Steam. Back up your profile before upgrading.</li>
+<li>Open <strong>Konsole</strong> and paste this line to install the latest stable build in Home and run <strong>Setup.sh</strong>.<code id="deck-command">curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash</code>The installer keeps a dated backup when upgrading an existing kit. Prefer a manual install? Extract the Steam Deck ZIP into Home and run <strong>SC-Deck/Setup.sh</strong> instead.</li>
 <li>Choose integration and a control mode. Restart Steam and play Strike Commander through Proton.</li>
 <li>Move the stick past halfway, then let it centre. Press <strong>A</strong> to play or <strong>L3</strong> to choose a mission. Confirm it with A, then press A to fly.</li>
 <li>Press <strong>R2</strong> for controls, <strong>R5</strong> for help or <strong>R1</strong> to check for updates.</li></ol></article></div>
@@ -51,6 +53,6 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 <p>Flight Deck imports available saves once. Close the game and back up the whole profile before upgrading. On Windows use <strong>Open saves</strong>. On Deck keep <code>SC-Deck/profile</code>. Keep <code>FDJOY.BAK</code> after a forced exit so controls can be restored.</p></article>
 <article id="help"><h2>If a flight won’t start</h2>
 <p>Choose original graphics and Keyboard to isolate the problem. Check that the complete ZIP was extracted and the game folder contains the unmodified supported CD edition. For a missing joystick, check the active Steam layout and reconnect before launching. Physical Steam Deck testing is pending.</p>
-<p>Use <strong>Check for updates</strong> to compare versions manually. With the game closed, extract the complete new ZIP in the same location. Keep your profile. To return to stock, remove the managed Steam integration and launch the original game.</p></article>
+<p>Use <strong>Check for updates</strong> to compare versions manually. On Windows, <strong>View update</strong> opens the project’s download options. <strong>GitHub</strong> opens the releases directly. On Deck, run <strong>Check for updates.sh</strong> in Desktop Mode to visit the website. With the game closed, extract the complete new ZIP in the same location. Keep your profile. To return to stock, remove the managed Steam integration and launch the original game.</p></article>
 <footer>GraveGambit · Unofficial community project &nbsp; <a href="History.html">Project history, test notes and changelog</a></footer>
 </main></body></html>

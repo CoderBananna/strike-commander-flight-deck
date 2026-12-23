@@ -62,10 +62,14 @@ flights = json.loads(re.search(r'id="briefings">(.*?)</script>', briefings, re.S
 assert len(flights) == 76 and sum(bool(f['page']) for f in flights) == 46
 assert all(not {'stores', 'pack', 'offset', 'checkpoint'}.intersection(f) for f in flights)
 assert (out / 'Flight-Deck-Controls.pdf').read_bytes() == (ROOT / 'docs/Flight-Deck-Controls.pdf').read_bytes()
+assert (out / 'install.sh').read_bytes() == (ROOT / 'site/install.sh').read_bytes()
+command = re.search('<code id="deck-command">([^<]+)</code>', manual)[1]
+assert command in (ROOT / 'README.md').read_text(encoding='utf-8')
+assert command in (out / 'index.html').read_text(encoding='utf-8')
 assert len(re.findall(r'<tr>', (out / 'results.html').read_text(encoding='utf-8'))) == 148
 for f in out.rglob('*'):
     if f.is_file():
-        assert f.suffix.lower() in {'', '.woff2', '.txt', '.html', '.png', '.webp', '.jpg', '.pdf',
+        assert f.suffix.lower() in {'', '.woff2', '.txt', '.html', '.png', '.webp', '.jpg', '.pdf', '.sh',
                                     '.csv', '.xml', '.mp4', '.js', '.svg', '.css'}, f
         assert not re.search(rb'[a-z]:\\users\\', f.read_bytes(), re.I), f
 print(f'Checked {len(pages)} pages, links, manual, 76 briefings, PDF and 147 records.')

@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "1.7.2"
-DECK_VERSION = "1.7.2"
+WINDOWS_VERSION = "1.7.3"
+DECK_VERSION = "1.7.3"
 GUIDES = ["StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [

@@ -92,7 +92,8 @@ def build(out):
     version = re.search(r'WINDOWS_VERSION = "([^"]+)"', read(ROOT / 'tools/package.py'))[1]
     manual = read(DECK / 'Manual.html')
     assert f'Flight Deck {version} ' in manual and f'DECK_VERSION = "{version}"' in read(ROOT / 'tools/package.py')
-    layout = read(SITE / 'layout.html')
+    command = re.search(r'<code id="deck-command">([^<]+)</code>', manual)[1]
+    layout = slots(read(SITE / 'layout.html'), command=command)
     def page(name, group, title, body, desc=''):
         full = title + ' · Strike Commander Flight Deck' if title else 'Strike Commander Flight Deck'
         desc = desc or 'The community launcher for Strike Commander. Missile fixes, modern controls, 76 practice missions and optional enhanced scenery on Windows and Steam Deck.'
@@ -102,7 +103,7 @@ def build(out):
         assert '@@' not in html_page, name
         save(name, html_page)
 
-    for name in ['app.js', 'mark.svg', 'style.css']:
+    for name in ['app.js', 'mark.svg', 'style.css', 'install.sh']:
         copy(SITE / name)
     for name in ['sunset.webp', 'title.webp']:
         copy(DOCS / 'assets' / name, 'assets/' + name)
@@ -119,9 +120,10 @@ def build(out):
     copy(DOCS / 'Flight-Deck-Controls.pdf')
     copy(DOCS / 'flight.jpg')
     copy(DECK / 'Campaign shots.csv', 'campaign.csv')
-    # Keep the trailer URL used in early posts, even when the credits change.
-    movie = 'Flight-Deck-1.7.0-Trailer.mp4'
+    # Give the player a fresh cache key. Keep the 1.7.0 URL in old forum links working.
+    movie = 'Flight-Deck-1.7.3-Trailer.mp4'
     copy(DOCS / 'assets/trailer.mp4', movie)
+    copy(DOCS / 'assets/trailer.mp4', 'Flight-Deck-1.7.0-Trailer.mp4')
     video = f'<video aria-label="Flight Deck trailer" controls playsinline preload="none" poster="assets/flight.jpg" src="{movie}"></video>'
     page('trailer.html', 'overview', 'Trailer', section('Official trailer &nbsp; / &nbsp; 00:50', 'Beyond the horizon') +
          f'<div class="wrap cinema">{video}<div class="links"><a href="./#compare">Compare scenery @arrow</a><a download href="{movie}">Save video @download</a></div></div>')

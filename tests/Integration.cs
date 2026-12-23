@@ -84,6 +84,7 @@ class IntegrationTests {
   Console.WriteLine("OK  Default and custom calibration, measured travel, both ports, options, interrupted recovery and Steam hand-off");
  }
  static void TestReleaseStatus(){
+  Check(AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName==".NETFramework,Version=v4.8","Use the Windows .NET 4.8 networking defaults");
   var local=new Version(1,9,9);
   Func<string,ReleaseStatus> read=tag=>ReleaseStatus.Read("{\"draft\":false,\"prerelease\":false,\"tag_name\":\""+tag+"\"}",local);
   var newer=read("v1.10.0");
@@ -330,6 +331,7 @@ partial class Flight {
     if(checks!=0||f.Showing("UpdatePane"))throw new Exception("Unexpected automatic update check");
     f.FocusPad("CheckUpdates");f.Navigate(Key.Enter);f.win.UpdateLayout();
     if(!f.Showing("UpdatePane")||checks!=1||!f.Get<Button>("UpdateRetry").IsVisible)throw new Exception("Manual update check");
+    if(!f.Get<Button>("WebsiteLink").IsVisible||!f.Get<Button>("ReleaseLink").IsVisible)throw new Exception("Offline web links");
     f.Navigate(Key.Escape);f.win.UpdateLayout();
     if(f.Showing("UpdatePane")||checks!=1)throw new Exception("Back from updates");
     var pending=new System.Threading.Tasks.TaskCompletionSource<ReleaseStatus>();

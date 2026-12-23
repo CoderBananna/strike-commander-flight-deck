@@ -1,5 +1,13 @@
 # Flight Deck changelog
 
+## 1.7.3 · Steam Deck quick install and Windows updates
+
+- In Desktop Mode, use the [Konsole command](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#deck) to install or upgrade the Steam Deck kit and run Setup.sh. The installer checks GitHub’s SHA-256 digest and makes a backup on upgrades. Manual ZIP installation remains available.
+- Fixed Windows update checks that could fail during the secure connection to GitHub. The launcher now targets .NET Framework 4.8 and lets Windows negotiate TLS. Checking remains manual.
+- The update screen links to the project website. GitHub releases remain available directly. The refreshed trailer ends with the project website.
+- If an older launcher can’t check for updates, [download the new ZIP directly](https://coderbananna.github.io/strike-commander-flight-deck/#download). Back up your profile, close the launcher and game, then extract the entire ZIP over the existing launcher folder.
+- No changes to gameplay, controls or rendering.
+
 ## 1.7.2 · Flight Deck online
 
 - Read the [pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) online or in either package. All three use the same source, including new guidance on mission practice and cockpit visibility.

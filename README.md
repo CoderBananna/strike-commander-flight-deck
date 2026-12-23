@@ -4,7 +4,7 @@
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.2/Flight-Deck-1.7.2-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.2/Flight-Deck-1.7.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.3/Flight-Deck-1.7.3-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.3/Flight-Deck-1.7.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, Frank Savage and the original team at Origin.
 
@@ -61,7 +61,23 @@ Both entries use the same app. The original two-grip Steam Controller uses Keybo
 
 **For earlier versions**, with Steam closed, extract the complete Windows release, open **Flight Deck.exe** directly and use **Integrate with Steam → Refresh integration**. Restart Steam. Keep the Steering and Scenery folders beside the launcher. If you use your own bindings, untick **Use matching Steam Input profile** beneath **Launch game**. To undo managed changes, use **Remove integration** with Steam closed.
 
+**Can’t check for updates on 1.7.1 or 1.7.2?** [Get the Windows ZIP from the project website](https://coderbananna.github.io/strike-commander-flight-deck/#download) and upgrade using the instructions above. Version 1.7.3 fixes the Windows connection issue.
+
 ## Steam Deck
+
+### Install or upgrade with one command
+
+Run your Steam copy of Strike Commander once. In Desktop Mode, quit the game, exit Steam completely, then open **Konsole**. Back up any existing pilot before upgrading.
+
+```bash
+curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
+```
+
+[Review the installer](site/install.sh). It downloads the latest stable Steam Deck kit, checks its SHA-256 digest against GitHub, installs it in `~/SC-Deck` and runs **Setup.sh**. A recognised existing installation is backed up in Home. No sudo required.
+
+Choose integration and **Joystick** or **Keyboard**. Restart Steam, then play Strike Commander through Proton. Move the stick past halfway and let it centre. Press **A** to fly, **L3** to choose a mission, **R2** for controls, **R5** for help or **R1** to check for updates.
+
+### Manual ZIP installation
 
 1. In Desktop Mode, exit Steam fully. Extract the Steam Deck ZIP into Home. When upgrading, keep your existing `SC-Deck/profile` folder.
 2. Open **SC-Deck** and run **Setup.sh**. If it opens in an editor, run `bash "$HOME/SC-Deck/Setup.sh"` in Konsole.

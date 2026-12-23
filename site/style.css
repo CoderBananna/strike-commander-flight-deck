@@ -251,7 +251,17 @@ dialog{padding:34px 20px}.bottom .wrap{font-size:15px}
 .row button{font-size:13px;padding:6px}.scenes button{padding:5px}
 .choices small{font-size:12px}.choices .btn{font-size:16px;padding:0 10px}
 }
+#deck-command,.install-command{display:block;overflow-wrap:anywhere;user-select:all;line-height:1.7}
+.quick-deck{border-block:1px solid var(--edge);margin-top:-8px;padding:12px 0}
+.quick-deck summary{font-weight:600;color:var(--gold);font-size:17px;justify-content:space-between}
+.quick-deck[open] summary svg{transform:rotate(180deg)}
+.command-panel{background:#071423;border:1px solid #2f5062;border-radius:4px;margin:14px 0;padding:12px 15px}
+.command-panel code{font:500 14px/1.7 Plex,monospace;color:#a4ebdb}
+.command-panel button,.command-panel a{display:inline-block;font-weight:600;font-size:15px;margin:10px 14px 0 0}
+.command-panel a{color:#c5d9eb;text-decoration:none}.command-panel button{color:var(--gold)}
+.command-panel button:hover,.command-panel a:hover{color:white}
 @media print{
+.command-panel a,.command-panel button{display:none}
 :root{color-scheme:light}
 *{background:white!important;color:black!important;box-shadow:none!important;text-shadow:none!important}
 body{font-size:11pt}.wrap{width:100%}
