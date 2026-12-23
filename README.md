@@ -44,7 +44,7 @@ Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be fly
 
 - **Enhanced scenery** renders the 3D world at 1280 × 800 and draws terrain farther out using your own game files. The cockpit, menus and effects retain the original artwork. Compare in flight with **Ctrl+F12**.
 - **Missiles and damage** use fixes informed by comparisons with the original floppy game. Enemy pilots still evade missiles. You still need a good lock.
-- **Logitech Extreme 3D Pro on Windows** — Plug it in and select **Joystick** in **Control mappings**. Twist for rudder and use the hat to look around. [Print the one-page button guide](docs/Extreme-3D-Pro-Controls.pdf).
+- **Logitech Extreme 3D Pro on Windows** — Plug it in and select **Joystick** in **Control mappings**. Twist for rudder and use the hat to look around. [Print page 5 of the controls guide](docs/Flight-Deck-Controls.pdf#page=5).
 - **Steam Input** supports keyboard steering and proportional joysticks. The downloads include nine layouts, calibration tools on Windows and printable cards for Steam Controller, Steam Deck and Xbox.
 - **Jump to Mission** opens briefings and standalone practice flights. **Save Game Generator** creates or copies pilots, with control over progress, cash and nine stores.
 - **Original graphics are the default.** The scenery experiment uses more CPU and a separate DOSBox core. It leaves the game installation and the simulation patch alone. Turn it off before launching to go back to the bundled game DOSBox.
@@ -153,7 +153,7 @@ There are **45 main campaign checkpoints and 30 Tactical Operations checkpoints*
 
 ## Controller diagrams
 
-[Print the four-page PDF](docs/Flight-Deck-Controls.pdf) · [Steam Controller](docs/triton.svg) · [Steam Deck](docs/neptune.svg) · [Xbox](docs/xboxone.svg) · [Original Steam Controller](docs/steamcontroller_gordon.svg)
+[Print the five-page PDF](docs/Flight-Deck-Controls.pdf) · [Steam Controller](docs/triton.svg) · [Steam Deck](docs/neptune.svg) · [Xbox](docs/xboxone.svg) · [Original Steam Controller](docs/steamcontroller_gordon.svg)
 
 Windows **View controls** and **Print** open the diagram for the detected controller. On Deck run **Controls.sh** in Desktop Mode. If detection picks the wrong device, choose it in **Controls.html**. Select **Flight** or **Hold** for the individual commands and keyboard equivalents. On Steam hardware touch either pad, slide and click. With a right stick, press it to return to the forward view. Hold L5 for the second set of controls on Deck and the four-grip controller.
 

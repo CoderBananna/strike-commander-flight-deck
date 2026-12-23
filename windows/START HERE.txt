@@ -205,7 +205,7 @@ X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
 and press A for flare or B for chaff. The Xbox layouts are software tested.
 A physical controller test is still needed.
 
-Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all four
+Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all five
 diagrams. Windows stores both files in Guides.
 
 Pilot’s manual and printable controls online
