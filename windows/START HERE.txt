@@ -1,4 +1,4 @@
-FLIGHT DECK 2.0.0   /   WINDOWS
+FLIGHT DECK 2.0.1   /   WINDOWS
 
 Start Flight Deck.exe. Choose Settings to find your game, then Launch game.
 Open Pilot handbook for the illustrated mission and campaign walkthroughs.

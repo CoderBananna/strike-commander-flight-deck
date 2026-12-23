@@ -4,7 +4,7 @@
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.0/Flight-Deck-2.0.0-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.0/Flight-Deck-2.0.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.1/Flight-Deck-2.0.1-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.1/Flight-Deck-2.0.1-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard](#rebuilding-realspace), Frank Savage and the original team at Origin.
 

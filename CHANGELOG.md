@@ -2,6 +2,10 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.0.1
+
+Typos and spelling fixes.
+
 ## 2.0.0 · Operation Southwind
 
 - Reworked Windows around a full-screen home screen, pre-flight options, controller diagrams, save generator, mission tools and the flight library. Added GOG discovery and detection of separately downloaded extras.

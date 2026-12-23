@@ -1,4 +1,4 @@
-FLIGHT DECK 2.0.0   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.0.1   /   STEAM DECK   /   DESKTOP STUDIO
 
 In Desktop Mode run Setup.sh, then open Asset Studio.sh to browse models,
 write missions and plan campaigns. Flying custom missions needs Windows.
@@ -57,7 +57,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.0.0.
+The portable menu and installer are version 2.0.1.
 
 CHECK FOR UPDATES
 

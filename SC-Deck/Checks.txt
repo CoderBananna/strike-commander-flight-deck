@@ -1,4 +1,4 @@
-Flight Deck Portable 2.0.0   /   Verification notes
+Flight Deck Portable 2.0.1   /   Verification notes
 
 The standard game patch retains the Flight Deck 1.0 changes.
 Setup verifies these local file hashes with SHA-256.
