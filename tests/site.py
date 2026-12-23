@@ -47,6 +47,15 @@ for source, page in pages.items():
             problems.append(f'Broken {link} from {source}')
 
 assert not problems, '\n'.join(problems)
+current = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
+original = 'Flight-Deck-2.0.0-Trailer.mp4'
+for page in ['index.html', 'trailer.html']:
+    assert current in pages[page].links and 'trailer-original.html' in pages[page].links
+    assert 'intercept.vtt' in pages[page].links
+assert original in pages['trailer-original.html'].links
+assert (out / 'intercept.vtt').read_text(encoding='utf-8').count('-->') == 7
+for filename, source in [(current, 'intercept.mp4'), (original, 'trailer.mp4')]:
+    assert (out / filename).read_bytes() == (ROOT / 'docs/assets' / source).read_bytes()
 deck = ROOT / 'SC-Deck'
 online = pages['manual.html'].words()
 manual = (deck / 'Manual.html').read_text(encoding='utf-8')
@@ -70,6 +79,6 @@ assert len(re.findall(r'<tr>', (out / 'results.html').read_text(encoding='utf-8'
 for f in out.rglob('*'):
     if f.is_file():
         assert f.suffix.lower() in {'', '.woff2', '.txt', '.html', '.png', '.webp', '.jpg', '.pdf', '.sh',
-                                    '.csv', '.xml', '.mp4', '.js', '.svg', '.css'}, f
+                                    '.csv', '.xml', '.mp4', '.vtt', '.js', '.svg', '.css'}, f
         assert not re.search(rb'[a-z]:\\users\\', f.read_bytes(), re.I), f
 print(f'Checked {len(pages)} pages, links, manual, 76 briefings, PDF and 147 records.')

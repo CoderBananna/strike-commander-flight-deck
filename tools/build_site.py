@@ -124,14 +124,35 @@ def build(out):
     for shot in ['neosc.png','launch-options.png','mappings.png']:
         copy(DOCS / shot, 'assets/' + shot)
     copy(DECK / 'Campaign shots.csv', 'campaign.csv')
-    # Give the player a fresh cache key. Keep the 1.7.0 URL in old forum links working.
-    movie = f'Flight-Deck-{version}-Trailer.mp4'
-    copy(DOCS / 'assets/trailer.mp4', movie)
-    copy(DOCS / 'assets/trailer.mp4', 'Flight-Deck-1.7.0-Trailer.mp4')
-    copy(DOCS / 'assets/trailer.mp4', 'Flight-Deck-1.7.3-Trailer.mp4')
-    video = f'<video aria-label="Flight Deck trailer" controls playsinline preload="none" poster="assets/flight.jpg" src="{movie}"></video>'
-    page('trailer.html', 'overview', 'Trailer', section('Official trailer &nbsp; / &nbsp; 00:50', 'Operation Southwind') +
-         f'<div class="wrap cinema">{video}<div class="links"><a href="./#compare">Compare scenery @arrow</a><a href="manual.html#intercept">Fly the pass @arrow</a><a href="{REPO}/releases/download/v{version}/Flight-Deck-{version}-Dogfight.mp4">Uncut cockpit view @play</a><a download href="{movie}">Save video @download</a></div></div>')
+    # Keep shared film URLs stable when the launcher version changes.
+    movie = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
+    original = 'Flight-Deck-2.0.0-Trailer.mp4'
+    dogfight = REPO + '/releases/download/v2.0.0/Flight-Deck-2.0.0-Dogfight.mp4'
+    copy(DOCS / 'assets/intercept.mp4', movie)
+    copy(DOCS / 'assets/intercept.jpg', 'assets/intercept.jpg')
+    copy(SITE / 'intercept.vtt')
+    for alias in [original, 'Flight-Deck-1.7.0-Trailer.mp4', 'Flight-Deck-1.7.3-Trailer.mp4']:
+        copy(DOCS / 'assets/trailer.mp4', alias)
+
+    def player(title, filename, poster, track=''):
+        return (f'<video aria-label="{title} trailer" controls playsinline preload="none" '
+                f'poster="assets/{poster}" src="{filename}">{track}</video>')
+
+    video = player('Intercept', movie, 'intercept.jpg',
+                   '<track kind="captions" label="English · Radio calls" srclang="en" src="intercept.vtt">')
+    page('trailer.html', 'overview', 'Intercept trailer',
+         section('Official trailer &nbsp; / &nbsp; 01:00', 'Intercept') +
+         f'<div class="wrap cinema">{video}<div class="links">'
+         '<a href="trailer-original.html">Original 2.0 trailer @play</a>'
+         '<a href="./#compare">Compare scenery @arrow</a><a href="manual.html#intercept">Fly the pass @arrow</a>'
+         f'<a href="{dogfight}">Uncut cockpit view @play</a><a download href="{movie}">Save video @download</a></div></div>',
+         'Watch the MiG flyby from the F-16 cockpit, compare the graphics and see Flight Deck’s controls and mission editor in action.')
+    page('trailer-original.html', 'overview', 'Operation Southwind trailer',
+         section('Original 2.0 trailer &nbsp; / &nbsp; 00:50', 'Operation Southwind') +
+         f'<div class="wrap cinema">{player("Operation Southwind", original, "flight.jpg")}<div class="links">'
+         '<a href="trailer.html">Watch Intercept @play</a><a href="manual.html#campaigns">Build a campaign @arrow</a>'
+         f'<a download href="{original}">Save original video @download</a></div></div>',
+         'Watch the original Flight Deck 2.0 trailer featuring Operation Southwind.')
 
     parts = dict(re.findall(r'<article id="([^"]+)">(.*?)</article>', local(read(DECK / 'History.html')), re.S))
     quote = re.search('<p>(.*?)</p>', parts['journey'])[1]

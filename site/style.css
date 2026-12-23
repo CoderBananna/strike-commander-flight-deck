@@ -238,6 +238,12 @@ dialog p{margin:16px 0;font-size:17px}
 .choices .btn{justify-content:start;padding:0 18px}
 .choices small{margin-left:auto;font-size:14px;font-weight:600}
 dialog.wide{padding:40px 12px 12px;width:min(96vw,1260px,150vh)}
+.film-bar{position:absolute;inset:0 48px auto 15px;height:40px;display:flex;align-items:center;gap:clamp(12px,2vw,26px);font-size:15px}
+.film-bar strong{text-transform:uppercase;letter-spacing:.06em}
+.film-bar a{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:600}
+.film-bar a:hover{color:white}
+.film-bar .i{width:14px;height:14px}
+@media(max-width:365px){.film-bar strong{display:none}}
 #enlarged{width:min(96vw,1360px,120vh)}
 #enlarged #zoom{display:none}
 #enlarged #caption{min-height:0;margin:10px}
