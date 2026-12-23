@@ -95,6 +95,16 @@ for (const code of all('#deck-command, .install-command')) {
 }
 
 if ($('#watch')) {
+  const projects = $('#projects'), rebuild = $('.rebuild-link');
+  if (projects && rebuild && typeof projects.showModal === 'function') {
+    rebuild.onclick = e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      projects.showModal();
+      projects.scrollTop = 0;
+    };
+    projects.onclose = () => rebuild.focus({preventScroll:true});
+  }
   const movie = $('#movie'), video = $('#movie video');
   $('#watch').onclick = event => {
     if (!movie.showModal || event.ctrlKey || event.metaKey) return;

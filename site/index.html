@@ -9,7 +9,13 @@
       </div>
       <div class="systems">@windows Windows <i></i> @deck Steam Deck <i></i> Game required</div>
     </div>
-    <div class="serial" aria-hidden="true"><span></span> F-16 &nbsp; / &nbsp; Fighting Falcon</div>
+    <a class="rebuild-link" href="#realspace" aria-haspopup="dialog" aria-controls="projects">
+      <svg viewBox="0 0 114 70" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">
+        <g id="airframe"><path fill="#164450" d="M4 58 15 48 50 31 42 9 49 7 73 21 83 17 93 2 97 2 98 15 109 16 104 22 92 25 106 33 101 36 85 32 82 34 84 54 75 58 58 41 25 55Z"/>
+        <path d="M4 58 36 46 61 32 86 19 98 15M15 48 34 43 50 31 61 32 73 21 86 19 93 2M25 55 36 46 58 41 61 32 82 34 92 25 98 15M42 9 73 21 50 31 49 7M58 41 84 54 61 32 75 58M85 32 92 25 106 33M34 43 44 36 49 37 46 41 36 46Z"/></g>
+      </svg>
+      <span><small>Independent project</small><strong>Explore the RealSpace rebuild</strong></span>@arrow
+    </a>
   </div>
 </section>
 <div class="features"><div class="wrap">
@@ -87,3 +93,27 @@
 </div></section>
 <dialog id="enlarged" class="wide"><button class="close plain" aria-label="Close comparison">@close</button></dialog>
 <dialog id="movie" class="wide"><button class="close plain" aria-label="Close video">@close</button>@@video@@</dialog>
+<dialog id="projects" aria-labelledby="projects-title">
+  <button class="close plain" aria-label="Close project comparison">@close</button>
+  <div class="eyebrow">Community projects</div>
+  <h2 id="projects-title">Two ways to fly Strike Commander</h2>
+  <div class="project-grid">
+    <section>
+      <div class="project-art original" aria-hidden="true"></div>
+      <small>Original DOS engine</small>
+      <h3>Flight Deck</h3>
+      <p>Want to fly the original campaign today? Flight Deck runs your copy in DOSBox with missile fixes, modern controls and optional enhanced scenery.</p>
+      <a href="manual.html">@map Read the pilot’s manual @arrow</a>
+    </section>
+    <section>
+      <div class="project-art blueprint" aria-hidden="true"><svg viewBox="0 0 114 70" fill="none" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"><use href="#airframe"/></svg></div>
+      <small>New engine · In development</small>
+      <h3>libRealSpace</h3>
+      <p>Rémi Léonard is building an independent, open-source engine, continuing Fabien Sanglard’s work. See the first mission over Mauritania running in the rebuild.</p>
+      <a href="https://www.youtube.com/watch?v=Hp_cA-aw7ng">@play Watch the first mission @external</a>
+    </section>
+  </div>
+  <h3>What works across both?</h3>
+  <p>Both projects read the original terrain, aircraft and mission data. They run independently. Flight Deck patches apply to the DOS game. We haven’t verified save transfers or custom campaigns across engines.</p>
+  <div class="project-links"><a href="https://remileonard.github.io/">Rémi’s development blog @external</a><a href="https://www.youtube.com/@remileonard/videos">@play YouTube updates @external</a><a href="https://github.com/remileonard/libRealSpace">@github Source code @external</a></div>
+</dialog>
