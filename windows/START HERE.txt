@@ -1,4 +1,4 @@
-FLIGHT DECK 2.0.4   /   WINDOWS
+FLIGHT DECK 2.0.5   /   WINDOWS
 
 Plug in your Logitech Extreme 3D Pro, open Control mappings and choose Joystick. Hit Print diagram and sit the sheet beside the stick. The six buttons on the base are drawn as you see them from above. Hold 12 for the extra commands.
 

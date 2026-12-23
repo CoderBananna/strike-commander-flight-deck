@@ -1,5 +1,5 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.0.4   •   Steam Deck
+Portable 2.0.5   •   Steam Deck
 
 Run Asset Studio.sh after setup in Desktop Mode to view, edit and export.
 Custom flights require Windows. See Manual.html for the walkthroughs.
@@ -147,7 +147,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.0.4.
+The portable menu and installer are version 2.0.5.
 
 CHECK FOR UPDATES
 

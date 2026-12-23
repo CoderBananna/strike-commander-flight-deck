@@ -2,6 +2,14 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.0.5 · The Logitech joins the controller cards
+
+I wanted to sit the diagram beside the stick and see which button did what without hunting through a list. The six buttons on the base are laid out just as you see them from above.
+
+On Windows, plug in the Extreme 3D Pro, open Control mappings and choose Joystick. With the Logitech profile ticked, View controls opens straight to your stick. Choose Flight for the usual commands, Hold 12 for the extras or Diagram to print the colour card.
+
+Both downloads now include the same controller picker as the website, updated setup instructions and all five printable diagrams. The Logitech is on page 5. You can look up the card on Steam Deck, but the joystick profile runs on Windows only.
+
 ## 2.0.4 · Logitech Extreme 3D Pro on Windows
 
 I've had the Extreme 3D Pro out for a fly. You can look over your shoulder with the hat, twist the grip for rudder and push the throttle past halfway for afterburner.

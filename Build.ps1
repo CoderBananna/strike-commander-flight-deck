@@ -12,7 +12,7 @@ $name = 'Flight Deck.exe'
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
    "/r:$wpf\WindowsBase.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.Windows.Forms.dll",
-   "/r:$fx\System.Net.Http.dll","/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/resource:$source\Extreme.map,Extreme.map","/resource:$source\Extreme.html,Extreme.html","/resource:$source\Sunset.jpg,Sunset.jpg","/resource:$source\Flight.xaml,Flight.xaml")
+   "/r:$fx\System.Net.Http.dll","/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/resource:$source\Extreme.map,Extreme.map","/resource:$source\Sunset.jpg,Sunset.jpg","/resource:$source\Flight.xaml,Flight.xaml")
 if (Test-Path -LiteralPath "$bin\Steering\SDL.dll") {
    $fingerprint = (Get-FileHash -LiteralPath "$bin\Steering\SDL.dll" -Algorithm SHA256).Hash
    [IO.File]::WriteAllText("$bin\steering.sha256",$fingerprint)
