@@ -89,7 +89,7 @@ partial class Flight{
  void Find(){
   steam=Engine.FindSteam().FirstOrDefault()??"";
   if(steam!=""){path.Text=steam;Check();}
-  else Status("Steam copy not found. Use Browse to select the installation folder.",false);
+  else Status("Open Settings to find your game or import a CD.",false);
  }
  void Pick(){
   using(var f=new Forms.FolderBrowserDialog()){
@@ -237,6 +237,8 @@ partial class Flight{
   if(settings[1]=="Floppy")floppy.IsChecked=true;
   Describe();
   cd.Checked+=(o,e)=>PickMode();floppy.Checked+=(o,e)=>PickMode();
+  Get<Button>("ImportCD").Click+=(o,e)=>{try{ShowImport();}catch(Exception ex){Error(ex);}};
+  Get<Button>("CDGuide").Click+=(o,e)=>{try{Practice.Manual(false);Process.Start(new ProcessStartInfo(Path.Combine(Engine.Root,"Reference 1.2","CD.html")){UseShellExecute=true});}catch(Exception ex){Error(ex);}};
   Get<Button>("Browse").Click+=(o,e)=>Pick();Get<Button>("Detect").Click+=(o,e)=>Find();
   Get<Button>("Extras").Click+=(o,e)=>Open(extras);
   Get<Button>("Saves").Click+=(o,e)=>Open(Engine.Profile);

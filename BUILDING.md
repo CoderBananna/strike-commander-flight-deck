@@ -113,3 +113,18 @@ The campaign and squadron checks need only Node.js. The two disc tests read a lo
     node tests/campaign-flow.mjs "/path/to/SC.DAT"
 
 See [engine notes](docs/engine/README.md) for camera timing, script records, campaign transitions and the damage recorder.
+
+## Original CD import preview
+
+For a Windows build, put the CDRuntime folder from the Windows CD preview
+ZIP in Build/CDRuntime. The importer checks the hashes of DOSBox 0.74-2.1,
+SDL 1.2.13 and SDL_net before use. The portable kit does not use these files.
+The original runtime and matching DOSBox source are also supplied in the
+Steam installation under DOSBOX. The SDL archives come from libsdl.org.
+
+Run Build.ps1 -TestIntegration with FLIGHT_TEST_ISO pointing to a compatible
+ISO for the optional read-only fixture tests. FLIGHT_TEST_RAW can also point
+to SC.dat in a verified Steam folder. These tests create temporary profiles
+and do not start any of the imported programs. A physical drive needs a
+separate hardware test. The original CD check covers the 83,972 Mode 1 data
+sectors only. The importer does not archive audio tracks or subchannels.

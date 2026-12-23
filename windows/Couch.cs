@@ -13,7 +13,7 @@ partial class Flight {
   {"Preflight",Rows("PreflightBack","CD Floppy","Enhanced Distant","FlyNow","MatchInput")},
   {"PadPane",Rows("PadPaneBack","Digital Analog","Calibrate Assist","Controls PrintCards")},
   {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop")},
-  {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","WindowMode Saves")},
+  {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","ImportCD CDGuide","WindowMode Saves")},
   {"LibraryPane",Rows("LibraryPaneBack","Book0","Book1","Book2","Book3","Book4","Book5","Extras RefreshBooks")}
  };
  readonly Dictionary<string,string> openers=new Dictionary<string,string>{
@@ -68,6 +68,8 @@ partial class Flight {
   {"NeoInstall","Set up a separate Windows installation using your own copy of SC.DAT."},
   {"NeoLocate","Pair an existing NeoSC installation with your CD data."},
   {"NeoPlay","Play the selected build with its own settings and saves."},
+  {"ImportCD","Read your CD or open a disc image. Flight Deck sets up DOSBox for you."},
+  {"CDGuide","Read the CD setup instructions, including how to install by hand."},
   {"Browse","Choose the folder containing the original game."},
   {"Detect","Look for the game in your Steam libraries."},
   {"DetectGog","Search registered GOG installs."},

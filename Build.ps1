@@ -7,7 +7,7 @@ $bin = Join-Path $PSScriptRoot 'Build'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $fx 'WPF'
-$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','Manual.html','History.html','Designer.jpg','Routes.jpg','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
+$assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','CD.html','Manual.html','History.html','Designer.jpg','Routes.jpg','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
 $name = 'Flight Deck.exe'
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
@@ -38,7 +38,7 @@ $flags += "/resource:$PSScriptRoot\site\mark.svg,Studio/mark.svg"
 foreach ($file in (Get-ChildItem -LiteralPath "$PSScriptRoot\docs\assets\fonts" -Filter "*.woff2")) {
    $flags += "/resource:$($file.FullName),Studio/fonts/$($file.Name)"
 }
-foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
+foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','OriginalCD','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

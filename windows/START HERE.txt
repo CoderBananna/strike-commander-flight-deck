@@ -1,4 +1,10 @@
-FLIGHT DECK 2.0.1   /   WINDOWS
+FLIGHT DECK 2.0.1   /   WINDOWS   /   CD IMPORT PREVIEW
+
+Got an original CD? Extract the whole kit and open Settings in Flight Deck.
+Choose Import original CD to read a drive or select a disc image. CD setup
+manual explains both options and how to install by hand. Keep CDRuntime
+beside the launcher. It contains DOSBox and its libraries, with source
+archives and licences. No game disc or game executable is included.
 
 Start Flight Deck.exe. Choose Settings to find your game, then Launch game.
 Open Pilot handbook for the illustrated mission and campaign walkthroughs.

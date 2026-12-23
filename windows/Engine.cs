@@ -17,7 +17,7 @@ static class Engine {
  public const string Stock="883270cd0038fe571376202233b8abf5efb77889e27f4f0caf97dfab7e529cb5";
  public const string Final="a29d8fbcac61436eb4b67b430886122db74cb63568790f99aa4b49d0c05d7c7f";
  internal const string Raw="f917f6b79a906fbf187155eaa906f5cb5818551bab2c50c771f2f3ebf3eeab5e";
- const string Cooked="bcdbf5aae1bf1cb29c84434b3fb5fa7f8f6304bc6c2a02293638938ef820852d";
+ internal const string Cooked="bcdbf5aae1bf1cb29c84434b3fb5fa7f8f6304bc6c2a02293638938ef820852d";
  const string Hard="53ce4b9ad861f50fe16b90a014995f5fba268ea622f29225b1d0c92da34189ec";
  const string Easy="c16e55df4680367579c901d0e39180fa8e0b6dc5763e2a45f6c929e5d8b31365";
  static string Hex(byte[] v){return BitConverter.ToString(v).Replace("-","").ToLowerInvariant();}
@@ -85,12 +85,12 @@ static class Engine {
  static readonly string[] Optional={"F1.DAT","INSTALL.EXE","MAURITAN.PAK","MKTERR.EXE","OPTDFLT.CFG","OPTIONS.CFG","README.TXT"};
  public static string Check(string p){
   try{
-   if(String.IsNullOrWhiteSpace(p)||!Directory.Exists(p))return "Choose your Strike Commander installation folder.";
+   if(String.IsNullOrWhiteSpace(p)||!Directory.Exists(p))return "Choose your Strike Commander folder or use Import original CD.";
    var exe=Path.Combine(p,"STRIKE.EXE");
    if(!File.Exists(exe))return "Choose the folder containing STRIKE.EXE.";
-   if(new FileInfo(exe).Length!=745920 || Hash(exe)!=Stock)return "Unrecognised STRIKE.EXE. Select the original, unmodified Steam or GOG CD build.";
-   foreach(var s in Files)if(!File.Exists(Path.Combine(p,s)))return "Missing "+s+". This preview requires the Steam or GOG CD layout.";
-   if(DiscPath(p)==null)return "Unrecognised game disc. Select the original Steam or GOG CD files.";
+   if(new FileInfo(exe).Length!=745920 || Hash(exe)!=Stock)return "Unrecognised STRIKE.EXE. Choose an unmodified CD installation or use Import original CD.";
+   foreach(var s in Files)if(!File.Exists(Path.Combine(p,s)))return "Missing "+s+". Choose the installed game folder or use Import original CD.";
+   if(DiscPath(p)==null)return "Unrecognised game disc. Check your game folder or use Import original CD.";
    if(Inside(Profile,p)||Inside(p,Profile))return "Select the original game folder outside this profile.";
    return null;
   }catch(Exception e){return e.Message;}
@@ -174,7 +174,8 @@ static class Engine {
   if(!File.Exists(Path.Combine(Profile,"flight-deck.version"))||File.ReadAllText(Path.Combine(Profile,"flight-deck.version"))!=Final||Hash(Path.Combine(Profile,"STRIKE.EXE"))!=Final)
    throw new InvalidDataException("Existing profile is different. Back it up and rename its folder to start a fresh profile.");
   foreach(string file in Files.Where(f=>f.StartsWith("DOSBOX")||f.EndsWith(".EXE")||f.EndsWith(".OVL")||f=="dosboxSC.conf"||f=="LILTRE.TRE"))
-   if(Hash(Path.Combine(Profile,file))!=Hash(Path.Combine(p,file)))throw new InvalidDataException("The profile copy of "+file+" differs from the source. Check your installation.");
+   if(Hash(Path.Combine(Profile,file))!=Hash(Path.Combine(p,file)) &&
+      !(file=="dosboxSC.conf" && OriginalCD.StandardConfig(Path.Combine(Profile,file)) && OriginalCD.StandardConfig(Path.Combine(p,file))))throw new InvalidDataException("The profile copy of "+file+" differs from the source. Check your installation.");
   Disc(p,Profile,floppy);
   string cfg=Path.Combine(Profile,"Flight.conf");
   // Override only the generated session config. Keep the installed dosboxSC.conf intact.

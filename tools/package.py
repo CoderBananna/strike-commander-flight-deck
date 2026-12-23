@@ -46,7 +46,7 @@ def archive(name, folder, assets, version):
     with ZipFile(path, "w", ZIP_DEFLATED) as output:
         for relative, file in sorted(assets.items()):
             file.resolve(strict=True).relative_to(ROOT)
-            if file.is_symlink() or not file.is_file() or file.stat().st_size > (26_000_000 if relative.startswith("Scenery/") else 3_000_000 if relative=="Steering/SDL-source.zip" else 4_300_000 if relative=="Flight Deck.exe" else 1_500_000):
+            if file.is_symlink() or not file.is_file() or file.stat().st_size > (26_000_000 if relative.startswith("Scenery/") else 3_000_000 if relative=="Steering/SDL-source.zip" else 4_300_000 if relative=="Flight Deck.exe" or relative.startswith("CDRuntime/") else 1_500_000):
                 raise ValueError(f"Unexpected release input {file}")
             info = ZipInfo(f"{folder}/{relative}")
             info.create_system = 3
@@ -85,6 +85,9 @@ def studio_assets(portable=False):
 def windows_archive():
     windows = {"Flight Deck.exe": ROOT / "Build" / "Flight Deck.exe"}
     windows.update(studio_assets())
+    windows["Guides/CD.html"] = DECK/"CD.html"
+    for name in ("DOSBox.exe","SDL.dll","SDL_net.dll","GPLv2 - DOSBox (0.74).txt","dosbox-0.74-2.1.tar.gz","SDL-1.2.13.tar.gz","SDL_net-1.2.7.tar.gz","SDL_net-1.2.8.tar.gz"):
+        windows["CDRuntime/"+name] = ROOT/"Build/CDRuntime"/name
     windows["START HERE.txt"] = ROOT / "windows" / "START HERE.txt"
     windows.update({name: DECK / name for name in LAYOUTS})
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})

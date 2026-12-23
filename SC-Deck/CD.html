@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Using your original CD | Flight Deck</title>
+<style>
+*{box-sizing:border-box}body{background:#091521;color:#e4edf4;font:18px/1.58 "Segoe UI",sans-serif;margin:0}main{max-width:830px;padding:36px 5vw 65px;margin:auto}header{border-top:3px solid #74dfd0;padding-top:16px;color:#74dfd0;font:600 14px Consolas,monospace;letter-spacing:1px}button{float:right;background:#153345;color:white;border:1px solid #557484;border-radius:5px;padding:7px 14px}h1{font-size:clamp(32px,6vw,46px);line-height:1.12}h2{color:#ffc365;font-size:25px;margin-top:34px}li{margin:10px 0}code,pre{color:#9ee8df;font:16px/1.5 Consolas,monospace;overflow-wrap:anywhere}pre{background:#10283b;padding:14px 18px;white-space:pre-wrap}table{width:100%;text-align:left}td,th{border-bottom:1px solid #355060;padding:7px}a{color:#88dcd2}aside{background:#13283b;border-left:3px solid #ffc365;padding:14px 18px} @media print{button{display:none}body{font-size:11pt}body,body *{color:black!important;background:white!important}main{padding:0}pre,table,li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+<main><header><button onclick="window.print()">Print</button>FLIGHT DECK &nbsp; / &nbsp; WINDOWS</header>
+<h1>Using your original CD</h1>
+<p>Still got your Strike Commander CD? If you’ve got a USB CD drive tucked away somewhere, plug it in. Flight Deck can read the disc and set up DOSBox for you. If you’ve already made an image, you can use that instead.</p>
+<h2>Let Flight Deck do it</h2>
+<ol><li>Extract the whole Windows ZIP. Keep the <code>CDRuntime</code> folder beside <code>Flight Deck.exe</code>. Allow 600 MB of free space for the game and both final duel options.</li>
+<li>Open <strong>Settings → Import original CD</strong>.</li>
+<li>Insert the disc, select its drive and choose <strong>Read CD</strong>. If you connected the drive after opening this window, close the window and open it again.</li>
+<li>If you’ve already got an image, choose <strong>Choose image</strong> instead. Select the ISO, BIN, IMG or DAT file. For a BIN and CUE pair, choose the BIN.</li>
+<li>Once Flight Deck confirms the import, you can put the disc away. Go back to the home screen and choose <strong>Launch game</strong>.</li></ol>
+<p>Flight Deck saves a copy of the data track as <code>SC.iso</code> alongside the installed game files. Paste this path into File Explorer to find them.</p>
+<pre>%LOCALAPPDATA%\Strike Commander Missile Fix\Imported CDs</pre>
+<p>Each import gets a new folder. Use <strong>Settings → Browse</strong> to switch back to an earlier installation. Compatible copies share your Flight Deck pilot and saves. Back up your saves before switching.</p>
+<aside>Flight Deck checks the entire data track. The supported ISO is 171,974,656 bytes. A raw Mode 1 image is 197,502,144 bytes. Two different pressings can be the same size. If yours fails the check, try a fresh image and let us know which edition you have and what the message says.</aside>
+<h2>Setting it up by hand</h2>
+<p>If you’ve already imported the game, you’re done. These steps are for anyone who wants to put the folder together themselves.</p>
+<ol><li>Make a data track image of your own CD using your disc imaging software. Create <code>C:\Games\Strike Commander</code> and save the image there as <code>SC.iso</code>. For a raw Mode 1 image, use <code>SC.bin</code>. Renaming a raw file to ISO doesn’t convert it.</li>
+<li>Copy these files from the CD into that folder. Leave the disc and your original image alone.
+<pre>STRIKE.EXE     JEMM.OVL      LILTRE.TRE
+MENU.EXE       OPTTEST.EXE   TOPTTST1.EXE</pre></li>
+<li>Copy three more files under the names shown below. On the supported CD, <code>SCCD.DAT</code> is the program the game starts with.
+<table><tr><th>On the CD</th><th>In the game folder</th></tr><tr><td>SCCD.DAT</td><td>SCCD.EXE</td></tr><tr><td>SC1.CFG</td><td>SC.CFG</td></tr><tr><td>SC2.CFG</td><td>SCTO1.CFG</td></tr></table></li>
+<li>Clear the read-only attribute on the two copied CFG files if necessary. In Notepad, keep the existing lines and the blank line at the end, then add these sound settings to both files.
+<pre>-ma
+-ds25</pre></li>
+<li>Create a <code>DOSBOX</code> folder inside the game folder. From the Windows kit’s <code>CDRuntime</code> folder, copy <code>DOSBox.exe</code>, <code>SDL.dll</code> and <code>SDL_net.dll</code> into it.</li>
+<li>Save this as <code>dosboxSC.conf</code> beside <code>STRIKE.EXE</code>. In Notepad, choose <strong>All files</strong> so Windows won’t add .txt.
+<pre>[sdl]
+fullscreen=true
+fullresolution=desktop
+output=overlay
+[dosbox]
+machine=svga_s3
+memsize=16
+[sblaster]
+sbtype=sb16
+sbbase=220
+irq=5
+dma=1
+hdma=5</pre></li>
+<li>In Flight Deck choose <strong>Settings → Browse</strong> and select the folder containing <code>STRIKE.EXE</code>. Once you see <strong>Compatible CD installation verified</strong>, go back and launch the game.</li></ol>
+<h2>If you get stuck</h2>
+<p><strong>Windows can’t read the CD.</strong> Check that you can see the files in File Explorer. Close anything else using the drive. If Windows blocks direct reads, use your disc imaging software and choose the resulting image in Flight Deck.</p>
+<p><strong>Missing file.</strong> Check the filename extensions and folder names. Flight Deck needs the original CD executable. The floppy edition uses different files.</p>
+<p><strong>Existing profile differs.</strong> Keep your original profile and saves. Pick your previous installation under Settings and back up the profile before changing anything.</p>
+</main></html>

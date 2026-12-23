@@ -316,8 +316,47 @@ class IntegrationTests {
   foreach(var path in Directory.GetDirectories(root,"*",SearchOption.AllDirectories).OrderByDescending(f=>f.Length))Directory.Delete(path,false);
   Directory.Delete(root,false);
  }
+ static void TestDisc(){
+  string input=Environment.GetEnvironmentVariable("FLIGHT_TEST_ISO");
+  if(String.IsNullOrEmpty(input))return;
+  string previous=Engine.Root;
+  Engine.Root=Path.Combine(Path.GetTempPath(),"Flight-CD-test-"+Guid.NewGuid().ToString("N"));
+  var token=System.Threading.CancellationToken.None;
+  try{
+   int percent=0;
+   string game=OriginalCD.Import(input,false,p=>{Check(p>=percent,"Progress reversed");percent=p;},token);
+   Check(Engine.Check(game)==null&&Engine.Hash(Path.Combine(game,"SC.iso"))==Engine.Cooked,"ISO verification failed");
+   Check(File.Exists(Engine.Prepare(game,false))&&File.Exists(Engine.Prepare(game,true)),"CD or Floppy mode preparation failed");
+   Practice.Manual(false);
+   Check(File.Exists(Path.Combine(Engine.Root,"Reference 1.2","CD.html")),"Missing CD manual");
+   var cancel=new System.Threading.CancellationTokenSource();
+   try{OriginalCD.Import(input,false,p=>cancel.Cancel(),cancel.Token);throw new Exception("Cancellation ignored");}
+   catch(OperationCanceledException){}
+   string bad=Path.Combine(Engine.Root,"bad.iso");
+   using(var f=File.Create(bad))f.SetLength(OriginalCD.Size);
+   try{OriginalCD.Import(bad,false,p=>{},token);throw new Exception("Bad disc accepted");}
+   catch(IOException ex){Check(ex.Message.Contains("doesn’t match"),ex.Message);}
+   Check(Directory.GetDirectories(Path.GetDirectoryName(game)).Length==1,"Failed import left files");
+   string raw=Environment.GetEnvironmentVariable("FLIGHT_TEST_RAW");
+   if(!String.IsNullOrEmpty(raw)){
+    string second=OriginalCD.Import(raw,false,p=>{},token);
+    Check(second!=game&&Engine.Check(second)==null,"Second import replaced first");
+    foreach(string name in new[]{"SC.iso","SC.CFG","SCTO1.CFG","SCCD.EXE","STRIKE.EXE","LILTRE.TRE"}){
+     Check(Engine.Hash(Path.Combine(game,name))==Engine.Hash(Path.Combine(second,name)),name+" mismatch");
+     if(name!="SC.iso")Check(Engine.Hash(Path.Combine(game,name))==Engine.Hash(Path.Combine(Path.GetDirectoryName(raw),name)),name+" reference mismatch");
+    }
+    Engine.Prepare(Path.GetDirectoryName(raw),false);
+    Engine.Prepare(game,false);
+    Console.WriteLine("OK  Raw image, repeat import, original files and switching to Steam and back");
+   }
+   Console.WriteLine("OK  CD import, both profiles, offline manual, cancellation and invalid disc");
+  }finally{
+   string temp=Engine.Root;Engine.Root=previous;
+   if(Directory.Exists(temp))Directory.Delete(temp,true);
+  }
+ }
  [STAThread] public static int Main(){
-  try{MainTest();return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}
+  try{TestDisc();MainTest();return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }
 }
 
@@ -434,7 +473,12 @@ partial class Flight {
     if(f.Showing("UpdatePane"))throw new Exception("Late reply");
     Console.WriteLine("OK  Manual update, no startup check, Escape, timeout screen and duplicate suppression");
     Console.WriteLine("OK  Launcher focus, calibration, both campaigns, generator, Steam settings and Back");
-    poll.Stop();f.win.Close();
+    poll.Stop();
+    f.test=true;f.OpenSheet("ConfigPane");f.win.UpdateLayout();
+    if(!f.Get<Button>("ImportCD").IsVisible||!f.Get<Button>("CDGuide").IsVisible)throw new Exception("Missing CD controls");
+    f.ShowImport();f.CloseSheet();f.test=false;
+    Console.WriteLine("OK  CD settings, import window and close");
+    f.win.Close();
    }else if(++ticks>=200){poll.Stop();f.win.Close();}
   };
   poll.Start();app.Run(f.win);
