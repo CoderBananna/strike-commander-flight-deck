@@ -5,22 +5,22 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.0.5"
-DECK_VERSION = "2.0.5"
+WINDOWS_VERSION = "2.1.0"
+DECK_VERSION = "2.1.0"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
-MODELS = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
+MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
     f"Layouts/SC_Flight_Joystick_controller_{name}.vdf" for name in MODELS[:-1]]
 KIT = [
     "Missions.json", "Briefings.html", "Briefings.sh", "Check for updates.sh", "Save Game Generator.sh", "operations.py",
-    "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Integrate.sh", "steam_setup.py", "shortcuts.py", "Flight Deck.sh", "Controls.sh", "flight.py",
+    "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Choose controller.sh", "Integrate.sh", "steam_setup.py", "shortcuts.py", "Flight Deck.sh", "Controls.sh", "flight.py",
     "changes.bin", "moves.bin", "FLIGHT.BAT", "STICK.COM", "DECK.COM", "ROUTE.COM",
     "Prepare on Windows.cmd", "Play on Windows.cmd", "1A.INV", "1B.INV", "10C.INV",
     "12B.INV", "14B.INV", "15A.INV"
 ]
 
 ENGINE = ['Air.exe', 'SDL.dll', 'SDL2.dll', 'SDL3.dll', 'SDL_net.dll', 'libdl.dll', 'libgcc_s_seh-1.dll', 'libiconv-2.dll', 'libmpg123-0.dll', 'libmt32emu-2.dll', 'libogg-0.dll', 'libopus-0.dll', 'libopusfile-0.dll', 'libstdc++-6.dll', 'libvorbis-0.dll', 'libvorbisfile-3.dll', 'libwinpthread-1.dll', 'near2.dll', 'test.dll']
-SOURCE = ['Air.cpp', 'BUILD.txt', 'COPYING.txt', 'DOSBox.patch', 'Packages.txt', 'local.mk', 'maps.inc', 'materials.inc', 'near2.cpp', 'sc17.inc', 'stage.inc', 'stage.py', 'steering.h', 'inspection.h', 'structures.inc', 'terrain.inc']
+SOURCE = ['Air.cpp', 'ports.h', 'BUILD.txt', 'COPYING.txt', 'DOSBox.patch', 'Packages.txt', 'local.mk', 'maps.inc', 'materials.inc', 'near2.cpp', 'sc17.inc', 'stage.inc', 'stage.py', 'steering.h', 'inspection.h', 'structures.inc', 'terrain.inc']
 NOTICES = ['Notices/SDL3/LICENSE.txt', 'Notices/dlfcn/LICENSE', 'Notices/gcc/COPYING.RUNTIME', 'Notices/gcc/COPYING3', 'Notices/libffi/LICENSE', 'Notices/libgcc/COPYING.RUNTIME', 'Notices/libgcc/COPYING3', 'Notices/libiconv/COPYING', 'Notices/libiconv/COPYING.LIB', 'Notices/libiconv/README', 'Notices/libiconv/libcharset/COPYING.LIB', 'Notices/libogg/COPYING', 'Notices/libstdc++/COPYING.RUNTIME', 'Notices/libstdc++/COPYING3', 'Notices/libtasn1/COPYING', 'Notices/libtasn1/COPYING.LESSERv2', 'Notices/libwinpthread/COPYING', 'Notices/mpg123/COPYING', 'Notices/munt-mt32emu/LICENSE', 'Notices/opus/COPYING', 'Notices/opusfile/LICENSE', 'Notices/sdl-net/COPYING', 'Notices/sdl12-compat/LICENSE.txt', 'Notices/sdl2-compat/LICENSE.txt', 'Notices/winpthreads/COPYING', 'Notices/zlib/LICENSE', 'Notices/zstd/LICENSE']
 
 def scenery():

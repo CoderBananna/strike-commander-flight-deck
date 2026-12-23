@@ -25,7 +25,7 @@ HARD = "53ce4b9ad861f50fe16b90a014995f5fba268ea622f29225b1d0c92da34189ec"
 BASE = ("SCCD.EXE JEMM.OVL LILTRE.TRE MENU.EXE OPTTEST.EXE TOPTTST1.EXE "
         "SC.CFG SCTO1.CFG DOSBOX/DOSBox.exe DOSBOX/SDL.dll DOSBOX/SDL_net.dll").split()
 EXTRA = "F1.DAT INSTALL.EXE MAURITAN.PAK MKTERR.EXE OPTDFLT.CFG OPTIONS.CFG README.TXT".split()
-TEMPLATES = ("neptune", "triton", "xboxone", "xbox360", "steamcontroller_gordon")
+TEMPLATES = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 TEMPLATE_FILES = ["SC_Flight_Keyboard_controller_"+m+".vdf" for m in TEMPLATES] + [
     "SC_Flight_Joystick_controller_"+m+".vdf" for m in TEMPLATES[:-1]]
 SUPPORT = ("DECK.COM","STICK.COM","ROUTE.COM","FLIGHT.BAT")
@@ -162,6 +162,7 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV205 = {'DECK.COM': '53f57c8f43890e1bf1251f244c8ed2d729c64d5e9f0263cf40e430830b141e95', 'DOSBOX/SDL.dll': 'e5fcfbb787c4c4750d6e8cb8d034a4943f61d0664eb000c15235d1c8fc7b07dc'}
 PREV204 = {"DECK.COM":"5f4ff418cef63a7fa65888412ff11eb086c9046727c8866badd2c24c002c1084"}
 PREV203 = {"DECK.COM":"61ab5043215077b2ffe2bb3b4e70c32eb8d5ea0de8f26883cedb3ebffa266a88"}
 PREV202 = {"DECK.COM":"929e6bfe019ef90441c3885e310db2d3002fd4d214fb7cc44f5004a5148ffedd"}
@@ -249,11 +250,22 @@ def open_manual():
     else:
         require(webbrowser.open(uri),'Open Manual.html in your browser.')
 
-def open_controls(printing=False,page=0):
+def flight_card(report):
+    fields=report.split(":")
+    if len(fields)!=6:return ""
+    port,vid,pid,kind,x,y=map(int,fields)
+    if kind:return ("","extreme","t16000","hotasx","generic")[kind]
+    # Steam often exposes the built-in pad as a virtual 360 controller.
+    if (vid,pid)==(0x45e,0x28e):return ""
+    return {(0x54c,0x5c4):"ps4",(0x54c,0x9cc):"ps4",(0x54c,0xce6):"ps5",
+            (0x54c,0xdf2):"ps5",(0x57e,0x2009):"switch_pro",
+            (0x28de,0x1205):"neptune"}.get((vid,pid),"xboxone" if vid==0x45e else "")
+
+def open_controls(printing=False,page=0,card=""):
     import webbrowser
     sys.path.insert(0,str(ROOT))
     from operations import device
-    uri=(ROOT/'Controls.html').resolve().as_uri()+'?device='+device()+('#print'+str(page) if printing else '')
+    uri=(ROOT/'Controls.html').resolve().as_uri()+'?device='+(card or device())+('#print'+str(page) if printing else '')
     if os.name=='posix':
         subprocess.run(['xdg-open',uri],check=True)
     else:
@@ -268,7 +280,7 @@ def portable_driver():
         base=ROOT.parent/"Build/PortableSteering"
     driver=base/"SDL.dll"
     require(driver.is_file() and not driver.is_symlink() and
-            digest(driver)=="e5fcfbb787c4c4750d6e8cb8d034a4943f61d0664eb000c15235d1c8fc7b07dc",
+            digest(driver)=="ff8805dab372b7cb053970c016c60129122879bdf49bb613d8b5a7e38c9c1f53",
             "Missing or changed portable joystick driver. Extract the complete Steam Deck release.")
     return driver
 
@@ -345,7 +357,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -412,7 +424,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.0.5.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.1.0.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -471,7 +483,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.0.5"
+VERSION = "2.1.0"
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -644,7 +656,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -658,17 +670,32 @@ def play(argv):
     if go.exists() or go.is_symlink():
         require(go.is_file() and not go.is_symlink() and go.stat().st_size<16 and re.fullmatch(rb"(dc|df|ac|af|fc|ff)[12]",go.read_bytes().strip()),"Unexpected FDGO.REQ in profile.")
         go.unlink()
-    result=run_menu(cmd,PROFILE,dict(os.environ,SDL_VIDEODRIVER="windib"))
+    env=dict(os.environ,SDL_VIDEODRIVER="windib")
+    env.pop("FD_FLIGHT_PORT",None)
+    configure=ROOT/"Choose next launch"
+    if configure.is_file() and not configure.is_symlink() and configure.read_bytes()==b"pick":
+        env["FD_CONFIGURE"]="1"
+        configure.unlink()
+    port=""
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        result_path=Path(temp)/"controller.txt"
+        env["FD_REPORT"]=winpath(result_path)
+        result=run_menu(cmd,PROFILE,env)
+        if result_path.is_file() and not result_path.is_symlink() and result_path.stat().st_size<80:
+            port=result_path.read_text("ascii")
+            require(re.fullmatch(r"(?:[0-9]{1,5}:){3}[0-4]:-?[0-9]{1,5}:-?[0-9]{1,5}",port),"Unexpected controller response.")
+            env["FD_FLIGHT_PORT"]=port
+    env.pop("SDL_VIDEODRIVER",None)
     if not result.returncode and go.is_file():
         require(not go.is_symlink() and go.stat().st_size<16,"Unexpected graphics request.")
         request=go.read_bytes()
         go.unlink()
         enhanced=enhanced_command(cmd,PROFILE,request)
-        result=subprocess.run(enhanced,cwd=PROFILE)
+        result=subprocess.run(enhanced,cwd=PROFILE,env=env)
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,56)]:
         page=marker.read_bytes().strip()[-1]-48
         marker.unlink()
-        open_controls(True,page)
+        open_controls(True,page,flight_card(port))
     if result.returncode:raise Issue('DOSBox exited with code '+str(result.returncode))
 
 def shortcut_command(roots, prefix):
@@ -734,7 +761,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.0.5, CD and Floppy.")
+        print("Verified Flight Deck 2.1.0, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

@@ -38,7 +38,7 @@ $flags += "/resource:$PSScriptRoot\site\mark.svg,Studio/mark.svg"
 foreach ($file in (Get-ChildItem -LiteralPath "$PSScriptRoot\docs\assets\fonts" -Filter "*.woff2")) {
    $flags += "/resource:$($file.FullName),Studio/fonts/$($file.Name)"
 }
-foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','OriginalCD','Extreme','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
+foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','OriginalCD','Extreme','Devices','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

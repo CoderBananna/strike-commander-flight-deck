@@ -213,12 +213,168 @@ def chart(model,number):
     hint='Hold View (Back on 360) first. Release it after the command. Press the right stick for forward view.' if xb else 'Touch a pad to preview the radial menu. Slide to a command and click. Hold '+layer+' first for alternate commands.'
     hint+='  Deck home screen  /  '+('RB' if xb else 'R1')+' checks for updates.'
     text(42,1081,hint,17,muted)
-    text(1558,1081,'FD   /   1.6.2',18,gold,700,'end',True)
+    text(1558,1081,'FD   /   2.1.0',18,gold,700,'end',True)
     emit('</svg>')
     return '\n'.join(out)
+
+def plate(name,page,device):
+    out.clear()
+    emit(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" role="img" aria-label="{name} flight controls">')
+    rect(0,0,1600,1100,0,base)
+    path('M40 50L58 25H70L57 43H70L65 50ZM70 50L88 25H100L82 50Z','none',0,gold)
+    path('M87 50L93 42H104L98 50Z','none',0,cyan)
+    text(120,46,'FLIGHT DECK   /   STRIKE COMMANDER',21,gold,700,mono=True)
+    text(39,105,name,51,ink,700)
+    text(1560,45,f'PILOT REFERENCE     /     {page:02}',20,cyan,700,'end',True)
+    text(1560,99,device,23,muted,700,'end',True)
+    path('M40 129H1560M40 652H1560M40 1036H1560','#334b5e')
+def badge(x,y,label):
+    circle(x,y,18,muted,face,2)
+    text(x,y+7,label,19,ink,700,'middle')
+def note(x,y,row,left,tag,action):
+    dest=312 if left else 1288
+    anchor='start' if left else 'end'
+    pos=46 if left else 1554
+    path(f'M{x} {y}H{(x+dest)//2}L{dest} {row}H{pos}',edge,1.7)
+    circle(x,y,4,cyan,cyan)
+    text(pos,row-13,tag,21,gold,700,anchor,True)
+    text(pos,row+30,action,23,ink,600,anchor)
+def block(x,name,rows):
+    text(x,700,name,21,gold,700,mono=True)
+    for i,(k,v) in enumerate(rows):
+        y=746+i*43
+        text(x,y,k,19,cyan,700,mono=True)
+        text(x+112,y,v,21,ink,600)
+        path(f'M{x} {y+13}h348','#293e52',1.2)
+def finish(hint):
+    text(42,1076,hint,20,muted)
+    text(1558,1076,'FD   /   2.1.0',18,gold,700,'end',True)
+    emit('</svg>')
+    return '\n'.join(out)
+
+def pad_plate(model,page):
+    dual=model=='ps5'
+    switch=model=='switch_pro'
+    name,layer,menu=('Nintendo Switch Pro','Minus','Plus') if switch else ('PlayStation DualSense','Create','Options') if dual else ('PlayStation DualShock 4','Share','Options')
+    plate(name,page,'STEAM INPUT   /   GAMEPAD')
+    # South, east, west and north refer to the physical layout in Steam.
+    a,b,x,y=('B','A','Y','X') if switch else ('Cross','Circle','Square','Triangle')
+    L,R,LT,RT=('L','R','ZL','ZR') if switch else ('L1','R1','L2','R2')
+    for sign in (-1,1):
+        emit(f'<g transform="translate(800 0) scale({sign} 1)">')
+        path('M144 230L160 176Q245 149 311 188L315 243',edge,3,face)
+        path('M146 213Q235 171 324 215L328 247',muted,3,base)
+        if dual:
+            path('M0 206L211 193C327 174 343 260 379 433Q430 665 336 596L217 464L0 447',ink,3,face)
+            path('M100 223C310 188 381 324 255 420L335 594M0 421L118 427Q190 439 241 402',edge,2)
+            path('M0 213L147 217L116 323H0',cyan,2,base)
+        elif switch:
+            path('M0 218L190 195Q308 190 343 287L391 499Q413 660 317 595L197 452H0',ink,3,face)
+            path('M300 220Q226 271 238 427L326 591M0 252H123',edge,2)
+        else:
+            path('M0 218L216 196Q325 179 343 319L380 523Q385 651 305 593L200 438H0',ink,3,face)
+            path('M0 230H132V331H0',cyan,2,base)
+            path('M329 348Q315 490 225 434',edge,2)
+        emit('</g>')
+    for xx,yy in [(559,331) if switch else (676,425),(924,425)]:
+        circle(xx,yy,68,edge,base,3);circle(xx,yy,54,muted,face,3);circle(xx,yy,43,edge,base,2)
+        for dx,dy in [(0,1),(0,-1),(1,0),(-1,0)]:path(f'M{xx+dx*32} {yy+dy*32}l{dx*8} {dy*8}',cyan,2)
+    emit(' <g transform="translate('+('665 422' if switch else '557 336')+') scale(1.85)">')
+    dpad(0,0);emit('</g>')
+    for xx,yy,k in [(1043,386,a),(1097,332,b),(989,332,x),(1043,278,y)]:
+        circle(xx,yy,23,muted,base,2)
+        if switch:text(xx,yy+8,k,22,ink,700,'middle')
+        elif k=='Circle':circle(xx,yy,12,cyan,base)
+        elif k=='Square':rect(xx-11,yy-11,22,22,2,base,cyan)
+        elif k=='Triangle':path(f'M{xx-13} {yy+10}l13 -22 13 22Z',cyan)
+        else:path(f'M{xx-10} {yy-10}l20 20m0 -20l-20 20',cyan)
+    for xx in [635,965]:
+        rect(xx-10,244,20,36,9,base,muted)
+    circle(800,377,17,edge,base)
+    text(800,584,'HOLD '+layer.upper()+' FOR EXTRA COMMANDS',19,gold,700,'middle',True)
+    note(558,187,200,True,LT+'   /   '+L,'Next target / left rudder')
+    note(1042,187,200,False,RT+'   /   '+R,'Fire / right rudder')
+    note(623,262,296,True,layer.upper(),'Hold for extra commands')
+    note(977,262,296,False,menu.upper(),'Options')
+    note(1119,345,406,False,'FACE BUTTONS','Weapons and menus')
+    note(973,445,536,False,'RIGHT STICK','Views / press for forward')
+    if switch:
+        note(513,354,413,True,'LEFT STICK','Steer / press for brakes')
+        note(616,444,536,True,'D-PAD','Engine power')
+    else:
+        note(517,350,404,True,'D-PAD','Engine power')
+        note(627,447,536,True,'LEFT STICK','Steer / press for brakes')
+    block(42,'FLIGHT',[(a,'Confirm'),(b,'Back / Esc'),(x,'Next weapon'),(y,'Guns'),(LT,'Next target'),(RT,'Fire weapon'),(menu,'Options')])
+    block(432,'POWER AND VIEWS',[('D-pad ↑','Power up'),('D-pad ↓','Power down'),('D-pad ←','Military power'),('D-pad →','Full afterburner'),('Stick ↑','Forward'),('Stick ↓','Rear'),('Stick ← →','Look left / right')])
+    block(822,'HOLD '+layer.upper(),[(a,'Flare'),(b,'Chaff'),(x,'Previous weapon'),(y,'Single target track'),('D-pad','Radio replies'),('↑ → ↓ ←','1 / 2 / 3 / 4')])
+    block(1212,'HOLD + RIGHT STICK',[('Up','Autopilot'),('Right','Radar mode'),('Down','Landing gear'),('Left','Radio'),('Press','Forward view')])
+    return finish('Use the default positional button layout in Steam. Check the Nintendo button setting if A and B are reversed.' if switch else 'Choose the matching Steam Input layout. Hold '+layer+' first, press the command, then release both buttons.')
+
+def flight_plate(model,page):
+    generic=model=='generic'
+    separate=model=='hotasx'
+    name={'generic':'Generic USB joystick','t16000':'Thrustmaster T.16000M FCS','hotasx':'Thrustmaster T.Flight HOTAS X'}[model]
+    plate(name,page,'JOYSTICK   /   '+('NUMBERED BUTTONS' if generic else 'PC MODE'))
+    cx=989 if separate else 800
+    emit(f'<g transform="translate({cx} 0)">')
+    path('M-183 494Q-144 471 -75 468H79Q180 468 207 524L241 580Q247 602 201 613H-189Q-267 613 -240 571Z',ink,3,face)
+    path('M-230 560Q-234 593 -150 594H150Q228 594 233 568',edge,2)
+    for j in range(4):
+        width=109-15*j
+        emit(f'<ellipse cx="0" cy="{516-9*j}" rx="{width}" ry="20" fill="{base}" stroke="{edge}" stroke-width="2"/>')
+    if generic:
+        path('M-49 484L-43 338Q-98 302 -82 215Q-57 169 21 186Q87 195 76 267L56 335L45 484Q0 512 -49 484Z',ink,3,face)
+    elif separate:
+        path('M-48 485L-23 384L-66 306L-107 298L-111 219L-75 182L30 165Q92 181 78 288L34 375L78 417L51 485Q4 511 -48 485Z',ink,3,face)
+        path('M-92 304L-80 338Q-55 355 -43 346L-58 310Z',gold,3,base)
+    else:
+        path('M-53 486L-46 439L-105 425Q-119 393 -68 389L-58 331Q-110 302 -105 235Q-86 168 0 166Q90 167 106 239L91 299L58 331L68 389Q119 393 105 425L46 439L53 486Q0 513 -53 486Z',ink,3,face)
+        path('M-75 195Q0 169 75 195M-58 331Q0 359 58 331M-89 399Q0 428 89 399',edge,2)
+    path('M-36 340L-18 383L-27 469M36 340L18 383L27 469',edge)
+    circle(0,236,36,muted,base)
+    dpad(0,236)
+    badge(-59,262,'3');badge(59,262,'4');badge(0,296,'2')
+    if not separate:badge(-73,313,'1')
+    if separate:
+        path('M-635 561L-583 466L-379 458L-304 517L-271 570Q-260 605 -290 610H-621Q-661 601 -635 561Z',ink,3,face)
+        path('M-568 469L-565 372Q-593 351 -592 295Q-582 256 -472 259L-372 274Q-333 320 -360 361L-390 380L-400 462L-451 524L-555 520Z',ink,3,face)
+        path('M-577 298L-501 309L-444 291L-375 305M-552 391H-404M-537 405V481M-517 405V481',edge)
+        rect(-553,331,104,35,12,base,edge)
+        for i in range(3):circle(-534+i*33,348,10,muted,face)
+        path('M-263 582H-242',muted,5)
+    elif not generic:
+        for i in (-1,1):
+            for row in range(2):
+                for col in range(3):rect(i*(119+col*32)-13,504+row*30,26,23,6,base,edge,2)
+        rect(-48,544,96,25,6,base,muted)
+        path('M-30 550H30M-30 555H30M-30 560H30',edge)
+    else:
+        for i in range(4):badge(-158+105*i,561,str(5+i))
+    emit('</g>')
+    note(cx-30,229,200,True,'HAT  /  IF FITTED','Camera views')
+    note(cx-90 if not separate else cx-77,314,315 if not separate else 296,True,'TRIGGER  /  1','Fire selected weapon')
+    note(cx+68,259,248,False,'GRIP','See button numbers below')
+    note(cx+39,376,389,False,'STICK','Pitch and roll')
+    if not generic:
+        note(cx+47,466,477,False,'TWIST','Rudder')
+        note(cx-507 if separate else cx-36,454 if separate else 557,510 if separate else 549,True,'THROTTLE','Military to afterburner')
+    else:note(cx-177,561,520,True,'BASE','Use available buttons')
+    nums=['Fire weapon','Next weapon','Next target','Guns','Single target track','Track view','Flare','Chaff','Brakes','Gear','Confirm','Back / Esc'] if generic else ['Fire weapon','Guns','Next weapon','Next target','Single target track','Track view','Full afterburner','Brakes','Flare','Chaff','Landing gear','Hold for extras']
+    block(42,'BUTTONS 01–06',[(str(i+1),s) for i,s in enumerate(nums[:6])])
+    block(432,'BUTTONS 07–12',[(str(i+7),s) for i,s in enumerate(nums[6:])])
+    if generic:
+        block(822,'KEYBOARD BACKUP',[('Space','Fire'),('W','Next weapon'),('T','Next target'),('K','Single target track'),('G','Guns'),('B','Brakes'),('F1','Forward view')])
+    else:
+        block(822,'HOLD 12 FIRST',[('2 / 3','Radar / prev. weapon'),('4','Map'),('5 / 6','Radar zoom in / out'),('7 / 8','Military / flaps'),('9 / 10','Radio / damage'),('11','Autopilot')])
+    block(1212,'HAT VIEWS',[('↑ / ↓','Forward / rear'),('← / →','Left / right'),('↗ / ↘','Chase / weapon'),('↙ / ↖','External / target'),('Release','Forward')])
+    return finish('Buttons 13–16    Autopilot, flaps, confirm, Esc. Use the button numbers reported by your PC. Check the throttle and twist before flying.' if model=='t16000' else 'Use the button numbers reported by your PC. Controls vary by driver. Test before flying. '+('Extra axes stay unassigned.' if generic else 'Use the combined stick and throttle in PC mode.'))
+
 charts={k:chart(k,i) for i,k in enumerate(titles,1)}
 docs=ROOT/'docs'
 docs.mkdir(exist_ok=True)
+charts['extreme']=(docs/'extreme.svg').read_text('utf8').rstrip()
+for i,model in enumerate(('ps4','ps5','switch_pro'),6):charts[model]=pad_plate(model,i)
+for i,model in enumerate(('t16000','hotasx','generic'),9):charts[model]=flight_plate(model,i)
 for model,svg in charts.items():
     (docs/(model+'.svg')).write_text(svg+'\n',encoding='utf8',newline='\n')
 html=deck/'Controls.html'

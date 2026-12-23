@@ -52,7 +52,7 @@ partial class Flight {
   }catch(Exception e){Note(e.Message);}
  }
  bool ReadyForInput(bool calibration,string mission,bool ai){
-  if(!MatchInput||test||(IsAnalog&&UseExtreme&&Extreme.Present))return true;
+  if(!MatchInput||test||NativeProfile>0)return true;
   string clientPath=SteamIntegration.Find();
   string account=SteamIntegration.PreferredUser(clientPath);
   if(String.IsNullOrEmpty(account)||!File.Exists(Path.Combine(clientPath,"steam.exe"))||
@@ -60,7 +60,7 @@ partial class Flight {
   var setup=new SteamIntegration(clientPath,account,Executable);
   if(!setup.Installed)return true; // Standalone players do not need Steam.
   uint id;
-  string issue=setup.CheckProfile(IsAnalog,out id);
+  string issue=setup.CheckProfile(IsAnalog,out id,true);
   if(issue!=null){
    string how=SteamIntegration.Running()?
     "Exit Steam using Steam > Exit before repairing. If Flight Deck closes too, open Flight Deck.exe directly and choose "+ControlMode+".":

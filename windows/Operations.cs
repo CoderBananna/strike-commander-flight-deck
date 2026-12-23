@@ -33,6 +33,9 @@ internal static class ConnectedPad {
   ids=ids.ToUpperInvariant();
   if(Regex.IsMatch(ids,@"VID_28DE&PID_(130[0-9A-F]|12D[0-9A-F])|TRITON"))return "triton";
   if(Regex.IsMatch(ids,@"VID_28DE&PID_(1102|1106|1142)|GORDON"))return "steamcontroller_gordon";
+  if(Regex.IsMatch(ids,@"VID_054C&PID_(0CE6|0DF2)|DUALSENSE"))return "ps5";
+  if(Regex.IsMatch(ids,@"VID_054C&PID_(05C4|09CC|0BA0)|DUALSHOCK"))return "ps4";
+  if(Regex.IsMatch(ids,@"VID_057E&PID_2009|SWITCH PRO"))return "switch_pro";
   if(Regex.IsMatch(ids,@"VID_045E&PID_(028E|028F|0719)|XBOX 360"))return "xbox360";
   if(Regex.IsMatch(ids,@"VID_045E&PID_(02D1|02DD|02E[03A]|02F[DF]|0B[012][0-9A-F])|XBOX|XINPUT"))return "xboxone";
   if(Regex.IsMatch(ids,@"VID_28DE&PID_120[5-9]|NEPTUNE|STEAM DECK"))return "neptune";

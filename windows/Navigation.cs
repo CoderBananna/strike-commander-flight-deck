@@ -101,6 +101,7 @@ partial class Flight {
  ComboBox openedCombo;
  int originalSelection;
  bool Navigate(Key key){
+  if(listening){if(key==Key.Escape)StopListening();return true;}
   if(working||busySteam)return false;
   if(Showing("Zoom")){
    if(key==Key.Escape||key==Key.Enter){Get<Grid>("Zoom").Visibility=Visibility.Collapsed;FocusPad("MapFrame");}
@@ -150,7 +151,7 @@ partial class Flight {
   if(name=="Sorties"&&key==Key.Left){FocusPad("BaseGame");return true;}
   if(name=="Sorties"&&key==Key.Right&&!Available("MapFrame")){FocusPad("FlyChosen");return true;}
   if(!vertical&&element is Slider){var s=(Slider)element;s.Value+=delta*s.SmallChange;return true;}
-  if(!vertical&&combo!=null){Step(combo,delta);return true;}
+  if(!vertical&&combo!=null&&name!="FlightDevice"&&name!="ButtonPreset"){Step(combo,delta);return true;}
   if(rows==homeRows&&key==Key.Up&&(name=="Launch"||name=="Pads")){FocusPad("Settings");return true;}
   if(rows==homeRows&&key==Key.Down&&name=="NeoOpen"&&Available("Campaigns")){FocusPad("Campaigns");return true;}
   int y=Array.FindIndex(rows,r=>r.Contains(name)),x=Array.IndexOf(rows[y],name);
@@ -201,12 +202,14 @@ partial class Flight {
    }
    if((Keyboard.FocusedElement==null||Keyboard.FocusedElement==win)&&ActiveRows()==homeRows&&launch.IsEnabled)FocusPad("Launch");
    long now=clock.ElapsedMilliseconds;
+   if(IdentifyInput()){pad.Reset();return;}
    if((mapped&&cliMode=="--digital")||(!discover&&now<nextProbe))return;
    int x,y;uint buttons,pov;
    try{discover=Gameport.Read(out x,out y,out buttons,out pov)!=null;}
    catch(System.Runtime.InteropServices.ExternalException){discover=false;pad.Reset();nextProbe=now+1000;return;}
    if(!discover){pad.Reset();nextProbe=now+1000;return;}
-   Key key=MenuPad.Decode(x,y,mapped?0:buttons,mapped?65535:pov,!Showing("StickPane"));
+   bool rawButtons=!mapped||(NativeProfile!=0&&Gameport.MenuId==active.id);
+   Key key=MenuPad.Decode(x,y,rawButtons?buttons:0,rawButtons?pov:65535,!Showing("StickPane"));
    if(pad.Press(key,now))Navigate(key);
   };
   win.Loaded+=(o,e)=>timer.Start();

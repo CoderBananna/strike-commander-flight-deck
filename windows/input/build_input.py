@@ -20,14 +20,35 @@ for name in ('src','include'):
 shutil.copy2(base/'include/SDL_config.h.default',base/'include/SDL_config.h')
 for name in ('COPYING','README','CREDITS'):
     if (src/name).exists():shutil.copy2(src/name,base/name)
-for name in ('steering.h','replay.c','build_input.py'):
+for name in ('steering.h','replay.c','build_input.py','picker.h'):
     shutil.copy2(HERE/name,base/name)
+shutil.copy2(HERE/'ports.h' if (HERE/'ports.h').exists() else HERE.parents[1]/'scenery/ports.h',base/'ports.h')
 def patch(f,a,b):
     f=base/f
     s=f.read_text('latin1')
     if s.count(a)!=1:raise RuntimeError('Source mismatch '+a)
     f.write_text(s.replace(a,b),encoding='latin1',newline='\n')
 f='src/joystick/win32/SDL_mmjoystick.c'
+patch(f,'#define MAX_JOYSTICKS', '''#include "ports.h"
+#ifdef FD_PORTABLE
+#include "picker.h"
+#endif
+#define MAX_JOYSTICKS''')
+patch(f,'maxdevs = joyGetNumDevs();','''maxdevs = joyGetNumDevs();
+#ifdef FD_PORTABLE
+    if (!fd_active && fd_pick()<0) ExitProcess(0);
+#else
+    if (fd_read_port()<0) return 0;
+#endif''')
+patch(f,'joyinfo.dwSize = sizeof(joyinfo);\n\t\tjoyinfo.dwFlags = JOY_RETURNALL;', '''if (fd_active && i != fd_port.port) continue;
+        joyinfo.dwSize = sizeof(joyinfo);
+        joyinfo.dwFlags = JOY_RETURNALL;''')
+patch(f,'result = joyGetPosEx(joystick->hwdata->id, &joyinfo);','''result = joyGetPosEx(joystick->hwdata->id, &joyinfo);
+    if(fd_active && result==JOYERR_NOERROR && !fd_identity(&fd_port))result=JOYERR_UNPLUGGED;
+    if(fd_active && fd_port.profile){
+        fd_buttons(result==JOYERR_NOERROR?&joyinfo:NULL);
+        joyinfo.dwButtons=0;joyinfo.dwPOV=JOY_POVCENTERED;
+    }''')
 patch(f,'struct joystick_hwdata\n{','''/* Flight Deck 1.4.4, 2026-12-22. Optional paired-axis steering, first joystick only. */
 #include "steering.h"
 static int fd_setting(const char *name, int low, int high)
@@ -69,11 +90,11 @@ patch(f,'joystick->hwdata->id = SYS_JoystickID[index];','''joystick->hwdata->id 
     }''')
 patch(f,'int value, change;', 'int value, change, pair[2], filtered;')
 patch(f,'\ttransaxis = joystick->hwdata->transaxis;\n\tfor (i = 0; i < joystick->naxes; i++) {','''\ttransaxis = joystick->hwdata->transaxis;
-    filtered = joystick->index == 0 && joystick->naxes >= 2 &&
+    filtered = !fd_setting("FD_RAW",0,1) && joystick->index == 0 && joystick->naxes >= 2 &&
                (joyinfo.dwFlags & JOY_RETURNX) && (joyinfo.dwFlags & JOY_RETURNY);
     if (filtered) {
         for (i=0;i<2;++i) {
-            pair[i]=(int)(((float)pos[i]+transaxis[i].offset)*transaxis[i].scale)-joystick->hwdata->centre[i];
+            pair[i]=(int)(((float)pos[i]+transaxis[i].offset)*transaxis[i].scale)-joystick->hwdata->centre[i]-(i?fd_port.dy:fd_port.dx);
         }
         fd_steer(&joystick->hwdata->steering,timeGetTime(),&pair[0],&pair[1]);
         i = pair[1] < 0 ? 0 : 1;

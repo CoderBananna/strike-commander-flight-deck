@@ -21,8 +21,10 @@ def run():
         template=client/"controller_base/templates"
         template.mkdir(parents=True)
         for kind in ("Keyboard","Joystick"):
-            (template/("SC_Flight_"+kind+"_controller_neptune.vdf")).write_text("fixture")
+            for model in ("neptune","ps4","ps5","switch_pro"):
+                (template/("SC_Flight_"+kind+"_controller_"+model+".vdf")).write_text("fixture")
         pad=client/"steamapps/common/Steam Controller Configs"/uid/"config/configset_controller_neptune.vdf"
+        external=[pad.with_name("configset_controller_"+device+".vdf") for device in ("ps4","ps5","switch_pro")]
         def files():
             return {f:f.read_bytes() for f in client.rglob('*') if f.is_file()}
         def apply(choice,guard=lambda:None,key=""):
@@ -48,11 +50,13 @@ def run():
         assert "SC_Flight_Joystick" in pad.read_text() and local.read_bytes()==base
         rows=shortcuts.parse(vdf.read_bytes())
         assert len(rows)==1 and shortcuts.fields(rows[0][1])[b'appname']==shortcuts.TITLE.encode()
+        assert all("SC_Flight_Joystick" in path.read_text() for path in external)
         snapshot=files()
         apply("analogue")
         assert snapshot==files()
         apply("digital")
         assert "SC_Flight_Keyboard" in pad.read_text() and local.read_bytes()==base
+        assert all("SC_Flight_Keyboard" in path.read_text() for path in external)
         assert len(shortcuts.parse(vdf.read_bytes()))==1
         apply("remove")
         assert files()==initial

@@ -65,8 +65,28 @@ internal sealed class Measurement {
  }
 }
 
-// Use the same first available WinMM joystick as SDL 1.2 in the Windows package.
+// Match WinMM slots used by both flight runtimes.
 internal static class Gameport {
+ internal static FlightPort Active;
+ internal static int MenuId=-1;
+ internal static System.Collections.Generic.List<FlightPort> Ports(){
+  var ports=new System.Collections.Generic.List<FlightPort>();
+  for(uint i=0;i<Math.Min(16u,joyGetNumDevs());i++){
+   var s=new uint[13];s[0]=52;s[1]=255;
+   var caps=new byte[404];
+   if(joyGetPosEx(i,s)!=0||joyGetDevCapsA(new UIntPtr(i),caps,404)!=0||
+      BitConverter.ToUInt32(caps,36)>=BitConverter.ToUInt32(caps,40)||
+      BitConverter.ToUInt32(caps,44)>=BitConverter.ToUInt32(caps,48))continue;
+   int vid=BitConverter.ToUInt16(caps,0),pid=BitConverter.ToUInt16(caps,2);
+   ports.Add(new FlightPort{id=(int)i,vid=vid,pid=pid,name=FlightPort.Product(i,caps),
+    ordinal=ports.Count(p=>p.vid==vid&&p.pid==pid)});
+  }
+  return ports;
+ }
+ internal static uint Buttons(int id){
+  var s=new uint[13];s[0]=52;s[1]=128;
+  return joyGetPosEx((uint)id,s)==0?s[8]:0;
+ }
  [DllImport("winmm.dll")] static extern uint joyGetNumDevs();
  [DllImport("winmm.dll")] static extern uint joyGetPosEx(uint id,[In,Out] uint[] info);
  [DllImport("winmm.dll",ExactSpelling=true)] static extern uint joyGetDevCapsA(UIntPtr id,[Out] byte[] caps,uint size);
@@ -79,8 +99,12 @@ internal static class Gameport {
  }
  internal static string Read(out int x,out int y,out uint buttons,out uint pov,bool menu=true){
   x=y=64;buttons=0;pov=65535;
+  bool available=false;
+  if(menu)MenuId=-1;
   uint n=Math.Min(16u,joyGetNumDevs());
-  for(uint id=0;id<n;id++){
+  for(uint k=0;k<n;k++){
+   uint id=menu&&Active!=null?(uint)(k==0?(uint)Active.id:k<=Active.id?k-1:k):k;
+   if(!menu && Active!=null && Active.id!=id)continue;
    var info=new uint[13];info[0]=52;info[1]=menu?195u:3u;info[10]=65535;
    if(joyGetPosEx(id,info)!=0)continue;
    var caps=new byte[404];
@@ -88,11 +112,14 @@ internal static class Gameport {
    uint l=BitConverter.ToUInt32(caps,36),r=BitConverter.ToUInt32(caps,40),
         t=BitConverter.ToUInt32(caps,44),b=BitConverter.ToUInt32(caps,48);
    if(l>=r||t>=b)continue;
-   buttons=info[8];
+   available=true;buttons=info[8];pov=65535;
    if((BitConverter.ToUInt32(caps,96)&16)!=0)pov=info[10];
    x=Scale(info[2],l,r);y=Scale(info[3],t,b);
+   if(menu&&Active!=null && !(menu && id==Active.id && n==1) && x>42 && x<86 && y>42 && y<86 && buttons==0 && pov>=36000)continue;
+   if(menu)MenuId=(int)id;
    return "Joystick "+(id+1)+"   /   "+Encoding.Default.GetString(caps,4,32).Split('\0')[0];
   }
+  if(available&&menu){x=y=64;buttons=0;pov=65535;return "Idle";}
   return null;
  }
 }

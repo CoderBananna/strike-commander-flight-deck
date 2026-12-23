@@ -24,6 +24,9 @@ extern "C" unsigned retro_stages(unsigned*);
 extern "C" const void* retro_scene(unsigned);
 extern "C" int render(const void*,const int16_t*,uint32_t*,unsigned*);
 #include "steering.h"
+#include "ports.h"
+#undef far
+#undef near
 #include "inspection.h"
 #include "structures.inc"
 extern "C" int materials(const char*);
@@ -46,6 +49,14 @@ static void getstick(int frame){
   if(frame>=1810 && frame<1850)x=-27000;
   if(frame>=1970 && frame<2000)y=26000;
   if(frame>=2090 && frame<2120)y=-26000;
+ }else if(fd_active){
+  JOYINFOEX j{}; JOYCAPSA caps{};
+  j.dwSize=sizeof(j);j.dwFlags=JOY_RETURNALL;
+  if(focus && !joyGetPosEx(fd_port.port,&j) && !joyGetDevCapsA(fd_port.port,&caps,sizeof(caps)) && fd_match(&fd_port,&caps)){
+   x=(int)(((double)j.dwXpos-caps.wXmin)*65536/(caps.wXmax-caps.wXmin+1))-32768-fd_port.dx;
+   y=(int)(((double)j.dwYpos-caps.wYmin)*65536/(caps.wYmax-caps.wYmin+1))-32768-fd_port.dy;
+   fd_buttons(&j);
+  }else{fd_buttons(nullptr);x=centerX;y=centerY;steering={};}
  }else if(controller && focus && SDL_GameControllerGetAttached(controller)){
   x=SDL_GameControllerGetAxis(controller,SDL_CONTROLLER_AXIS_LEFTX);
   y=SDL_GameControllerGetAxis(controller,SDL_CONTROLLER_AXIS_LEFTY);
@@ -290,10 +301,11 @@ int main(int argc,char**argv){
  SDL_SetMainReady();
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_TIMER)!=0)return error("Video failed.");
  if(usingStick&&!test){
-  if(SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
+  if(fd_read_port()<0)return error("The selected flight controller changed. Reconnect it and select it again.");
+  if(!fd_active && SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
    for(int i=0;i<SDL_NumJoysticks()&&!controller;i++)if(SDL_IsGameController(i))controller=SDL_GameControllerOpen(i);
   }
-  if(!controller)return error("No SDL controller was detected. Choose keyboard input or connect a compatible controller.");
+  if(!controller&&!fd_active)return error("No controller was detected. Choose keyboard input or connect a compatible controller.");
  }
  SDL_Window*win=openDisplay();
  if(!win)return error("Window unavailable.");

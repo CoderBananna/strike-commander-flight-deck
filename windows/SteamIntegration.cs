@@ -17,7 +17,7 @@ internal sealed class SteamIntegration {
   public bool created;
   public List<SteamShortcuts.Entry> retired=new List<SteamShortcuts.Entry>();
  }
- static readonly string[] Devices={"triton","neptune","steamcontroller_gordon","xboxone","xbox360"};
+ static readonly string[] Devices={"triton","neptune","steamcontroller_gordon","xboxone","xbox360","ps4","ps5","switch_pro"};
  static readonly Encoding Utf8=new UTF8Encoding(false,true);
  static string Layout(string device,bool analog){return "SC_Flight_"+(analog?"Joystick":"Keyboard")+"_controller_"+device+".vdf";}
  static string Config(string device){return "configset_controller_"+device+".vdf";}
@@ -169,7 +169,7 @@ internal sealed class SteamIntegration {
  }
  static string Label(string device,string title){return device+"|"+title;}
  // Reading bindings is safe while the Steam client is active. Never edit a live configset.
- internal string CheckProfile(bool analog,out uint id){
+ internal string CheckProfile(bool analog,out uint id,bool launching=false){
   id=0;
   string title=SteamShortcuts.Legacy;
   string mode=analog?"Joystick":"Keyboard";
@@ -179,6 +179,12 @@ internal sealed class SteamIntegration {
   if(!new SteamShortcuts(Read(Short)).Matches(entry,App))
    return "Refresh integration with Steam closed to install the single Flight Deck shortcut.";
   foreach(string device in Devices){
+   // Existing players can fly with their original 2.0 layout until they
+   // refresh Steam setup. Check / repair always checks all templates.
+   if(launching&&(device=="ps4"||device=="ps5"||device=="switch_pro")&&
+      !state.files.Keys.Any(k=>k.EndsWith("_controller_"+device+".vdf",StringComparison.OrdinalIgnoreCase))&&
+      !state.previous.Keys.Any(k=>k.StartsWith(device+"|"))&&
+      !File.Exists(Path.Combine(Templates,Layout(device,analog))))continue;
    string file=Path.Combine(Settings,Config(device));
    var bytes=Read(file);
    if(bytes==null)return "The "+mode+" layout is missing for "+device+".";

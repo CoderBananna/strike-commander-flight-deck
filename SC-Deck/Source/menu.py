@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 2.0.5',0x17)
+    line(1,62,'PORTABLE 2.1.0',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -92,7 +92,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.0.5','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.0','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -109,7 +109,8 @@ screens += [page('FLIGHT CONTROLS    1/4',[
 'R5             Single target track   L5        Hold for more','',
 'Left pad       Click menu for autopilot, radar, gear or flaps',
 'Right pad      Track, weapon, HUD, chase   A / B  Confirm / back',
-'Menu           Options               View      Pause','',
+'Menu           Options               View      Pause',
+'Controls.sh in Desktop Mode opens all 11 diagrams.',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
 page('HOLD L5    2/4',[
 '> SECONDARY COMMANDS','','A              Radio                 B         Clear target',
@@ -148,7 +149,7 @@ page('XBOX    4/4',[
 'Right stick    Up autopilot        Right radar     Down gear',
 '               Left radio          Press forward',
 'D-pad          Radio choices 1 / 2 / 3 / 4 clockwise from up','',
-'Open Controls.html in Desktop Mode for the illustrated guide.',
+'Controls.sh has the PlayStation, Switch Pro and stick diagrams.',
 '> A / Enter   Print via desktop launcher  (closes DOSBox)']),
 page('JUMP TO MISSION',[
 '> D-PAD OR ARROWS    /    UP & DOWN ONE    /    LEFT & RIGHT SEVEN',
@@ -254,7 +255,7 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("GRAPHICS AND CHANGES", """> 2.0.5   /   ENHANCED SCENERY
+("GRAPHICS AND CHANGES", """> 2.1.0   /   ENHANCED SCENERY
 Press L1 or comma on the launch screen before choosing a
 mission. Cycle Original, Enhanced or Enhanced + far buildings.
 Use the Flight Deck shortcut and 64-bit Proton. Start full screen.

@@ -12,7 +12,7 @@ Use a separate working directory named Draw17. Put these source files inside it 
     mingw32-make.exe -j8 -f ../../local.mk
     Set-Location ../..
     c++ -std=c++17 -O3 -ffp-contract=off -fno-use-linker-plugin -static-libgcc -static-libstdc++ -shared -o near2.dll near2.cpp
-    c++ -std=gnu++17 -O3 -fno-use-linker-plugin -Isource/libretro/deps/common/include Air.cpp test.dll near2.dll -lSDL2 -o Air.exe
+    c++ -std=gnu++17 -O3 -fno-use-linker-plugin -Isource/libretro/deps/common/include Air.cpp test.dll near2.dll -lSDL2 -lwinmm -o Air.exe
 
 The test harness calls the compiled emulator sc3.dll. The Windows executable links the same binary under its internal name test.dll. Keep the two library names in Engine as test.dll and near2.dll. The launchers verify the engine components against scenery.sha256 before startup. An independent build will usually need new hashes after verifying the changes. Include runtime loads SDL2.dll and SDL3.dll when collecting libraries, in addition to the dependencies in the import table.
 

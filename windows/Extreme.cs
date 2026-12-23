@@ -19,7 +19,7 @@ internal sealed class Extreme : IDisposable {
    var state=new uint[13];state[0]=52;state[1]=255;
    if(joyGetPosEx(i,state)!=0)continue;
    if(joyGetDevCapsA(new UIntPtr(i),caps,404)==0 && BitConverter.ToUInt16(caps,0)==0x046d && BitConverter.ToUInt16(caps,2)==0xc215)return (int)i;
-   break;
+   continue;
   }
   return -1;
  }

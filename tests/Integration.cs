@@ -355,6 +355,18 @@ class IntegrationTests {
    if(Directory.Exists(temp))Directory.Delete(temp,true);
   }
  }
+ static void TestPorts(){
+  var primary=new FlightPort{id=0,vid=0x54c,pid=0xce6,name="DualSense"};
+  var second=new FlightPort{id=3,vid=0x46d,pid=0xc215,name="Logitech"};
+  var other=new FlightPort{id=5,vid=second.vid,pid=second.pid,ordinal=1};
+  var list=new List<FlightPort>{primary,second,other};
+  Check(FlightPort.Choose(list,"")==primary&&FlightPort.Choose(list,other.Key)==other,"Choose by model and ordinal");
+  Check(FlightPort.Choose(list,"missing")==primary && FlightPort.Choose(new List<FlightPort>(),"")==null,"Missing controller");
+  Check(second.Diagram(0,true)=="extreme"&&primary.Diagram(0,true)=="ps5"&&primary.Diagram(4,true)=="generic","Diagram choice");
+  Check(second.Route(1)=="3:1133:49685:1:0:0","Selected WinMM port");
+  list.RemoveAt(0);Check(FlightPort.Choose(list,second.Key)==second,"Changed enumeration order");
+  Console.WriteLine("OK  Controller identities, selection, fallback, routing and automatic cards");
+ }
  static void TestExtreme(){
   var m=new Extreme.Mapping();
   var held=new HashSet<int>();
@@ -380,7 +392,7 @@ class IntegrationTests {
   Console.WriteLine("OK  Extreme 3D Pro port "+(Extreme.Find()+1)+", 22 button bindings, 8 views, 10 power settings, twist and simultaneous inputs");
  }
  [STAThread] public static int Main(){
-  try{TestExtreme();TestDisc();MainTest();return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}
+  try{TestPorts();TestExtreme();TestDisc();MainTest();return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }
 }
 
@@ -500,7 +512,32 @@ partial class Flight {
     poll.Stop();
     f.test=true;f.OpenSheet("ConfigPane");f.win.UpdateLayout();
     if(!f.Get<Button>("ImportCD").IsVisible||!f.Get<Button>("CDGuide").IsVisible)throw new Exception("Missing CD controls");
-    f.ShowImport();f.CloseSheet();f.test=false;
+    f.ShowImport();f.CloseSheet();
+    var pad=new FlightPort{id=0,name="DualSense",vid=0x54c,pid=0xce6};
+    var joystick=new FlightPort{id=3,name="Logitech",vid=0x46d,pid=0xc215};
+    f.ports=new List<FlightPort>{pad};
+    f.Get<ComboBox>("FlightDevice").ItemsSource=f.ports;
+    f.ChooseDevice(pad,false);
+    f.OpenSheet("PadPane");f.win.UpdateLayout();
+    if(f.Get<System.Windows.FrameworkElement>("DeviceRow").IsVisible)throw new Exception("Single controller should bypass the chooser");
+    f.ports=new List<FlightPort>{pad,joystick};
+    var devices=f.Get<ComboBox>("FlightDevice");
+    devices.ItemsSource=f.ports;
+    devices.SelectedIndex=1;f.win.UpdateLayout();
+    if(!devices.IsVisible||Gameport.Active!=joystick||f.ActiveDiagram()!="extreme"||f.NativeProfile!=1)throw new Exception("Second stick not selected");
+    f.FocusPad("FlightDevice");f.Navigate(Key.Right);
+    if(!f.Get<Button>("Identify").IsKeyboardFocusWithin)throw new Exception("Cannot reach identify by controller");
+    var chart=f.Get<ComboBox>("CardChoice");
+    for(int i=1;i<FlightPort.Cards.Length;i++){
+     chart.SelectedIndex=i;
+     if(f.ActiveDiagram()!=FlightPort.Cards[i]||f.NativeProfile!=1)throw new Exception("Diagram changed the controller");
+    }
+    chart.SelectedIndex=0;
+    var snapshot=Environment.GetEnvironmentVariable("FD_TEST_CARD");
+    if(!String.IsNullOrEmpty(snapshot))f.Render(snapshot);
+    devices.SelectedIndex=0;if(f.ActiveDiagram()!="ps5")throw new Exception("Gamepad card not restored");
+    f.CloseSheet();Gameport.Active=null;f.test=false;
+    Console.WriteLine("OK  Single and dual controllers, identify navigation, 12 card choices, isolated flight selection");
     Console.WriteLine("OK  CD settings, import window and close");
     f.win.Close();
    }else if(++ticks>=200){poll.Stop();f.win.Close();}

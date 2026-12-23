@@ -22,9 +22,9 @@ partial class Flight {
  string Executable {get{return Assembly.GetExecutingAssembly().Location;}}
  void ControlsChanged(){
   Get<TextBlock>("PadSummary").Text=IsAnalog?"Joystick   /   Proportional":"Keyboard   /   Digital";
-  bool logitech=UseExtreme&&IsAnalog&&Extreme.Present;
-  if(logitech)Get<TextBlock>("PadSummary").Text="Extreme 3D Pro";
-  Get<TextBlock>("DiagramHint").Text=logitech?"Trigger fires. Button 2 selects guns. Hold 12 for extra commands. Release the hat to look forward. View controls shows the complete layout.":"Choose Joystick with the Extreme 3D Pro connected to use its profile. For Steam Input layouts, choose Steam setup and launch through Steam.";
+  bool logitech=NativeProfile>0;
+  if(logitech)Get<TextBlock>("PadSummary").Text=FlightPort.Profiles[profile];
+  Get<TextBlock>("DiagramHint").Text=logitech?"Move the stick to steer. Pick a diagram to see the buttons and views.":"Choose any diagram, even with the controller unplugged.";
   ++stickProbe;
   Get<CheckBox>("Assist").Visibility=IsAnalog?Visibility.Visible:Visibility.Collapsed;
   var info=Get<TextBlock>("PlayInfo");
@@ -38,6 +38,7 @@ partial class Flight {
  void SaveControls(Stick candidate=null){
   var selected=candidate??stickSettings;
   Directory.CreateDirectory(Engine.Root);
+  SaveDevice(selected);
   File.WriteAllLines(preferences,new[]{IsAnalog?"analogue":"digital",selected.halfPercent>0?"steady":"full",MatchInput?"match":"manual",selected.Save(),SteamGL?"opengl":"original",Assist?"assist":"raw",UseExtreme?"extreme":"standard"});
  }
  void InitModes(string preset){
@@ -45,7 +46,8 @@ partial class Flight {
   string[] saved=File.Exists(preferences)?File.ReadAllLines(preferences):new string[0];
   stickSettings=Stick.Read(saved);
   Get<CheckBox>("ExtremeAuto").IsChecked=saved.Length<7||saved[6]!="standard";
-  if(!test&&UseExtreme&&Extreme.Present&&preset!="--digital"&&(saved.Length<7||saved[0]!="digital"))Get<RadioButton>("Analog").IsChecked=true;
+  InitDevices();
+  if(!test&&UseExtreme&&active!=null&&profile>0&&preset!="--digital"&&(saved.Length<7||saved[0]!="digital"))Get<RadioButton>("Analog").IsChecked=true;
   Get<CheckBox>("Assist").IsEnabled=Steering.Available;
   Get<CheckBox>("Assist").IsChecked=Steering.Available&&(saved.Length<6||saved[5]!="raw");
   if(!Steering.Available)Get<CheckBox>("Assist").ToolTip="Extract the full Windows package to enable steering assist.";
@@ -56,7 +58,7 @@ partial class Flight {
   };
   Get<CheckBox>("MatchInput").IsChecked=saved.Length<3||saved[2]!="manual";
   if(preset=="--analogue"||(preset==null||preset=="--steam")&&saved.Length>0&&saved[0]=="analogue")Get<RadioButton>("Analog").IsChecked=true;
-  RoutedEventHandler update=(o,e)=>{ControlsChanged();try{SaveControls();}catch(Exception x){Error(x);}};
+  RoutedEventHandler update=(o,e)=>{if(changingPorts)return;ControlsChanged();try{SaveControls();}catch(Exception x){Error(x);}};
   Get<RadioButton>("Analog").Checked+=update;Get<RadioButton>("Digital").Checked+=update;
   Get<CheckBox>("MatchInput").Click+=update;
   Get<CheckBox>("ExtremeAuto").Click+=(o,e)=>{if(UseExtreme)Get<RadioButton>("Analog").IsChecked=true;update(o,e);};

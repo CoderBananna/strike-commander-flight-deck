@@ -34,9 +34,14 @@ out = Path(sys.argv[1]).resolve()
 pages = {f.name: Document(f) for f in out.glob('*.html')}
 cards = (out / 'cards.html').read_bytes()
 version = hashlib.sha256(cards).hexdigest()[:12]
+# Inject site CSS only into the document, never inside a quoted SVG.
+assert cards.count(b"min-width:740px")==1
 assert f'cards.html?v={version}' in pages['controls.html'].links
 picker = re.search(r'<select id="device".*?</select>', cards.decode('utf-8'), re.S)[0]
 assert '<option value="extreme">Logitech Extreme 3D Pro</option>' in picker
+for model in ('ps4','ps5','switch_pro','generic','hotasx','t16000'):
+    assert f'value="{model}"' in picker
+assert (out/'Flight-Deck-Controls.pdf').read_bytes()==(ROOT/'docs/Flight-Deck-Controls.pdf').read_bytes()
 problems = []
 for source, page in pages.items():
     for link in page.links:

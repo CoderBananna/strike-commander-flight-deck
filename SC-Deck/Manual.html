@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 2.0.5 • Pilot’s manual</title><style>
+<title>Flight Deck 2.1.0 • Pilot’s manual</title><style>
 :root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;background:#091521;color:#ccdce5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}main{width:min(1040px,92%);margin:auto;padding:26px 0 56px}
 header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #345065;padding-bottom:15px}
@@ -15,7 +15,7 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 #deck-command{display:block;overflow-wrap:anywhere;margin:.6em 0;padding:.7em;background:#081624;color:#9ae7dc;font-size:.9em}
 article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}figcaption{font-size:.92em;margin:6px 0}
 </style></head><body><main>
-<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.0.5</b><button onclick="print()">Print manual</button></header>
+<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 2.1.0</b><button onclick="print()">Print manual</button></header>
 <h1>Pilot’s manual</h1>
 <p>Choose <strong>Launch game</strong> to carry on with your campaign. If you fancy another go at a tricky flight, <strong>Jump to Mission</strong> lets you practise without touching your pilot or spending any of your cash.</p>
 <nav><a href="#designer">Make a mission</a><a href="#campaigns">Write a campaign</a><a href="#studio">Southwind</a><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
@@ -41,13 +41,21 @@ article img{max-width:100%;height:auto;border-radius:6px}figure{margin:16px 0}fi
 <p>The experimental renderer draws terrain farther out and renders the world at 1280 × 800. The cockpit, menus and effects retain their original artwork. The optional <strong>Distant buildings</strong> preview can show already destroyed structures. Weapon range stays the same.</p>
 <p>Enhanced flights start full screen. Press <kbd>Alt+Enter</kbd> to switch between a window and full screen. Use <kbd>Ctrl+F12</kbd> to compare views and <kbd>Ctrl+F10</kbd> to release the mouse. Click inside the window to capture it. A short pause can occur on camera cuts. For the original DOSBox, turn off the option and relaunch.</p></article>
 <article id="stick"><h2>Set up the controls</h2>
-<h3>Logitech Extreme 3D Pro on Windows</h3>
-<ol><li>Plug the stick in before opening <strong>Flight Deck.exe</strong>. If you have several joysticks connected, make sure Windows lists the Logitech first.</li>
-<li>Open <strong>Control mappings</strong>, choose <strong>Joystick</strong> and tick <strong>Logitech Extreme 3D Pro</strong>. You can fly with the stick without setting up Steam Input.</li>
-<li>If the aircraft drifts, open <strong>Calibrate stick</strong> and check the centre and travel. Choose <strong>View controls</strong> for the button layout.</li></ol>
-<p>Twist the grip for rudder. Hold the hat to look around and release it to face forward. Move the throttle to set power. Fully back gives MIL 1 (20%). Halfway gives MIL 5. Push past halfway for afterburner. Hold button 12 for the extra commands.</p>
-<p>On the <a href="Controls.html">controller cards</a> page, pick <strong>Logitech Extreme 3D Pro</strong> and choose <strong>Diagram</strong> or <strong>Hold 12</strong>. The colour diagram is on page 5 of the printable set.</p>
+<h3>Which stick do you want to fly with?</h3>
+<p>With one controller plugged in, just play. If you’ve got a joystick and a gamepad plugged in, you can leave both where they are.</p>
+<h4>Windows</h4>
+<p>Open <strong>Control mappings</strong> and choose <strong>Joystick</strong>. With two or more devices, pick one from the list or choose <strong>Press to identify</strong> and press a button on the stick. Check <strong>Calibrate stick</strong> if the aircraft drifts. Flight Deck remembers your choice and keeps a separate calibration for each device.</p>
+<h4>Steam Deck</h4>
+<p>When Proton sees several controllers, press a button on the one you want. Alternatively, use the D-pad to pick one, then press A or Enter. Your last choice is highlighted next time. Use left and right to change the preset. With the stick at rest press C to set the centre, or R to reset it. For a single controller, run <strong>Choose controller.sh</strong> in Desktop Mode before opening Flight Deck if you want those options.</p>
+<p>This selects the stick for pitch and roll. Steam Input can still send keys from another pad. Steam sometimes gives different controllers the same Xbox name. Use the list if the button press doesn’t register. Check the selection again if you swap two identical devices around.</p>
+<h3>Flight sticks</h3>
+<p>On Windows, choose the matching preset and tick <strong>Map stick buttons</strong>. If you already have your own bindings, leave it unticked. On Deck, choose <strong>Steam Input / axes only</strong> to keep your own buttons.</p>
+<p>On the Logitech Extreme 3D Pro, Thrustmaster T.16000M FCS and T.Flight HOTAS X, twist for rudder and use the hat to look around. Release it to face forward. Move the throttle to set power. Fully back gives MIL 1 (20%). Halfway gives MIL 5. Push past halfway for afterburner. Hold button 12 for the extra commands. Use the HOTAS X in PC mode.</p>
+<p>Got a different stick? Try <strong>Generic joystick</strong>. The first four buttons fire, cycle weapons, cycle targets and select guns. The preset uses up to 12 buttons and a hat, and leaves the extra axes alone.</p>
+<p>In Windows, pick a diagram and choose <strong>View controls</strong> or <strong>Print diagram</strong>. On Deck, use <strong>Controls.sh</strong> in Desktop Mode. You can browse <a href="Controls.html">all 11 diagrams</a> without plugging anything in. The Logitech is on page 5 of the PDF.</p>
 <h3>Gamepads with Steam Input</h3>
+<p>For DualShock 4, DualSense and Switch Pro, refresh Steam setup after upgrading. The Xbox examples below use the same button positions. Press Square on PlayStation or Y on Switch Pro to cycle weapons. For extra commands, hold Share, Create or Minus respectively.</p>
+<p>The new gamepad, Thrustmaster and generic presets have passed software checks. We still need people to try them in flight. Proton must expose your stick to the game. Button numbers and axes can vary by driver.</p>
 <p>Windows adds one shortcut, <strong>Strike Commander - Flight Deck</strong>. Refresh integration to combine earlier managed shortcuts. It leaves the original Steam game alone. To change the Steam layout, exit Steam, run Flight Deck.exe directly, choose your mode under <strong>Control mappings</strong> and refresh in <strong>Steam setup</strong>. Restart Steam. Using your own layout? Untick <strong>Use matching Steam Input profile</strong> in Launch options.</p>
 <p><strong>Keyboard</strong> sends arrow keys. <strong>Joystick</strong> gives proportional steering. Match the Steam Input layout to your choice. Connect the controller before launching. For Windows stick drift, open <strong>Calibrate stick</strong>, measure the travel or restore the recommended defaults. Start with steering assist on.</p>
 <table><thead><tr><th>Action</th><th>Gamepad</th><th>Keyboard</th></tr></thead><tbody>

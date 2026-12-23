@@ -134,7 +134,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 
 def fetch(url, limit, key=None):
-    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.0.5"}
+    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.1.0"}
     if key:
         headers["Authorization"] = "Bearer "+key
     with request.build_opener(NoRedirect).open(request.Request(url, headers=headers), timeout=7) as r:
@@ -233,6 +233,23 @@ def configure(client, user, state, choice, key="", guard=offline):
         if not managed:
             report += "Existing custom layout preserved. "
         new_state = dict(shortcut=entry, template=selected, managed=managed, padCreated=created, artwork=art)
+    # Install sibling device layouts without replacing custom bindings.
+    if not remove:new_state["external"]={}
+    for model in ("triton","steamcontroller_gordon","xboxone","xbox360","ps4","ps5","switch_pro"):
+        mode="Joystick" if choice=="analogue" and model!="steamcontroller_gordon" else "Keyboard"
+        template=f"SC_Flight_{mode}_controller_{model}.vdf"
+        target=pad.with_name(f"configset_controller_{model}.vdf")
+        was=(old or {}).get("external",{}).get(model)
+        if remove and not was:continue
+        if not remove and not (client/"controller_base/templates"/template).is_file():continue
+        before[target]=read(target)
+        data=before[target].decode("utf-8") if before[target] is not None else blank
+        if was:data,_=controller(data,was["template"],True,title)
+        owned=was["created"] if was else before[target] is None
+        if not remove:
+            data,managed_extra=controller(data,template,False,title)
+            if managed_extra:new_state["external"][model]=dict(template=template,created=owned)
+        changes[target]=None if remove and owned and data==blank else data.encode("utf-8")
     changes[pad] = None if remove and created and layout==blank else layout.encode("utf-8")
     grid = conf/"grid"
     for name, expected in list(art.items()):

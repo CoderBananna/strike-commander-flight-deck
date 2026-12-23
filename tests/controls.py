@@ -1,4 +1,4 @@
-"""Check routing in all nine VDF templates and consistency with the offline guide."""
+"""Check routing in all fifteen VDF templates and consistency with the offline guide."""
 import json, re, xml.etree.ElementTree as ET
 from pathlib import Path
 base=Path(__file__).resolve().parents[1]
@@ -13,9 +13,9 @@ for name,svg in charts.items():
 assert maps['xboxone']==maps['xbox360'] and maps['triton']==maps['neptune']
 seen=0
 for model,rows in maps.items():
-    xbox=model.startswith('xbox')
+    xbox=model.startswith('xbox') or model in ('ps4','ps5','switch_pro')
     old='gordon' in model
-    assert ('xboxone' if xbox else model) in charts
+    assert ('xboxone' if model.startswith('xbox') else model) in charts
     base_keys={(s,b):k for s,b,k,title,shift in rows if not shift}
     assert [base_keys['button_diamond','button_'+b] for b in 'abxy']==['ENTER','ESCAPE','W','G']
     assert base_keys['joystick','click']=='B' and base_keys['switch','right_bumper']=='PERIOD'
@@ -51,5 +51,5 @@ for model,rows in maps.items():
             for group,keys in [('right_joystick','ARLC'),('dpad','1234')]:
                 assert ''.join(buttons[group,'dpad_'+d] for d in ['north','east','south','west'])==keys
         seen+=1
-assert seen==9
-print('Verified all nine Steam Input layouts, shift groups, controller diagrams and guide bindings.')
+assert seen==15
+print('Verified all fifteen Steam Input layouts, shift groups, controller diagrams and guide bindings.')

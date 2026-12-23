@@ -15,11 +15,14 @@ def kv(pairs,n=0):
     return s
 card={}
 def emit(model,name,old=False,analog=False):
-    xbox=model.startswith('xbox')
+    xbox=model.startswith('xbox') or model in ('ps4','ps5','switch_pro')
     fields=[('version','3'),('revision','3'),('game','Strike Commander'),
             ('title','Strike Commander - Controller to '+('Joystick' if analog else 'Keyboard')+' - '+name),
             ('description',('Proportional stick.' if analog else 'Arrow keys.')+(' Hold View for flare, chaff and systems. Press RS for forward view.' if xbox else ' Both pads use radial menus. Click to select. Hold '+('View' if old else 'L5')+' for alternate menus.'+('' if old else ' Press R3 for forward view.'))),
             ('controller_type','controller_'+model),('major_revision',1),('minor_revision',2)]
+    if model in ('ps4','ps5','switch_pro'):
+        label={'ps4':'Share','ps5':'Create','switch_pro':'Minus'}[model]
+        fields[4]=('description',fields[4][1].replace('Hold View','Hold '+label).replace('Press RS','Press right stick'))
     routes=[]
     rows=[]
     shifts=[]
@@ -117,7 +120,7 @@ emit('triton','Steam Controller')
 emit('steamcontroller_gordon','Original Controller',True)
 emit('neptune','Steam Deck',analog=True)
 emit('triton','Steam Controller',analog=True)
-for xbox,name in [('xboxone','Xbox One / Series'),('xbox360','Xbox 360')]:
+for xbox,name in [('xboxone','Xbox One / Series'),('xbox360','Xbox 360'),('ps4','DualShock 4'),('ps5','DualSense'),('switch_pro','Switch Pro')]:
     for analog in (False,True):emit(xbox,name,analog=analog)
 assert card['xboxone']==card['xbox360']
 assert card['neptune']==card['triton']

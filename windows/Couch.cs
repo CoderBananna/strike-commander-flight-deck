@@ -11,7 +11,7 @@ partial class Flight {
  readonly Dictionary<string,string[][]> sheets=new Dictionary<string,string[][]>{
   {"NeoPane",Rows("NeoPaneBack","NeoReport","Neo0 Neo1 Neo2","NeoPlay NeoCheck NeoInstall NeoLocate","NeoFolder NeoProject NeoNotes")},
   {"Preflight",Rows("PreflightBack","CD Floppy","Enhanced Distant","FlyNow","MatchInput")},
-  {"PadPane",Rows("PadPaneBack","Digital Analog","Calibrate Assist","ExtremeAuto","Controls PrintCards")},
+  {"PadPane",Rows("PadPaneBack","FlightDevice Identify","Digital Analog","Calibrate Assist","ButtonPreset ExtremeAuto","CardChoice","Controls PrintCards")},
   {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop")},
   {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","ImportCD CDGuide","WindowMode Saves")},
   {"LibraryPane",Rows("LibraryPaneBack","Book0","Book1","Book2","Book3","Book4","Book5","Extras RefreshBooks")}
@@ -98,6 +98,7 @@ partial class Flight {
  void OpenSheet(string id){
   if(working||sheetName!=null)return;
   sheetName=id;
+  if(id=="PadPane")RefreshDevices();
   Get<Grid>("Hangar").IsEnabled=false;
   var sheet=Get<Grid>(id);sheet.Visibility=Visibility.Visible;
   if(id=="NeoPane")RefreshNeo();
@@ -107,7 +108,11 @@ partial class Flight {
      id=="AssetPane"?"Studio":sheets[id].Skip(1).SelectMany(r=>r).First(Available));
  }
  void CloseSheet(){
+  StopListening();
   if(sheetName==null)return;
+  if(sheetName=="PadPane"&&ports.Count>1&&active!=null&&active.Key!=preferred&&!test){
+   preferred=active.Key;Directory.CreateDirectory(devicesDir);File.WriteAllText(PreferredFile,preferred);
+  }
   var id=sheetName;sheetName=null;
   Get<Grid>(id).Visibility=Visibility.Collapsed;
   Get<Grid>("Hangar").IsEnabled=true;

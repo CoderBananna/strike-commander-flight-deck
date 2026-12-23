@@ -2,6 +2,17 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.0 · Choose your flight controller
+
+I reckon you should be able to leave the joystick plugged in when you sit down on the couch with a controller. If you’ve got one connected, just play. If you’ve got a couple, choose which one flies the aircraft.
+
+- On Windows, open **Control mappings**. Pick a stick or use **Press to identify**. Flight Deck remembers your choice and keeps each stick’s calibration separately.
+- On Steam Deck, press a button on the controller you want when Proton sees more than one. Your last choice is highlighted next time. Run **Choose controller.sh** in Desktop Mode to adjust a single stick.
+- Added DualShock 4, DualSense and Switch Pro layouts for Joystick and Keyboard, plus presets for the T.16000M FCS, T.Flight HOTAS X and a generic USB joystick.
+- Pick any diagram to view or print, even if the controller is unplugged. There are 11 printable diagrams. The Logitech Extreme 3D Pro is on page 5.
+
+The new presets have passed software checks. Physical flight tests are still needed. Steam can present several controllers as identical Xbox pads, and other controllers can still send keyboard commands.
+
 ## 2.0.5 · The Logitech joins the controller cards
 
 I wanted to sit the diagram beside the stick and see which button did what without hunting through a list. The six buttons on the base are laid out just as you see them from above.

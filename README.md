@@ -4,7 +4,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.5/Flight-Deck-2.0.5-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.0.5/Flight-Deck-2.0.5-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
@@ -12,7 +12,7 @@ Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fa
 
 Someone on the forums asked how to use theirs. I got as far as explaining why you had to rename SCCD.DAT to SCCD.EXE and thought, hang on, we can do that for you.
 
-In **2.0.5 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
+In **2.1.0 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
 
 We’ve tested a compatible ISO and a raw image. We still need to test a physical drive. Other pressings may differ. The [CD setup manual](https://coderbananna.github.io/strike-commander-flight-deck/CD.html) covers the supported formats and the old-fashioned way of doing it by hand.
 
@@ -45,7 +45,9 @@ Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be fly
 - **Enhanced scenery** renders the 3D world at 1280 × 800 and draws terrain farther out using your own game files. The cockpit, menus and effects retain the original artwork. Compare in flight with **Ctrl+F12**.
 - **Missiles and damage** use fixes informed by comparisons with the original floppy game. Enemy pilots still evade missiles. You still need a good lock.
 - **Logitech Extreme 3D Pro on Windows** — Plug it in and select **Joystick** in **Control mappings**. Twist for rudder and use the hat to look around. [Print page 5 of the controls guide](docs/Flight-Deck-Controls.pdf#page=5).
-- **Steam Input** supports keyboard steering and proportional joysticks. The downloads include nine layouts, calibration tools on Windows and printable cards for Steam Controller, Steam Deck and Xbox.
+- **Steam Input** supports keyboard steering and proportional joysticks. Choose from 15 layouts for Steam Controller, Steam Deck, Xbox, DualShock 4, DualSense and Switch Pro. [View the controller diagrams](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) or [print all 11 cards](docs/Flight-Deck-Controls.pdf).
+- **More than one controller plugged in?** In Windows, open **Control mappings** and use the list or **Press to identify**. On Steam Deck, press a button on the controller you want when Proton sees several devices. With one connected, carry on as usual.
+- **Flight sticks** include the Logitech, Thrustmaster T.16000M FCS and T.Flight HOTAS X. Try **Generic joystick** for other USB sticks. The new gamepad and stick presets have had software checks and still need hardware flight tests. Drivers can change the axis order and Steam may present different pads as the same Xbox device.
 - **Jump to Mission** opens briefings and standalone practice flights. **Save Game Generator** creates or copies pilots, with control over progress, cash and nine stores.
 - **Original graphics are the default.** The scenery experiment uses more CPU and a separate DOSBox core. It leaves the game installation and the simulation patch alone. Turn it off before launching to go back to the bundled game DOSBox.
 
@@ -165,7 +167,9 @@ Only a manual check contacts GitHub for the latest stable release. You can compa
 
 ### Controller shortcuts
 
-Release L5 or View (Back on Xbox 360) and tap **B for Escape**. **A** sends Enter. These work with all nine supplied Steam Input layouts, including Keyboard on the original two-grip Steam Controller.
+Release the modifier and tap **B for Escape** or **A for Enter** on Steam and Xbox pads. On PlayStation, use Circle and Cross. On Switch Pro, use A and B respectively. The original two-grip Steam Controller uses Keyboard.
+
+Windows saves calibration per device. On Steam Deck, use **Choose controller.sh** in Desktop Mode to show the selector for a single device. Use left or right for the stick preset and C to set the centre. The selected device steers. Other Steam Input devices can still send keys. Open **Controls.sh** to view or print a wireframe.
 
 - **Windows** — Move the highlight with the left stick or D-pad. Use the D-pad during calibration. In Jump to Mission, press Left from the list to change campaigns or A to highlight the flight button. B goes back. Use a keyboard or on-screen keyboard to type names, paths and numbers.
 - **Steam Deck** — Click the left stick (keyboard B) to open Jump to Mission. Up and Down move one flight, Left and Right move seven. Tap A to choose or B to cancel. X cycles difficulty from the main menu.

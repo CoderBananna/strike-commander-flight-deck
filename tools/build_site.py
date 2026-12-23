@@ -169,13 +169,13 @@ def build(out):
     select,button{max-width:100%;min-height:42px;border-radius:3px}
     .modes button{flex:auto}nav select{flex:1 1 260px}#diagram svg{min-width:740px}
     code,details{overflow-wrap:anywhere}}
-    </style>''')
+    </style>''', 1)
     save('cards.html', cards)
     cards_version = hashlib.sha256(cards.encode('utf-8')).hexdigest()[:12]
     (out / 'Extreme-3D-Pro-Controls.pdf').write_bytes((ROOT / 'docs/Extreme-3D-Pro-Controls.pdf').read_bytes())
     page('controls.html', 'controls', 'Controller cards',
          section('Pilot reference &nbsp; / &nbsp; Controls', 'Controller cards',
-                 'Pick your controller to see its diagram and flight commands. For the Logitech Extreme 3D Pro on Windows, choose Hold 12 to see what the other buttons do while you hold button 12.',
+                 'Pick your controller, then print the diagram or look up a command. The Logitech is on page 5 of the PDF. The new PlayStation, Switch Pro, Thrustmaster and generic presets still need a flight test on the hardware.',
                  '<div class="links"><a href="Flight-Deck-Controls.pdf">@download Printable diagrams (PDF)</a><a href="manual.html#stick">Stick setup @arrow</a></div>') +
          f'<div class="wrap cards"><iframe id="cards" title="Interactive controller diagrams and bindings" src="cards.html?v={cards_version}"></iframe></div>')
 

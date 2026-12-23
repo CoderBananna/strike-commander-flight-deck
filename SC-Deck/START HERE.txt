@@ -1,4 +1,15 @@
-FLIGHT DECK 2.0.5   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.0   /   STEAM DECK   /   DESKTOP STUDIO
+
+With one controller, just play. If Proton sees several, press a button on
+the one you want, or use the D-pad, then A or Enter. Left and right change
+the preset. C saves the centre. R resets it. To see these options with
+one controller, run Choose controller.sh in Desktop Mode before launch.
+Open Controls.sh in Desktop Mode to view or print any of the diagrams.
+
+Refresh Steam setup for the new DualShock 4, DualSense and Switch Pro
+layouts. Joystick presets cover Logitech Extreme 3D Pro, T.16000M FCS,
+T.Flight HOTAS X and generic sticks. The new presets need flight tests.
+Steam can present several devices as Xbox pads. Other pads can still send keys.
 
 In Desktop Mode run Setup.sh, then open Asset Studio.sh to browse models,
 write missions and plan campaigns. Flying custom missions needs Windows.
@@ -61,7 +72,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.0.5.
+The portable menu and installer are version 2.1.0.
 
 CHECK FOR UPDATES
 
@@ -118,7 +129,7 @@ X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
 and press A for flare or B for chaff. The Xbox layouts are software tested.
 A physical controller test is still needed.
 
-Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all five
+Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all 11
 diagrams. Windows stores both files in Guides.
 
 DESKTOP MODE AFTER SETUP

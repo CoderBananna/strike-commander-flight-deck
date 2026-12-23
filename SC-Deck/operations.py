@@ -18,6 +18,12 @@ def device():
                            if 'steam virtual' not in d.lower() and '/devices/virtual/input/' not in d)
         for name,pattern in [('triton',r'(?:28de.*?)(?:pid_|product=)(?:130[0-9a-f]|12d[0-9a-f])|triton'),
             ('steamcontroller_gordon',r'28de.*?(?:pid_|product=)(?:1102|1106|1142)|gordon'),
+            ('ps4',r'054c.*?(?:pid_|product=)(?:05c4|09cc|0ba0)|dualshock'),
+            ('ps5',r'054c.*?(?:pid_|product=)(?:0ce6|0df2)|dualsense'),
+            ('switch_pro',r'057e.*?(?:pid_|product=)2009|switch pro'),
+            ('extreme',r'046d.*?(?:pid_|product=)c215|extreme 3d'),
+            ('t16000',r'044f.*?(?:pid_|product=)b10a|t.16000'),
+            ('hotasx',r'044f.*?(?:pid_|product=)b108|hotas x'),
             ('xbox360',r'045e.*?(?:pid_|product=)(?:028e|028f|0719)|xbox 360'),
             ('xboxone',r'xbox|x-box|xinput|045e.*?(?:pid_|product=)(?:02d1|02dd|02e[03a]|02f[df]|0b[012][0-9a-f])'),
             ('neptune',r'steam deck|neptune|28de.*?(?:pid_|product=)120[5-9]')]:

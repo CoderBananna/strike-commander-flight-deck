@@ -84,7 +84,7 @@ The optional checkpoint object in Missions.json is shared by both save generator
 
 ### Controller navigation checks
 
-Run `Build.ps1 -TestIntegration` on Windows to exercise focus, calibration, confirmation and cancellation. Run `python tests/controls.py` to verify all nine layout files. After rebuilding `SC-Deck/DECK.COM`, run `python tests/portable_menu.py` with the Unicorn Python package to drive the DOS menu with simulated keyboard and gameport input.
+Run `Build.ps1 -TestIntegration` on Windows to exercise focus, calibration, confirmation and cancellation. Run `python tests/controls.py` to verify all 15 layout files. After rebuilding `SC-Deck/DECK.COM`, run `python tests/portable_menu.py` with the Unicorn Python package to drive the DOS menu with simulated keyboard and gameport input.
 
 Run `python tests/updates.py` to test the portable update helper against simulated GitHub responses. The Windows integration tests also exercise the update panel offline. For a live check, select Check for updates on Windows or run `python -I SC-Deck/flight.py updates`.
 
@@ -128,3 +128,9 @@ to SC.dat in a verified Steam folder. These tests create temporary profiles
 and do not start any of the imported programs. A physical drive needs a
 separate hardware test. The original CD check covers the 83,972 Mode 1 data
 sectors only. The importer does not archive audio tracks or subchannels.
+
+### Controller checks
+
+Compile tests/controller_ports.cpp with MinGW C++17, -Iscenery -lwinmm -lgdi32 -ladvapi32. It simulates sparse and missing devices, button identification, centre offsets, shifted commands and release. Run both variants of tests/steering_driver.py as well. These checks cannot establish the axis order a particular USB driver will expose.
+
+Run python tools/controller_art.py cards.html to refresh the SVGs and the offline guide. Print the generated cards.html with background graphics enabled and CSS paper size, with no browser headers. Save the 11-page set as docs/Flight-Deck-Controls.pdf and page 5 as docs/Extreme-3D-Pro-Controls.pdf.

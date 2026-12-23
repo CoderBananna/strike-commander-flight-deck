@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.0.5.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.0.0")]
 
 partial class Flight{
  Window win;
@@ -125,9 +125,9 @@ partial class Flight{
      "Windows joystick = "+(port==null?"absent":"present"),
      "DOSBox joystick = "+(dev=="none"?"absent":"present")});
    }catch(IOException){}catch(UnauthorizedAccessException){}
-   stick=UseExtreme&&Extreme.Present?"Extreme 3D Pro ready":dev=="none"?"Check Steam Input":
+   stick=NativeProfile>0?FlightPort.Profiles[profile]+" ready":dev=="none"?"Check Steam Input":
      dev==""?"Connect your controller":"Stick ready";
-   line.ToolTip=dev=="none"?"Check that Steam Input is enabled for Flight Deck.":dev;
+   line.ToolTip=active!=null?active.ToString():dev=="none"?"Check that Steam Input is enabled for Flight Deck.":dev;
    if(dev=="none")line.Foreground=Tint("#F6BD79");
    else if(dev!="")line.Foreground=Tint("#83D9BD");
   }catch(Exception e){
@@ -146,7 +146,7 @@ partial class Flight{
   Get<TextBlock>("PlayInfo").Text=value?"Preparing your local profile…":stick;
  }
  void Guides(bool print){
-  try{Practice.Cards(print,IsAnalog,IsAnalog&&UseExtreme&&Extreme.Present);}catch(Exception e){Error(e);}
+  try{Practice.Cards(print,IsAnalog,ActiveDiagram());}catch(Exception e){Error(e);}
  }
  void HideMenu(){Get<Grid>("Panel12").Visibility=Visibility.Collapsed;Get<CheckBox>("TrialAI").IsChecked=false;Get<Button>("Practice").Focus();}
  void Fly12(string code){
@@ -156,7 +156,12 @@ partial class Flight{
  async void Play(string mission=null,bool ai=false,StudioFlight custom=null){
   if(working||trusted==""||Folder!=trusted){if(custom!=null)custom.Notify("cancelled","The game folder changed.");return;}
   string p=trusted;bool mode=Hard,analog=IsAnalog,enhanced=Enhanced,distant=Distant;
-  int extremePort=analog&&UseExtreme?Extreme.Find():-1;
+  if(!test&&RefreshDevices()&&ports.Count>1&&IsAnalog){Status("Controllers changed. Check Control mappings before flying.",false);return;}
+  var chosen=analog?active:null;
+  int native=NativeProfile;
+  int extremePort=native==1?chosen.id:-1;
+  bool route=chosen!=null&&(ports.Count>1||native>0||chosen.id!=0);
+  string flightPort=route?chosen.Route(native==1?0:native):null;
   bool recorder=custom!=null&&custom.TrackDamage&&Scenery.Available;
   bool host=enhanced||recorder;
   try{
@@ -170,7 +175,7 @@ partial class Flight{
    bool gl=SteamGL&&cliMode!=null;
    string app=await Task.Run(()=>Engine.Prepare(p,mode,gl));
    bool assist=analog&&Assist;
-   if(assist&&!host)app=Steering.Prepare(app);
+   if((assist||route)&&!host)app=Steering.Prepare(app);
    if(mission!=null||ai)await Task.Run(()=>Practice.Configure(mission,ai,analog));
    Library(p);
    Get<TextBlock>("PlayInfo").Text="Game running  •  return here when you finish flying.";
@@ -184,6 +189,11 @@ partial class Flight{
      if(!enhanced)si.Arguments+=" --original";
      custom.ArmInspection(si);
     }
+   }
+   if(route){
+    si.EnvironmentVariables["FD_FLIGHT_PORT"]=flightPort;
+    if(!assist)si.EnvironmentVariables["FD_RAW"]="1";
+    if(!host)si.EnvironmentVariables["SDL_VIDEODRIVER"]="windib";
    }
    if(extremePort>=0)Extreme.Configure(si,host);
    int exitCode;
@@ -267,10 +277,17 @@ partial class Flight{
   if(!test){
    // Only rerun the DOSBox check on a change in joystick availability.
    watchStick.Tick+=(o,e)=>{
+    if(!working&&win.IsActive)RefreshDevices();
     if(!working&&win.IsActive&&IsAnalog&&cliMode!="--digital")RefreshStick(CurrentPort());
    };
    SetScreen(true);
-   win.Loaded+=(o,e)=>{Check();ControlsChanged();watchStick.Start();};
+   win.Loaded+=(o,e)=>{
+    Check();ControlsChanged();watchStick.Start();
+    if(ports.Count>1&&!ports.Any(d=>d.Key==preferred)&&resume==null){
+     OpenSheet("PadPane");FocusPad("FlightDevice");
+     Get<TextBlock>("DiagramHint").Text="Choose a stick or use Press to identify. You can still use a pad in the menus.";
+    }
+   };
    win.Closed+=(o,e)=>{watchStick.Stop();++stickProbe;};
   }
  }

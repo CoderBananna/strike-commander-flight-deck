@@ -1,4 +1,13 @@
-FLIGHT DECK 2.0.5   /   WINDOWS
+FLIGHT DECK 2.1.0   /   WINDOWS
+
+One controller? Just play. In Joystick mode with several connected, pick
+the stick you want in Control mappings or use Press to identify. Calibration
+is saved per device. Pick a diagram to view or print, even unplugged.
+
+Refresh Steam setup for the new DualShock 4, DualSense and Switch Pro
+layouts. Joystick presets cover Logitech Extreme 3D Pro, T.16000M FCS,
+T.Flight HOTAS X and generic sticks. The new presets need flight tests.
+Steam can present several devices as Xbox pads. Other pads can still send keys.
 
 Plug in your Logitech Extreme 3D Pro, open Control mappings and choose Joystick. Hit Print diagram and sit the sheet beside the stick. The six buttons on the base are drawn as you see them from above. Hold 12 for the extra commands.
 
@@ -123,10 +132,8 @@ Restore recommended defaults resets the measured range, centre and
 12.5% deadzone. Save to keep the reset. Cancel discards calibration edits.
 A 0% setting gives the previous Full range response.
 
-Calibration is shared by the Windows profile. If you change controllers,
-check the dot again. Flight Deck reads the first Windows joystick exposed
-to DOSBox. Xbox-compatible sticks can work this way too. The supplied
-Steam button layouts are for Steam Controller and Steam Deck.
+After changing sticks, check the dot in Calibrate stick. If you have two
+identical controllers, check the selection after swapping USB ports.
 
 STEAM LIBRARY   /   OPTIONAL
 
@@ -205,7 +212,7 @@ X selects a weapon, LT targets and RT fires. Hold View (Back on Xbox 360)
 and press A for flare or B for chaff. The Xbox layouts are software tested.
 A physical controller test is still needed.
 
-Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all five
+Change the selected controller in Controls.html if needed. Flight-Deck-Controls.pdf has all 11
 diagrams. Windows stores both files in Guides.
 
 Pilot’s manual and printable controls online

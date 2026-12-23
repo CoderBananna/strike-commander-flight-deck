@@ -1,4 +1,11 @@
-Flight Deck Portable 2.0.5   /   Verification notes
+Flight Deck Portable 2.1.0   /   Verification notes
+
+2.1.0 controller checks
+
+* Verified 15 layouts, the guide commands and Windows and portable menu input.
+* Simulated multiple ports, device changes, joystick presets and button releases.
+* Checked all 11 diagrams in the printable set. Xbox models share one diagram.
+* Physical Deck tests and flight tests on the new controllers are pending.
 
 The standard game patch retains the Flight Deck 1.0 changes.
 Setup verifies these local file hashes with SHA-256.

@@ -12,7 +12,7 @@ src=out/'source'
 env=dict(os.environ, ZIG_GLOBAL_CACHE_DIR=str(out/'zig-cache'),ZIG_LOCAL_CACHE_DIR=str(out/'zig-local'))
 subprocess.run([zig,'cc','-target','x86-windows-gnu','-Os','-s','-march=pentium4','-std=gnu99',
                 *(['-DFD_PORTABLE'] if portable else []),'-I'+str(src/'include'),'-I'+str(src),Path(__file__).with_name('steering_winmm.c').resolve(),
-                out/'SDL.lib','-lwinmm','-ladvapi32','-luser32','-o',exe],check=True,env=env)
+                out/'SDL.lib','-lwinmm','-ladvapi32','-luser32','-lgdi32','-o',exe],check=True,env=env)
 names=['SC_CENTER_X','SC_CENTER_Y','SC_PITCH_ZONE_UP','SC_PITCH_ZONE_DOWN','SC_PITCH_EDGE_UP','SC_PITCH_EDGE_DOWN']
 defaults=(0,0,4096,4096,32768,32768)
 def run(events,values=defaults,expected=None):
