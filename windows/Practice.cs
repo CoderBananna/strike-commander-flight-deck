@@ -30,10 +30,10 @@ static class Practice {
    Write(Path.Combine(dir,name),name=="Manual.html" ? Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Asset(name)).Replace("<nav>","<nav><a href=\"CD.html\">Original CD setup</a>")) : Asset(name));
   if(show)Process.Start(new ProcessStartInfo(Path.Combine(dir,"Manual.html")){UseShellExecute=true});
  }
- public static void Cards(bool print,bool analogue){
+ public static void Cards(bool print,bool analogue,bool extreme){
   string dir=Path.Combine(Engine.Root,"Reference 1.2");
   Directory.CreateDirectory(dir);
-  string device=ConnectedPad.Detect();
+  string device=extreme?"extreme":ConnectedPad.Detect();
   string file=Path.Combine(dir,(analogue?"Analogue":"Digital")+(print?" print":" controls")+".html");
   string html=Encoding.UTF8.GetString(Asset("Controls.html")).Replace("/*INITIAL*/","$('scheme').value='"+(analogue?"analog":"keys")+"';$('device').value='"+device+"';showArt=true;draw();"+(print?"setTimeout(()=>window.print(),360);":""));
   Write(file,Encoding.UTF8.GetBytes(html));

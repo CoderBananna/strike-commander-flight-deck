@@ -146,13 +146,7 @@ partial class Flight{
   Get<TextBlock>("PlayInfo").Text=value?"Preparing your local profile…":stick;
  }
  void Guides(bool print){
-  try{if(IsAnalog&&UseExtreme&&Extreme.Present){
-   string guide=Path.Combine(Engine.Root,"Extreme-3D-Pro.html");
-   Directory.CreateDirectory(Engine.Root);
-   if(File.Exists(guide)&&(File.GetAttributes(guide)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected guide link.");
-   using(var r=Engine.Resource("Extreme.html"))using(var w=File.Create(guide))r.CopyTo(w);
-   Process.Start(new ProcessStartInfo(new Uri(guide).AbsoluteUri+(print?"#print":"")){UseShellExecute=true});
-  }else Practice.Cards(print,IsAnalog);}catch(Exception e){Error(e);}
+  try{Practice.Cards(print,IsAnalog,IsAnalog&&UseExtreme&&Extreme.Present);}catch(Exception e){Error(e);}
  }
  void HideMenu(){Get<Grid>("Panel12").Visibility=Visibility.Collapsed;Get<CheckBox>("TrialAI").IsChecked=false;Get<Button>("Practice").Focus();}
  void Fly12(string code){

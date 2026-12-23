@@ -172,8 +172,8 @@ def build(out):
     save('cards.html', cards)
     (out / 'Extreme-3D-Pro-Controls.pdf').write_bytes((ROOT / 'docs/Extreme-3D-Pro-Controls.pdf').read_bytes())
     page('controls.html', 'controls', 'Controller cards',
-         section('Pilot reference &nbsp; / &nbsp; Steam Input', 'Controller cards',
-                 'Pick your controller and steering mode, then choose the diagram, flight commands or second layer. You can print the view you’re looking at or save the whole set.',
+         section('Pilot reference &nbsp; / &nbsp; Controls', 'Controller cards',
+                 'Pick your controller to see its diagram and flight commands. For the Logitech Extreme 3D Pro on Windows, choose Hold 12 to see what the other buttons do while you hold button 12.',
                  '<div class="links"><a href="Extreme-3D-Pro-Controls.pdf">@download Extreme 3D Pro (Windows PDF)</a><a href="Flight-Deck-Controls.pdf">@download Printable diagrams (PDF)</a><a href="manual.html#stick">Stick setup @arrow</a></div>') +
          '<div class="wrap cards"><iframe id="cards" title="Interactive controller diagrams and bindings" src="cards.html"></iframe></div>')
 
