@@ -116,6 +116,19 @@ ol,ul{padding-left:22px;color:var(--body)}li{margin:.55em 0}li::marker{color:var
 .setup .cols{margin:32px auto}.links{gap:14px 28px;flex-wrap:wrap}
 .memo{background:linear-gradient(90deg,#0c1728 15%,#0b1626d9 45%,#0b162630),url(assets/sunset.webp) center 65%/cover;border-top:1px solid #28384a}
 .memo h2{max-width:760px;text-wrap:balance}blockquote{color:#d7e5ef;max-width:670px;margin:20px 0;font-size:22px}
+.store{background:#101f30;border-top:1px solid #304155}
+.store .wrap,.store-links{display:flex;align-items:center;flex-wrap:wrap}
+.store .wrap{padding-block:38px;gap:22px 32px;justify-content:space-between}
+.store .wrap>div:first-child{flex:1 1 390px}
+.store h2{font-size:clamp(32px,3vw,43px)}
+.store p{margin-top:10px;max-width:63ch;font-size:17px;line-height:1.45}
+.store-links{gap:12px}
+.store-links .btn{min-height:48px;padding:0 18px;font-size:17px}
+.store-links .external{color:var(--gold);width:17px;height:17px}
+@media(max-width:480px){
+  .store-links{width:100%;gap:8px}
+  .store-links .btn{flex:1;padding:0 8px;gap:5px;font-size:15px}
+}
 .bottom{padding:52px 0;background:#060e19;border-top:1px solid var(--edge)}
 .bottom .wrap{display:grid;grid-template-columns:2.25fr repeat(3,1fr);font-size:16px;gap:26px}
 .bottom .wrap>div:not(:first-child) a{display:block;margin:6px 0;color:var(--body);font-weight:600}
