@@ -199,7 +199,7 @@ def build(out):
     <p><a href="@@repo@@">Source and licences</a> · <a href="engine.html">Engine research</a> · <a href="changelog.html">Release history</a></p></article>'''
     page('history.html', 'archive', 'Project story',
          section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck') +
-         article(chapters(['journey', 'new', 'start', 'missions', 'saves', 'history']) + credits))
+         article(chapters(['journey', 'history', 'early', 'scenery']) + credits))
     page('investigation.html', 'archive', 'Missile investigation',
          report('Missiles', 'Why did my Sidewinder miss?', article(chapters(['fixes', 'testing', 'ai']) +
                 '<p><a href="campaign.html">Compare all 51 campaign shots @arrow</a></p>')))

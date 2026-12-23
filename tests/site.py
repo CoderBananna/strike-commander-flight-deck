@@ -58,6 +58,17 @@ assert (out / 'intercept.vtt').read_text(encoding='utf-8').count('-->') == 7
 for film in out.glob('*.mp4'):
     assert film.read_bytes() == (ROOT / 'docs/assets/intercept.mp4').read_bytes()
 deck = ROOT / 'SC-Deck'
+history = (out / 'history.html').read_text(encoding='utf-8')
+offline = (deck / 'History.html').read_text(encoding='utf-8')
+for source in [history, offline]:
+    assert 'First flight' not in source and 'Saves, updates and recovery' not in source
+    assert 'AdLib' in source and 'The tick we found in the music' in source
+    timeline = source.split('<article id="history">', 1)[1].split('</article>', 1)[0]
+    releases = re.findall(r'<small>([0-9.]+)</small>', timeline)
+    assert {'2.0.0', '1.7.0', '1.6.2', '1.0'}.issubset(releases)
+    assert releases == sorted(set(releases), key=lambda v: tuple(map(int, v.split('.'))), reverse=True)
+    assert releases[releases.index('1.7.0') + 1] == '1.6.2'
+    assert all(title not in source for title in ('Jump straight into the cockpit', 'Launch from the extracted folder'))
 online = pages['manual.html'].words()
 manual = (deck / 'Manual.html').read_text(encoding='utf-8')
 for part in re.findall('<article.*?</article>', manual, re.S):
