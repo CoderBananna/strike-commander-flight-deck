@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+import hashlib
 import json
 import re
 import sys
@@ -31,6 +32,11 @@ class Document(HTMLParser):
 ROOT = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1]).resolve()
 pages = {f.name: Document(f) for f in out.glob('*.html')}
+cards = (out / 'cards.html').read_bytes()
+version = hashlib.sha256(cards).hexdigest()[:12]
+assert f'cards.html?v={version}' in pages['controls.html'].links
+picker = re.search(r'<select id="device".*?</select>', cards.decode('utf-8'), re.S)[0]
+assert '<option value="extreme">Logitech Extreme 3D Pro</option>' in picker
 problems = []
 for source, page in pages.items():
     for link in page.links:

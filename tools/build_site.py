@@ -2,6 +2,7 @@
 import argparse
 import csv
 import html
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -170,12 +171,13 @@ def build(out):
     code,details{overflow-wrap:anywhere}}
     </style>''')
     save('cards.html', cards)
+    cards_version = hashlib.sha256(cards.encode('utf-8')).hexdigest()[:12]
     (out / 'Extreme-3D-Pro-Controls.pdf').write_bytes((ROOT / 'docs/Extreme-3D-Pro-Controls.pdf').read_bytes())
     page('controls.html', 'controls', 'Controller cards',
          section('Pilot reference &nbsp; / &nbsp; Controls', 'Controller cards',
                  'Pick your controller to see its diagram and flight commands. For the Logitech Extreme 3D Pro on Windows, choose Hold 12 to see what the other buttons do while you hold button 12.',
                  '<div class="links"><a href="Flight-Deck-Controls.pdf">@download Printable diagrams (PDF)</a><a href="manual.html#stick">Stick setup @arrow</a></div>') +
-         '<div class="wrap cards"><iframe id="cards" title="Interactive controller diagrams and bindings" src="cards.html"></iframe></div>')
+         f'<div class="wrap cards"><iframe id="cards" title="Interactive controller diagrams and bindings" src="cards.html?v={cards_version}"></iframe></div>')
 
     records = json.loads(read(DECK / 'Missions.json'))
     fields = ['code', 'world', 'title', 'brief', 'page', 'pay', 'jet', 'load', 'contact']
