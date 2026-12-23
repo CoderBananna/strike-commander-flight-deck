@@ -1,4 +1,4 @@
-FLIGHT DECK 1.7.1   /   STEAM DECK
+FLIGHT DECK 1.7.2   /   STEAM DECK
 
 Use the Flight Deck Steam launch option and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
@@ -40,7 +40,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.7.1.
+The portable menu and installer are version 1.7.2.
 
 CHECK FOR UPDATES
 
@@ -123,3 +123,6 @@ Keep each .fdname with its .SAV or .TO1. Original saves are untouched.
 
 Controls.sh opens the detected controller's diagram. Use Controls.sh --print
 for printing, or choose a different controller in the browser.
+
+Pilot’s manual and printable controls online
+https://coderbananna.github.io/strike-commander-flight-deck/manual.html

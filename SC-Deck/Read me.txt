@@ -1,5 +1,5 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 1.7.1   •   Steam Deck preview
+Portable 1.7.2   •   Steam Deck preview
 
 Use the Flight Deck Steam launch option and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
@@ -140,7 +140,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 1.7.1.
+The portable menu and installer are version 1.7.2.
 
 CHECK FOR UPDATES
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@title@@</title>
+<meta name="description" content="@@description@@">
+<meta name="theme-color" content="#091321">
+<link rel="icon" href="mark.svg">
+<link rel="canonical" href="@@url@@">
+<meta property="og:title" content="@@title@@">
+<meta property="og:description" content="@@description@@">
+<meta property="og:image" content="https://coderbananna.github.io/strike-commander-flight-deck/assets/sunset.webp">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body id="top" class="@@group@@">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap">
+<a class="brand" href="./"><img src="mark.svg" width="55" height="44" alt="">Flight Deck</a>
+<button id="menu" class="plain" aria-controls="nav" aria-expanded="false">Menu @menu</button>
+<nav id="nav" aria-label="Main">
+<a href="./" data-page="overview">Overview</a>
+<a href="manual.html" data-page="manual">Pilot’s manual</a>
+<a href="controls.html" data-page="controls">Controls</a>
+<a href="missions.html" data-page="missions">Missions</a>
+<details data-page="archive"><summary>Archive @down</summary><div class="subnav">
+<a href="history.html">Project story</a><a href="investigation.html">Missile investigation</a><a href="results.html">Scenery tests</a><a href="engine.html">Engine field notes</a><a href="changelog.html">Changelog</a><a href="history.html#credits">Credits &amp; sources</a>
+</div></details>
+</nav>
+<a href="@@repo@@" class="git">@github GitHub @external</a>
+<a class="btn compact" href="@@repo@@/releases/latest" data-download>@download Download</a>
+</div></header>
+<main id="main">
+@@body@@
+</main>
+<footer class="bottom"><div class="wrap">
+<div><a class="brand" href="./"><img src="mark.svg" width="50" height="40" alt="">Flight Deck</a>
+<p>By <a href="history.html#credits">GraveGambit</a> and the Strike Commander community.<br>Unofficial. A compatible copy of the game is required.</p></div>
+<div><a href="manual.html">Pilot’s manual</a><a href="controls.html">Controller cards</a><a href="missions.html">Mission index</a></div>
+<div><a href="history.html">Project story</a><a href="engine.html">Engine field notes</a><a href="changelog.html">Changelog</a></div>
+<div><a href="@@repo@@">GitHub @external</a><a href="@@repo@@/issues">Report an issue @external</a><a href="@@repo@@/releases">All releases @external</a></div>
+</div></footer>
+<dialog id="get" aria-labelledby="get-title">
+<button class="close plain" aria-label="Close download options">@close</button>
+<div class="eyebrow">Latest release · <span data-version>v@@version@@</span></div>
+<h2 id="get-title">Download Flight Deck</h2>
+<p>Bring your own copy of Strike Commander. Steam is verified. Other CD editions, including GOG, are unverified.</p>
+<div class="choices">
+<a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@windows Windows <small>ZIP</small> @download</a>
+<a class="btn" data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">@deck Steam Deck <small>Preview · ZIP</small> @download</a>
+</div>
+<p>Extract the entire ZIP. Back up your profile before updating. The Deck build still needs testing on physical hardware.</p>
+<div class="links"><a href="manual.html">Installation guide @arrow</a><a href="@@repo@@/releases">All releases @external</a></div>
+</dialog>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.7.1" Width="1056" Height="876" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  1.7.2" Width="1056" Height="876" MinWidth="790" MinHeight="585" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
@@ -82,7 +82,7 @@
     <Image x:Name="Art" Width="402" Height="191" Canvas.Left="44" Canvas.Top="40" Stretch="Uniform"><Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="6" Opacity=".6"/></Image.Effect></Image>
     <StackPanel x:Name="Wordmark" Canvas.Left="44" Canvas.Top="50" Visibility="Collapsed"><TextBlock Text="STRIKE" FontFamily="Arial Black" FontStyle="Italic" FontSize="91" Foreground="#FFB652"/><TextBlock Text="COMMANDER" Margin="2,-22,0,0" FontFamily="Arial Black" FontSize="52"/></StackPanel>
     <TextBlock Canvas.Left="47" Canvas.Top="218" FontSize="12" FontWeight="SemiBold" Foreground="#82E4D5" Text="A  Select    B  Esc"/>
-    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.7.1"/>
+    <TextBlock Canvas.Left="47" Canvas.Top="242" FontSize="13" FontWeight="Bold" Foreground="#CCDFEA" FontFamily="Consolas" Text="FD  /  1.7.2"/>
     <StackPanel Orientation="Horizontal" Canvas.Right="44" Canvas.Top="225">
      <Button x:Name="Integration" Content="Integrate with Steam" Height="41" Margin="0,0,10,0" Padding="11,7" Foreground="#A5E6F6" BorderBrush="#44657A" ToolTip="Install or remove Steam shortcuts, layouts and library artwork."/>
      <Button x:Name="Practice" Content="Jump to Mission" Height="41" Foreground="#192332" FontSize="15" Background="#85DECC" BorderBrush="#A6E9D7" Padding="12,7"/>

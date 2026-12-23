@@ -1,0 +1,18 @@
+<div class="wrap ledger">
+<div class="filters">
+<label>Find a mission<input id="search" type="search" placeholder="Code, location, aircraft or objective"></label>
+<label>Campaign<select id="campaign"><option value="">Both campaigns</option><option>Strike Commander</option><option>Tactical Operations</option></select></label>
+<label>Aircraft<select id="jet"><option value="">All aircraft</option><option>F-16</option><option>F-22</option><option>F-22B</option></select></label>
+<button id="clear" class="row-button">Reset</button>
+</div>
+<div class="record">
+<div><div id="count" class="eyebrow" role="status">76 flights</div><div id="flights"></div></div>
+<section id="brief" aria-live="polite">
+<div class="eyebrow" id="region"></div>
+<h2 id="mission"></h2><p id="summary"></p>
+<dl><dt>Assigned aircraft</dt><dd id="type"></dd><dt>Loadout</dt><dd id="weapons"></dd><dt>Contacts</dt><dd id="contacts"></dd><dt>Pay</dt><dd id="cash"></dd></dl>
+<p id="guide"></p>
+<div class="links"><button class="row-button" id="prev">← Previous</button><button class="row-button" id="next">Next →</button><button class="plain" onclick="window.print()">Print briefing</button></div>
+</section>
+</div>
+<noscript>Enable JavaScript for interactive briefings. All flights are also available in the launcher.</noscript></div>

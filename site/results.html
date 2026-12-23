@@ -1,0 +1,10 @@
+<div class="wrap ledger">
+<div class="filters">
+<label>Scenario<select id="suite"><option value="">All flights</option><option>Training</option><option>Mission 1A</option></select></label>
+<label>Difficulty<select id="difficulty"><option value="">All difficulties</option><option>Rookie</option><option>Veteran</option><option>Ace</option></select></label>
+<label>Weapon<select id="weapon"><option value="">All weapons</option><option>AIM-120</option><option>AIM-9M</option><option>AIM-9J</option></select></label>
+<button class="row-button" id="clear">Reset</button></div>
+<div class="links"><span id="count" role="status">147 shots</span><a href="rendering-r4.csv">Full data @download</a><a href="engine-rendering.html">Read the method @arrow</a></div>
+<div class="prose scroll" id="results"><table>
+<thead><tr><th>Scenario</th><th>Difficulty</th><th>Shot</th><th>Missile</th><th>Original ticks</th><th>Enhanced ticks</th><th>Track match</th><th>Damage match</th></tr></thead>
+<tbody>@@rows@@</tbody></table></div></div>

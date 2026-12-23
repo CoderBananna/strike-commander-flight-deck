@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flight Deck 1.7.1 • Pilot’s manual</title><style>
+<title>Flight Deck 1.7.2 • Pilot’s manual</title><style>
 :root{font:16px/1.55 'Segoe UI',system-ui,sans-serif;background:#091521;color:#ccdce5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0}main{width:min(1040px,92%);margin:auto;padding:26px 0 56px}
 header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #345065;padding-bottom:15px}
@@ -13,16 +13,16 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 @media(max-width:730px){.cols{grid-template-columns:1fr;gap:0}td,th{padding:6px 3px;font-size:14px}}
 @media print{*{background:white!important;color:black!important}main{padding:0;width:100%;font-size:11pt}article{break-inside:avoid;padding:8px;margin-bottom:9px}header button,nav{display:none}details>*{display:block!important}}
 </style></head><body><main>
-<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 1.7.1</b><button onclick="print()">Print manual</button></header>
+<header><b>STRIKE COMMANDER &nbsp; / &nbsp; FLIGHT DECK 1.7.2</b><button onclick="print()">Print manual</button></header>
 <h1>Pilot’s manual</h1>
 <p>Use <strong>Launch game</strong> to continue your campaign. Use <strong>Jump to Mission</strong> to practise without spending cash or changing your pilot.</p>
 <nav><a href="Controls.html">Printable controls</a><a href="#graphics">Graphics</a><a href="#saves">Saves</a><a href="History.html">Project history &amp; changes</a><a href="Campaign%20comparison.html">Shot results</a></nav>
-<div class="cols"><article><h3>Windows</h3><ol>
+<div class="cols"><article id="windows"><h3>Windows</h3><ol>
 <li>Run the original game once. Close it. Extract the whole ZIP outside the game folder.</li>
 <li>Open <strong>Flight Deck.exe</strong>. Use <strong>Browse</strong> if the verified Steam installation isn’t found.</li>
 <li>Choose a control mode. To add shortcuts, close Steam, select <strong>Integrate with Steam</strong> and apply. Restart Steam.</li>
 <li>Launch the game or choose a mission. If you use custom bindings, untick <strong>Use matching Steam Input profile</strong>.</li></ol></article>
-<article><h3>Steam Deck</h3><ol>
+<article id="deck"><h3>Steam Deck</h3><ol>
 <li>In Desktop Mode, close Steam. Extract <strong>SC-Deck</strong> into Home and run <strong>Setup.sh</strong>.</li>
 <li>Choose integration and a control mode. Restart Steam and play Strike Commander through Proton.</li>
 <li>Move the stick past halfway, then let it centre. Press <strong>A</strong> to play or <strong>L3</strong> to choose a mission. Confirm it with A, then press A to fly.</li>
@@ -31,7 +31,7 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 <p>Original graphics are the default. On Windows, tick <strong>Enhanced scenery</strong> before launching. This preference applies to campaigns and practice. On Deck, press <strong>L1</strong> or <kbd>,</kbd> at the main menu to cycle the options each session. Enhanced scenery requires the Flight Deck launch option and 64-bit Proton on Deck.</p>
 <p>The experimental renderer draws terrain farther out and renders the world at 1280 × 800. The cockpit, menus and effects retain their original artwork. The optional <strong>Distant buildings</strong> preview can show already destroyed structures. Weapon range stays the same.</p>
 <p>Enhanced flights start full screen. Press <kbd>Alt+Enter</kbd> to switch between a window and full screen. Use <kbd>Ctrl+F12</kbd> to compare views and <kbd>Ctrl+F10</kbd> to release the mouse. Click inside the window to capture it. A short pause can occur on camera cuts. For the original DOSBox, turn off the option and relaunch.</p></article>
-<article><h2>Set up the controls</h2>
+<article id="stick"><h2>Set up the controls</h2>
 <p><strong>Keyboard</strong> sends arrow keys. <strong>Joystick</strong> gives proportional steering. Match the Steam Input layout to your choice. Connect the controller before launching. For Windows stick drift, open <strong>Calibrate stick</strong>, measure the travel or restore the recommended defaults. Start with steering assist on.</p>
 <table><thead><tr><th>Action</th><th>Controller</th><th>Keyboard</th></tr></thead><tbody>
 <tr><td>Cycle target</td><td>Left trigger</td><td>T</td></tr><tr><td>Cycle weapon</td><td>X</td><td>W</td></tr>
@@ -39,15 +39,18 @@ ol{padding-left:23px;margin:8px 0}li{margin-bottom:6px}table{border-collapse:col
 <tr><td>Chase / external</td><td>See your <a href="Controls.html">card</a></td><td>F2 / F6</td></tr>
 <tr><td>Back</td><td>B without a modifier</td><td>Esc</td></tr></tbody></table>
 <p>Check the target name. T can select friendlies. With an AIM-9J, get behind the target and wait for the seeker’s own lock before firing.</p></article>
-<article><h2>Difficulty and enemy pilots</h2>
+<article id="pilots"><h2>Difficulty and enemy pilots</h2>
 <p><strong>CD</strong> and <strong>Floppy</strong> change Prideaux’s final duel. Floppy restores his countermeasures. Change ordinary enemy difficulty in <kbd>Alt+O</kbd> → Gameplay. Both modes keep the flight and missile fixes.</p>
 <p>Leave <strong>Experimental manoeuvres</strong> off for normal play. It changes the turns enemy pilots choose and can leave you with fewer good missile shots. It is independent of the graphics switch.</p></article>
+<article id="practice"><h2>Practise a mission</h2>
+<p>Select <strong>Jump to Mission</strong> on Windows or press <strong>L3</strong> in the Deck menu. Choose the campaign and flight. Check the aircraft, target and loadout before you launch. Practice uses a separate pilot. To advance the story, return to the launcher and use <strong>Launch game</strong> with your campaign save.</p>
+<p>For a clear view, press <kbd>Ctrl+I</kbd> to toggle the cockpit. To keep that setting, press <kbd>Alt+O</kbd> and select <strong>Save</strong>.</p></article>
 <article id="saves"><h2>Create, copy or protect a pilot</h2>
 <p>Open <strong>Save Game Generator</strong> or run <strong>Save Game Generator.sh</strong> in Desktop Mode. Choose the original game or Tactical Operations. Start a pilot or copy a save. Give the copy a new name, then choose a checkpoint, cash and stores. Use the saved progress option to keep your story when changing supplies.</p>
 <p>Load the new file in the matching campaign. A successful 14A leads into 14B. Use practice for 14B alone. On 5A, select the truck to leave for the strike base.</p>
 <p>Flight Deck imports available saves once. Close the game and back up the whole profile before upgrading. On Windows use <strong>Open saves</strong>. On Deck keep <code>SC-Deck/profile</code>. Keep <code>FDJOY.BAK</code> after a forced exit so controls can be restored.</p></article>
-<article><h2>If a flight won’t start</h2>
+<article id="help"><h2>If a flight won’t start</h2>
 <p>Choose original graphics and Keyboard to isolate the problem. Check that the complete ZIP was extracted and the game folder contains the unmodified supported CD edition. For a missing joystick, check the active Steam layout and reconnect before launching. Physical Steam Deck testing is pending.</p>
 <p>Use <strong>Check for updates</strong> to compare versions manually. With the game closed, extract the complete new ZIP in the same location. Keep your profile. To return to stock, remove the managed Steam integration and launch the original game.</p></article>
-<footer>GraveGambit &amp; OpenAI Codex · Unofficial community project &nbsp; <a href="History.html">Project history, test notes and changelog</a></footer>
+<footer>GraveGambit · Unofficial community project &nbsp; <a href="History.html">Project history, test notes and changelog</a></footer>
 </main></body></html>

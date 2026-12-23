@@ -1,0 +1,223 @@
+"""Build the static Flight Deck site. Run from a checkout with Python Markdown installed."""
+import argparse
+import csv
+import html
+import json
+from pathlib import Path
+import re
+import shutil
+from urllib.parse import urljoin
+import markdown
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
+DECK = ROOT / 'SC-Deck'
+DOCS = ROOT / 'docs'
+REPO = 'https://github.com/CoderBananna/strike-commander-flight-deck'
+WEB = 'https://coderbananna.github.io/strike-commander-flight-deck/'
+
+
+def read(path):
+    return path.read_text(encoding='utf-8-sig')
+
+
+def slots(template, **values):
+    return re.sub(r'@@(\w+)@@', lambda m: values.get(m[1], m[0]), template)
+
+
+def icons(data):
+    for key, drawing in json.loads(read(SITE / 'icons.json')).items():
+        style = ('fill="currentColor"' if drawing.startswith('!') else
+                 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')
+        svg = f'<svg class="i {key}" aria-hidden="true" viewBox="0 0 24 24" {style}><path d="{drawing.lstrip("!")}"/></svg>'
+        data = re.sub(r'@' + key + r'\b', lambda _: svg, data)
+    return data
+
+
+def section(label, title, intro='', actions=''):
+    return f'''<div class="banner"><div class="wrap"><div class="eyebrow">{label}</div>
+    <h1>{title}</h1>{f"<p>{intro}</p>" if intro else ""}{actions}</div></div>'''
+
+
+def article(content, toc=None):
+    if toc is None:
+        toc = [('#' + key, title) for key, title in re.findall(
+            r'<article id="(.*?)"><h[23]>(.*?)</h[23]>', content)]
+    links = ''.join(f'<a href="{href}">{title}</a>' for href, title in toc)
+    return f'''<div class="wrap article">
+    <aside><nav aria-label="Contents">{links}</nav><button class="row-button" onclick="window.print()">Print / PDF</button></aside>
+    <div class="prose">{content}</div></div>'''
+
+
+def local(content):
+    for name, dest in [('Manual.html', 'manual.html'), ('Controls.html', 'controls.html'),
+                       ('History.html', 'history.html'), ('Campaign%20comparison.html', 'campaign.html'),
+                       ('Campaign%20shots.csv', 'campaign.csv')]:
+        content = content.replace('href="' + name, 'href="' + dest)
+    return content
+
+
+def report(name, title, content):
+    return section('Research &nbsp; / &nbsp; ' + name, title) + content
+
+
+def render_md(path):
+    result = markdown.markdown(read(path), extensions=['tables', 'fenced_code', 'toc', 'sane_lists'])
+    def route(match):
+        ref = match[1]
+        addr, _, anchor = ref.partition('#')
+        if addr.endswith('.md') and '/' not in addr:
+            return f'href="{engine_page(Path(addr))}{("#"+anchor) if anchor else ""}"'
+        if addr.startswith('../') or addr.endswith('.py'):
+            return 'href="' + urljoin(REPO + '/blob/main/docs/engine/', ref) + '"'
+        return match[0]
+    return re.sub(r'href="([^"]+)"', route, result)
+
+
+def engine_page(path):
+    return ('engine' if path.stem == 'README' else 'engine-' + path.stem) + '.html'
+
+
+def build(out):
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit('Please choose an empty output directory.')
+    out.mkdir(parents=True, exist_ok=True)
+    def copy(source, filename=None):
+        target = out / (filename or source.name)
+        target.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(source, target)
+    def save(name, content):
+        (out / name).write_text(content, encoding='utf-8', newline='\n')
+
+    version = re.search(r'WINDOWS_VERSION = "([^"]+)"', read(ROOT / 'tools/package.py'))[1]
+    manual = read(DECK / 'Manual.html')
+    assert f'Flight Deck {version} ' in manual and f'DECK_VERSION = "{version}"' in read(ROOT / 'tools/package.py')
+    layout = read(SITE / 'layout.html')
+    def page(name, group, title, body, desc=''):
+        full = title + ' · Strike Commander Flight Deck' if title else 'Strike Commander Flight Deck'
+        desc = desc or 'The community launcher for Strike Commander. Missile fixes, modern controls, 76 practice missions and optional enhanced scenery on Windows and Steam Deck.'
+        raw = slots(layout, body=body, group=group, title=html.escape(full),
+                    url=WEB + ('' if name == 'index.html' else name), description=html.escape(desc))
+        html_page = icons(slots(raw, version=version, repo=REPO))
+        assert '@@' not in html_page, name
+        save(name, html_page)
+
+    for name in ['app.js', 'mark.svg', 'style.css']:
+        copy(SITE / name)
+    for name in ['sunset.webp', 'title.webp']:
+        copy(DOCS / 'assets' / name, 'assets/' + name)
+    for font in (DOCS / 'assets/fonts').iterdir():
+        if font.suffix in ['.txt', '.woff2']:
+            copy(font, 'assets/fonts/' + font.name)
+    for name in ['launcher-analogue.png', 'missions.png', 'generator-to.png',
+                 'steam-integration.png', 'portable.png', 'flight.jpg']:
+        copy(DOCS / name, 'assets/' + name)
+    for scene in ['training', 'mauritania', 'arizona', 'alaska']:
+        for mode in ['original', 'enhanced']:
+            name = 'views/' + scene + '-' + mode + '.png'
+            copy(DOCS / name, name)
+    copy(DOCS / 'Flight-Deck-Controls.pdf')
+    copy(DOCS / 'flight.jpg')
+    copy(DECK / 'Campaign shots.csv', 'campaign.csv')
+    # Keep the trailer URL used in early posts, even when the credits change.
+    movie = 'Flight-Deck-1.7.0-Trailer.mp4'
+    copy(DOCS / 'assets/trailer.mp4', movie)
+    video = f'<video aria-label="Flight Deck trailer" controls playsinline preload="none" poster="assets/flight.jpg" src="{movie}"></video>'
+    page('trailer.html', 'overview', 'Trailer', section('Official trailer &nbsp; / &nbsp; 00:50', 'Beyond the horizon') +
+         f'<div class="wrap cinema">{video}<div class="links"><a href="./#compare">Compare scenery @arrow</a><a download href="{movie}">Save video @download</a></div></div>')
+
+    parts = dict(re.findall(r'<article id="([^"]+)">(.*?)</article>', local(read(DECK / 'History.html')), re.S))
+    quote = re.search('<p>(.*?)</p>', parts['journey'])[1]
+    manual_body = local(manual.split('</nav>')[1].split('<footer>')[0].strip())
+    steps = manual_body.split('<article id="graphics">')[0]
+    page('index.html', 'overview', '', slots(read(SITE / 'index.html'), quote=quote, steps=steps, video=video))
+    intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
+    page('manual.html', 'manual', 'Pilot’s manual',
+         section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,
+                 '<div class="links"><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
+         article(manual_body), 'Set up Strike Commander Flight Deck, get into a practice flight, control your aircraft and protect your campaign saves.')
+
+    # Use the offline controller viewer, including its diagrams, keyboard bindings and print CSS.
+    cards = read(DECK / 'Controls.html')
+    cards = cards.replace('</style>', '''@media screen{
+    body{background:#0a1420}main{padding:10px 0 30px;max-width:none}
+    header .brand,.headline>div:first-child{display:none}
+    header,.headline{margin:8px 0;padding:0;border:0}
+    header nav,.modes{display:flex;width:100%;flex-wrap:wrap;gap:8px}
+    select,button{max-width:100%;min-height:42px;border-radius:3px}
+    .modes button{flex:auto}nav select{flex:1 1 260px}#diagram svg{min-width:740px}
+    code,details{overflow-wrap:anywhere}}
+    </style>''')
+    save('cards.html', cards)
+    page('controls.html', 'controls', 'Controller cards',
+         section('Pilot reference &nbsp; / &nbsp; Steam Input', 'Controller cards',
+                 'Choose your controller and steering mode. Switch between the diagram, flight commands and the second layer. Print the selected view or save the full set.',
+                 '<div class="links"><a href="Flight-Deck-Controls.pdf">@download Printable diagrams (PDF)</a><a href="manual.html#stick">Stick setup @arrow</a></div>') +
+         '<div class="wrap cards"><iframe id="cards" title="Interactive controller diagrams and bindings" src="cards.html"></iframe></div>')
+
+    records = json.loads(read(DECK / 'Missions.json'))
+    fields = ['code', 'world', 'title', 'brief', 'page', 'pay', 'jet', 'load', 'contact']
+    briefings = [{key: item[key] for key in fields} for item in records]
+    assert len(briefings) == len({m['code'] for m in briefings}) == 76
+    page('missions.html', 'missions', 'Mission index',
+         section('Mission intelligence &nbsp; / &nbsp; 76 flights', 'Mission index',
+                 'Browse the original campaign and Tactical Operations. Select the same code in Jump to Mission to practise with a separate pilot. Later briefings contain spoilers.') +
+         read(SITE / 'missions.html') + '<script type="application/json" id="briefings">' +
+         json.dumps(briefings, ensure_ascii=False).replace('<', r'\u003c') + '</script>')
+
+    def chapters(names):
+        text = ''.join(f'<article id="{key}">{parts[key]}</article>' for key in names)
+        return re.sub('href="#([^"]+)"', lambda m: m[0] if m[1] in names or m[1] == 'top'
+                      else 'href="' + ('investigation' if m[1] in ['fixes', 'testing', 'ai'] else 'history') + '.html#' + m[1] + '"', text)
+
+    credits = '''<article id="credits"><h2>Credits &amp; sources</h2>
+    <p>Flight Deck is an unofficial community project by <strong>GraveGambit</strong>. Thanks to Harr-Nuta for starting the <a href="https://www.gog.com/forum/strike_commander/missile_gullibility/page1">missile discussion</a> and to everyone who tested, compared notes and shared discoveries.</p>
+    <p>Thanks to Frank Savage and the team at Origin for Strike Commander, and to Fabien Sanglard for his <a href="https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php">reverse engineering notes</a> and <a href="https://www.fabiensanglard.net/sc_podcast/index.html">interview with Frank Savage</a>.</p>
+    <p><a href="@@repo@@">Source and licences</a> · <a href="engine.html">Engine research</a> · <a href="changelog.html">Release history</a></p></article>'''
+    page('history.html', 'archive', 'Project story',
+         section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck') +
+         article(chapters(['journey', 'new', 'start', 'missions', 'saves', 'history']) + credits))
+    page('investigation.html', 'archive', 'Missile investigation',
+         report('Missiles', 'Why did my Sidewinder miss?', article(chapters(['fixes', 'testing', 'ai']) +
+                '<p><a href="campaign.html">Compare all 51 campaign shots @arrow</a></p>')))
+    campaign = local(read(DECK / 'Campaign comparison.html'))
+    page('campaign.html', 'archive', 'Campaign comparisons',
+         section('Research &nbsp; / &nbsp; Mission 1A', 'Which shots match the floppy game?',
+                 actions=campaign.split('</h1>')[1].split('</header>')[0].strip()) +
+         '<div class="wrap prose full">' + campaign[campaign.index('<article>'):campaign.index('</main>')] + '</div>')
+
+    log = render_md(ROOT / 'CHANGELOG.md')
+    page('changelog.html', 'archive', 'Changelog',
+         section('Project archive &nbsp; / &nbsp; Releases', 'Changelog') +
+         '<div class="wrap prose full">' + log.split('</h1>')[-1] + '</div>')
+    engine = DOCS / 'engine'
+    names = ['README', 'saves', 'graphics', 'foreground', 'materials', 'launch', 'rendering', 'testing']
+    labels = ['Engine overview', 'Campaign & saves', 'Clock & terrain', 'Aircraft & cameras',
+              'Textures & buildings', 'Map selection', 'Camera performance', 'Shot repeatability']
+    links = [(engine_page(Path(name)), label) for name, label in zip(names, labels)]
+    for name, (target, label) in zip(names, links):
+        doc = render_md(engine / (name + '.md'))
+        h1 = re.search('<h1[^>]*>(.*?)</h1>', doc)[1]
+        page(target, 'archive', label, section('Project archive &nbsp; / &nbsp; Engine field notes', h1) +
+             article(doc.split('</h1>')[1], links))
+    for data in ['shots', 'mission-starts', 'foreground', 'terrain-r3', 'rendering-r4']:
+        copy(engine / (data + '.csv'))
+    rows = list(csv.DictReader(read(engine / 'rendering-r4.csv').splitlines()))
+    assert len(rows) == 147 and all(r['all_fields'] == 'True' for r in rows)
+    columns = ['suite', 'difficulty', 'shot', 'weapon', 'control_ticks', 'scene_ticks', 'track_match', 'damage_match']
+    results = ''.join('<tr>' + ''.join(f'<td>{html.escape(r[key])}</td>' for key in columns) + '</tr>' for r in rows)
+    page('results.html', 'archive', 'Scenery tests',
+         section('Research &nbsp; / &nbsp; Enhanced scenery', '147 shots, 147 matches',
+                 'We repeated each shot with the original graphics and the independent renderer. The recorded missile paths, damage and outcomes matched in all 147 pairs. This measures the effect of changing graphics. The separate <a href="campaign.html">floppy comparison</a> measures enemy behaviour.') +
+         slots(read(SITE / 'results.html'), rows=results))
+    save('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + WEB + 'sitemap.xml\n')
+    save('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+         ''.join('<url><loc>' + WEB + ('' if path.name == 'index.html' else path.name) + '</loc></url>'
+                 for path in sorted(out.glob('*.html')) if path.name != 'cards.html') + '</urlset>')
+    save('.nojekyll', '')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, required=True)
+    build(parser.parse_args().out.resolve())

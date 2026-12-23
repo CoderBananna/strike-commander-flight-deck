@@ -26,4 +26,4 @@ The test I like best is still the simplest. Fly the shot again. There’s more c
 
 For the 147 test cases we ran with the new renderer, the answer was yes. That includes every miss.
 
-— GraveGambit, with OpenAI Codex
+— GraveGambit

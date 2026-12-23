@@ -1,0 +1,71 @@
+"""Check the generated Pages artifact before deployment, including anchors and shared content."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+import json
+import re
+import sys
+
+
+class Document(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids, self.links, self.text = set(), [], []
+        self.feed(path.read_text(encoding='utf-8'))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        for attr, value in attrs:
+            if attr == 'id':
+                self.ids.add(value)
+            if attr in ('src', 'href', 'poster'):
+                self.links.append(value)
+
+    def handle_data(self, text):
+        self.text.append(text)
+
+    def words(self):
+        return ' '.join(' '.join(self.text).split())
+
+
+ROOT = Path(__file__).resolve().parents[1]
+out = Path(sys.argv[1]).resolve()
+pages = {f.name: Document(f) for f in out.glob('*.html')}
+problems = []
+for source, page in pages.items():
+    for link in page.links:
+        ref = urlparse(link)
+        if ref.scheme or ref.netloc:
+            assert ref.scheme == 'https', link
+            continue
+        name = unquote(ref.path or source)
+        if name == './':
+            name = 'index.html'
+        if not (out / name).is_file():
+            problems.append(f'Missing {link} from {source}')
+        elif ref.fragment and unquote(ref.fragment) not in pages[name].ids:
+            problems.append(f'Broken {link} from {source}')
+
+assert not problems, '\n'.join(problems)
+deck = ROOT / 'SC-Deck'
+online = pages['manual.html'].words()
+manual = (deck / 'Manual.html').read_text(encoding='utf-8')
+for part in re.findall('<article.*?</article>', manual, re.S):
+    parsed = HTMLParser()
+    chunks = []
+    parsed.handle_data = chunks.append
+    parsed.feed(part)
+    assert ' '.join(' '.join(chunks).split()) in online, part[:50]
+
+briefings = (out / 'missions.html').read_text(encoding='utf-8')
+flights = json.loads(re.search(r'id="briefings">(.*?)</script>', briefings, re.S)[1])
+assert len(flights) == 76 and sum(bool(f['page']) for f in flights) == 46
+assert all(not {'stores', 'pack', 'offset', 'checkpoint'}.intersection(f) for f in flights)
+assert (out / 'Flight-Deck-Controls.pdf').read_bytes() == (ROOT / 'docs/Flight-Deck-Controls.pdf').read_bytes()
+assert len(re.findall(r'<tr>', (out / 'results.html').read_text(encoding='utf-8'))) == 148
+for f in out.rglob('*'):
+    if f.is_file():
+        assert f.suffix.lower() in {'', '.woff2', '.txt', '.html', '.png', '.webp', '.jpg', '.pdf',
+                                    '.csv', '.xml', '.mp4', '.js', '.svg', '.css'}, f
+        assert not re.search(rb'[a-z]:\\users\\', f.read_bytes(), re.I), f
+print(f'Checked {len(pages)} pages, links, manual, 76 briefings, PDF and 147 records.')

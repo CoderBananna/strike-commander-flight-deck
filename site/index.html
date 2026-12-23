@@ -1,0 +1,66 @@
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1><img src="assets/title.webp" alt="Strike Commander" width="1280" height="606" fetchpriority="high"><span>Flight Deck</span></h1>
+      <p>A community launcher for the 1993 classic, with extended draw distance, missile fixes and modern controls.</p>
+      <div class="actions">
+        <a class="btn" href="@@repo@@/releases/latest" data-download>@download Download <span data-version>v@@version@@</span></a>
+        <a class="btn ghost" href="trailer.html" id="watch">@play Watch trailer</a>
+      </div>
+      <div class="systems">@windows Windows <i></i> @deck Steam Deck <i></i> Game required</div>
+    </div>
+    <div class="serial" aria-hidden="true"><span></span> F-16 &nbsp; / &nbsp; Fighting Falcon</div>
+  </div>
+</section>
+<div class="features"><div class="wrap">
+  <a href="#compare">@scenery <div><b>Enhanced scenery</b><span>1280 × 800 world rendering</span></div></a>
+  <a href="investigation.html">@target <div><b>Missile fixes</b><span>CD and floppy comparisons</span></div></a>
+  <a href="controls.html">@pad <div><b>Controller support</b><span>9 Steam Input layouts</span></div></a>
+  <a href="missions.html">@map <div><b>76 missions</b><span>Both campaigns, ready to fly</span></div></a>
+</div></div>
+<section class="slab wrap pair" id="compare">
+  <div class="copy">
+    <div class="eyebrow">Original vs enhanced</div>
+    <h2>Beyond the horizon</h2>
+    <p>Drag the divider across the same frame. Where the original view fades into grey, the new renderer draws more terrain using textures from your copy of the game.</p>
+    <p>Switch on <strong>Enhanced scenery</strong> before launch. Press <kbd>Ctrl+F12</kbd> in flight to compare. The cockpit artwork and weapon ranges stay the same.</p>
+    <a class="more" href="results.html">See the 147 paired tests @arrow</a>
+  </div>
+  <div class="viewer">
+    <div class="comparison">
+      <img id="after" width="1280" height="800" alt="Enhanced training scene" src="views/training-enhanced.png">
+      <img id="before" width="1280" height="800" alt="Original training scene" src="views/training-original.png">
+      <span class="tag">Original</span><span class="tag right">Enhanced</span>
+      <div class="handle"><span>@split</span></div>
+      <input type="range" min="0" max="100" value="46" aria-label="Percentage of original scene">
+    </div>
+    <div class="row scenes" aria-label="Captured scenes">
+      <button aria-pressed="true">Training</button><button aria-pressed="false">Mauritania</button><button aria-pressed="false">Arizona</button><button aria-pressed="false">Alaska</button>
+      <button type="button" id="zoom" class="plain" aria-label="Enlarge comparison">@expand</button>
+    </div>
+    <p id="caption" aria-live="polite">Look past the smoke for a coastline, city blocks and the ridge across the bay.</p>
+  </div>
+</section>
+<section class="dark"><div class="slab wrap pair flip" id="launcher">
+  <div class="copy"><div class="eyebrow">Inside the launcher</div>
+    <h2>Pick your flight</h2>
+    <p>Continue your campaign, practise a single mission or build a new pilot with a custom balance and loadout. Try the final duel with Prideaux’s CD or floppy countermeasures.</p>
+    <div class="row" id="screens"><button aria-pressed="true" data-shot="launcher-analogue">Launcher</button><button aria-pressed="false" data-shot="missions">Mission</button><button aria-pressed="false" data-shot="generator-to">Saves</button><button aria-pressed="false" data-shot="steam-integration">Steam</button><button aria-pressed="false" data-shot="portable">Deck</button></div>
+    <a href="missions.html" class="more">Explore all 76 missions @arrow</a>
+  </div>
+  <a class="preview" href="assets/launcher-analogue.png"><img src="assets/launcher-analogue.png" alt="Launcher with enhanced scenery enabled" loading="lazy"><span>@expand</span></a>
+</div></section>
+<section class="slab wrap setup" id="install">
+  <div class="eyebrow">Installation</div><h2>First flight</h2>
+  <p>Run your Steam copy of Strike Commander once. A matching CD install can be selected manually on Windows. GOG remains unverified.</p>
+  @@steps@@
+  <div class="links"><a class="btn" href="@@repo@@/releases/latest" data-download>@download Download <span data-version>v@@version@@</span></a><a class="more" href="manual.html">Read the pilot’s manual @arrow</a><a class="more" href="controls.html">Find your controls @arrow</a></div>
+</section>
+<section class="memo"><div class="slab wrap">
+  <div class="eyebrow">GraveGambit &nbsp; / &nbsp; Project story</div>
+  <h2>The flight that took thirty lawns</h2>
+  <blockquote>“@@quote@@”</blockquote>
+  <a class="more" href="history.html">Read the story @arrow</a>
+</div></section>
+<dialog id="enlarged" class="wide"><button class="close plain" aria-label="Close comparison">@close</button></dialog>
+<dialog id="movie" class="wide"><button class="close plain" aria-label="Close video">@close</button>@@video@@</dialog>

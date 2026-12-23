@@ -2,15 +2,17 @@
 
 **Fly the CD edition with the community missile fix, modern controller layouts and optional longer-range scenery.** Play your campaign, practise any of the 76 missions or make a pilot for either *Strike Commander* or *Tactical Operations*.
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.1/Flight-Deck-1.7.1-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.1/Flight-Deck-1.7.1-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-Community project by **GraveGambit** with **OpenAI Codex**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, Frank Savage and the original team at Origin.
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.2/Flight-Deck-1.7.2-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v1.7.2/Flight-Deck-1.7.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+
+Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, Frank Savage and the original team at Origin.
 
 ## See what changes
 
 [![Comparison slider showing the same airborne scene with the original grey horizon and the extended textured landscape](docs/scenery.gif)](https://coderbananna.github.io/strike-commander-flight-deck/)
 
-**[Drag the comparison slider](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Watch the trailer](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
+**[Drag the comparison slider](https://coderbananna.github.io/strike-commander-flight-deck/#compare)** · [Watch the trailer](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
 
 - **Enhanced scenery** renders the 3D world at 1280 × 800 and draws terrain farther out using your own game files. The cockpit, menus and effects retain the original artwork. Compare in flight with **Ctrl+F12**.
 - **Missiles and damage** use fixes informed by comparisons with the original floppy game. Enemy pilots still evade missiles. You still need a good lock.

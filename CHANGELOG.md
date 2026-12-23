@@ -1,5 +1,11 @@
 # Flight Deck changelog
 
+## 1.7.2 · Flight Deck online
+
+- Read the [pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) online or in either package. All three use the same source, including new guidance on mission practice and cockpit visibility.
+- Explore all 76 mission briefings, compare scenery, see controller diagrams and browse the project’s research on the [website](https://coderbananna.github.io/strike-commander-flight-deck/).
+- Updated the credits and trailer. No changes to flight behaviour, controls, save formats or rendering.
+
 ## 1.7.1 · Full screen at launch
 
 - On Windows, enhanced campaigns and practice flights now start in borderless full screen at the desktop resolution. Steam Deck already used this mode. The 4:3 image keeps its proportions.
