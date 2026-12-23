@@ -1,6 +1,6 @@
 # NeoSC in Flight Deck
 
-Flight Deck helps people enjoy Strike Commander on modern computers. **Launch game** runs the original engine with Flight Deck’s fixes. **NeoSC** offers a second route into the game through Rémi Léonard’s independent [libRealSpace project](https://github.com/remileonard/libRealSpace), a rebuild of Origin’s RealSpace engine.
+**Launch game** runs the original engine with Flight Deck’s fixes. **NeoSC** runs Rémi Léonard’s independent [libRealSpace project](https://github.com/remileonard/libRealSpace), a rebuild of Origin’s RealSpace engine.
 
 ## Play on Windows
 

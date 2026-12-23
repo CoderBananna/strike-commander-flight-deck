@@ -171,7 +171,7 @@ def build(out):
     save('cards.html', cards)
     page('controls.html', 'controls', 'Controller cards',
          section('Pilot reference &nbsp; / &nbsp; Steam Input', 'Controller cards',
-                 'Choose your controller and steering mode. Switch between the diagram, flight commands and the second layer. Print the selected view or save the full set.',
+                 'Pick your controller and steering mode, then choose the diagram, flight commands or second layer. You can print the view you’re looking at or save the whole set.',
                  '<div class="links"><a href="Flight-Deck-Controls.pdf">@download Printable diagrams (PDF)</a><a href="manual.html#stick">Stick setup @arrow</a></div>') +
          '<div class="wrap cards"><iframe id="cards" title="Interactive controller diagrams and bindings" src="cards.html"></iframe></div>')
 
@@ -181,7 +181,7 @@ def build(out):
     assert len(briefings) == len({m['code'] for m in briefings}) == 76
     page('missions.html', 'missions', 'Mission index',
          section('Mission intelligence &nbsp; / &nbsp; 76 flights', 'Mission index',
-                 'Browse the original campaign and Tactical Operations. Select the same code in Jump to Mission to practise with a separate pilot. Later briefings contain spoilers.') +
+                 'Find a flight from the original campaign or Tactical Operations and enter its code in Jump to Mission. You’ll fly with a practice pilot. Watch out for spoilers in the later briefings.') +
          read(SITE / 'missions.html') + '<script type="application/json" id="briefings">' +
          json.dumps(briefings, ensure_ascii=False).replace('<', r'\u003c') + '</script>')
 
@@ -232,8 +232,8 @@ def build(out):
     columns = ['suite', 'difficulty', 'shot', 'weapon', 'control_ticks', 'scene_ticks', 'track_match', 'damage_match']
     results = ''.join('<tr>' + ''.join(f'<td>{html.escape(r[key])}</td>' for key in columns) + '</tr>' for r in rows)
     page('results.html', 'archive', 'Scenery tests',
-         section('Research &nbsp; / &nbsp; Enhanced scenery', '147 shots, 147 matches',
-                 'We repeated each shot with the original graphics and the independent renderer. The recorded missile paths, damage and outcomes matched in all 147 pairs. This measures the effect of changing graphics. The separate <a href="campaign.html">floppy comparison</a> measures enemy behaviour.') +
+         section('Research &nbsp; / &nbsp; Enhanced scenery', 'Did the new scenery change any shots?',
+                 'We fired each missile twice, once with the original graphics and once with the new renderer. All 147 pairs matched down to the missile path, damage and outcome. To see how the enemy pilots behaved, see the <a href="campaign.html">floppy comparison</a>.') +
          slots(read(SITE / 'results.html'), rows=results))
     save('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + WEB + 'sitemap.xml\n')
     save('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

@@ -1,6 +1,6 @@
 # From a mission choice to a landscape
 
-The game knows where the player is flying. The launcher only knows where the player asked to start. A campaign can move to another country, and instant action has its own terrain. Reading the current map from the running flight program makes the same renderer useful for all three paths.
+A campaign can take you to another country after launch, and instant action has its own terrain. If we relied on your first choice in the launcher, we could end up drawing the wrong map. The renderer reads the current map directly from the running game.
 
 ## Reproduce the lookup
 

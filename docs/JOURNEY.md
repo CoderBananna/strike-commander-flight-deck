@@ -4,26 +4,26 @@ I reckon I mowed about thirty lawns to buy Strike Commander as a kid. All those 
 
 I’d taken the CD game up for a spin and watched one Sidewinder after another sail past. Now, I was quite prepared to accept I’d forgotten how to fly the thing. What I wanted to know was whether the pilot on the other end was playing by the same rules I remembered.
 
-## Start with the other pilot
+## What the other pilot saw
 
-Harr-Nuta got the conversation going. The [GOG missile discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) gave us a place to start, including what could go wrong when a change made every missile more effective. [Fabien Sanglard’s reverse engineering](https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php) and his [conversation with Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html) are wonderful companions if you want to know how much was going on inside the original game.
+Harr-Nuta got the conversation going. The [GOG missile discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) gave us a place to start, including what could go wrong when a change made every missile more effective. [Fabien Sanglard’s reverse engineering](https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php) and his [conversation with Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html) explain how the original game worked.
 
-We could put the floppy and CD editions in the same situation, press the same keys and follow a shot. Did the missile acquire the same aircraft? When did that pilot notice it? Did a flare go out? How close did the missile get, and which system took the hit?
+We flew the same intercept in both editions, right down to the keystrokes. For each shot we logged which aircraft the seeker picked up, when the pilot spotted the missile and whether he dropped a flare. We also recorded the closest approach and, for a hit, which system copped it.
 
-Two misses could look identical from the cockpit. In one run a pilot could dodge a missile. In another, the seeker never got a lock in the first place. That’s why the test sheets have so many columns.
+From the cockpit I couldn’t tell whether the other pilot had dodged my Sidewinder or the seeker had never got a lock. That’s why the test sheets have so many columns.
 
-The opening escort gave us a particularly good lesson. An experimental change to enemy turns got some angles closer to the floppy version. It also took us from six kills to one in seventeen shots. We left that switch off. You can still try the experiment on a practice flight and decide what you think.
+On the opening escort we got some of the enemy turns closer to what we’d seen on the floppy. Trouble was, in seventeen shots we went from six kills to one. We left that switch off. You can give it a go on a practice flight.
 
-## Then we tried to see a little farther
+## The white stripe across the countryside
 
-The tempting thing was to change a 15 to a 17. It worked. We got more ground. We also got a different fight. Extra drawing took time away from a simulation that cared very much about time.
+I thought we could see a bit further by changing the width of the terrain grid from 15 to 17. We could, too. The snag was that DOSBox spent so much time drawing the extra ground that it changed the timing of the dogfight.
 
-So we let the game fly the aircraft and kept a copy of the view it had just finished. The computer outside DOSBox could do the extra drawing while the simulated machine’s clock stood still.
+We put the grid back to 15. Now we take a copy of each finished view and let the PC draw the rest of the landscape outside DOSBox, while the game clock stands still.
 
-The first banked turn showed us a lovely white stripe right across the countryside. That was the gap between where the game had actually stopped drawing and where we’d assumed it would stop. Letting the two areas overlap fixed it. Then the original ground textures came back, along with the outlines of hills, hangars and the city by the water.
+First time I banked, I got a lovely white stripe right across the countryside. The game had stopped drawing a bit short of where we’d started. We let the two bits of scenery overlap and the stripe disappeared. Then we put the original textures back on the ground and filled in the hills, the hangars and the city by the water.
 
-The test I like best is still the simplest. Fly the shot again. There’s more country out there now. Does the missile hit the same aeroplane at the same time?
+By then I wanted to know what had happened to my Sidewinder. If I fired it again with all that extra scenery, would it hit the same aeroplane at the same time?
 
-For the 147 test cases we ran with the new renderer, the answer was yes. That includes every miss.
+We tried 147 shots with both views. Every hit matched, right down to the timing, and every miss stayed a miss.
 
 — GraveGambit

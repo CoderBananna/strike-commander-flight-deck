@@ -1,6 +1,6 @@
 # Strike Commander engine field notes
 
-These are observations from running and inspecting legally installed copies of the DOS game. They describe a few parts of the program well enough to repeat the experiments. Original variable names, C++ types and design intent remain unknown. Labels such as `pilot` are working names. Please include the executable hash, mission, input sequence and counterexample when correcting them.
+We ran and inspected our own copies of the DOS game. These notes cover the parts we could test and explain how to repeat the experiments. We don’t know the original variable names, C++ types or what the designers intended. We picked names like `pilot` ourselves. If you find a counterexample, please send it with the executable hash, mission and keystrokes.
 
 | Start here | What you can reproduce |
 |---|---|

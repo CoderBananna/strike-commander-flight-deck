@@ -2,11 +2,11 @@
 
 [Engine notes](README.md) · [Drawing stages](graphics.md) · [147 paired rows](shots.csv) · [Campaign input plan](../../tests/cases.json)
 
-**Question.** Can we see more distant terrain while preserving the flight behaviour of standard Flight Deck 1.6.2? We tested two paths in a private DOSBox laboratory. The results are experimental. The released launcher and the user's campaign were left unchanged.
+We tried two ways to draw more distant terrain in a separate DOSBox installation. We compared each flight with standard Flight Deck 1.6.2 to find out whether the extra drawing affected the simulation. These experiments left the released launcher and the player’s campaign untouched.
 
 ## Results
 
-The reference for a graphics regression is the standard patched CD game at width 15. It scored 84 kills. The independent floppy F1.4 run scored 89. Comparing total kills alone would hide shots that exchanged outcomes.
+Our baseline for the graphics tests was the patched CD game with a grid width of 15. It scored 84 kills against 89 in the separate floppy F1.4 run. We checked each shot because a new hit and a new miss would cancel each other out in the totals.
 
 | CD configuration | Kills | Kill credit matches / 147 | Event matches / 147 | Sampled track matches / 147 |
 |---|---:|---:|---:|---:|
