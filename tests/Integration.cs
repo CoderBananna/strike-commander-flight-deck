@@ -335,7 +335,7 @@ class IntegrationTests {
    string bad=Path.Combine(Engine.Root,"bad.iso");
    using(var f=File.Create(bad))f.SetLength(OriginalCD.Size);
    try{OriginalCD.Import(bad,false,p=>{},token);throw new Exception("Bad disc accepted");}
-   catch(IOException ex){Check(ex.Message.Contains("doesn’t match"),ex.Message);}
+   catch(IOException ex){Check(ex.Message.Contains("doesnÃ¢â‚¬â„¢t match"),ex.Message);}
    Check(Directory.GetDirectories(Path.GetDirectoryName(game)).Length==1,"Failed import left files");
    string raw=Environment.GetEnvironmentVariable("FLIGHT_TEST_RAW");
    if(!String.IsNullOrEmpty(raw)){
@@ -355,8 +355,32 @@ class IntegrationTests {
    if(Directory.Exists(temp))Directory.Delete(temp,true);
   }
  }
+ static void TestExtreme(){
+  var m=new Extreme.Mapping();
+  var held=new HashSet<int>();
+  var pulses=new List<int>();
+  Action<int,bool> emit=(k,d)=>{if(d)held.Add(k);else held.Remove(k);};
+  Action<uint,uint,uint,uint> tick=(b,h,z,r)=>m.Sample(b,h,z,r,emit,pulses.Add);
+  tick(0,65535,65535,32768);
+  Check(!held.Any()&&!pulses.Any(),"Idle commands");
+  for(int shift=0;shift<2;shift++)for(int i=0;i<11;i++){
+   tick((uint)((shift<<11)|(1<<i)),65535,65535,32768);
+   Check(held.SetEquals(new[]{(shift==1?Extreme.Shift:Extreme.Normal)[i]}),"Button "+i);
+   tick(0,65535,65535,32768);Check(!held.Any(),"Button release");
+  }
+  for(uint i=0;i<8;i++)tick(0,i*4500,65535,32768);
+  tick(0,65535,65535,32768);
+  Check(pulses.SequenceEqual(new[]{112,113,115,121,116,117,114,118,112}),"Hat");
+  pulses.Clear();
+  for(int j=1;j<10;j++)tick(0,65535,(uint)(65535-j*6553-3200),32768);
+  tick(0,65535,65535,32768);
+  Check(pulses.SequenceEqual(new[]{50,51,52,53,54,55,56,57,48,49}),"Throttle");
+  tick(9,9000,65535,0);Check(held.SetEquals(new[]{32,84,188}),"Compound input");
+  tick(0,65535,65535,65535);Check(held.SetEquals(new[]{190}),"Right rudder");
+  Console.WriteLine("OK  Extreme 3D Pro port "+(Extreme.Find()+1)+", 22 button bindings, 8 views, 10 power settings, twist and simultaneous inputs");
+ }
  [STAThread] public static int Main(){
-  try{TestDisc();MainTest();return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}
+  try{TestExtreme();TestDisc();MainTest();return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }
 }
 
@@ -410,7 +434,7 @@ partial class Flight {
   bool ready=false;
   int ticks=0;
   poll.Tick+=(o,e)=>{
-   if(f.stick.Contains("Connect your controller")){
+   if(f.stick.Contains("Connect your controller") || (Extreme.Present && f.stick=="Extreme 3D Pro ready")){
     int initial=f.stickProbe;
     f.lastPort=null;
     f.RefreshStick("fixture");

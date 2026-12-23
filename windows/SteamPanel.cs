@@ -10,6 +10,7 @@ using System.Linq;
 
 partial class Flight {
  bool IsAnalog{get{return Get<RadioButton>("Analog").IsChecked==true;}}
+ bool UseExtreme{get{return Get<CheckBox>("ExtremeAuto").IsChecked==true;}}
  bool Assist{get{return Get<CheckBox>("Assist").IsChecked==true;}}
  bool SteamGL{get{return Get<CheckBox>("OpenGL").IsChecked==true;}}
  bool MatchInput{get{return Get<CheckBox>("MatchInput").IsChecked==true;}}
@@ -21,25 +22,30 @@ partial class Flight {
  string Executable {get{return Assembly.GetExecutingAssembly().Location;}}
  void ControlsChanged(){
   Get<TextBlock>("PadSummary").Text=IsAnalog?"Joystick   /   Proportional":"Keyboard   /   Digital";
+  bool logitech=UseExtreme&&IsAnalog&&Extreme.Present;
+  if(logitech)Get<TextBlock>("PadSummary").Text="Extreme 3D Pro";
+  Get<TextBlock>("DiagramHint").Text=logitech?"Trigger fires. Button 2 selects guns. Hold 12 for extra commands. Release the hat to look forward. View controls shows the complete layout.":"Choose Joystick with the Extreme 3D Pro connected to use its profile. For Steam Input layouts, choose Steam setup and launch through Steam.";
   ++stickProbe;
   Get<CheckBox>("Assist").Visibility=IsAnalog?Visibility.Visible:Visibility.Collapsed;
   var info=Get<TextBlock>("PlayInfo");
   bool mismatch=(cliMode=="--analogue"||cliMode=="--digital")&&IsAnalog!=(cliMode=="--analogue");
   info.Foreground=Tint(mismatch?"#FFCA82":"#A6C5D6");
   stick=mismatch?(MatchInput?"Refresh Steam setup":"Check custom layout"):
-    IsAnalog?"Proportional stick":"Arrow-key steering   •   Shared pilot";
+    IsAnalog?"Proportional stick":"Arrow-key steering   â€¢   Shared pilot";
   info.Text=stick;info.ToolTip=stick;
   if(IsAnalog&&!mismatch&&win.IsLoaded){lastPort=CurrentPort();ProbeStick();}
  }
  void SaveControls(Stick candidate=null){
   var selected=candidate??stickSettings;
   Directory.CreateDirectory(Engine.Root);
-  File.WriteAllLines(preferences,new[]{IsAnalog?"analogue":"digital",selected.halfPercent>0?"steady":"full",MatchInput?"match":"manual",selected.Save(),SteamGL?"opengl":"original",Assist?"assist":"raw"});
+  File.WriteAllLines(preferences,new[]{IsAnalog?"analogue":"digital",selected.halfPercent>0?"steady":"full",MatchInput?"match":"manual",selected.Save(),SteamGL?"opengl":"original",Assist?"assist":"raw",UseExtreme?"extreme":"standard"});
  }
  void InitModes(string preset){
   cliMode=preset;
   string[] saved=File.Exists(preferences)?File.ReadAllLines(preferences):new string[0];
   stickSettings=Stick.Read(saved);
+  Get<CheckBox>("ExtremeAuto").IsChecked=saved.Length<7||saved[6]!="standard";
+  if(!test&&UseExtreme&&Extreme.Present&&preset!="--digital"&&(saved.Length<7||saved[0]!="digital"))Get<RadioButton>("Analog").IsChecked=true;
   Get<CheckBox>("Assist").IsEnabled=Steering.Available;
   Get<CheckBox>("Assist").IsChecked=Steering.Available&&(saved.Length<6||saved[5]!="raw");
   if(!Steering.Available)Get<CheckBox>("Assist").ToolTip="Extract the full Windows package to enable steering assist.";
@@ -53,6 +59,7 @@ partial class Flight {
   RoutedEventHandler update=(o,e)=>{ControlsChanged();try{SaveControls();}catch(Exception x){Error(x);}};
   Get<RadioButton>("Analog").Checked+=update;Get<RadioButton>("Digital").Checked+=update;
   Get<CheckBox>("MatchInput").Click+=update;
+  Get<CheckBox>("ExtremeAuto").Click+=(o,e)=>{if(UseExtreme)Get<RadioButton>("Analog").IsChecked=true;update(o,e);};
   Get<CheckBox>("Assist").Click+=(o,e)=>{try{SaveControls();}catch(Exception x){Error(x);}};
   ControlsChanged();
  }
@@ -69,7 +76,7 @@ partial class Flight {
   Get<Button>("RemoveSteam").IsEnabled=old;
   Get<Button>("RepairInput").IsEnabled=old;
   Get<Button>("RepairInput").Content="Check / repair "+ControlMode;
-  Get<TextBlock>("AccountStatus").Text=old?"Integrated   •   Changes can be removed":selected?"Ready to add or update Flight Deck":accounts!=null&&accounts.Length>0?"Select your Steam account":"No local Steam account found";
+  Get<TextBlock>("AccountStatus").Text=old?"Integrated   â€¢   Changes can be removed":selected?"Ready to add or update Flight Deck":accounts!=null&&accounts.Length>0?"Select your Steam account":"No local Steam account found";
   Get<TextBlock>("PresetHelp").Text="Apply the "+ControlMode+" layout to one shortcut. This replaces older managed entries. To switch, choose a mode in Controls and refresh here with Steam closed. Personal layouts are kept.";
  }
  static BitmapImage ImageFromBytes(byte[] data){
@@ -82,8 +89,8 @@ partial class Flight {
   if(working)return;
   try{
    client=SteamIntegration.Find();accounts=SteamIntegration.Users(client);
-   var select=Get<ComboBox>("Account");select.ItemsSource=test?new[]{"Steam account   •   Preview"}:
-     accounts.Select(id=>"Steam account   •   "+id).ToArray();
+   var select=Get<ComboBox>("Account");select.ItemsSource=test?new[]{"Steam account   â€¢   Preview"}:
+     accounts.Select(id=>"Steam account   â€¢   "+id).ToArray();
    select.SelectedIndex=test||accounts.Length==1?0:Array.IndexOf(accounts,SteamIntegration.PreferredUser(client));
    Get<Grid>("SteamPane").Visibility=Visibility.Visible;
    Get<Grid>("SteamPane").Focus();RefreshAccount();
@@ -114,7 +121,7 @@ partial class Flight {
    var box=Get<PasswordBox>("ArtKey");string key=box.Password.Trim();box.Clear();
    bool analog=IsAnalog;
    busySteam=true;Get<Grid>("SteamPane").IsEnabled=false;
-   Note(remove?"Restoring your previous Steam settings…":key==""?"Preparing local artwork and controller layouts…":"Checking SteamGridDB for Strike Commander artwork…");
+   Note(remove?"Restoring your previous Steam settingsâ€¦":key==""?"Preparing local artwork and controller layoutsâ€¦":"Checking SteamGridDB for Strike Commander artworkâ€¦");
    string message=await Task.Run(()=>integration.Apply(remove,remove?null:SteamArt.Prepare(client,key),analog));
    Note(message,true);
   }catch(Exception e){Note(e.Message);}

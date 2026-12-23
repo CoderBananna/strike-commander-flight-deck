@@ -52,7 +52,7 @@ partial class Flight {
   }catch(Exception e){Note(e.Message);}
  }
  bool ReadyForInput(bool calibration,string mission,bool ai){
-  if(!MatchInput||test)return true;
+  if(!MatchInput||test||(IsAnalog&&UseExtreme&&Extreme.Present))return true;
   string clientPath=SteamIntegration.Find();
   string account=SteamIntegration.PreferredUser(clientPath);
   if(String.IsNullOrEmpty(account)||!File.Exists(Path.Combine(clientPath,"steam.exe"))||

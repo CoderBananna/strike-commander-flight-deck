@@ -47,7 +47,7 @@
 <Button x:Name="CheckUpdates" Content="Check for updates" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/><Button x:Name="Settings" Content="Settings" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/><Button x:Name="Exit" Content="Exit" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/>
 </StackPanel>
 <StackPanel Margin="54,40,52,0" VerticalAlignment="Top">
- <TextBlock Text="FLIGHT DECK     /     2.0.3     /     COMMUNITY EDITION" FontSize="16" FontFamily="Consolas" Foreground="#ADDCF2" FontWeight="Bold"/>
+ <TextBlock Text="FLIGHT DECK     /     2.0.3     /     EXTREME 3D PRO PREVIEW" FontSize="16" FontFamily="Consolas" Foreground="#ADDCF2" FontWeight="Bold"/>
  <Grid Margin="0,30,0,0" HorizontalAlignment="Left" Width="650" Height="199">
  <Image x:Name="Art" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
  <StackPanel x:Name="Wordmark" Visibility="Collapsed"><TextBlock Text="STRIKE COMMANDER" FontSize="54" FontWeight="Bold"/></StackPanel>
@@ -190,7 +190,7 @@
  <Border Width="760" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="PadPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>
- <StackPanel><TextBlock Text="02    /    STEAM INPUT" Foreground="#72E2D4" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
+ <StackPanel><TextBlock Text="02    /    FLIGHT CONTROLS" Foreground="#72E2D4" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
  <TextBlock Text="Control mappings" FontSize="35" FontWeight="Bold" Margin="0,3,0,13"/></StackPanel></DockPanel>
  <TextBlock FontWeight="SemiBold" FontSize="17" Text="Steering" Foreground="#FFC365" Margin="0,15,0,10"/>    <Grid Height="59" Margin="0,0,0,9">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -222,7 +222,9 @@
       <CheckBox.ToolTip><ToolTip Style="{StaticResource flightHint}"><TextBlock TextWrapping="Wrap" Width="300" LineHeight="21" Text="Helps you hold a roll and use full pitch beyond the deadzone, even in a bank. It also reduces bounce when you let go. Untick for the original response."/></ToolTip></CheckBox.ToolTip>
      </CheckBox>
      <TextBlock x:Name="PlayInfo" Text="Checking the controller…" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" Foreground="#93ABBF" HorizontalAlignment="Right"/>
-    </DockPanel><TextBlock FontWeight="SemiBold" FontSize="17" Text="Controller diagrams" Foreground="#FFC365" Margin="0,15,0,10"/><TextBlock FontSize="17" Text="View or print your controller diagram. For the GOG edition, choose Steam setup and use the new shortcut in Steam to load these layouts." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Controls" Content="View controls" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="PrintCards" Content="Print diagram" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="LibraryPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    </DockPanel>
+ <CheckBox x:Name="ExtremeAuto" Margin="0,14,0,3" FontSize="17" Foreground="#71E0D0" VerticalContentAlignment="Center" Content="Logitech Extreme 3D Pro   /   Map hat, twist, throttle and buttons" ToolTip="Use Joystick mode with the Extreme 3D Pro as your first Windows joystick. Untick to use your own bindings."/>
+ <TextBlock FontWeight="SemiBold" FontSize="17" Text="Controller diagrams" Foreground="#FFC365" Margin="0,15,0,10"/><TextBlock FontSize="17" x:Name="DiagramHint" Text="View or print your controller diagram. For the GOG edition, choose Steam setup and use the new shortcut in Steam to load these layouts." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Controls" Content="View controls" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="PrintCards" Content="Print diagram" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="LibraryPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="760" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="LibraryPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>

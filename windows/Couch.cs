@@ -11,7 +11,7 @@ partial class Flight {
  readonly Dictionary<string,string[][]> sheets=new Dictionary<string,string[][]>{
   {"NeoPane",Rows("NeoPaneBack","NeoReport","Neo0 Neo1 Neo2","NeoPlay NeoCheck NeoInstall NeoLocate","NeoFolder NeoProject NeoNotes")},
   {"Preflight",Rows("PreflightBack","CD Floppy","Enhanced Distant","FlyNow","MatchInput")},
-  {"PadPane",Rows("PadPaneBack","Digital Analog","Calibrate Assist","Controls PrintCards")},
+  {"PadPane",Rows("PadPaneBack","Digital Analog","Calibrate Assist","ExtremeAuto","Controls PrintCards")},
   {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop")},
   {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","ImportCD CDGuide","WindowMode Saves")},
   {"LibraryPane",Rows("LibraryPaneBack","Book0","Book1","Book2","Book3","Book4","Book5","Extras RefreshBooks")}

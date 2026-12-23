@@ -12,7 +12,7 @@ $name = 'Flight Deck.exe'
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
    "/r:$wpf\WindowsBase.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.Windows.Forms.dll",
-   "/r:$fx\System.Net.Http.dll","/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/resource:$source\Sunset.jpg,Sunset.jpg","/resource:$source\Flight.xaml,Flight.xaml")
+   "/r:$fx\System.Net.Http.dll","/r:$fx\System.Management.dll","/r:$fx\System.Web.Extensions.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/resource:$source\Extreme.map,Extreme.map","/resource:$source\Extreme.html,Extreme.html","/resource:$source\Sunset.jpg,Sunset.jpg","/resource:$source\Flight.xaml,Flight.xaml")
 if (Test-Path -LiteralPath "$bin\Steering\SDL.dll") {
    $fingerprint = (Get-FileHash -LiteralPath "$bin\Steering\SDL.dll" -Algorithm SHA256).Hash
    [IO.File]::WriteAllText("$bin\steering.sha256",$fingerprint)
@@ -38,7 +38,7 @@ $flags += "/resource:$PSScriptRoot\site\mark.svg,Studio/mark.svg"
 foreach ($file in (Get-ChildItem -LiteralPath "$PSScriptRoot\docs\assets\fonts" -Filter "*.woff2")) {
    $flags += "/resource:$($file.FullName),Studio/fonts/$($file.Name)"
 }
-foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','OriginalCD','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
+foreach ($file in 'Studio','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','OriginalCD','Extreme','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
    $flags += "$source\$file.cs"
 }
 if ($TestIntegration) {

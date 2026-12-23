@@ -125,7 +125,7 @@ partial class Flight{
      "Windows joystick = "+(port==null?"absent":"present"),
      "DOSBox joystick = "+(dev=="none"?"absent":"present")});
    }catch(IOException){}catch(UnauthorizedAccessException){}
-   stick=dev=="none"?"Check Steam Input":
+   stick=UseExtreme&&Extreme.Present?"Extreme 3D Pro ready":dev=="none"?"Check Steam Input":
      dev==""?"Connect your controller":"Stick ready";
    line.ToolTip=dev=="none"?"Check that Steam Input is enabled for Flight Deck.":dev;
    if(dev=="none")line.Foreground=Tint("#F6BD79");
@@ -146,7 +146,13 @@ partial class Flight{
   Get<TextBlock>("PlayInfo").Text=value?"Preparing your local profile…":stick;
  }
  void Guides(bool print){
-  try{Practice.Cards(print,IsAnalog);}catch(Exception e){Error(e);}
+  try{if(IsAnalog&&UseExtreme&&Extreme.Present){
+   string guide=Path.Combine(Engine.Root,"Extreme-3D-Pro.html");
+   Directory.CreateDirectory(Engine.Root);
+   if(File.Exists(guide)&&(File.GetAttributes(guide)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected guide link.");
+   using(var r=Engine.Resource("Extreme.html"))using(var w=File.Create(guide))r.CopyTo(w);
+   Process.Start(new ProcessStartInfo(new Uri(guide).AbsoluteUri+(print?"#print":"")){UseShellExecute=true});
+  }else Practice.Cards(print,IsAnalog);}catch(Exception e){Error(e);}
  }
  void HideMenu(){Get<Grid>("Panel12").Visibility=Visibility.Collapsed;Get<CheckBox>("TrialAI").IsChecked=false;Get<Button>("Practice").Focus();}
  void Fly12(string code){
@@ -156,6 +162,7 @@ partial class Flight{
  async void Play(string mission=null,bool ai=false,StudioFlight custom=null){
   if(working||trusted==""||Folder!=trusted){if(custom!=null)custom.Notify("cancelled","The game folder changed.");return;}
   string p=trusted;bool mode=Hard,analog=IsAnalog,enhanced=Enhanced,distant=Distant;
+  int extremePort=analog&&UseExtreme?Extreme.Find():-1;
   bool recorder=custom!=null&&custom.TrackDamage&&Scenery.Available;
   bool host=enhanced||recorder;
   try{
@@ -184,9 +191,10 @@ partial class Flight{
      custom.ArmInspection(si);
     }
    }
+   if(extremePort>=0)Extreme.Configure(si,host);
    int exitCode;
    Analogue.Begin(analog,stickSettings,assist);
-   try{if(mission!=null)Practice.Controls();using(var proc=Process.Start(si)){
+   try{if(mission!=null)Practice.Controls();using(var proc=Process.Start(si))using(var logitech=extremePort<0?null:new Extreme(proc,extremePort)){
     if(custom!=null)custom.Notify("running");
     win.WindowState=WindowState.Minimized;
     await Task.Run(()=>proc.WaitForExit());
