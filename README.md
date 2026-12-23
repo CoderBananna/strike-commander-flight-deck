@@ -85,7 +85,7 @@ Steam loads one layout at a time. To change modes, exit Steam, open Flight Deck 
 
 ### Install or upgrade with one command
 
-Run your Steam copy of Strike Commander once. In Desktop Mode, quit the game, exit Steam completely, then open **Konsole**. Back up any existing pilot before upgrading.
+Run your Steam copy of Strike Commander once. Close your games and open **Konsole** in Desktop Mode. The command below asks Steam to quit and reopens it after setup if it was running. Back up any existing pilot before upgrading.
 
 ```bash
 curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
@@ -93,7 +93,7 @@ curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.s
 
 [Review the installer](site/install.sh). It downloads the latest stable Steam Deck kit, checks its SHA-256 digest against GitHub, installs it in `~/SC-Deck` and runs **Setup.sh**. A recognised existing installation is backed up in Home. No sudo required.
 
-Choose integration and **Joystick** or **Keyboard**. Restart Steam, then play Strike Commander through Proton. Move the stick past halfway and let it centre. Press **A** to fly, **L3** to choose a mission, **R2** for controls, **R5** for help or **R1** to check for updates.
+Choose **Yes** to connect Flight Deck, then **Joystick** or **Keyboard**. Open Steam if needed and press **Play** on the existing **Strike Commander** entry through Proton. On Deck there’s no separate non-Steam shortcut. Move the stick past halfway and let it centre. Press **A** to fly, **L3** to choose a mission, **R2** for controls, **R5** for help or **R1** to check for updates.
 
 ### Manual ZIP installation
 

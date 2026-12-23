@@ -31,7 +31,7 @@ def archive(extra=None):
     return buf.getvalue()
 
 
-def simulate(home, data, digest=None, blocked=False):
+def simulate(home, data, digest=None, blocked=False, running=False, fail=False, events=None):
     asset = dict(name='Flight-Deck-1.8.0-Steam-Deck.zip', size=len(data), state='uploaded',
                  digest='sha256:' + (digest or hashlib.sha256(data).hexdigest()))
     metadata = dict(tag_name='v1.8.0', assets=[asset], draft=False, prerelease=False)
@@ -41,18 +41,38 @@ def simulate(home, data, digest=None, blocked=False):
         assert url == installer['DOWNLOADS'] + 'v1.8.0/' + asset['name']
         return io.BytesIO(data)
 
+    if events is None:
+        events = []
+    active = [blocked or running]
+    real_pop = subprocess.Popen
+    def pop(args, **kwargs):
+        if args[0] != '/mock/steam':
+            return real_pop(args, **kwargs)
+        if args == ['/mock/steam', '-shutdown']:
+            events.append("close")
+            active[0] = blocked
+        else:
+            assert args == ['/mock/steam'] and kwargs['start_new_session']
+            events.append("start")
+            active[0] = True
+        return type('Client', (), {'poll':lambda self:0})()
     real_run = subprocess.run
     def command(args, **kwargs):
         if args[0] == 'pgrep':
-            return subprocess.CompletedProcess(args, 0 if blocked else 1)
+            return subprocess.CompletedProcess(args, 0 if active[0] else 1)
         assert args == ['bash', './Setup.sh'] and kwargs['cwd'] == home / 'SC-Deck'
+        assert not active[0]
+        events.append("setup")
+        if fail:
+            return subprocess.CompletedProcess(args, 1)
         if os.name == 'posix':
             return real_run(args, **kwargs)
         (kwargs['cwd'] / 'ran').write_text('called')
         return subprocess.CompletedProcess(args, 0)
 
     with patch.dict(installer, get=reply), patch.object(subprocess, 'run', command):
-        install(home)
+        with patch.object(os, "getuid", return_value=1000, create=True), patch.object(subprocess, "Popen", pop), patch("shutil.which", return_value="/mock/steam"), patch("time.sleep"):
+            install(home)
 
 
 def rejected(*args, **kwargs):
@@ -92,3 +112,30 @@ with TemporaryDirectory() as tmp:
     (home/'SC-Deck').mkdir()
     rejected(home, good)
 print('Checked setup, backup, saves, Steam guard, unfamiliar folder, hashes and archive paths.')
+
+for running, fail, expected in [(True, False, ["close","setup","start"]),
+                                (True, True, ["close","setup","start"]),
+                                (False, False, ["setup"])]:
+    with TemporaryDirectory() as tmp:
+        events = []
+        (rejected if fail else simulate)(Path(tmp), good, running=running, fail=fail, events=events)
+        assert events == expected, events
+with TemporaryDirectory() as tmp:
+    events = []
+    rejected(Path(tmp), good, running=True, digest='e'*64, events=events)
+    assert not events
+    rejected(Path(tmp), good, blocked=True, events=events)
+    assert events == ['close'] and not list(Path(tmp).iterdir())
+    root = Path(tmp)
+    folder = root/'SC-Deck'
+    marker = root/'.local/state/strike-commander-flight-deck/12/installed.json'
+    conf = root/'.local/share/Steam/userdata/12/config/localconfig.vdf'
+    marker.parent.mkdir(parents=True)
+    conf.parent.mkdir(parents=True)
+    import shlex
+    option = json.dumps('python3 -I '+shlex.quote(str((folder/'flight.py').resolve()))+' play %command%')
+    marker.write_text(json.dumps(dict(value=option)))
+    assert not installer['integration_found'](root,folder)
+    conf.write_text('"LaunchOptions"  '+option)
+    assert installer['integration_found'](root,folder)
+print('Checked Steam shutdown, restart, failed setup, timeout, download failure and integration detection.')

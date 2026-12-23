@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Strike Commander Flight Deck • Desktop Mode
+# Strike Commander Flight Deck / Desktop Mode
 # Review this file before running. Only the final line starts the installer.
 install_flight_deck() (
   set -eu
@@ -8,12 +8,15 @@ install_flight_deck() (
     exit 1
   fi
   python3 -I - <<'FLIGHT_DECK_PYTHON'
+from contextlib import contextmanager
 import datetime
+import time
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -92,9 +95,61 @@ def unpack(archive, folder):
                 "The package is missing setup files.")
 
 
-def steam_closed():
-    code = subprocess.run(["pgrep", "-x", "steam"], stdout=subprocess.DEVNULL).returncode
-    require(code == 1, "Quit the game and exit Steam completely, then run the command again.")
+def steam_running():
+    code = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "steam"],
+                          stdout=subprocess.DEVNULL).returncode
+    require(code in (0, 1), "Could not check whether Steam is running. No files changed.")
+    return code == 0
+
+
+@contextmanager
+def pause_steam():
+    if not steam_running():
+        yield
+        return
+    client = shutil.which("steam")
+    require(client, "Cannot find the Steam command. Quit Steam and run setup again.")
+    print("Asking Steam to close. Save and close any running games.", flush=True)
+    # Only ask the client to exit. Never kill Steam or a running game.
+    request = subprocess.Popen([client, "-shutdown"], stdin=subprocess.DEVNULL)
+    try:
+        for _ in range(60):
+            if not steam_running():
+                break
+            time.sleep(1)
+        else:
+            raise ValueError("Steam is still running. Close any games and finish any Steam prompts, then try again.")
+        request.poll()
+        yield
+    finally:
+        if not steam_running():
+            print("Starting Steam again...", flush=True)
+            try:
+                subprocess.Popen([client], start_new_session=True, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError as error:
+                print("Please reopen Steam yourself.", error, file=sys.stderr)
+
+
+def integration_found(home, dest):
+    expected = json.dumps("python3 -I " + shlex.quote(str((dest / "flight.py").resolve())) +
+                          " play %command%", ensure_ascii=False)
+    state = home / ".local/state/strike-commander-flight-deck"
+    for marker in state.glob("*/installed.json"):
+        account = marker.parent.name
+        if not account.isdigit():
+            continue
+        try:
+            if json.loads(marker.read_text(encoding="utf-8")).get("value") != expected:
+                continue
+            for rel in (".local/share/Steam", ".steam/steam", ".steam/root"):
+                config = home / rel / "userdata" / account / "config/localconfig.vdf"
+                if config.is_file() and re.search(r'"LaunchOptions"\s+' + re.escape(expected),
+                                                   config.read_text(encoding="utf-8"), re.I):
+                    return True
+        except (OSError, ValueError, AttributeError):
+            continue
+    return False
 
 
 def install(home):
@@ -106,35 +161,43 @@ def install(home):
                 "Home already contains an unfamiliar SC-Deck folder. No files changed.")
         require(not any(p.is_symlink() for p in dest.rglob("*")),
                 "Existing installation contains links. Please upgrade manually.")
-    steam_closed()
     with tempfile.TemporaryDirectory(prefix=".flight-deck-", dir=home) as work:
         archive = Path(work) / "flight.zip"
         download(archive)
-        staged = Path(work) / "SC-Deck"
-        if upgrading:
-            # Copy the entire kit first, retaining saves, custom files and integration state.
-            shutil.copytree(dest, staged)
-        else:
-            staged.mkdir()
-        unpack(archive, staged)
-        steam_closed()
-        backup = None
-        if upgrading:
-            stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-            backup = home / ("SC-Deck-backup-" + stamp)
-            require(not os.path.lexists(backup), "Backup folder already exists.")
-            dest.rename(backup)
-            print("Previous installation preserved at", backup, flush=True)
-        try:
-            require(not os.path.lexists(dest), "SC-Deck appeared during setup. Please retry.")
-            staged.rename(dest)
-        except BaseException:
-            if backup and not os.path.lexists(dest):
-                backup.rename(dest)
-            raise
-    print("Starting", dest / "Setup.sh", flush=True)
-    status = subprocess.run(["bash", "./Setup.sh"], cwd=dest).returncode
-    require(status == 0, "Setup did not finish. Correct the issue above, then run bash \"$HOME/SC-Deck/Setup.sh\".")
+        with pause_steam():
+            print("Choose Yes when asked to connect Flight Deck to Strike Commander.", flush=True)
+            staged = Path(work) / "SC-Deck"
+            if upgrading:
+                # Copy the entire kit first, retaining saves, custom files and integration state.
+                shutil.copytree(dest, staged)
+            else:
+                staged.mkdir()
+            unpack(archive, staged)
+            require(not steam_running(), "Steam reopened during setup. No files changed. Please retry.")
+            backup = None
+            if upgrading:
+                stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+                backup = home / ("SC-Deck-backup-" + stamp)
+                require(not os.path.lexists(backup), "Backup folder already exists.")
+                dest.rename(backup)
+                print("Previous installation preserved at", backup, flush=True)
+            try:
+                require(not os.path.lexists(dest), "SC-Deck appeared during setup. Please retry.")
+                staged.rename(dest)
+            except BaseException:
+                if backup and not os.path.lexists(dest):
+                    backup.rename(dest)
+                raise
+            print("Starting", dest / "Setup.sh", flush=True)
+            status = subprocess.run(["bash", "./Setup.sh"], cwd=dest).returncode
+            require(status == 0, "Setup did not finish. Correct the issue above, then run bash \"$HOME/SC-Deck/Setup.sh\".")
+            connected = integration_found(home, dest)
+    if connected:
+        print("Found Flight Deck launch options for a Steam account. Press Play on Strike Commander.")
+    else:
+        print("Could not confirm automatic integration. In Strike Commander > Properties > General,")
+        print("check Launch Options against", dest / "Steam launch option.txt")
+    print("On Deck, Flight Deck uses the existing Strike Commander entry in your library.")
 
 
 if __name__ == "__main__":
