@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Flight Deck changelog</title>
+<script>
+  const anchors = new Map(Object.entries(@@anchors@@));
+  const key = location.hash.slice(1).replace(/^(\d+)-.*$/, '$1');
+  location.replace('history.html#' + (anchors.get(key) || 'history'));
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=history.html#history"></noscript>
+</head>
+<body><a href="history.html#history">Go to the Flight Deck changelog</a></body>
+</html>

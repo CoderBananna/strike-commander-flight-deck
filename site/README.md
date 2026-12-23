@@ -8,7 +8,7 @@ The [public site](https://coderbananna.github.io/strike-commander-flight-deck/) 
 - Edit `SC-Deck/History.html` for the story, research and project timeline. Its article IDs also serve as chapter links. The campaign report comes from `SC-Deck/Campaign comparison.html`.
 - The interactive viewer uses `SC-Deck/Controls.html`. Update the printable `docs/Flight-Deck-Controls.pdf` alongside any binding changes.
 - The index takes public briefing fields from `SC-Deck/Missions.json`. Only those fields are included. The game, save data, mission stores and manual scans stay out of the site.
-- Edit `docs/engine/` for the technical notes and `CHANGELOG.md` for release history.
+- The website’s Changelog links go straight to `history.html#history`. Edit the timeline in `SC-Deck/History.html` and keep `site/changelog.html` as a redirect for old bookmarks. The repository keeps detailed release notes in `CHANGELOG.md` and technical notes in `docs/engine/`.
 - The Windows build embeds the guides. Rebuild it after editing and package both platforms from that same checkout. Installed copies keep their own documentation until upgraded.
 - Set the release versions in `tools/package.py` when cutting both packages. The site checks the portable and Windows versions against the manual. Its download picker asks GitHub for the latest complete release when opened. The packaged version supplies the fallback links.
 

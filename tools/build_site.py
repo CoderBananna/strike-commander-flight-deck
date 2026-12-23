@@ -194,13 +194,33 @@ def build(out):
         return re.sub('href="#([^"]+)"', lambda m: m[0] if m[1] in names or m[1] == 'top'
                       else 'href="' + ('investigation' if m[1] in ['fixes', 'testing', 'ai'] else 'history') + '.html#' + m[1] + '"', text)
 
+    # Old Markdown headings used version numbers without dots (e.g. 200-operation-southwind).
+    # Keep those bookmarks pointed at the corresponding entry in the shared timeline.
+    anchors = {
+        'before-10': 'early', 'the-twelve-shots-that-started-it': 'before-10',
+        'floppy-timing-balanced-and-awareness': 'early', 'proximity-flight-timing-and-aircraft': 'early',
+        'evasion-sequence-and-live-clock': 'early', 'shot-11-and-the-adlib-driver': 'shot-11',
+        'airframes-sidewinder-and-seeker': 'trials', 'late-campaign-and-the-road-to-flight-deck': 'trials',
+        'how-the-scenery-changed': 'scenery',
+    }
+    def version_anchor(match):
+        number = match[1]
+        anchors[number.replace('.', '')] = 'v' + number
+        return f'<small id="v{number}">{number}</small>'
+
+    parts['history'] = re.sub(r'<small>([0-9.]+)</small>', version_anchor, parts['history'])
+    anchors.update({'120': 'v1.2', '130': 'v1.3'})
+    parts['early'] = parts['early'].replace('<small>Shot 11', '<small id="shot-11">Shot 11').replace(
+        '<small>Trials', '<small id="trials">Trials')
+    save('changelog.html', slots(read(SITE / 'changelog.html'), anchors=json.dumps(anchors)))
+
     credits = '''<article id="credits"><h2>Credits &amp; sources</h2>
     <p>Flight Deck is an unofficial community project by <strong>GraveGambit</strong>. Thanks to Harr-Nuta for starting the <a href="https://www.gog.com/forum/strike_commander/missile_gullibility/page1">missile discussion</a> and to everyone who tested, compared notes and shared discoveries.</p>
     <p>Thanks to Frank Savage and the team at Origin for Strike Commander, and to Fabien Sanglard for his <a href="https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php">reverse engineering notes</a> and <a href="https://www.fabiensanglard.net/sc_podcast/index.html">interview with Frank Savage</a>.</p>
     <h3>Remi Leonard and libRealSpace</h3>
     <p>A special thank you to <a href="https://remileonard.github.io/">Remi Leonard</a> for carrying Fabien Sanglard’s work forward. Remi is rebuilding Origin’s RealSpace engine in his open-source <a href="https://github.com/remileonard/libRealSpace">libRealSpace project</a>. His account of <a href="https://remileonard.github.io/librealspace/2025/03/16/strike-commander-remake-missions-copy.html">why objects turned up in the wrong places on the mission maps</a> is a great read.</p>
     <p>With Flight Deck, we’ve been seeing how much more we can squeeze out of the original DOS engine. I reckon Remi’s approach has even more legs in the long run. He’s doing wonderful work, and I can’t wait to see what he does next.</p>
-    <p><a href="@@repo@@">Source and licences</a> · <a href="engine.html">Engine research</a> · <a href="changelog.html">Release history</a></p></article>'''
+    <p><a href="@@repo@@">Source and licences</a> · <a href="engine.html">Engine research</a> · <a href="#history">Release history</a></p></article>'''
     page('history.html', 'archive', 'Project story',
          section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck') +
          article(chapters(['journey', 'history', 'early', 'scenery']) + credits))
@@ -213,10 +233,6 @@ def build(out):
                  actions=campaign.split('</h1>')[1].split('</header>')[0].strip()) +
          '<div class="wrap prose full">' + campaign[campaign.index('<article>'):campaign.index('</main>')] + '</div>')
 
-    log = render_md(ROOT / 'CHANGELOG.md')
-    page('changelog.html', 'archive', 'Changelog',
-         section('Project archive &nbsp; / &nbsp; Releases', 'Changelog') +
-         '<div class="wrap prose full">' + log.split('</h1>')[-1] + '</div>')
     engine = DOCS / 'engine'
     names = ['README', 'saves', 'graphics', 'foreground', 'materials', 'launch', 'rendering', 'testing']
     labels = ['Engine overview', 'Campaign & saves', 'Clock & terrain', 'Aircraft & cameras',
@@ -242,7 +258,7 @@ def build(out):
     save('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + WEB + 'sitemap.xml\n')
     save('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
          ''.join('<url><loc>' + WEB + ('' if path.name == 'index.html' else path.name) + '</loc></url>'
-                 for path in sorted(out.glob('*.html')) if path.name not in ('cards.html', 'trailer-original.html')) + '</urlset>')
+                 for path in sorted(out.glob('*.html')) if path.name not in ('cards.html', 'trailer-original.html', 'changelog.html')) + '</urlset>')
     save('.nojekyll', '')
 
 
