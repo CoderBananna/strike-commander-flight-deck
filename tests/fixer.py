@@ -23,6 +23,22 @@ data=(fixer.DIST/scope["LAB_NAME"]).read_bytes()
 with tempfile.TemporaryDirectory() as tmp:
     home=Path(tmp)
     (home/"Desktop").mkdir()
+    if sys.platform=="linux" and os.geteuid()!=0:
+        # Run the full piped script in a disposable home. Simulate KDE
+        # selecting a report and then an actual failed download. No network.
+        bindir=home/"bin"
+        bindir.mkdir()
+        for name,body in (("kdialog",'echo "$CHOICE"'),("xdg-open","exit 0")):
+            binary=bindir/name
+            binary.write_text("#!/bin/sh\n"+body+"\n")
+            binary.chmod(0o755)
+        script=(fixer.DIST/"Flight-Deck-Fixer-Upper.sh").read_bytes()
+        for choice,rc,name in (("report",0,"system.html"),("lab",1,"last-error.html")):
+            env=dict(HOME=str(home),PATH=str(bindir)+":"+os.environ["PATH"],
+                     DISPLAY=":1",CHOICE=choice,https_proxy="http://127.0.0.1:1")
+            check=subprocess.run(["bash"],input=script,env=env,cwd=home,capture_output=True,timeout=10)
+            assert check.returncode==rc,(check.stdout,check.stderr)
+            assert next(home.rglob(name)).is_file()
     def run(choice):
         scope["choose"]=lambda *a:choice
         return scope["trial_menu"](home)

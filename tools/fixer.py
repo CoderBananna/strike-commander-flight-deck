@@ -58,6 +58,7 @@ def linux():
     source=swap(source,'        log("INPUT", dict(options)[mode])','        context["mode"]=mode\n        log("INPUT", dict(options)[mode])')
     source=swap(source,'        game = args.game.expanduser().resolve() if args.game else installed_game(client)','        context["client"]=client\n        game = args.game.expanduser().resolve() if args.game else installed_game(client)')
     source=swap(source,"            message(str(exc)+","            show_report(exc)\n            message(str(exc)+")
+    source=swap(source,'        log("MEDIA", str(exc), 33)','        log("MEDIA", str(exc), 33)\n        show_report(exc)')
     template=base64.b64encode(zlib.compress(doc.encode("utf8"),9)).decode("ascii")
     inject=(text("diagnostics.py")+"\n# Embedded offline HTML and Kazuhiko Arase's MIT QR library. No Python is loaded from this data.\n"
             "import zlib\nREPORT_TEMPLATE=zlib.decompress(base64.b64decode('"+template+"')).decode('utf8')\n"+menu)

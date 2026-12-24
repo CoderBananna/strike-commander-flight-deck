@@ -1,5 +1,5 @@
 """The Fixer Upper. On-demand Deck tests, no root, daemon or device grabs."""
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
@@ -7,6 +7,7 @@ import secrets
 import struct
 import subprocess
 import sys
+import threading
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -167,6 +168,9 @@ class Session:
 
 def serve(doc,session):
     token="/"+secrets.token_urlsafe(24)
+    # A speculative browser connection mustn't stall the next test. Serialize
+    # commands so simultaneous tabs still share a single cooldown.
+    lock=threading.Lock()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
@@ -196,13 +200,16 @@ def serve(doc,session):
                 obj=json.loads(self.rfile.read(size))
                 if not isinstance(obj,dict):
                     raise ValueError()
-                out=session.handle(obj)
-                session.deadline=time.monotonic()+1200
+                with lock:
+                    if session.end:
+                        return self.send(410)
+                    out=json.dumps(session.handle(obj)).encode("ascii")
+                    session.deadline=time.monotonic()+1200
             except (ValueError,KeyError,TypeError,OverflowError):
                 return self.send(400)
-            self.send(200,json.dumps(out).encode("ascii"))
+            self.send(200,out)
 
-    class Local(HTTPServer):
+    class Local(ThreadingHTTPServer):
         def get_request(self):
             conn,addr=super().get_request()
             conn.settimeout(2)

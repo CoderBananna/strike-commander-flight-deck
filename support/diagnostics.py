@@ -123,7 +123,7 @@ def describe(home=None):
 
 
 def step(label):
-    if label in ("SCAN","LOCAL","FOUND","SELECT","TASK","STEAM","FOLDER","USER","GAME","INPUT","LATEST","ZIP","BUSY","OK","REPAIR","CHECK","BACKUP","WARN","ERROR","LAB","EXPORT","PLAY"):
+    if label in ("SCAN","LOCAL","FOUND","SELECT","TASK","STEAM","FOLDER","USER","GAME","INPUT","LATEST","ZIP","BUSY","OK","REPAIR","CHECK","BACKUP","WARN","ERROR","LAB","MEDIA","PLAY"):
         events.append(label)
         del events[:-12]
 

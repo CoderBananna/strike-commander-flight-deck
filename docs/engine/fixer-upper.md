@@ -1,0 +1,37 @@
+# The Fixer Upper
+
+## What we want to find out
+
+On Andrew’s Deck the chaff and flares came through. For some of the other effects he had to turn the volume down and put his ear up to the thing. We’d like a pulse you can feel while you’re actually flying.
+
+[Valve puts one linear resonant actuator under each trackpad](https://www.steamdeck.com/en/faq). Rest a thumb on each pad, then try the same pulse holding the Deck as you usually would. If the result changes, tell us. The two tests below take different paths to the hardware.
+
+## Give it a crack
+
+In Desktop Mode open Konsole and run the command on the [trial release](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.3-preview.1). Pick **Download and try Rumble Lab**. Leave Steam open. The lab opens in your browser and you can run it again from the desktop. Finish any games first so you can tell which app sent the pulse.
+
+1. Start with **Deck trackpads**. Try **Left**, then **Right**, then **Both**. Rate each pulse. If one side feels different, leave the sliders alone for that comparison.
+2. Pick **In game · landing** as a reference. Go back to **Tune your own** and try 160, 200 and 250 Hz at the same gain and duration. See which one you can feel most clearly. Try a little more gain or a longer pulse if you need it.
+3. Choose **Keep as favourite**. You can replay it between tests. Try **Gamepad rumble** for chaff and flare if Linux lists a compatible device. The Steam virtual pad can appear alongside a physical controller. Check which one you’ve selected.
+4. Tell us where you had your hands and whether game rumble was on in Steam. Choose **Read report** or **Report & QR**. Copy the text or photograph every numbered square, including the white border. If you’re comparing two ways of holding the Deck, make a report for each.
+5. Choose **Finish**. The favourite lasts for this session and appears in the report. Your aircraft and in-game feedback settings stay as you left them.
+
+Use the same installer command to remove the lab. It checks the files before removing its own folder and desktop shortcut. It leaves your reports in place. The **Install or manage Flight Deck** option opens the regular installer and uses the stable game kit. Running the lab alone doesn’t update it.
+
+## What each route tests
+
+* **Deck trackpads** uses the short pulse report in the [Linux Steam driver](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-steam.c#L698-L740). We check the USB ID 28de:1205, verify the opened node and wait for a live Deck input report. The [SDL Deck implementation](https://github.com/libsdl-org/SDL/blob/main/src/joystick/hidapi/SDL_hidapi_steamdeck.c) documents the input format. We keep no input values. Report 0x8f swaps the side numbers. The wire value for left is 1 and right is 0. Each burst specifies on time and gap in microseconds, a finite count and gain in dB. Our sliders limit gain to −12 through +6 and bursts to 320 ms. Frequency here means pulse repetition rate. We haven’t measured the physical vibration frequency. The eight game presets come from [deck_pads.py](../../SC-Deck/deck_pads.py).
+* **Gamepad rumble** asks Linux for a controller advertising FF_RUMBLE, checks the chosen device again and uploads one [finite force feedback effect](https://docs.kernel.org/input/ff.html). Strong and weak are channels. They don’t necessarily correspond to your left and right hands. The flare and chaff values come from [countermeasures.h](../../scenery/countermeasures.h). The actual game goes through SDL and Proton. [Steam Input](https://partner.steamgames.com/doc/api/isteaminput) can translate those calls and apply user settings. Desktop Mode may expose no force feedback device. The pad test works independently when Linux grants access.
+* **Sent** means the OS accepted the request. Ratings tell us what you actually felt. A USB receiver alone tells us little about the attached controller. Gamepad counts can include virtual devices. A permissions error is useful information too. Please leave system permissions alone.
+
+## Reports and privacy
+
+The trial saves the latest report per category as text and a self-contained HTML viewer. On Linux look in ~/.local/state/strike-commander-flight-deck. On Windows open %LOCALAPPDATA%\Strike Commander - Flight Deck\Fixer reports. The trial wizard has a **Report & QR** button. In Flight Deck go to **Settings → Report & QR**. On Linux run the trial installer and choose **Read system report**. The trial menu also offers a report on setup errors. An error before the script downloads or before Python starts can’t launch the viewer.
+
+Reports contain a UTC timestamp, version, stage, selected failure codes, platform information, Steam detection, storage range, visible controller interfaces and capabilities. The Windows launcher adds the route, calibration summary and feedback preferences when available. Linux reports can include the number of detected Steam libraries, Proton installs and templates. FF means force feedback, RW means read/write access, XY means two stick axes and hat means a directional control. A 1 means yes. The lab includes your favourite and up to 12 recent attempts.
+
+Review the text before sharing. No terminal transcript, account IDs, personal paths, USB serials, raw stick motion, ROMs or pilot saves go into the QR. The QR generator runs locally using [Kazuhiko Arase’s qrcode-generator 1.4.4](https://github.com/kazuhikoarase/qrcode-generator) under its [MIT licence](../../support/vendor/LICENSE.txt). The browser lab listens only on this computer with a random session address. It stops on Finish or after 20 minutes idle. The GitHub button opens [a new public issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new). You decide what to attach and submit.
+
+## Reproducing the trial
+
+Run `python tools/fixer.py` from the trial branch to build the standalone Linux script and optional ZIP. The script embeds a SHA-256 check for the exact ZIP and each member. Only the report HTML is compressed inside the script. The [diagnostics](../../support/diagnostics.py), [menu](../../support/menu.py), [lab](../../support/lab.py) and [builder](../../tools/fixer.py) are here for inspection. Run `python tests/fixer.py` on x86-64 Linux with a C compiler to check the pulse layout, removal safeguards and installer error handling. For the Windows trial use Build.ps1 with the normal Flight Deck runtime dependencies, then `py -3 tools/fixer.py --windows`. The wizard tests run against a disposable folder.
