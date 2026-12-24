@@ -348,6 +348,43 @@ assert installer['roland_config'](b'-Mtest\nother\r-mb') is None
 assert installer['roland_config'](b'\r-Mtest\nother\r')==b'\r-mr\nother\r'
 print("Verified campaign and practice sound recovery, interrupted renames and mismatched settings.")
 
+# A stopped flight leaves a joystick file, temporary Roland settings and
+# possibly an abandoned menu update request. Recover offline before flying.
+with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+    home=Path(tmp)
+    for mode in ("campaign","practice","tactical"):
+        case=home/mode
+        deck,p,active=session(case,mode)
+        slot=p/"FDUPD.DAT"
+        slot.write_bytes(b"FDCHK162?"+b" "*132)
+        with patch.dict(installer,check_flight=lambda dest:None):
+            installer["settle_flight"](deck)
+            restored(deck)
+            assert not slot.exists() and not installer["flight_settings"](p)
+            slot.write_bytes(b"custom")
+            before=installer["kit_inventory"](deck)
+            installer["settle_flight"](deck)
+            assert installer["kit_inventory"](deck)==before
+            interrupted(deck)
+            installer["settle_flight"](deck)
+            assert len(list((deck/"Recovered controls").iterdir()))==1
+            # Simulate termination midway through a restore. A second pass
+            # must still work, without writing to the user's saves.
+            interrupted(deck)
+            replace=os.replace
+            def interrupt(src,dst):
+                if Path(dst).name=="JOYA.DAT":raise OSError("stopped")
+                return replace(src,dst)
+            with patch.object(os,"replace",interrupt):
+                try:installer["settle_flight"](deck)
+                except OSError as exc:assert str(exc)=="stopped"
+                else:raise AssertionError("Expected interrupted recovery")
+            assert (p/"FDJOY.BAK").is_file()
+            installer["settle_flight"](deck)
+            assert (p/"JOYA.DAT").read_bytes()==original_a and not (p/"FDJOY.BAK").exists()
+            assert slot.read_bytes()==b"custom"
+print("Verified repeated Steam exits, interrupted recovery and stale menu requests.")
+
 # Real directory trees under a disposable Home. Never run any backed-up code.
 # Cleanup must work with Steam open and no connection or extra staging space.
 def cleanup_fixture(home, name='SC-Deck'):
@@ -728,12 +765,16 @@ with TemporaryDirectory() as tmp:
         assert report.count("v2.0.0")==1 and "[EXIT" in report and "Cancelled" not in report
 print("Verified compact Deck menus, installed version, local check and clean exit.")
 
-# The success dialogue must keep both Steam entries visible even on a
-# small display. The manual option should never suggest setup added a shortcut.
+# Keep launch instructions and optional tools in two short groups. No markup
+# in the terminal and no unescaped user data in a formatted dialogue.
 for mode in ("analogue","digital","manual"):
-    welcome=installer["welcome"](" v2.1.2 Preview 11",mode,"On your desktop Asset Studio on your desktop")
-    assert len(welcome.splitlines())<=11 and max(map(len,welcome.splitlines()))<=60
-    assert all(word in welcome for word in ("Asset Studio","Roland setup","MT-32","CM-32L","Strike Commander - Flight Deck","without the Flight Deck fixes"))
+    welcome,bold=installer["welcome"](mode,"On your desktop Asset Studio on your desktop",True)
+    assert len(welcome.splitlines())<=8 and max(map(len,welcome.splitlines()))<=48
+    assert "\n\nOn your desktop\n" in welcome
+    assert all(word in welcome for word in ("Asset Studio","Roland setup","MT-32","CM-32L","Strike Commander - Flight Deck"))
+    assert ("add Flight Deck.sh" in welcome)==(mode=="manual")
+    assert "On your desktop" not in installer["welcome"](mode,"Run the script",True)[0]
+    assert "Roland setup" not in installer["welcome"](mode,"",False)[0]
     help_text = installer["launch_instructions"](mode)
     assert "Strike Commander - Flight Deck" in help_text and "without the Flight Deck fixes" in help_text
     assert ("add Flight Deck.sh" in help_text)==(mode=="manual")
@@ -742,11 +783,72 @@ for mode in ("analogue","digital","manual"):
         with patch.dict(installer, gui=lambda:app), patch.object(subprocess,"run") as ui, redirect_stdout(io.StringIO()):
             installer["message"]("Setup paths", False, summary)
             assert ui.call_args.args[0][-1]==summary
+            installer["message"](help_text,False,welcome,"Flight Deck  ·  Ready to fly",bold)
+            cmd=ui.call_args.args[0]
+            assert "<b>Strike Commander - Flight Deck</b>" in cmd[-1]
+            assert ("<br><br>" if app=="kdialog" else "\n\n") in cmd[-1]
+            assert "--no-markup" not in cmd
 print("Verified the complete Steam launch instructions in both desktop dialogues.")
 
 # Exercise the actual shell, Python -I, local manager, menu and Steam writer
 # on Linux. The placeholder game cannot fly. No Steam login or internet needed.
 if sys.platform.startswith("linux") and os.geteuid()!=0:
+    # Exercise the actual Steam entry point on Linux. The fake game writes
+    # the same tiny session files and blocks on stdin so we can stop it
+    # without touching Steam, DOSBox or any running game.
+    with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+        home=Path(tmp)
+        deck,p,active=session(home,"campaign")
+        start=deck/'Flight Deck.sh'
+        start.write_text('#!/bin/bash\nset -eu\ncd -- "$(dirname -- "$0")"\nexec python3 -I ./flight.py shortcut\n')
+        installer["bind_client"](deck,None)
+        assert start.read_bytes()==(repo/'SC-Deck/Flight Deck.sh').read_bytes()
+        installer["install_manager"](deck)
+        (deck/"flight.py").write_text("""import os,sys,json
+from pathlib import Path
+def main(args):
+    assert args==['shortcut']
+    assert str(next(clients()))==json.loads(Path('.flight-deck.json').read_text())['steam']
+    p=Path('profile')
+    assert not (p/'FDJOY.BAK').exists() and not (p/'FDUPD.DAT').exists()
+    assert not (p/'SC.CFG.fd-roland').exists()
+    assert b'-ma' in (p/'SC.CFG').read_bytes()
+    assert (p/'OPTIONS.CFG').read_bytes()[15]==3
+    assert (p/'PILOT.SAV').read_bytes()==b'campaign'
+    if os.environ.get('STOP_TEST'):
+        (p/'FDUPD.DAT').write_bytes(b'FDCHK162?'+b' '*132)
+        (p/'FDJOY.BAK').write_bytes(%r)
+        (p/'OPTIONS.CFG').write_bytes(%r)
+        (p/'JOYA.DAT').write_bytes(bytes(34))
+        (p/'JOYB.DAT').write_bytes(bytes(34))
+        original=(p/'SC.CFG').read_bytes()
+        (p/'SC.CFG.fd-roland').write_bytes(original)
+        (p/'SC.CFG').write_bytes(original.replace(b'-ma',b'-mr'))
+        print('flying',flush=True)
+        sys.stdin.read()
+""" % (controls,options))
+        env=dict(os.environ,HOME=str(home),DISPLAY='',WAYLAND_DISPLAY='')
+        import select
+        for how in ("terminate","kill","return"):
+            with subprocess.Popen([start],env=dict(env,STOP_TEST="true"),text=True,
+                                  stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as running:
+                # Flight recovery can also print a short report on startup.
+                assert select.select([running.stdout],[],[],10)[0]
+                for line in running.stdout:
+                    if line.strip()=="flying":break
+                else:raise AssertionError("The test flight didn't start")
+                attempt=subprocess.run([start],env=env,text=True,capture_output=True,timeout=10)
+                assert attempt.returncode!=0 and "already running" in attempt.stderr,attempt
+                assert (p/'FDJOY.BAK').exists() and (p/'SC.CFG.fd-roland').exists()
+                if how=="return":running.stdin.close()
+                else:getattr(running,how)()
+                running.wait(timeout=10)
+                assert (p/'FDJOY.BAK').exists()==(how!="return")
+            retry=subprocess.run([start],env=env,capture_output=True,text=True,timeout=10)
+            assert retry.returncode==0,retry
+            restored(deck)
+            assert not (p/'FDUPD.DAT').exists() and not installer['flight_settings'](p)
+    print("Verified Steam shortcut recovery on Linux after SIGTERM, SIGKILL and return, and blocked duplicate launches.")
     with TemporaryDirectory() as tmp:
         home=Path(tmp)
         client=steam(home)
@@ -828,10 +930,15 @@ fi''')]:
         assert 'Offline repair' in result.stdout and 'No download' in result.stdout
         assert 'Restarting Steam' in result.stdout and '[READY' in result.stdout
         assert not list(home.glob('SC-Deck-backup-*'))
-        for output in (result.stdout.split('[READY')[-1], (home/'message').read_text()):
-            assert "Steam, open Library → Non-Steam" in output
+        console=result.stdout.split('[READY')[-1]
+        popup=(home/'message').read_text()
+        assert "Steam, open Library → Non-Steam" in console
+        assert "without the Flight Deck fixes" in console
+        assert "Steam → Library → Non-Steam" in popup
+        assert "The original shortcut skips the fixes." in popup
+        assert "<br><br><b>On your desktop</b>" in popup
+        for output in (console,popup):
             assert "Strike Commander - Flight Deck" in output
-            assert "without the Flight Deck fixes" in output
             assert "Asset Studio" in output and "Roland setup" in output and "MT-32" in output
         for tool in ("Asset Studio","Roland setup"):
             assert (home/"Desktop"/("Flight Deck - "+tool+".desktop")).is_file()

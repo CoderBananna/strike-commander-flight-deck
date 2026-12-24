@@ -21,6 +21,9 @@
 # settings saved by STICK.COM. It keeps the small originals in Recovered controls.
 # Temporary sound and practice settings go in Recovered settings. The game
 # in your Steam library, the Roland ROMs and your music selection stay put.
+# The Steam shortcut also runs these checks locally before and after play.
+# Steam can stop the entire process tree, so recovery never depends on an
+# exit handler running. No background service, internet or Steam restart.
 # They can install templates under Steam/controller_base/templates, then ask the
 # kit to edit the selected account's shortcuts, controller settings and artwork.
 # The original Strike Commander game and shared controller templates stay put
@@ -436,7 +439,7 @@ def gui():
     return None
 
 
-def message(body, error=False, summary=None):
+def message(body, error=False, summary=None, title="Flight Deck", emphasis=()):
     # Keep full paths and diagnostics in the scrollback. One long filename
     # should never push the buttons off a handheld screen.
     if error:
@@ -448,11 +451,17 @@ def message(body, error=False, summary=None):
         lines = [part for line in body.splitlines() for part in textwrap.wrap(line, 54)]
         body = "\n".join(lines[:6])+("\n\nFull details in the terminal." if len(lines)>6 else "")
     app = gui()
+    # Only the short success card uses rich text. KDE understands Qt HTML,
+    # Zenity uses Pango with real newlines. Escape text before adding bold.
+    if emphasis:
+        lines = [("<b>"+html.escape(line)+"</b>" if line in emphasis else html.escape(line))
+                 for line in body.splitlines()]
+        body = ("<html>"+"<br>".join(lines)+"</html>") if app=="kdialog" else "\n".join(lines)
     if app == "kdialog":
-        subprocess.run([app, "--title", "Flight Deck", "--error" if error else "--msgbox", body])
+        subprocess.run([app, "--title", title, "--error" if error else "--msgbox", body])
     elif app:
-        subprocess.run([app, "--title=Flight Deck", "--error" if error else "--info",
-                        "--no-markup", "--width=500", "--text", body])
+        subprocess.run([app, "--title="+title, "--error" if error else "--info",
+                        *([] if emphasis else ["--no-markup"]), "--width=500", "--text", body])
 
 
 def choose(question, options):
@@ -890,30 +899,60 @@ def saved_controls(profile):
     return restored
 
 
-def recover_controls(staged):
-    # This is the private working copy, never the live profile. Keep the
-    # pre-recovery files outside the game even for a single-copy update.
-    profile = staged/"profile"
+def keep_session_files(kit, folder, files):
+    # Only the small files we are about to restore. Identical interruptions
+    # reuse one copy rather than leaving a new folder after every flight.
+    originals = {}
+    for path in files:
+        if path.exists():
+            originals[path.relative_to(kit/"profile")] = path.read_bytes()
+    if not originals:
+        return
+    key = hashlib.sha256()
+    for name,data in sorted(originals.items()):
+        key.update(name.as_posix().encode()+b"\0"+hashlib.sha256(data).digest())
+    saved = kit/folder/("flight-"+key.hexdigest()[:20])
+    for directory in (kit/folder,saved):
+        require(not directory.is_symlink(), "Check the "+folder+" folder before flying.")
+        directory.mkdir(exist_ok=True)
+    for name,data in originals.items():
+        copy = saved/name
+        require(not copy.parent.is_symlink() and not copy.is_symlink(), "Unexpected link in "+folder+".")
+        copy.parent.mkdir(exist_ok=True)
+        if not copy.exists():
+            restore_file(copy,data)
+        require(copy.is_file() and copy.stat().st_size==len(data) and copy.read_bytes()==data,
+                "Couldn't preserve "+name.name+" in "+folder+".")
+
+
+def restore_file(path, data):
+    # Never truncate a live configuration. If Steam stops us during recovery,
+    # the file at its usual name is always either the old or the restored one.
+    require(not path.is_symlink(), "Unexpected link at "+path.name+".")
+    if data is None:
+        path.unlink(missing_ok=True)
+        return
+    if path.is_file() and path.read_bytes()==data:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent,prefix=".fd-restore-",delete=False) as out:
+        tmp = Path(out.name)
+        out.write(data)
+    try:
+        os.replace(tmp,path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    require(path.read_bytes()==data, "Couldn't restore "+path.name+".")
+
+
+def recover_controls(kit):
+    profile = kit/"profile"
     restored = saved_controls(profile)
     if restored is None:
         return
-    folder = staged/"Recovered controls"
-    folder.mkdir(exist_ok=True)
-    saved = Path(tempfile.mkdtemp(prefix="flight-",dir=folder))
-    for name in ("FDJOY.BAK", *restored):
-        if (profile/name).exists():
-            shutil.copy2(profile/name,saved/name)
+    keep_session_files(kit,"Recovered controls",[profile/name for name in ("FDJOY.BAK",*restored)])
     for name,value in restored.items():
-        if value is None:
-            (profile/name).unlink(missing_ok=True)
-        else:
-            (profile/name).write_bytes(value)
-    # The kit's menu updater rightly refuses an outstanding backup. Retire
-    # it only after checking the restore. Any failure discards this staging tree.
-    for name,value in restored.items():
-        path = profile/name
-        require((not path.exists()) if value is None else path.read_bytes()==value,
-                "Couldn't verify the restored joystick settings. Your previous installation is intact.")
+        restore_file(profile/name,value)
+    # The backup is also our retry marker. Retire it last.
     (profile/"FDJOY.BAK").unlink()
     log("REPAIR","Restored your joystick settings. Kept the originals in Recovered controls.")
 
@@ -982,26 +1021,71 @@ def flight_settings(profile):
     return changes
 
 
-def recover_settings(staged, changes):
-    # Work only in the installer's disposable tree. In particular, keep any
-    # custom practice config, even when the player chooses one installation.
-    profile = staged/"profile"
-    folder = staged/"Recovered settings"
-    folder.mkdir(exist_ok=True)
-    saved = Path(tempfile.mkdtemp(prefix="flight-",dir=folder))
-    for path in changes:
-        if path.exists():
-            copy = saved/path.relative_to(profile)
-            copy.parent.mkdir(exist_ok=True)
-            shutil.copy2(path,copy)
-            require(copy.read_bytes()==path.read_bytes(), "Couldn't preserve "+path.name+".")
+def recover_settings(kit, changes):
+    # Restore the settings first. Retire the matching backups only when
+    # both campaigns and the practice folder have their original files.
+    keep_session_files(kit,"Recovered settings",changes)
+    for path,value in changes.items():
+        if value is not None:
+            restore_file(path,value)
     for path,value in changes.items():
         if value is None:
-            path.unlink()
-        else:
-            path.write_bytes(value)
-            require(path.read_bytes()==value, "Couldn't restore "+path.name+".")
+            restore_file(path,None)
     log("REPAIR","Restored flight settings. Kept the previous files in Recovered settings.")
+
+
+def settle_flight(kit):
+    # The installer works on a copy. During play we have the exclusive
+    # launcher lock instead. Only inspect files owned by a Flight Deck session.
+    profile = kit/"profile"
+    require(not profile.is_symlink(), "Check the Flight Deck profile folder.")
+    controls = (profile/"FDJOY.BAK").exists()
+    settings = flight_settings(profile)
+    # The menu creates this short-lived file exclusively for manual update
+    # checks. A previous request must never be replayed on a fresh launch.
+    slot = profile/"FDUPD.DAT"
+    mailbox = (not slot.is_symlink() and slot.is_file() and slot.stat().st_size==141
+               and re.match(rb"FDCHK162[-?*!]",slot.read_bytes()))
+    if not (controls or settings or mailbox):
+        return
+    # Steam can stop the Python launcher before Proton finishes exiting.
+    # Never restore the files underneath a surviving DOSBox or Air process.
+    check_flight(kit)
+    if controls:
+        recover_controls(kit)
+    if settings:
+        recover_settings(kit,settings)
+    if mailbox:
+        slot.unlink()
+
+
+def play_from_steam(kit):
+    # Linux releases the lock even on a hard stop. No stale lock file and
+    # no background process. The second launch mustn't touch the first one.
+    import fcntl
+    lock = os.open(kit,os.O_RDONLY|os.O_DIRECTORY)
+    try:
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("Flight Deck is already running. Close it before starting another flight.") from None
+        settle_flight(kit)
+        sys.path.insert(0,str(kit))
+        import flight
+        client = record(kit/".flight-deck.json").get("steam")
+        if isinstance(client,str) and Path(client).is_absolute():
+            flight.clients = lambda: iter([Path(client)])
+        try:
+            flight.main(["shortcut"])
+        finally:
+            # If only the game exited we can clean up now. If Steam also
+            # killed the launcher the same cleanup runs at the next start.
+            try:
+                settle_flight(kit)
+            except (OSError,ValueError) as exc:
+                print("Flight Deck will retry recovery next time.",exc,file=sys.stderr)
+    finally:
+        os.close(lock)
 
 
 def run_kit(folder, program, *args):
@@ -1021,6 +1105,8 @@ def run_kit(folder, program, *args):
     for line in result.stdout.strip().splitlines():
         if args[0]=="templates" and line.startswith("Restart Steam."):
             continue
+        if program=="steam_setup.py" and line=="In Steam, open Library → Non-Steam and launch":
+            break  # The web installer prints the guide once, after Steam restarts.
         print(line,flush=True)
 
 
@@ -1160,28 +1246,20 @@ exec python3 -I .flight-deck-manager.py --folder "$PWD" "$@"
 
 
 def bind_client(staged, client):
-    # 2.1.0 looks in the first three traditional Steam folders on every launch.
-    # If two clients are installed it can select Proton from the wrong one.
-    # Change only the exact, stock three-line start command we recognise.
-    # The game, flight.py, the Proton executable and the release ZIP stay as supplied.
+    # Both the stock ZIP and the previous web installer have a known launch
+    # script. Repair can upgrade either without downloading the game again.
+    # Leave custom scripts intact. The shortcut name, path and layouts are
+    # unchanged. The local manager reads the selected client from the kit.
     launch = staged/"Flight Deck.sh"
     require(launch.is_file(),"Missing Flight Deck.sh. Choose Update to restore the kit.")
-    original = launch.read_bytes()
-    if hashlib.sha256(original).hexdigest()=="b9e99f3fb2c92387f13e0365911bbfe21e1d988ce5c8383fa33ace78eb896edf":
-        launch.write_text('''#!/usr/bin/env bash
-# Flight Deck web installer. This shortcut uses the same Steam client as setup.
+    original = launch.read_bytes().replace(b"\r\n",b"\n")
+    if hashlib.sha256(original).hexdigest() in (
+            "b9e99f3fb2c92387f13e0365911bbfe21e1d988ce5c8383fa33ace78eb896edf",
+            "cfbae31dd8352c1fdc42a27306fa4b03f05ecfc5d5611f693f600d6e9257c78c"):
+        launch.write_text('''#!/bin/bash
 set -eu
 cd -- "$(dirname -- "$0")"
-exec python3 -I - <<'FLIGHT_DECK_START'
-import json, sys
-from pathlib import Path
-sys.path.insert(0,str(Path.cwd()))
-import flight
-client = Path(json.loads(Path(".flight-deck.json").read_text("utf-8"))["steam"])
-# Supply just this client to the kit's own Proton finder. No other launch changes.
-flight.clients = lambda: iter([client])
-flight.main(["shortcut"])
-FLIGHT_DECK_START
+exec python3 -I ./.flight-deck-manager.py --play
 ''',encoding="utf-8")
     launch.chmod(0o755)
 
@@ -1652,22 +1730,23 @@ def prepare(home, dest, client, user, action, mode, game):
     return "Offline menu and uninstall\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
 
 
-def welcome(version, mode, desktop):
-    # Keep this readable on a handheld. The same text stays in Konsole,
-    # even if Steam raises a login, update or chat window during restart.
-    play = ("In Steam, open Library → Non-Steam and launch\nStrike Commander - Flight Deck to fly.\n"
-            "Strike Commander - Asset Studio opens the browser tools." if mode!="manual" else
-            "In Steam, add Flight Deck.sh and Asset Studio.sh.\n"
-            "Name the game Strike Commander - Flight Deck.")
-    tools = ("On your desktop" if "On your desktop" in desktop and "Asset Studio on your desktop" in desktop
-             else "In your SC-Deck folder (see Konsole for paths)")
-    return ("Flight Deck"+version+" is ready.\n"+play+
-            "\nLeave forced compatibility off for both."
-            "\nThe regular game runs without the Flight Deck fixes.\n"+tools+
-            "\nAsset Studio opens the films, music, maps and manuals."
-            "\nRoland setup checks your ZIP and copies your ROMs."
-            "\nWe reckon the music sounds heaps better on a Roland."
-            "\nSelect MT-32 or CM-32L under Music before you fly.")
+def welcome(mode, desktop, studio):
+    # One action first, then a gap before the optional extras. Put the
+    # version in the window title and leave longer tips in Konsole.
+    name = "Strike Commander - Flight Deck"
+    lines = (["In Steam, add Flight Deck.sh",
+              "as a non-Steam game and name it", name] if mode=="manual" else
+             ["Steam → Library → Non-Steam",name,
+              "The original shortcut skips the fixes."])
+    lines.append("Leave forced compatibility off.")
+    heading = "On your desktop" if ("On your desktop" in desktop and
+               (not studio or "Asset Studio on your desktop" in desktop)) else "In your Flight Deck folder"
+    if desktop:
+        lines.extend(["",heading])
+        if studio:
+            lines.append("Asset Studio  ·  Films, music, maps and manuals")
+        lines.append("Roland setup  ·  Import MT-32 or CM-32L ROMs")
+    return "\n".join(lines), (name,heading)
 
 
 def launch_instructions(mode):
@@ -1791,18 +1870,18 @@ def install(home, argv=()):
             offer_exports(dest)
         desktop = roland_desktop(home,dest)
         guide = launch_instructions(mode)
-        summary = ready+"\n\n"+guide
+        studio = (dest/"Library/studio-icon.png").is_file()
+        summary, emphasis = welcome(mode,desktop,studio)
+        details = [result,ink(guide,33)]
+        if studio:
+            details.append("Add Asset Studio.sh to Steam for the browser tools." if mode=="manual" else
+                           "Open Strike Commander - Asset Studio for films, music, maps and manuals.")
         if desktop:
-            # The handheld dialogue has eight lines. Keep paths and old
-            # version numbers in Konsole so both shortcuts stay visible.
-            note = ("Desktop  /  Flight Deck - Roland setup" if desktop.startswith("On your desktop")
-                    else "For Roland files, open Roland setup.sh in the kit.")
-            summary = "Flight Deck"+current+" is ready.\n"+note+"\n"+guide
-            if (dest/"Library/studio-icon.png").is_file():
-                summary = welcome(current,mode,desktop)
-                log("GUIDE", "Keep this handy after closing the setup window.", 32)
-                print(summary,flush=True)
-        message(result+"\n\n"+ink(guide, 33), False, summary)
+            details.append(desktop)
+            details.append("We reckon the music sounds heaps better on a Roland.\n"
+                           "Import your ZIP or ROMs with Roland setup, then choose\n"
+                           "MT-32 or CM-32L under Music before you fly.")
+        message("\n\n".join(details),False,summary,"Flight Deck"+current+"  ·  Ready to fly",emphasis)
         return
 
 
@@ -1810,7 +1889,9 @@ if __name__ == "__main__":
     try:
         require(sys.version_info >= (3,8),"Flight Deck needs Python 3.8 or newer.")
         require(os.geteuid()!=0,"Run in a terminal as your regular user, without sudo.")
-        if sys.argv[1:]==["--roland-desktop"]:
+        if sys.argv[1:]==["--play"] and "__file__" in globals():
+            play_from_steam(Path(__file__).resolve().parent)
+        elif sys.argv[1:]==["--roland-desktop"]:
             note = roland_desktop(Path.home(),Path(__file__).resolve().parent)
             if note:
                 message(note+"\n\nWe reckon the music sounds heaps better on a Roland.\n"
@@ -1820,7 +1901,8 @@ if __name__ == "__main__":
     except Cancelled as reason:
         log("CANCEL", str(reason) or "Cancelled.", 33)
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,zipfile.BadZipFile) as error:
-        message("Flight Deck setup stopped.\n"+str(error), True)
+        title = "Flight Deck couldn't start." if sys.argv[1:]==["--play"] else "Flight Deck setup stopped."
+        message(title+"\n"+str(error), True)
         sys.exit(1)
 FLIGHT_DECK_PYTHON
 )

@@ -4,6 +4,10 @@
 
 ## SteamOS and Linux web installer · Interrupted flights and backup cleanup
 
+**Steam button → Exit Game.** Flight Deck now restores your joystick, sound and practice settings when the game closes or the next time you launch it. Save in the game first to keep your progress. The setup window now puts the Steam shortcut first and groups the optional desktop tools underneath.
+
+Already running 2.1.2? [Run the web installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) once and choose **Repair** → **Keep one installation**. It uses the files already on your Deck.
+
 If Setup says “Exit the game normally before updating the menu” and you’ve already quit, leave `FDJOY.BAK` where it is. [Run the latest installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) and choose **Update from GitHub**. It restores the joystick settings from your last flight and keeps the original files in **Recovered controls**. Choose **Repair** to stay on your current version.
 
 If Setup stopped at `SC.CFG` or `SCTO1.CFG`, the same update now checks for temporary Roland settings and refreshes the practice copies for both campaigns. It keeps the previous files in **Recovered settings**. If a campaign file and its sound backup disagree, Setup stops and leaves both alone.
