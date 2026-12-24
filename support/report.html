@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Deck • The Fixer Upper</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(125deg,#08121f,#112839);color:#e9f4ff;margin:0;min-height:100vh;font:17px/1.4 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:20px 4vw}header{display:flex;align-items:center;gap:14px;border-bottom:1px solid #345265;padding-bottom:12px;margin-bottom:16px;font:bold 15px monospace;letter-spacing:1px;color:#90e7df}
+header svg{width:40px;fill:#ffc15e}header span{margin-left:auto;color:#ffc15e}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px;margin:0 0 6px}h2{font-size:20px;margin:0 0 10px}
+p{margin:6px 0 12px;color:#b4ccdc}small,.small{font-size:14px;color:#adc6dc}b{color:#88e5d7}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>*{flex:1 1 auto}
+button,select,a{display:inline-block;background:#172e43;border:1px solid #456177;border-radius:8px;color:#eefaff;padding:11px 14px;font:600 16px system-ui;cursor:pointer;text-decoration:none;text-align:center;min-height:46px}
+button:hover,a:hover,select:hover{border-color:#91ffee}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.46;cursor:default}.gold{background:#ffbe50;color:#081622;border-color:#ffbe50}
+.on,button[aria-pressed=true]{color:#06141c;background:#82e3d2;border-color:#82e3d2}
+.panel{background:#0d1d2df0;border:1px solid #33526a;border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 10px}
+#photo{text-align:center}canvas{background:white;image-rendering:pixelated;width:min(100%,64vh);max-width:520px;height:auto}
+textarea{display:block;width:100%;height:min(55vh,490px);background:#081523;color:#d8f7ff;border:1px solid #436279;border-radius:8px;padding:12px;font:16px/1.5 monospace;overflow-wrap:anywhere}
+[hidden]{display:none!important}#paging{margin:6px auto;max-width:410px}
+@media(max-width:745px){.grid{grid-template-columns:1fr}main{padding:12px}header{font-size:12px}canvas{width:min(95%,58vh)}}
+</style>
+<main>
+<header><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M24 0l3 7v9l14 11v4l-14-5v7l5 4v3l-8-2-8 2v-3l5-4v-7L7 31v-4l14-11V7zm-6 9H0l5 5h13zm12 0h18l-5 5H30z"/></svg> FLIGHT DECK <span>THE FIXER UPPER &nbsp; / &nbsp; 01</span></header>
+<!--LAB-->
+<section id="report">
+<div class="grid">
+<div>
+<h1>Your flight report</h1>
+<p>Have a read before you share it. Nothing gets sent automatically.</p>
+<div class="row"><button id="read">Read report</button><button id="show">Show QR</button></div>
+<p class="small" id="tip"></p>
+<div class="row"><button class="gold" id="copy">Copy report</button><a href="https://github.com/CoderBananna/strike-commander-flight-deck/issues/new" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open GitHub issue ↗</a></div>
+<p id="notice" role="status"></p>
+<p>Paste the text or attach the QR photo to a GitHub issue. Tell us what you tried and what went wrong. Issues are public.</p>
+<p class="small">The code contains the same details as the text. No names, file paths, account numbers or saved games.</p>
+<button hidden id="back">← Back to Rumble Lab</button>
+</div>
+<div id="photo"><canvas id="qr" aria-label="QR code containing the report"></canvas>
+<div class="row" id="paging"><button id="prev">←</button><strong id="page"></strong><button id="next">→</button></div></div>
+<div id="reading" hidden><textarea id="content" aria-label="Diagnostic text" readonly></textarea></div>
+</div>
+</section>
+</main>
+<script>
+/*QR_LIBRARY*/
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let pages=[],index=0;
+function draw(){
+ const code=qrcode(0,'M');
+ code.addData((pages.length>1?'FD '+(index+1)+'/'+pages.length+'\n':'')+pages[index],'Byte');
+ code.make();
+ const n=code.getModuleCount(),c=$('qr'),ctx=c.getContext('2d');
+ c.width=c.height=(n+8)*8;
+ ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='black';
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(code.isDark(i,j))ctx.fillRect(32+j*8,32+i*8,8,8);
+ $('page').textContent=(index+1)+' of '+pages.length;
+ $('prev').disabled=index===0;$('next').disabled=index+1===pages.length;
+ $('paging').hidden=pages.length===1;
+}
+function view(text){
+ $('reading').hidden=!text;$('photo').hidden=text;
+ $('read').setAttribute('aria-pressed',text);$('show').setAttribute('aria-pressed',!text);
+ $('tip').textContent=text?'Copy the whole report in one go.':(pages.length>1?'Photograph each of the '+pages.length+' codes in order.':'Photograph the square and its white border.');
+ if(!text)draw();
+}
+function openReport(s){
+ $('report').hidden=false;
+ $('content').value=s;$('notice').textContent='';
+ pages=[];index=0;
+ let current='';
+ for(const line of s.split('\n')){
+  if(current && current.length+line.length>530){pages.push(current.trimEnd());current=''}
+  current+=line+'\n';
+ }
+ if(current.trim())pages.push(current.trimEnd());
+ view(false);window.scrollTo(0,0);
+}
+$('read').onclick=()=>view(true);$('show').onclick=()=>view(false);
+$('prev').onclick=()=>{if(index>0){index--;draw()}};
+$('next').onclick=()=>{if(index+1<pages.length){index++;draw()}};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('content').value)}
+ catch(e){view(true);$('content').select();try{if(!document.execCommand('copy'))throw Error()}catch(_){$('notice').textContent='Text selected. Use Copy or press Ctrl+C.';return}}
+ $('notice').textContent='Copied. You can paste it into your message.';
+};
+const initial='__REPORT__';
+if(initial)openReport(atob(initial));else $('report').hidden=true;
+</script>
+<!--LAB_SCRIPT-->
+</html>

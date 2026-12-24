@@ -1,0 +1,19 @@
+name: Fixer Upper trial checks
+on:
+  push:
+    branches: [codex/fixer-upper]
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Test the exact trial installer and Linux pulse packets
+        run: python tests/fixer.py
+      - name: Exercise stable installer fixtures
+        run: python tests/installer.py

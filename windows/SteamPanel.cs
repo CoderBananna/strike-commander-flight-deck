@@ -81,7 +81,7 @@ partial class Flight {
   Get<TextBlock>("AccountStatus").Text=old?"Integrated   â€¢   Changes can be removed":selected?"Ready to add or update Flight Deck":accounts!=null&&accounts.Length>0?"Select your Steam account":"No local Steam account found";
   Get<TextBlock>("SteamEntryName").Text=SteamShortcuts.Legacy;
   Get<TextBlock>("PresetHelp").Text=Engine.Preview
-   ?"Apply the "+ControlMode+" layout to Preview 11 only. Your usual Flight Deck shortcut and pilot stay separate. Close Steam before changing layouts."
+   ?"Apply the "+ControlMode+" layout to The Fixer Upper only. Your usual Flight Deck shortcut and pilot stay separate. Close Steam before changing layouts."
    :"Apply the "+ControlMode+" layout to one shortcut. This replaces older managed entries. To switch, choose a mode in Controls and refresh here with Steam closed. Personal layouts are kept.";
  }
  static BitmapImage ImageFromBytes(byte[] data){
@@ -129,7 +129,7 @@ partial class Flight {
    Note(remove?"Restoring your previous Steam settingsâ€¦":key==""?"Preparing local artwork and controller layoutsâ€¦":"Checking SteamGridDB for Strike Commander artworkâ€¦");
    string message=await Task.Run(()=>integration.Apply(remove,remove?null:SteamArt.Prepare(client,key),analog));
    Note(message,true);
-  }catch(Exception e){Note(e.Message);}
+  }catch(Exception e){Fixer.Stage="Steam change";Note(e.Message);Error(e);Fixer.Stage="menu";}
   finally{busySteam=false;Get<Grid>("SteamPane").IsEnabled=true;RefreshAccount();}
  }
  void OpenWeb(string url){

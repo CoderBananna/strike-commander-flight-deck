@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.3.1")]
 [assembly: System.Reflection.AssemblyTitle("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyProduct("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyDescription("Community launcher for Strike Commander with enhanced scenery, missile fixes, modern controls and Asset Studio.")]
@@ -44,7 +44,16 @@ partial class Flight{
  void Describe(){
   Get<TextBlock>("Details").Text=Hard?"Prideaux has flares and chaff in the final duel, making his YF-23 harder to hit.":"Only the final duel changes. All the other flight and damage fixes stay on.";
  }
- void Error(Exception e){Status(e.Message,false);if(!test)MessageBox.Show(win,e.Message,"Flight Deck",MessageBoxButton.OK,MessageBoxImage.Warning);}
+ void DiagnosticSettings(){
+  try{
+   Fixer.Settings=String.Format("Route {0} profile {1} port {2} Steam layout launch {3}\nGame verified {4} scenery {5} feedback {6:X} assist {7}",
+    IsAnalog?"joystick":"keyboard",profile,active==null?"none":active.Key,SteamLaunch(),trusted!="",Enhanced,FeedbackFlags,Get<CheckBox>("Assist").IsChecked==true);
+   if(stickSettings!=null)Fixer.Settings+=String.Format("\nCalibration {0} centre {1}/{2} spans {3}/{4} deadzone {5}",stickSettings.Valid,stickSettings.x,stickSettings.y,stickSettings.right-stickSettings.left,stickSettings.bottom-stickSettings.top,stickSettings.halfPercent);
+   Fixer.Settings+="\nSDL probe "+probeState+" match profile "+MatchInput+" session pending "+Directory.Exists(Path.Combine(Analogue.Folder,"session"));
+  }catch{Fixer.Settings="Controls not initialised";}
+ }
+ string probeState="unknown";
+ void Error(Exception e){Status(e.Message,false);if(!test){DiagnosticSettings();Fixer.Warn("Launcher",e);}}
  void Open(string x){
   try{if(!File.Exists(x)&&!Directory.Exists(x))throw new IOException("This item is no longer available. Check the game folder.");
     if(File.Exists(x)&&Path.GetExtension(x).ToLowerInvariant()!=".pdf")throw new IOException("Only PDF documents can be opened here.");
@@ -124,6 +133,7 @@ partial class Flight{
    string dev=await Task.Run(()=>Analogue.Probe());
    if(!IsAnalog||which!=stickProbe||!win.IsLoaded)return;
    // Record availability only, never axes or buttons. The SDL probe runs in Steam's process tree.
+   probeState=dev==""?"unknown":dev=="none"?"absent":"present";
    if(dev!="")try{
     File.WriteAllLines(Path.Combine(Analogue.Folder,"check","input-status.txt"),new[]{
      "Windows joystick = "+(port==null?"absent":"present"),
@@ -162,6 +172,7 @@ partial class Flight{
  }
  async void Play(string mission=null,bool ai=false,StudioFlight custom=null){
   if(working||trusted==""||Folder!=trusted){if(custom!=null)custom.Notify("cancelled","The game folder changed.");return;}
+  Fixer.Stage="preflight";
   string p=trusted;bool mode=Hard,analog=IsAnalog,enhanced=Enhanced,distant=Distant;
   if(!test&&RefreshDevices()&&ports.Count>1&&IsAnalog){Status("Controllers changed. Check Control mappings before flying.",false);return;}
   var chosen=analog?active:null;
@@ -178,6 +189,7 @@ partial class Flight{
     if(!ReadyForInput(false,mission,ai))return;
    }
   }catch(Exception e){Error(e);return;}
+  Fixer.Stage="flight";
   Lock(true);Engine.Studio=custom!=null;
   try{
    string grips=RadioRoute&&gripPreference!=""?await Task.Run(()=>Scenery.ProbeRadio()):"";
@@ -221,6 +233,7 @@ partial class Flight{
     win.WindowState=WindowState.Normal;win.Activate();
    }}finally{Analogue.Restore();}
    if(exitCode!=0){
+    Fixer.Stage="flight exit 0x"+exitCode.ToString("X8");
     if(custom!=null)custom.Notify("incomplete","The game closed unexpectedly. No result was recorded.");
     Error(new Exception((enhanced?"Enhanced scenery exited with code 0x":"DOSBox exited with code 0x")+exitCode.ToString("X8")+". Unsaved mission progress may be lost."+
      (enhanced?" Try original graphics or check your controller.":assist?" If this happens again, try turning off Steering assist for one flight.":"")));
@@ -235,7 +248,7 @@ partial class Flight{
   }catch(Exception e){
    if(custom!=null)custom.Notify("incomplete","The launcher could not complete this flight. Check Flight Deck for details.");
    Error(e);
-  }finally{if(custom!=null)custom.ClearInspection();Engine.Studio=false;Lock(false);}
+  }finally{Fixer.Stage="menu";if(custom!=null)custom.ClearInspection();Engine.Studio=false;Lock(false);}
  }
  void PickMode(){
   Describe();
@@ -264,6 +277,7 @@ partial class Flight{
   if(settings[1]=="Floppy")floppy.IsChecked=true;
   Describe();
   cd.Checked+=(o,e)=>PickMode();floppy.Checked+=(o,e)=>PickMode();
+  Get<Button>("Diagnostic").Click+=(o,e)=>{Fixer.Stage="settings";DiagnosticSettings();Fixer.View("Launcher",false);};
   Get<Button>("ImportCD").Click+=(o,e)=>{try{ShowImport();}catch(Exception ex){Error(ex);}};
   Get<Button>("CDGuide").Click+=(o,e)=>{try{Practice.Manual(false);Process.Start(new ProcessStartInfo(Path.Combine(Engine.Root,"Reference 1.2","CD.html")){UseShellExecute=true});}catch(Exception ex){Error(ex);}};
   Get<Button>("Browse").Click+=(o,e)=>Pick();Get<Button>("Detect").Click+=(o,e)=>Find();
@@ -404,9 +418,14 @@ partial class Flight{
   File.WriteAllLines(Path.Combine(folder,"verified.txt"),log);
  }
  [STAThread] public static int Main(string[] args){
+  Engine.UsePreview();
   bool qa=args.Length==2 && (args[0]=="--verify"||args[0]=="--render");
   string dest=qa?Path.GetFullPath(args[1]):"";
   try{
+   if(args.Length==2&&args[0]=="--report-test"){
+    Fixer.Write(Path.Combine(Path.GetFullPath(args[1]),"Launcher"),Fixer.Collect("Launcher",new IOException("private_test_name")));
+    return 0;
+   }
    if(args.Length==1&&args[0]=="--neosc")return Neo.Direct();
    if(qa){Directory.CreateDirectory(dest);Engine.Root=dest;}
    bool granted;
@@ -416,6 +435,7 @@ partial class Flight{
      return SetupShortcut(args[0]=="--remove-steam");
     if(!qa)Analogue.Restore();
     var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital"||args[0]=="--steam")?args[0]:null);
+    Fixer.Stage="menu";
     if(qa)f.Test(dest,args[0]=="--verify");
     else app.Run(f.win);
    }
@@ -423,7 +443,7 @@ partial class Flight{
    return 0;
   }catch(Exception e){
    if(qa)File.WriteAllText(Path.Combine(dest,"error.txt"),e.ToString());
-   else MessageBox.Show(e.Message,"Flight Deck");
+   else Fixer.Warn("Launcher",e);
    return 2;
   }
  }

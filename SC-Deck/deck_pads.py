@@ -60,7 +60,9 @@ def open_pad():
                 info = ioctl(fd, 0x80084803, bytes(8))  # HIDIOCGRAWINFO
                 if struct.unpack("<IHH", info) == (3, 0x28de, 0x1205):
                     end = time.monotonic()+0.12
-                    while time.monotonic() < end and select.select([fd], [], [], .03)[0]:
+                    while time.monotonic() < end:
+                        if not select.select([fd], [], [], .03)[0]:
+                            continue
                         frame = os.read(fd, 128)
                         if len(frame) == 64 and frame[:4] == b"\x01\x00\x09\x40":
                             ready, fd = fd, None

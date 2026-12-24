@@ -41,8 +41,9 @@ def build(package, version, tests=False):
             '/r:System.IO.Compression.dll','/r:System.Xaml.dll',
             *['/r:'+str(fx/'WPF'/(f+'.dll')) for f in ['PresentationCore','PresentationFramework','WindowsBase']],
             '/resource:'+str(OBJ/'files')+',files']
+    args.append('/resource:'+str(ROOT/'Build/Fixer/report.html')+',fixer-report')
     if preview:args.append('/define:PREVIEW')
-    sources=[SOURCE/'Kit.cs',ROOT/'windows/ExportTools.cs',OBJ/'version.cs']
+    sources=[SOURCE/'Kit.cs',ROOT/'windows/Diagnostics.cs',ROOT/'windows/ExportTools.cs',OBJ/'version.cs']
     remove = OBJ/'Uninstall Flight Deck.exe'
     subprocess.run(args+['/target:winexe','/define:REMOVE','/out:'+str(remove)]+sources,check=True)
     output = package.with_name('Flight-Deck-'+version+'-Windows-Setup.exe')

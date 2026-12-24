@@ -13,8 +13,8 @@ using Microsoft.Win32;
 // executable patches or game detection. Steam and media tools are optional.
 internal static class Kit {
 #if PREVIEW
- internal const string Name="Strike Commander - Flight Deck Preview";
- const string Channel="Preview";
+ internal const string Name="Strike Commander - Flight Deck - The Fixer Upper";
+ const string Channel="FixerUpper";
 #else
  internal const string Name="Strike Commander - Flight Deck";
  const string Channel="";
@@ -151,7 +151,7 @@ internal static class Kit {
    File.Move(Path.Combine(Root,RemoveExe),Path.Combine(Path.GetTempPath(),"FlightDeck-"+Guid.NewGuid().ToString("N")+".tmp"));
    if(!Directory.EnumerateFileSystemEntries(Root).Any())Directory.Delete(Root);
    System.Windows.MessageBox.Show("Flight Deck was removed. Your pilot saves are intact.",Name);
-  }catch(Exception e){System.Windows.MessageBox.Show(e.Message,Name);}
+  }catch(Exception e){Fixer.Warn("Uninstall",e);}
  }
 #endif
  static void CheckClosed(string root){

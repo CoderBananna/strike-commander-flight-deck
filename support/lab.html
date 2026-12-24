@@ -1,0 +1,133 @@
+<style>
+#lab label{display:block;font-size:15px;color:#bfdaed;margin-top:10px}
+#lab select{display:block;width:100%;margin:5px 0;max-width:100%;text-align:left}
+#lab .panel{min-width:0}
+#lab small{display:block;margin-top:6px}
+#lab .range{display:grid;grid-template-columns:94px 1fr 70px;align-items:center;gap:10px}
+input{accent-color:#7fe0d3;width:100%;min-width:60px;height:30px}
+output{color:#ffca77;text-align:right;font:bold 15px monospace}
+#lab .row button{padding:10px 9px}
+#log{border-left:4px solid #ffbe50;padding-left:12px;margin:12px 0;font-weight:600}
+#lab h2 span{font:600 14px monospace;color:#8ce7d8}
+details{padding-top:10px}summary{cursor:pointer;color:#a4d3ee}
+#results{list-style:none;padding:0;margin-bottom:0}
+#results li{border-top:1px solid #395470;padding:6px 0;font:15px/1.4 monospace}
+@media(min-width:746px){#lab .grid{grid-template-columns:1.08fr 1fr}}
+</style>
+<section id="lab">
+<div class="row"><h1>Rumble Lab</h1><b id="model"></b><button id="finish" style="flex:0">Finish</button></div>
+<p>Rest a thumb on each trackpad. Try a pulse, rate it, then compare it with your favourite. F11 gives you more room.</p>
+<div class="grid">
+<div class="panel">
+<h2><span>01 &nbsp;</span> Pick a test</h2>
+<div class="row"><button id="direct">Deck trackpads</button><button id="game">Gamepad rumble</button></div>
+<div id="hid">
+<label>Flight Deck pulse<select id="preset"><option value="custom">Tune your own</option></select></label>
+<div class="row" id="sides"><button>Left</button><button>Both</button><button>Right</button></div>
+<div id="tune">
+<label class="range">Frequency<input type="range" min="130" max="320" step="5" value="200" id="hz"><output id="hzout"></output></label>
+<label class="range">Gain<input type="range" min="-12" max="6" value="0" id="gain"><output id="gainout"></output></label>
+<label class="range">Duration<input type="range" min="40" max="320" step="10" value="180" id="ms"><output id="msout"></output></label>
+</div>
+<p id="stock" hidden></p>
+<small>Try 160, 200 and 250 Hz at the same gain. Start gently. Each burst stops on its own.</small>
+</div>
+<div id="ff" hidden>
+<label>Controller<select id="device"></select></label>
+<label>Rumble pattern<select id="effect"></select></label>
+<p id="ffinfo"></p>
+<small>These use Linux force feedback. Chaff and flare use the game’s values. Steam can translate them differently in flight.</small>
+</div>
+<div class="row" style="margin-top:12px"><button id="play" class="gold">Test pulse</button><button id="again" disabled>Replay favourite</button></div>
+</div>
+<div class="panel">
+<h2><span>02 &nbsp;</span> How did it feel?</h2>
+<div id="log" role="status">Ready when you are.</div>
+<div id="rate" class="row"><button>Nothing</button><button>Faint</button><button>Good</button><button>Too much</button></div>
+<div class="row" style="margin:8px 0"><button id="pin">Keep as favourite</button></div>
+<small id="best">Your favourite stays in this session. Your game settings stay as they are.</small>
+<div class="row">
+<label>Where did you feel for it?<select id="hold"><option value="pads">Trackpads</option><option value="grips">Grips</option><option value="both">Both</option></select></label>
+<label>Steam game rumble<select id="rumble"><option value="unsure">Unsure</option><option value="on">On</option><option value="off">Off</option></select></label>
+</div>
+<div class="row" style="margin-top:8px"><button id="human">Read report</button><button class="on" id="share">Report &amp; QR</button></div>
+<small>Includes your favourite and the last 12 tests. No upload.</small>
+</div></div>
+<details><summary>Test history and troubleshooting</summary>
+<p>Sent means Linux accepted the pulse. Only you can tell us how it felt. If the Deck pads don’t respond, finish any game, check haptics and game rumble in Steam, then try the other test. Reopen the lab if you reconnect a pad. Please don’t use sudo.</p>
+<p>FF means Linux force feedback. RW means you can send pulses. XY and hat refer to stick and D-pad capabilities. A 1 means yes. The Deck can appear next to a virtual Xbox pad. Test one at a time.</p>
+<ol id="results"></ol></details>
+</section>
+<script>
+const api=async(op,data={})=>{
+ const res=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...data})});
+ if(!res.ok)throw Error('Wait a second and check your controller selection.');
+ return res.json();
+};
+let mode='direct',side='both',state,pinned=null,last=null,busy=false;
+function update(){
+ const native=mode==='direct';
+ $('direct').setAttribute('aria-pressed',native);$('game').setAttribute('aria-pressed',!native);
+ $('hid').hidden=!native;$('ff').hidden=native;
+ for(const btn of $('sides').children)btn.setAttribute('aria-pressed',side===btn.textContent.toLowerCase());
+ for(const k of ['hz','gain','ms'])$(k+'out').textContent=$(k).value+({hz:' Hz',gain:' dB',ms:' ms'})[k];
+ const stock=state.stock[$('preset').value];$('tune').hidden=!!stock;$('stock').hidden=!stock;
+ if(stock)$('stock').textContent=stock[0]+' µs on, '+stock[1]+' µs off × '+stock[2]+' at +'+stock[3]+' dB.';
+ $('ffinfo').textContent=state.pads.length?'Choose the device to test.':'No force feedback pad found. Try Deck trackpads instead.';
+ $('play').disabled=busy||(!native&&$('device').value==='');
+ $('again').disabled=busy||!pinned;
+ const entry=state.results.at(-1);
+ for(const btn of $('rate').children){
+  btn.disabled=busy||entry?.status!=='sent';
+  btn.setAttribute('aria-pressed',entry?.rating===btn.textContent.toLowerCase());
+ }
+ $('pin').disabled=busy||entry?.status!=='sent';
+ $('best').textContent=state.best?'Favourite · '+state.best.test:'Your favourite stays in this session. Your game settings stay as they are.';
+ $('results').replaceChildren(...state.results.slice().reverse().map(r=>{
+  const li=document.createElement('li');li.textContent=r.id+' · '+r.test+' · '+r.status+' · '+r.rating;return li;
+ }));
+}
+function error(e){$('log').textContent=e instanceof TypeError?'Session closed. Open Rumble Lab again.':e.message}
+async function play(args){
+ if(busy)return;
+ busy=true;update();$('log').textContent='Testing…';
+ try{
+  state=await api('play',args);last=args;
+  const r=state.results.at(-1);
+  $('log').textContent=r.status==='sent'?'Sent · '+r.test:'Couldn’t finish · '+r.status+'. Try the other route and include this in your report.';
+ }catch(e){error(e)}
+ finally{setTimeout(()=>{busy=false;update()},750)}
+}
+async function rate(rating,pin=false){
+ if(busy)return;
+ try{
+  state=await api('rate',{id:state.results.at(-1).id,rating,pin});
+  if(pin)pinned=last;if(!state.best)pinned=null;update();
+ }catch(e){error(e)}
+}
+async function share(read){
+ try{
+  const r=await api('report',{hold:$('hold').value,rumble:$('rumble').value});
+  $('lab').hidden=true;$('back').hidden=false;openReport(r.text);view(read);
+  if(!r.saved)$('notice').textContent='Couldn’t save to disk. Copy your report before closing.';
+ }catch(e){error(e)}
+}
+$('back').onclick=()=>{$('report').hidden=true;$('lab').hidden=false};
+$('human').onclick=()=>share(true);$('share').onclick=()=>share(false);
+$('finish').onclick=async()=>{try{await api('quit')}catch(e){}$('lab').textContent='All done. You can close this tab.'};
+$('play').onclick=()=>play(mode==='direct'?{name:$('preset').value,side,hz:+$('hz').value,gain:+$('gain').value,ms:+$('ms').value}:{name:$('effect').value,device:+$('device').value});
+$('again').onclick=()=>play(pinned);
+$('pin').onclick=()=>rate('good',true);
+for(const btn of $('rate').children)btn.onclick=()=>rate(btn.textContent.toLowerCase());
+for(const btn of $('sides').children)btn.onclick=()=>{side=btn.textContent.toLowerCase();update()};
+for(const k of ['direct','game'])$(k).onclick=()=>{mode=k;update()};
+for(const el of document.querySelectorAll('input,select'))el.oninput=update;
+api('state').then(s=>{
+ state=s;$('model').textContent=s.model==='unknown'?'Linux':'Steam Deck · '+s.model;
+ for(const k in s.stock)$('preset').add(new Option('In game · '+k,k));
+ for(const k in s.ff)$('effect').add(new Option(({low:'Strong channel',high:'Weak channel',both:'Both channels',flare:'Flare',chaff:'Chaff'})[k],k));
+ if(s.pads.length!==1)$('device').add(new Option('Select a controller',''));
+ s.pads.forEach((v,i)=>$('device').add(new Option(v,i)));
+ update();
+}).catch(error);
+</script>

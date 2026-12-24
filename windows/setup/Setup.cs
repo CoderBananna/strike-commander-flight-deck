@@ -35,7 +35,8 @@ internal class Setup {
   var lines=Kit.Read("logo").Split('\n');
   for(int i=0;i<lines.Length;i++)logo.Inlines.Add(new Run(lines[i]+(i==lines.Length-1?"":"\n")){Foreground=i<6?new SolidColorBrush(Color.FromRgb(255,199,86)):Brushes.White});
   Text("Edition","v"+Kit.DisplayVersion);
-  Text("Step","01   /   WINDOWS SETUP");
+  Text("Step","THE FIXER UPPER   /   TRIAL 1");
+  Find<Button>("Report").Click+=(o,e)=>Fixer.View("Setup",true);
   bool upgrade=Kit.Managed(Kit.Root);
   Text("Title",upgrade?"Update Flight Deck":"Install Flight Deck");
   Text("Lead","You’ll need your own copy of Strike Commander. We’ll add Flight Deck to your Start menu.");
@@ -69,7 +70,7 @@ internal class Setup {
      else Process.Start(new ProcessStartInfo(Path.Combine(Kit.Root,Kit.Exe)){WorkingDirectory=Kit.Root});
     }
     window.Close();
-   }catch(Exception ex){MessageBox.Show(window,ex.Message,Kit.Name);}
+   }catch(Exception ex){Fixer.Warn("Setup",ex);}
    return;
   }
   bool addSteam=steam.IsChecked==true;
@@ -78,6 +79,8 @@ internal class Setup {
   bool getTools=exports.IsEnabled&&exports.IsChecked==true;
   exports.Visibility=Visibility.Collapsed;
   Text("MediaNote","");
+  Fixer.Stage="copy";
+  Fixer.Settings="Desktop "+desktop+" Steam option "+addSteam+" exports "+getTools;
   working=true;
   next.IsEnabled=cancel.IsEnabled=false;
   option.Visibility=Visibility.Collapsed;
@@ -90,6 +93,7 @@ internal class Setup {
     percent=n;Text("Current",file);Meter();
    })),Kit.Register));
    if(getTools){
+    Fixer.Stage="FFmpeg";
     Text("Phase","[ MEDIA ]  Checking FFmpeg");
     Text("Step","03   /   OPTIONAL DOWNLOAD");
     Text("Note","If the download fails, you can try again in Asset Studio.");
@@ -98,11 +102,13 @@ internal class Setup {
       Text("Current",n==100?"Verifying FFmpeg and checking encoders":"Downloading FFmpeg   "+n+"%");
      }))));
      mediaResult="MP3 and MP4 exports are ready.";
-    }catch(Exception){
+    }catch(Exception fault){
+     Fixer.Record("Setup",fault);
      mediaResult="FFmpeg couldn’t be installed. Try Enable media exports in Asset Studio later.";
     }
    }
    if(addSteam){
+    Fixer.Stage="Steam";
     Text("Phase","[ STEAM ]  Connecting your library");
     Text("Step","STEAM   /   CONTROLLER SETUP");
     Text("Current","Files installed. Setting up your Steam shortcut.");
@@ -111,14 +117,17 @@ internal class Setup {
     try{
      string uri=null;
      int code=await Task.Run(()=>Kit.SteamStep(false,out uri));
+     if(code!=0&&code!=6){Fixer.Stage="Steam exit "+code;Fixer.Record("Setup",null);}
      SteamResult(code,uri);
-    }catch(Exception){steamNote="Open Steam setup in Flight Deck to add your shortcut later.";}
+    }catch(Exception fault){Fixer.Record("Setup",fault);steamNote="Open Steam setup in Flight Deck to add your shortcut later.";}
    }
+   Fixer.Stage="done";
    Complete(backup);
   }catch(Exception ex){
+   Fixer.Stage+=" "+percent+"%";Fixer.Record("Setup",ex);
    Text("Phase","[ STOP ]  Setup could not finish");
    Text("Title","Check your installation");
-   Text("Lead","Close Flight Deck if it’s still open. You can try again or cancel setup.");
+   Text("Lead","Choose Report & QR for the error details. You can retry or cancel.");
    Text("Note",ex.Message.Length>145?ex.Message.Substring(0,142)+"…":ex.Message);
    Text("Current","Your game files and pilot saves were left alone.");
    steam.Visibility=Visibility.Visible;
@@ -130,7 +139,7 @@ internal class Setup {
  internal void SteamResult(int code,string uri){
   steamAdded=code==0;
   steamUri=steamAdded?uri:null;
-  steamNote=steamAdded?"For controller layouts, open Strike Commander - Flight Deck in your Steam library.":
+  steamNote=steamAdded?"For controller layouts, open The Fixer Upper in your Steam library.":
    code==3?"Steam wasn’t found. Sign in once, then use Steam setup in Flight Deck.":
    code==4?"Several accounts found. Pick yours in Flight Deck’s Steam setup.":
    code==5?"Steam is busy. Finish your game, then use Steam setup in Flight Deck.":
@@ -160,6 +169,6 @@ internal class Setup {
  [STAThread] static void Main(){
   var app=new Application();
   try{app.Run(new Setup().View);}
-  catch(Exception ex){MessageBox.Show(ex.Message,Kit.Name);}
+  catch(Exception ex){Fixer.Warn("Setup",ex);}
  }
 }

@@ -46,6 +46,9 @@ foreach ($file in (Get-ChildItem -LiteralPath "$PSScriptRoot\docs\assets\fonts" 
 foreach ($file in 'Studio','ExportTools','StudioMedia','StudioFlight','StudioScenario','StudioRadio','Scenery','Operations','Practice','Bonus','OriginalCD','Extreme','Devices','Engine','Controller','Steering','Stick','Calibration','ProfileSwitch','SteamShortcuts','SteamArt','SteamIntegration','SteamPanel','Navigation','Updates','Couch','Neo','NeoPane','Flight') {
    $flags += "$source\$file.cs"
 }
+& py -3 tools/fixer.py --report
+if ($LASTEXITCODE -ne 0) { throw "Could not embed the diagnostic viewer" }
+$flags += @("$source\Diagnostics.cs","/resource:$bin\Fixer\report.html,fixer-report")
 if ($TestIntegration) {
    $name='IntegrationTests.exe'
    $flags = @($flags | Where-Object {$_ -notlike '/out:*' -and $_ -ne '/target:winexe'})

@@ -58,7 +58,11 @@ internal static class Test {
   foreach(string mode in new[]{"add","remove","skip","missing"})CheckHelper(mode);
   var app=new Application();
   var wizard=new Setup();
-  Check(((System.Windows.Controls.CheckBox)wizard.View.FindName("Steam")).IsChecked==true);
+  Check(((System.Windows.Controls.CheckBox)wizard.View.FindName("Steam")).IsChecked==false);
+  Check(wizard.View.FindName("Report")!=null);
+  string report=Fixer.Collect("Setup",new IOException("private_test_name"));
+  Check(!report.Contains("private_test_name")&&report.Contains("IOException"));
+  Check(File.ReadAllText(Fixer.Write(Path.Combine(args[0],"Setup"),report)).Contains("function openReport"));
   Shot(wizard.View,Path.Combine(args[0],"start.png"));
   wizard.Complete(null);Shot(wizard.View,Path.Combine(args[0],"finish.png"));
   var option=(System.Windows.Controls.CheckBox)wizard.View.FindName("Option");
