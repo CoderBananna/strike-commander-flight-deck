@@ -436,7 +436,7 @@ def message(body, error=False, summary=None):
     else:
         print(body, flush=True)
     body = summary or body
-    if len(body.splitlines()) > 8 or any(len(line)>60 for line in body.splitlines()):
+    if len(body.splitlines()) > (11 if summary else 8) or any(len(line)>60 for line in body.splitlines()):
         lines = [part for line in body.splitlines() for part in textwrap.wrap(line, 54)]
         body = "\n".join(lines[:6])+("\n\nFull details in the terminal." if len(lines)>6 else "")
     app = gui()
@@ -560,6 +560,9 @@ def integration_found(home, dest, client=None, user=None):
             try:
                 buf = (root/"userdata"/account/"config/shortcuts.vdf").read_bytes()
                 if b"Strike Commander - Flight Deck\0" in buf and expected in buf:
+                    if (dest/"Library/studio-icon.png").is_file():
+                        second = ('"'+str(dest/"Asset Studio.sh")+'"').encode()+b"\0"
+                        return b"Strike Commander - Asset Studio\0" in buf and second in buf
                     return True
             except OSError:
                 continue
@@ -701,7 +704,7 @@ def pause_steam(home, client):
     try:
         log("STEAM", "Finish any games. Leave Steam open and confirm in the window.", 33)
         confirm("Finish any games and leave Steam open.\n\n"
-                "Flight Deck will close Steam and reopen it for you.\n"
+                "Steam will close and restart in the tray.\n"
                 "Your controls may pause. No further input needed.",
                 "Close Steam and continue", closing_steam=True)
     except Cancelled:
@@ -731,9 +734,20 @@ def pause_steam(home, client):
         # if it was already closed when the installer started.
         if not steam_running():
             try:
-                log("STEAM", "Restarting Steam. Give your controls a moment to reconnect.", 33)
-                subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
+                log("STEAM", "Restarting Steam in the tray so you can see the setup guide.", 33)
+                # Steam usually opens its Library over the final instructions.
+                # Ask this invocation to stay in the tray. Don't change any
+                # persistent Steam settings. Give the Deck controls a moment
+                # to reconnect before displaying export or completion windows.
+                subprocess.Popen(command+["-silent"], start_new_session=True, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                for _ in range(24):
+                    if steam_running():
+                        time.sleep(2)
+                        break
+                    time.sleep(.5)
+                else:
+                    log("STEAM", "Open Steam from the tray or start it manually if needed.", 33)
             except OSError:
                 print("Please reopen Steam.", file=sys.stderr)
 
@@ -969,12 +983,21 @@ def integrate(home, dest, client, user, choice):
 
 def roland_desktop(home, dest, remove=False):
     """The ZIP installer, upgrade and offline manager share this shortcut."""
-    helper = dest/"roland_helper.py"
-    needed = not remove and helper.is_file() and (dest/"Roland setup.sh").is_file()
+    roland = desktop_entry(home,dest,remove,False)
+    studio = desktop_entry(home,dest,remove,True)
+    return "\n".join(note for note in (roland,studio) if note)
+
+
+def desktop_entry(home,dest,remove,studio):
+    title = "Flight Deck - "+("Asset Studio" if studio else "Roland setup")
+    script = "Asset Studio.sh" if studio else "Roland setup.sh"
+    helper = dest/("asset_studio.py" if studio else "roland_helper.py")
+    needed = not remove and helper.is_file() and (dest/script).is_file() and (
+        not studio or (dest/"Library/studio-icon.png").is_file())
     # Honour localised Desktop names. Don't write into Home if the user has
     # explicitly disabled the Desktop directory in their XDG settings.
     location = home/"Desktop"
-    fallback = "Run Roland setup.sh in "+str(dest)+" to add your Roland files." if needed else ""
+    fallback = "Run "+script+" in "+str(dest)+"." if needed else ""
     try:
         if home == Path.home() and shutil.which("xdg-user-dir"):
             value = subprocess.run(["xdg-user-dir","DESKTOP"],capture_output=True,
@@ -990,10 +1013,13 @@ def roland_desktop(home, dest, remove=False):
         quoted = "".join("\\"+c if c in '\\"$' or ord(c)==96 else c for c in str(helper))
         quoted = quoted.replace("\\","\\\\").replace("%","%%")
         terminal = "false" if shutil.which("kdialog") or shutil.which("zenity") else "true"
-        body = ("[Desktop Entry]\nType=Application\nName=Flight Deck - Roland setup\n"
-                "Comment=Copy your own MT-32 or CM-32L files into Flight Deck\n"
-                "Icon=audio-card\nTerminal="+terminal+"\nExec=python3 -I \""+quoted+"\"\n").encode("utf-8")
-        link = location/"Flight Deck - Roland setup.desktop"
+        comment = ("Browse aircraft, films, maps, music, controls and manuals" if studio else
+                   "Copy your own MT-32 or CM-32L files into Flight Deck")
+        icon = str(dest/"Library/studio-icon.png").replace("\\","\\\\") if studio else "audio-card"
+        if studio:terminal="false"
+        body = ("[Desktop Entry]\nType=Application\nName="+title+"\nComment="+comment+
+                "\nIcon="+icon+"\nTerminal="+terminal+"\nExec=python3 -I \""+quoted+"\"\n").encode("utf-8")
+        link = location/(title+".desktop")
         # Never overwrite another install's link or remove an edited file.
         if os.path.lexists(link):
             if link.is_symlink() or not link.is_file() or link.stat().st_size > 8192 or link.read_bytes().replace(b"Terminal=true\n",b"Terminal=false\n")!=body.replace(b"Terminal=true\n",b"Terminal=false\n"):
@@ -1008,6 +1034,9 @@ def roland_desktop(home, dest, remove=False):
         else:
             return ""
         link.chmod(0o755)
+        if studio:
+            log("STUDIO",link,32)
+            return "Open Flight Deck - Asset Studio on your desktop for the browser tools."
         log("ROLAND", link, 32)
         return "On your desktop, open Flight Deck - Roland setup\nto choose the folder with your ROM files."
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
@@ -1146,6 +1175,13 @@ def prepare(home, dest, client, user, action, mode, game):
                                                              "user":user},indent=2)+"\n","utf-8")
             nothing_running()
             backup = spare(dest,"backup") if upgrading else None
+            # A downgrade to an older kit cannot manage the Studio shortcut.
+            # Let the installed writer retire its own two records first.
+            if upgrading and (dest/"Library/studio-icon.png").is_file() and not (staged/"Library/studio-icon.png").is_file():
+                users=set(managed_by(home,dest))
+                require(not users-{user},"Other accounts use Asset Studio. Remove their shortcuts before going back.")
+                if user in users:
+                    integrate(home,dest,client,user,"remove")
             if backup:
                 dest.rename(backup)
                 log("BACKUP", backup, 32)
@@ -1168,6 +1204,24 @@ def prepare(home, dest, client, user, action, mode, game):
                 raise ValueError("The game files are ready. Steam setup needs attention.\n"+str(exc)+
                                  "\nRun Manage Flight Deck.sh and choose Repair.\n"+str(dest)) from exc
     return "Offline menu and uninstall\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
+
+
+def welcome(version, mode, desktop):
+    # Keep this readable on a handheld. The same text stays in Konsole,
+    # even if Steam raises a login, update or chat window during restart.
+    play = ("In Steam, open Library → Non-Steam and launch\nStrike Commander - Flight Deck to fly.\n"
+            "Strike Commander - Asset Studio opens the browser tools." if mode!="manual" else
+            "In Steam, add Flight Deck.sh and Asset Studio.sh.\n"
+            "Name the game Strike Commander - Flight Deck.")
+    tools = ("On your desktop" if "On your desktop" in desktop and "Asset Studio on your desktop" in desktop
+             else "In your SC-Deck folder (see Konsole for paths)")
+    return ("Flight Deck"+version+" is ready.\n"+play+
+            "\nLeave forced compatibility off for both."
+            "\nThe regular game runs without the Flight Deck fixes.\n"+tools+
+            "\nAsset Studio opens the films, music, maps and manuals."
+            "\nRoland setup checks your ZIP and copies your ROMs."
+            "\nWe reckon the music sounds heaps better on a Roland."
+            "\nSelect MT-32 or CM-32L under Music before you fly.")
 
 
 def launch_instructions(mode):
@@ -1294,7 +1348,10 @@ def install(home, argv=()):
             note = ("Desktop  /  Flight Deck - Roland setup" if desktop.startswith("On your desktop")
                     else "For Roland files, open Roland setup.sh in the kit.")
             summary = "Flight Deck"+current+" is ready.\n"+note+"\n"+guide
-            guide += "\n\n"+desktop
+            if (dest/"Library/studio-icon.png").is_file():
+                summary = welcome(current,mode,desktop)
+                log("GUIDE", "Keep this handy after closing the setup window.", 32)
+                print(summary,flush=True)
         message(result+"\n\n"+ink(guide, 33), False, summary)
         return
 
@@ -1305,7 +1362,9 @@ if __name__ == "__main__":
         require(os.geteuid()!=0,"Run in a terminal as your regular user, without sudo.")
         if sys.argv[1:]==["--roland-desktop"]:
             note = roland_desktop(Path.home(),Path(__file__).resolve().parent)
-            if note:message(note)
+            if note:
+                message(note+"\n\nWe reckon the music sounds heaps better on a Roland.\n"
+                        "Use your own ZIP or ROMs, then choose MT-32 or CM-32L\nunder Music before you fly.")
         else:
             install(Path.home(),sys.argv[1:])
     except Cancelled as reason:

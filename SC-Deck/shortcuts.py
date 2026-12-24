@@ -3,6 +3,7 @@ import struct
 import zlib
 
 TITLE = "Strike Commander - Flight Deck"
+STUDIO = "Strike Commander - Asset Studio"
 
 
 def check(ok):
@@ -63,9 +64,10 @@ def encode(key, value):
     return b'\1'+key+b'\0'+value+b'\0'
 
 
-def update(data, script, prior=None, remove=False):
+def update(data, script, prior=None, remove=False, name=TITLE, icon=None):
     exe = ('"'+str(script)+'"').encode()
-    title = TITLE.encode()
+    title = name.encode()
+    art = str(icon).encode() if icon else b""
     appid = zlib.crc32(exe+title) | 0x80000000
     if prior:
         appid = prior['id']
@@ -87,11 +89,18 @@ def update(data, script, prior=None, remove=False):
                 continue
             if exe != prior['exe'].encode():
                 raise ValueError("Flight Deck moved. Remove its old integration before setting it up here.")
+            # Older kits created blank icons. Keep custom icons and all
+            # other Steam-owned fields byte for byte, including tags.
+            if art and not fields(row).get(b"icon"):
+                body = b"".join(encode(k,art) if k.lower()==b"icon" else field for k,v,field in row)
+                if b"icon" not in fields(row):
+                    body += encode(b"icon",art)
+                raw = b"\0"+key+b"\0"+body+b"\10"
         result.append(raw)
     if match is None and not remove:
         key = str(1+max((int(k) for k, _, _ in rows), default=-1)).encode()
         values = [(b'appid', appid), (b'AppName', title), (b'Exe', exe),
-                  (b'StartDir', ('"'+str(script.parent)+'"').encode()), (b'icon', b''),
+                  (b'StartDir', ('"'+str(script.parent)+'"').encode()), (b'icon', art),
                   (b'ShortcutPath', b''), (b'LaunchOptions', b''), (b'IsHidden', 0),
                   (b'AllowDesktopConfig', 1), (b'AllowOverlay', 1), (b'openvr', 0),
                   (b'Devkit', 0), (b'DevkitGameID', b''), (b'DevkitOverrideAppID', 0),

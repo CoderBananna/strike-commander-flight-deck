@@ -296,7 +296,11 @@ internal sealed class SteamIntegration {
    if(existing.Any(x=>!state.files.ContainsKey(x)||Engine.Hash(Before(Path.Combine(Grid,x)))!=state.files[x])){
     keptArt++;continue;
    }
-   if(existing.Length>0&&!img.gridDB){keptArt++;continue;}
+   if(existing.Length>0&&!img.gridDB){
+    // Replace only our previous stock fallback, never a user's SteamGridDB selection.
+    bool stock=existing.All(x=>SteamArt.Stock(Steam,n,state.files[x]));
+    if(!stock){keptArt++;continue;}
+   }
    foreach(string prev in existing.Where(x=>x!=name)){Change(Path.Combine(Grid,prev),null);state.files.Remove(prev);}
    Change(Path.Combine(Grid,name),img.data);state.files[name]=Engine.Hash(img.data);installedArt++;
   }
@@ -340,7 +344,7 @@ internal sealed class SteamIntegration {
   if(remove&&saved==null&&neoData==null)return "No managed Steam integration for this account.";
   var state=saved==null?new State{created=raw==null}:Json.Deserialize<State>(Utf8.GetString(saved));
   var known=new[]{SteamShortcuts.Title,SteamShortcuts.Other,SteamShortcuts.Legacy,SteamShortcuts.LegacyAnalog};
-  if(Engine.Preview)known=known.Concat(new[]{SteamShortcuts.Stable+" Preview 2",SteamShortcuts.Stable+" Preview 3",SteamShortcuts.Stable+" Preview 4",SteamShortcuts.Stable+" Preview 5",SteamShortcuts.Stable+" Preview 6",SteamShortcuts.Stable+" Preview 7",SteamShortcuts.Stable+" Preview 8",SteamShortcuts.Stable+" Preview 9"}).ToArray();
+  if(Engine.Preview)known=known.Concat(new[]{SteamShortcuts.Stable+" Preview 2",SteamShortcuts.Stable+" Preview 3",SteamShortcuts.Stable+" Preview 4",SteamShortcuts.Stable+" Preview 5",SteamShortcuts.Stable+" Preview 6",SteamShortcuts.Stable+" Preview 7",SteamShortcuts.Stable+" Preview 8",SteamShortcuts.Stable+" Preview 9",SteamShortcuts.Stable+" Preview 10"}).ToArray();
   if(state==null||state.entries.Any(x=>!known.Contains(x.title)||x.id==0)||
      state.entries.Select(e=>e.id).Distinct().Count()!=state.entries.Count)
    throw new InvalidDataException("Unrecognised integration record.");

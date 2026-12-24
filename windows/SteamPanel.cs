@@ -81,7 +81,7 @@ partial class Flight {
   Get<TextBlock>("AccountStatus").Text=old?"Integrated   â€¢   Changes can be removed":selected?"Ready to add or update Flight Deck":accounts!=null&&accounts.Length>0?"Select your Steam account":"No local Steam account found";
   Get<TextBlock>("SteamEntryName").Text=SteamShortcuts.Legacy;
   Get<TextBlock>("PresetHelp").Text=Engine.Preview
-   ?"Apply the "+ControlMode+" layout to Preview 10 only. Your usual Flight Deck shortcut and pilot stay separate. Close Steam before changing layouts."
+   ?"Apply the "+ControlMode+" layout to Preview 11 only. Your usual Flight Deck shortcut and pilot stay separate. Close Steam before changing layouts."
    :"Apply the "+ControlMode+" layout to one shortcut. This replaces older managed entries. To switch, choose a mode in Controls and refresh here with Steam closed. Personal layouts are kept.";
  }
  static BitmapImage ImageFromBytes(byte[] data){
@@ -103,7 +103,7 @@ partial class Flight {
      "Quit Steam completely before applying changes. If that closes Flight Deck too, open Flight Deck.exe directly.":
      "Leave Flight Deck in this folder. Quit Steam before applying changes, then restart it when setup finishes.");
    try{
-    var hero=SteamArt.Cached(client,2);var logo=SteamArt.Cached(client,3);
+    var hero=SteamArt.Bundled(2)??SteamArt.Cached(client,2);var logo=SteamArt.Bundled(3)??SteamArt.Cached(client,3);
     if(hero!=null)Get<Image>("SteamHero").Source=ImageFromBytes(hero.data);
     Get<Image>("SteamLogo").Source=logo==null?Get<Image>("Art").Source:ImageFromBytes(logo.data);
    }catch(Exception){}

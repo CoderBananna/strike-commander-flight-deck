@@ -11,12 +11,12 @@ if ! command -v kdialog >/dev/null || [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]
     printf 'Run bash Integrate.sh analogue, bash Integrate.sh digital or bash Integrate.sh remove.\nUse --art to request SteamGridDB artwork.\n'
     exit 0
 fi
-mode=$(kdialog --title 'Flight Deck / Steam integration' --menu 'Choose a layout for Strike Commander - Flight Deck. The original game stays separate.' \
+mode=$(kdialog --title 'Flight Deck / Steam integration' --menu 'Choose a layout for Strike Commander - Flight Deck. Asset Studio gets a separate shortcut for browser tools.' \
     analogue 'Controller to Joystick - proportional steering' \
     digital 'Controller to Keyboard - arrow keys' \
-    remove 'Remove the Flight Deck shortcut and managed artwork') || exit 0
+    remove 'Remove both shortcuts and managed artwork') || exit 0
 options=("$@")
-if [[ "$mode" != remove ]] && kdialog --title 'Flight Deck / Library artwork' --yesno 'Use community art from SteamGridDB? This needs a personal API key. Choose No to keep the artwork from Steam.'; then
+if [[ "$mode" != remove ]] && kdialog --title 'Flight Deck / Library artwork' --yesno 'Use community art from SteamGridDB? This needs a personal API key. Choose No for the included Flight Deck artwork.'; then
     options+=(--art)
 fi
 if result=$(python3 -I steam_setup.py "$mode" "${options[@]}" 2>&1); then

@@ -159,7 +159,7 @@ def generator():
     if point=='5A':message+='\nSelect the truck to travel to the strike base.'
     dialog('--msgbox',message)
 
-def briefings(game=None,show=True):
+def briefings(game=None,show=True,as_html=False):
     rows=json.loads((ROOT/'Missions.json').read_text('ascii'))
     if game is None:
         sys.path.insert(0,str(ROOT))
@@ -180,6 +180,7 @@ def briefings(game=None,show=True):
             a,n=m['scan'][:2]
             m['map']=base64.b64encode(raw[a:a+n]).decode()
     page=(ROOT/'Briefings.html').read_text('utf8').replace('/*DATA*/[]',json.dumps(rows,ensure_ascii=True).replace('</','<\\/'))
+    if as_html:return page.encode('utf8')
     path=ROOT/'Private briefings.html'
     if path.is_symlink():raise ValueError('Unexpected briefing link.')
     path.write_text(page,encoding='utf8')

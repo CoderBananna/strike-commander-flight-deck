@@ -73,11 +73,28 @@ internal sealed class SteamArt {
   }
   return null;
  }
+ internal static Image Bundled(int slot){
+  var file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Library","flight-"+
+   new[]{"portrait.png","header.png","hero.jpg","logo.png"}[slot]);
+  if(!File.Exists(file)||new FileInfo(file).Length>1500000)return null;
+  return Decode(File.ReadAllBytes(file),false,slot);
+ }
+ internal static bool Stock(string root,int slot,string hash){
+  try{
+   var cached=Cached(root,slot);
+   if(cached!=null&&Engine.Hash(cached.data)==hash)return true;
+   if(slot==3)using(var f=Engine.Resource("StrikeCommander.png"))using(var b=new MemoryStream()){
+    f.CopyTo(b);return Engine.Hash(b.ToArray())==hash;
+   }
+  }catch(Exception){}
+  return false;
+ }
  internal static SteamArt Prepare(string root,string key,Func<int,string,Image> lookup=null){
   var a=new SteamArt();bool requested=!String.IsNullOrWhiteSpace(key),online=requested;
   if(lookup==null)lookup=Download;
   for(int i=0;i<4;i++){
    if(online)try{a.images[i]=lookup(i,key);}catch(Exception){online=false;}
+   if(a.images[i]==null)try{a.images[i]=Bundled(i);}catch(Exception){}
    if(a.images[i]==null)try{a.images[i]=Cached(root,i);}catch(IOException){}catch(UnauthorizedAccessException){}
    if(a.images[i]==null&&i==3){
     using(var f=Engine.Resource("StrikeCommander.png"))using(var m=new MemoryStream()){

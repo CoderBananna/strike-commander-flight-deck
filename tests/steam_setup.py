@@ -50,15 +50,23 @@ def run():
         assert shortcuts.TITLE in guide and "without the Flight Deck fixes" in guide
         assert "SC_Flight_Joystick" in pad.read_text() and local.read_bytes()==base
         rows=shortcuts.parse(vdf.read_bytes())
-        assert len(rows)==1 and shortcuts.fields(rows[0][1])[b'appname']==shortcuts.TITLE.encode()
+        assert len(rows)==2 and shortcuts.fields(rows[0][1])[b'appname']==shortcuts.TITLE.encode()
         assert all("SC_Flight_Joystick" in path.read_text() for path in external)
+        assert shortcuts.fields(rows[1][1])[b'appname']==shortcuts.STUDIO.encode()
+        for i,app in enumerate(("flight","studio")):
+            row=shortcuts.fields(rows[i][1])
+            assert row[b"icon"].decode()==str(s.ROOT/"Library"/(app+"-icon.png"))
+            uid_art=str(int.from_bytes(row[b"appid"],'little'))
+            for suffix in s.SUFFIXES:
+                ext=".jpg" if (app,suffix)==("flight","_hero") else ".png"
+                assert (local.parent/"grid"/(uid_art+suffix+ext)).read_bytes().startswith(b"\xff\xd8" if ext==".jpg" else b"\x89PNG")
         snapshot=files()
         apply("analogue")
         assert snapshot==files()
         apply("digital")
         assert "SC_Flight_Keyboard" in pad.read_text() and local.read_bytes()==base
         assert all("SC_Flight_Keyboard" in path.read_text() for path in external)
-        assert len(shortcuts.parse(vdf.read_bytes()))==1
+        assert len(shortcuts.parse(vdf.read_bytes()))==2
         apply("remove")
         assert files()==initial
         # Another PC's Steam Cloud state may arrive after the first launch.
@@ -90,8 +98,8 @@ def run():
         s.artwork=lambda key,i:(".png",b"test only")
         apply("digital",key="fixture")
         assert "custom" in pad.read_text() and local.read_bytes()==custom[local]
-        assert len(list((local.parent/"grid").glob('*.png')))==4
-        assert len(shortcuts.parse(vdf.read_bytes()))==2
+        assert len(list((local.parent/"grid").glob('*.png')))==8
+        assert len(shortcuts.parse(vdf.read_bytes()))==3
         apply("remove")
         assert files()==custom
         value=json.dumps("python3 -I /test/flight.py play %command%")

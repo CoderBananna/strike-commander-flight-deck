@@ -20,6 +20,7 @@ def run(profile, src, answer):
     prompts=[]
     def reply(kind, text):
         prompts.append((kind, text))
+        if kind=="source":return "folder"
         if kind=="folder":return str(src)
         if kind=="choose":
             assert "Copied and verified" in text
@@ -51,13 +52,18 @@ for action in ("","cancel","delete"):
             z.writestr("CM/c.rom",rom[2])
             z.writestr("CM/p.rom",rom[3])
             z.writestr("notes.txt","Do not delete")
+        zip_profile=Path(tmp)/"single"
+        zip_profile.mkdir()
+        with patch.object(helper,"dialog",side_effect=["files",str(src/"test.zip"),""]):
+            helper.run(zip_profile)
+        assert flight.roland_files(zip_profile,"cm32l") and not flight.roland_files(zip_profile,"mt32")
         prompts=run(profile,src,action)
         assert ("confirm" in prompts)==bool(action)
         assert all(helper.installed(profile).values())
         assert (src/"test.zip").exists() and (folder/"ignored.rom").exists()
         assert loose.exists()==(action!="delete") and pcm.exists()==loose.exists()
         assert (folder/"duplicate.ROM").exists()
-        assert run(profile,src,"delete")==["folder","info"]
+        assert run(profile,src,"delete")==["source","folder","info"]
         assert loose.exists()==(action!="delete")
 
 for changed in ("source","destination"):

@@ -228,7 +228,7 @@ class IntegrationTests {
   }finally{Engine.Root=rootBeforePreview;Engine.Preview=false;}
   Equal(withoutPreview,Files(steam));
   Check(manager.CheckProfile(false,out digital)==null,"Stable profile changed by preview");
-  Console.WriteLine("OK  Stable and Preview 10 coexist with separate mappings, refresh and removal");
+  Console.WriteLine("OK  Stable and Preview 11 coexist with separate mappings, refresh and removal");
   manager.Apply(false,null);
   string rel="{\"tag_name\":\"december_081_fixes\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"NeoSC-0.8.1-win64.zip\",\"size\":1024,\"id\":321,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Neo.Project+"/releases/download/december_081_fixes/NeoSC-0.8.1-win64.zip\"}]}";
   Check(Neo.Parse(rel).version=="0.8.1","NeoSC release detection");
@@ -305,7 +305,8 @@ class IntegrationTests {
   File.WriteAllText(template,"modified template");
   var orig=Files(steam);
   var art=SteamArt.Prepare(steam,"dummy",(i,key)=>{throw new IOException("no connection");});
-  Check(art.images[3]!=null&&art.status.Contains("unavailable"),"Offline fallback");
+  Check(art.images.All(x=>x!=null)&&art.status.Contains("unavailable"),"Offline fallback");
+  for(int i=0;i<4;i++)Check(Engine.Hash(art.images[i].data)==Engine.Hash(SteamArt.Bundled(i).data),"Missing Flight Deck artwork");
   var mock=SteamArt.Prepare(steam,"dummy",(i,key)=>new SteamArt.Image{gridDB=true,data=art.images[3].data,ext=".png"});
   manager.Apply(false,mock);
   Check(File.ReadAllText(cfg).Contains("my_custom.vdf")&&File.ReadAllText(template)=="modified template","Modified control settings");

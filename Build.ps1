@@ -9,6 +9,11 @@ $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $wpf = Join-Path $fx 'WPF'
 $assets = @('Missions.json','StrikeCommander.png','changes.bin','moves.bin','Controls.html','CD.html','Manual.html','History.html','Designer.jpg','Routes.jpg','Campaign comparison.html','Campaign shots.csv','1A.INV','1B.INV','10C.INV','12B.INV','14B.INV','15A.INV')
 $name = 'Flight Deck.exe'
+$library = Join-Path $bin 'Library'
+New-Item -ItemType Directory -Path $library -Force | Out-Null
+foreach ($image in 'header.png','hero.jpg','portrait.png','logo.png','icon.png') {
+    Copy-Item -LiteralPath (Join-Path $deck "Library/flight-$image") -Destination $library -Force
+}
 $flags = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',"/win32icon:$source\Badge.ico",
    "/out:$bin\$name","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
    "/r:$wpf\WindowsBase.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.Windows.Forms.dll",

@@ -73,7 +73,7 @@ def simulate(home, data, digest=None, blocked=False, running=False, fail=False, 
             events.append("close")
             active[0] = blocked
         else:
-            assert args == ['/mock/steam'] and kwargs['start_new_session']
+            assert args == ['/mock/steam','-silent'] and kwargs['start_new_session']
             events.append("start")
             active[0] = True
         return type('Client', (), {'poll':lambda self:0})()
@@ -416,6 +416,9 @@ print("Verified compact Deck menus, installed version, local check and clean exi
 # The success dialogue must keep both Steam entries visible even on a
 # small display. The manual option should never suggest setup added a shortcut.
 for mode in ("analogue","digital","manual"):
+    welcome=installer["welcome"](" v2.1.2 Preview 11",mode,"On your desktop Asset Studio on your desktop")
+    assert len(welcome.splitlines())<=11 and max(map(len,welcome.splitlines()))<=60
+    assert all(word in welcome for word in ("Asset Studio","Roland setup","MT-32","CM-32L","Strike Commander - Flight Deck","without the Flight Deck fixes"))
     help_text = installer["launch_instructions"](mode)
     assert "Strike Commander - Flight Deck" in help_text and "without the Flight Deck fixes" in help_text
     assert ("add Flight Deck.sh" in help_text)==(mode=="manual")
@@ -434,7 +437,9 @@ if sys.platform.startswith("linux") and os.geteuid()!=0:
         client=steam(home)
         dest=home/'SC-Deck'
         dest.mkdir()
-        for name in ['steam_setup.py','shortcuts.py','Flight Deck.sh','Setup.sh']:
+        shutil.copytree(repo/'SC-Deck/Library',dest/'Library')
+        for name in ['steam_setup.py','shortcuts.py','Flight Deck.sh','Setup.sh','Asset Studio.sh',
+                     'asset_studio.py','roland_helper.py','Roland setup.sh']:
             shutil.copy2(repo/'SC-Deck'/name,dest/name)
         (dest/'Layouts').mkdir()
         (dest/'DECK.COM').touch()
@@ -495,6 +500,9 @@ fi''')]:
             assert "Steam, open Library → Non-Steam" in output
             assert "Strike Commander - Flight Deck" in output
             assert "without the Flight Deck fixes" in output
+            assert "Asset Studio" in output and "Roland setup" in output and "MT-32" in output
+        for tool in ("Asset Studio","Roland setup"):
+            assert (home/"Desktop"/("Flight Deck - "+tool+".desktop")).is_file()
         import time
         def wait_start(expected):
             for _ in range(150):
@@ -516,4 +524,5 @@ fi''')]:
         launch_installer(dest/"Manage Flight Deck.sh")
         assert not dest.exists() and not installer["integration_found"](home,dest,client,"12")
         assert next(home.glob("SC-Deck-removed-*/profile/PILOT.SAV")).read_bytes()==b"preserve"
+        assert not list((home/"Desktop").glob("Flight Deck*.desktop"))
         print("Verified repair, confirmation, Steam restart, offline manager, shortcut removal and uninstall with pilot backup on Linux.")

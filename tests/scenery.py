@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert hint.read_bytes()==old[:3]+bytes([(old[3]&128)|123])
         hint.write_bytes(old)
         assert flight.feedback_flags(profile,True)==old[3] and hint.read_bytes()==old
-    for level in (0,1,2,4,5,6):
+    for level in (0,1,2,4,5,6,8,9,10):
         (profile/"FDLOOK.DAT").write_bytes(b"FDG"+bytes([level]))
         flight.feedback_flags(profile,True)
         assert flight.display_options(profile)==level
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert "mixer master 70" in cfg and "mpu401=intelligent" in cfg
     flight.roland_pair=detect
     hint.write_bytes(b"FCM\x7b")
-    for option in (6,2):
+    for option in (6,10,2):
         (profile/"FDLOOK.DAT").write_bytes(b"FDG"+bytes([option]))
         args=flight.enhanced_command(cmd,profile,b"ac2")
         assert ("--standard-rumble" in args)==bool(option&4)

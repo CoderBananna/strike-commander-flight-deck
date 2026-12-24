@@ -1,5 +1,19 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.1.2 Preview 10   •   Steam Deck
+Portable 2.1.2 Preview 11   •   Steam Deck
+
+In Steam, choose Strike Commander - Flight Deck to fly. Open
+Strike Commander - Asset Studio for the browser tools. Leave forced
+compatibility off on both. On the desktop, open Flight Deck - Asset
+Studio or run Asset Studio.sh. Flight library has the pilot's manual,
+printable controller cards, mission briefings and project history.
+
+Can barely feel a thing? In Asset Studio, try Test Deck pads with your
+thumbs resting on the trackpads. In the blue game launcher, highlight
+Rumble strength, press A until you see Deck pads and confirm a flight.
+That's an experimental setting for the built-in Steam Deck pads.
+It adds a short pulse for weapons, hits, afterburner, take-off,
+touchdown and the landing gear. Flares and chaff still use Steam Input.
+Use Strong or Standard for a separate controller.
 
 See START HERE.txt for the optional MP3 and MP4 download. In Desktop
 Mode, open Flight Deck - Roland setup on your desktop to copy your
@@ -28,7 +42,7 @@ Custom flights require Windows. See Manual.html for the walkthroughs.
 
 Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
-far buildings. Preview 10 starts with both enhancements on. Confirm
+far buildings. Preview 11 starts with both enhancements on. Confirm
 a flight to remember your choice.
 Direct DOSBox shortcuts only support original graphics.
 The experimental view renders the world at 1280 x 800 with longer

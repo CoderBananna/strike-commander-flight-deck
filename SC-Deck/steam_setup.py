@@ -234,8 +234,21 @@ def configure(client, user, state, choice, key="", guard=offline):
     script = ROOT/"Flight Deck.sh"
     require(remove or script.is_file(), "Extract the full Steam Deck ZIP and run Setup.sh.")
     changes = {}
+    library = ROOT/"Library"
+    companion = ROOT/"Asset Studio.sh"
+    previous_studio = old.get("studio") if old else None
     if not (legacy and remove):
-        changes[shortcut_file], entry = shortcuts.update(before[shortcut_file], script, prior, remove)
+        vdf = before[shortcut_file]
+        # Remove the second entry first. The original game shortcut owns
+        # the empty-file marker if we created shortcuts.vdf on this account.
+        if remove and previous_studio:
+            vdf, _ = shortcuts.update(vdf,companion,previous_studio,True,shortcuts.STUDIO)
+        vdf, entry = shortcuts.update(vdf,script,prior,remove,icon=library/"flight-icon.png")
+        if not remove:
+            require(companion.is_file() and all((library/(app+"-icon.png")).is_file() for app in ("flight","studio")),
+                    "Extract the complete kit, including Asset Studio and Library.")
+            vdf, studio = shortcuts.update(vdf,companion,previous_studio,False,shortcuts.STUDIO,library/"studio-icon.png")
+        changes[shortcut_file] = vdf
     selected = "SC_Flight_"+("Joystick" if choice=="analogue" else "Keyboard")+"_controller_neptune.vdf"
     report = ""
     if legacy:
@@ -264,7 +277,7 @@ def configure(client, user, state, choice, key="", guard=offline):
         layout, managed = controller(layout, selected, False, title)
         if not managed and not prior_name:
             report += "Existing custom layout preserved. "
-        new_state = dict(shortcut=entry, template=selected, managed=managed, padCreated=created, artwork=art)
+        new_state = dict(shortcut=entry, studio=studio, template=selected, managed=managed, padCreated=created, artwork=art)
         if prior_name:
             new_state["cloud_original"]=prior_name
             report += "Repaired a legacy Flight Deck layout for the built-in controller. "
@@ -303,27 +316,36 @@ def configure(client, user, state, choice, key="", guard=offline):
             changes[path]=None
             del art[name]
     if not remove:
-        for i,suffix in enumerate(SUFFIXES):
-            stem = str(entry["id"])+suffix
-            if any((grid/(stem+ext)).exists() for ext in (".jpg",".png",".jpeg",".webp",".gif")):
-                continue
-            result = None
-            if key:
-                try:
-                    result=artwork(key,i)
-                except (OSError,TypeError,KeyError,ValueError,AttributeError):
-                    report += "SteamGridDB unavailable. "
-                    key=""
-            if not result:
-                for ext in (".jpg",".png"):
-                    cached=client/"appcache/librarycache"/(APP+{"":"_header","p":"_library_600x900","_hero":"_library_hero","_logo":"_logo"}[suffix]+ext)
-                    if cached.is_file() and cached.stat().st_size<=12000000:
-                        result=(ext,read(cached))
-                        break
-            if result:
-                ext,data=result
+        # Offline artwork for each entry. Only replace a managed fallback
+        # from the original game cache. Keep changed and community images.
+        for app, record in (("studio",studio),("flight",entry)):
+            for i,(suffix, item) in enumerate(zip(SUFFIXES,("portrait","header","hero","logo"))):
+                stem = str(record["id"])+suffix
+                existing = [grid/(stem+ext) for ext in (".jpg",".png",".jpeg",".webp",".gif")
+                            if os.path.lexists(grid/(stem+ext))]
+                if existing:
+                    if len(existing)!=1 or existing[0].name not in art or app!="flight":continue
+                    cached = client/"appcache/librarycache"/(APP+{"":"_header","p":"_library_600x900","_hero":"_library_hero","_logo":"_logo"}[suffix]+existing[0].suffix)
+                    if not cached.is_file() or cached.stat().st_size>12000000 or read(cached)!=read(existing[0]):continue
+                result = None
+                if key and app=="flight":
+                    try:result=artwork(key,i)
+                    except (OSError,TypeError,KeyError,ValueError,AttributeError):
+                        report += "SteamGridDB unavailable. "
+                        key=""
+                if result:
+                    ext,data=result
+                else:
+                    ext = ".jpg" if (app,item)==("flight","hero") else ".png"
+                    data = read(library/(app+"-"+item+ext))
+                    require(data and data.startswith(b"\xff\xd8" if ext==".jpg" else b"\x89PNG"),"Missing library artwork. Extract the full kit.")
                 path=grid/(stem+ext)
-                before[path]=None
+                for old_path in existing:
+                    before[old_path]=read(old_path)
+                    if old_path!=path:
+                        changes[old_path]=None
+                        del art[old_path.name]
+                before.setdefault(path,None)
                 changes[path]=data
                 art[path.name]=hashlib.sha256(data).hexdigest()
     changes[marker]=None if remove else json.dumps(new_state,sort_keys=True).encode()
@@ -348,6 +370,7 @@ def configure(client, user, state, choice, key="", guard=offline):
     if remove:
         return report+"Removed Flight Deck integration."
     return report+("In Steam, open Library → Non-Steam and launch\n"+shortcuts.TITLE+
+                   "\nOpen "+shortcuts.STUDIO+" for the browser tools."
                    "\nLeave forced compatibility off for this shortcut.\n\n"
                    "The regular Strike Commander entry runs the original\n"
                    "game without the Flight Deck fixes.")

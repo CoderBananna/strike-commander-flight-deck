@@ -1,16 +1,30 @@
-FLIGHT DECK 2.1.2 TEST 10   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 11   /   STEAM DECK   /   DESKTOP STUDIO
+
+In Steam, choose Strike Commander - Flight Deck to fly. Open
+Strike Commander - Asset Studio for the browser tools. Leave forced
+compatibility off on both. On the desktop, open Flight Deck - Asset
+Studio or run Asset Studio.sh. Flight library has the pilot's manual,
+printable controller cards, mission briefings and project history.
+
+Can barely feel a thing? In Asset Studio, try Test Deck pads with your
+thumbs resting on the trackpads. In the blue game launcher, highlight
+Rumble strength, press A until you see Deck pads and confirm a flight.
+That's an experimental setting for the built-in Steam Deck pads.
+It adds a short pulse for weapons, hits, afterburner, take-off,
+touchdown and the landing gear. Flares and chaff still use Steam Input.
+Use Strong or Standard for a separate controller.
 
 New installation? In Desktop Mode extract SC-Deck, exit Steam and run
-Setup.sh. For an existing kit, use the Preview 10 command on GitHub.
+Setup.sh. For an existing kit, use the Preview 11 command on GitHub.
 
-Open Strike Commander - Flight Deck in Steam. Look for TEST 10.
+Open Strike Commander - Flight Deck in Steam. Look for TEST 11.
 Enhanced scenery, distant buildings, the flare and chaff count and
-all the controller effects start on. Press A on Rumble
-strength to compare Strong with Standard. The flare and chaff pulses
+all the controller effects start on. Select Rumble strength to compare
+Strong, Standard and Deck pads. The flare and chaff pulses
 stay the same. Confirm a flight to save your settings.
 
 Got your own Roland files? Open Flight Deck - Roland setup on the
-desktop and choose the folder with the .ROM files or a ZIP. If the
+desktop. Pick a ZIP or both ROMs, or search a folder. If the
 shortcut isn't there, run Roland setup.sh in SC-Deck. It checks the
 files and copies matching pairs to SC-Deck/profile/Roland. We reckon
 you should keep the originals as a backup. You can review and delete
@@ -67,7 +81,7 @@ Open Manual.html for illustrated walkthroughs. Physical Deck testing is pending.
 
 Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
-far buildings. Preview 10 starts with both enhancements on. Confirm
+far buildings. Preview 11 starts with both enhancements on. Confirm
 a flight to remember your choice.
 Direct DOSBox shortcuts only support original graphics.
 The experimental view renders the world at 1280 x 800 with longer

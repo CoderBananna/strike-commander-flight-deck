@@ -35,6 +35,35 @@ extern "C" int materials(const char*);
 extern "C" void terrain_counts(uint64_t*);
 #include "maps.inc"
 #include "grip.h"
+// Opt-in portable feedback. The native helper creates a private, temporary
+// 16-byte mapping. Publish only a sequence number and a known event ID.
+// Wine and the Linux launcher share the same backing pages. No pipe waits,
+// disk flushes or HID calls on the simulation thread.
+struct PadCues {
+ volatile LONG *words=nullptr;
+ unsigned serial=0;
+ void attach(){
+  wchar_t path[4096];
+  DWORD n=GetEnvironmentVariableW(L"FD_DECK_TAPS",path,4096);
+  if(!n||n>=4096)return;
+  HANDLE file=CreateFileW(path,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
+                          nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(file==INVALID_HANDLE_VALUE)return;
+  LARGE_INTEGER size;
+  HANDLE mapping=GetFileSizeEx(file,&size)&&size.QuadPart==16?
+    CreateFileMappingW(file,nullptr,PAGE_READWRITE,0,16,nullptr):nullptr;
+  CloseHandle(file);
+  if(!mapping)return;
+  auto view=static_cast<LONG*>(MapViewOfFile(mapping,FILE_MAP_WRITE,0,0,16));
+  CloseHandle(mapping);
+  if(view && std::memcmp(view,"FDP1",4)==0)words=view;
+  else if(view)UnmapViewOfFile(view);
+ }
+ void cue(unsigned event){
+  if(words)InterlockedExchange(words+1,LONG((++serial<<8)|event));
+ }
+ ~PadCues(){if(words)UnmapViewOfFile(const_cast<LONG*>(words));}
+};
 static bool test=false,assist=true,deck=false;
 static int setting(const char*key,int fallback){
  const char *val=getenv(key);if(!val||!*val)return fallback;
@@ -297,6 +326,8 @@ int main(int argc,char**argv){
  countermeasures::Feedback feedback;
  countermeasures::Ordnance ordnance;
  deck=flag("--deck");
+ PadCues pads;
+ if(deck&&!test)pads.attach();
  const bool strong=deck&&!flag("--standard-rumble");
  usingStick=flag("--stick");assist=!flag("--raw");
  if(deck){
@@ -421,6 +452,7 @@ int main(int argc,char**argv){
     const auto hit=impact.sample(ram,size,frame,now).tuned(strong);
     if(hit.duration){
      hit.play(controller);
+     pads.cue(3);
      if(test)std::printf("Impact %u points=%u duration=%u\n",frame,hit.units,unsigned(hit.duration));
     }
    }
@@ -431,6 +463,7 @@ int main(int argc,char**argv){
     const auto pulse=countermeasures::FlightEvents::effect(event).tuned(strong);
     if(pulse.duration&&!busy){
      pulse.play(controller);
+     pads.cue(event&2?5:event&4?6:event&8?7:event&16?8:4);
      if(test)std::printf("Flight cue %u %s duration=%u\n",frame,event&2?"touchdown":event&4?"liftoff":event&8?"gear-up":event&16?"gear-down":"afterburner",unsigned(pulse.duration));
     }
    }
@@ -440,6 +473,7 @@ int main(int argc,char**argv){
     // release priority over a burst of cannon fire.
     if(kick.duration && !busy && !(vibrate && bits)){
      kick.play(controller);
+     pads.cue(kick.weapon==countermeasures::Weapon::Cannon?1:2);
      if(test)std::printf("Weapon %u %s units=%u duration=%u\n",frame,
          countermeasures::table[unsigned(kick.weapon)].name,kick.units,unsigned(kick.duration));
     }

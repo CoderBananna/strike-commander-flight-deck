@@ -110,6 +110,8 @@ def check(keys, expected, code=1, analog=False, updates=None, prefs=0, stored=No
     assert result == ([] if expected is None else [expected]) + [code], (keys, result, expected, code)
 
 check([B], None, 7)
+check([0x50,0x48]+[up]*5+[A]+[down]*5+[A],0,33,prefs=123,stored=123,display=6,saved_display=10)
+check([0x50,0x48]+[up]*5+[A]+[down]*5+[A],0,33,prefs=123,stored=123,display=10,saved_display=2)
 check([down]*17+[up,B],None,7,highlights=list(range(6,23))+[6,22])
 check([0x50,0x48,A],0,33,prefs=123,stored=123,display=2,saved_display=2)
 check([0x50,0x48]+[up]*5+[A]+[down]*5+[0x33,A],0,17,prefs=123,stored=127,display=2,saved_display=4)

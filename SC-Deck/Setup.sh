@@ -40,9 +40,9 @@ python3 -I exports.py --offer || printf '%s\n' 'You can retry media setup in Ass
 printf '%s\n' 'To uninstall later, run Manage Flight Deck.sh and choose Uninstall Flight Deck. You can keep a backup or delete the kit.'
 printf '%s\n' 'Flight Deck uses its own non-Steam shortcut. Leave compatibility overrides off on that shortcut.'
 if command -v kdialog >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-    if ! kdialog --title 'Flight Deck' --yesno 'Add Strike Commander - Flight Deck to your Non-Steam library? This also restores the original game if an earlier setup connected it. Choose No for manual setup.'; then
-        guide='In Steam, add Flight Deck.sh as a non-Steam game.
-Name it Strike Commander - Flight Deck and launch it.
+    if ! kdialog --title 'Flight Deck' --yesno 'Add Flight Deck and Asset Studio to your Non-Steam library? This also restores the original game if an earlier setup connected it. Choose No for manual setup.'; then
+        guide='In Steam, add Flight Deck.sh and Asset Studio.sh as non-Steam games.
+Name the game Strike Commander - Flight Deck and launch it.
 Leave forced compatibility off for this shortcut.
 
 The regular Strike Commander entry runs the original

@@ -21,7 +21,12 @@ def dialog(kind, text):
     desktop = os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
     if desktop and shutil.which("kdialog"):
         args = ["kdialog", "--title", title]
-        if kind == "folder":
+        if kind == "source":
+            args += ["--menu", text, "files", "Choose a ZIP or both .ROM files", "folder", "Search a folder and its subfolders"]
+        elif kind == "files":
+            args = ["kdialog", "--title", text, "--getopenfilename", str(Path.home()),
+                    "*.zip *.ZIP *.rom *.ROM|Roland ZIP or ROM files", "--multiple", "--separate-output"]
+        elif kind == "folder":
             args = ["kdialog", "--title", text, "--getexistingdirectory", str(Path.home())]
         elif kind == "choose":
             args += ["--menu", text, "keep", "Keep originals (recommended)",
@@ -33,7 +38,14 @@ def dialog(kind, text):
             args += ["--error" if kind == "error" else "--msgbox", text]
     elif desktop and shutil.which("zenity"):
         args = ["zenity", "--title="+title, "--width=510"]
-        if kind == "folder":
+        if kind == "source":
+            args += ["--list", "--no-markup", "--text", text, "--height=355", "--column=ID",
+                     "--column=Where are your files?", "--hide-column=1", "--print-column=1",
+                     "files", "Choose a ZIP or both .ROM files", "folder", "Search a folder and its subfolders"]
+        elif kind == "files":
+            args = ["zenity", "--file-selection", "--multiple", "--separator=\n", "--title="+text,
+                    "--file-filter=Roland files | *.zip *.ZIP *.rom *.ROM"]
+        elif kind == "folder":
             args = ["zenity", "--file-selection", "--directory", "--title="+text]
         elif kind == "choose":
             args += ["--list", "--no-markup", "--text", text, "--height=370",
@@ -47,6 +59,7 @@ def dialog(kind, text):
             args += ["--error" if kind == "error" else "--info", "--no-markup", "--text", text]
     else:
         print(text)
+        if kind == "source":return "folder"
         if kind in ("folder", "choose", "confirm"):
             try:
                 if kind == "folder":
@@ -68,7 +81,7 @@ def identity(path):
     return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
 
 
-def candidates(folder, profile):
+def candidates(folder, profile, selected=None):
     # Stay in the chosen folder. Don't follow links, scan the installed kit,
     # or unpack arbitrary archives. Limit work if someone points at Home.
     if not folder.is_dir() or folder == profile or profile in folder.parents:
@@ -76,7 +89,14 @@ def candidates(folder, profile):
     loose, archives = {}, []
     count = 0
     known = {digest for row in flight.ROLAND_PAIRS for digest in row[2:]}
-    for here, dirs, files in os.walk(folder):
+    # An explicit file selection must never bring in its neighbours.
+    if selected:
+        if len(selected)>128 or any(p.parent.resolve()!=folder or p.is_symlink() for p in selected):
+            raise flight.Issue("Select the files from one folder, or use Search a folder instead.")
+        rows = [(folder, [], [p.name for p in selected])]
+    else:
+        rows = os.walk(folder)
+    for here, dirs, files in rows:
         base = Path(here)
         count += len(files) + len(dirs)
         if count > 10000:
@@ -104,12 +124,12 @@ def installed(profile):
     return {family: flight.roland_files(profile, family) for family in names}
 
 
-def copy_pairs(folder, profile):
+def copy_pairs(folder, profile, selected=None):
     if profile.is_symlink() or not profile.is_dir():
         raise flight.Issue("Run Setup.sh first so Flight Deck can prepare your profile.")
     existing = set((profile/"Roland").glob("*.ROM"))
     before = installed(profile)
-    loose, archives = candidates(folder.resolve(), profile)
+    loose, archives = candidates(folder.resolve(), profile, selected)
     if loose:
         flight.import_roms(profile, [item[0] for item in loose.values()])
     # Prefer loose files. Keep ZIPs intact, as the player may have packed
@@ -157,10 +177,21 @@ def remove_originals(profile, files):
 
 
 def run(profile):
-    chosen = dialog("folder", "Choose the folder with your Roland ROM files or ZIP")
-    if not chosen:
+    how = dialog("source", "Got a ZIP? Choose it as it is. No need to unzip it.\n"
+                 "For loose ROMs, choose the control and PCM files together.\n\n"
+                 "You can also search a whole folder. That picker only shows folders.")
+    if how == "files":
+        paths = [Path(p) for p in dialog("files", "Choose one ZIP or select the control and PCM files together").splitlines() if p]
+        if not paths:return
+        if any(p.suffix.lower()==".zip" for p in paths) and len(paths)!=1:
+            raise flight.Issue("Choose one ZIP at a time, or use Search a folder.")
+        added, files = copy_pairs(paths[0].parent, profile, paths)
+    elif how == "folder":
+        chosen = dialog("folder", "Choose the folder containing your ZIP or ROMs. Files are hidden in this view.")
+        if not chosen:return
+        added, files = copy_pairs(Path(chosen).expanduser(), profile)
+    else:
         return
-    added, files = copy_pairs(Path(chosen).expanduser(), profile)
     available = installed(profile)
     if not any(available.values()):
         raise flight.Issue("I couldn't find a matching pair. Put both the control and PCM .ROM files "

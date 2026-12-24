@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 10',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 11',0x17)
     line(2,4,'─'*72,0x19)
     line(24 if mode<2 else 4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(3 if mode<2 else 5,7,' '*66,0x30)
@@ -91,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 10','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 11','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -315,7 +315,7 @@ lookfile=buf(b'FDLOOK.DAT\0')
 lookslot=buf(bytes(4))
 strength=buf(bytes(1))
 strengthtext=buf(b''.join(('   Rumble strength'.ljust(32)+value).ljust(66).encode('ascii')
- for value in ['Strong         A / change','Standard       A / change']))
+ for value in ['Strong         A / change','Standard       A / change','Deck pads      Built-in only']))
 cmfile=buf(b'FDHINT.DAT\0')
 cmslot=buf(bytes(4))
 cmready=buf(bytes(1))
@@ -411,14 +411,16 @@ cmclose:
  cmp byte ptr [{lookslot+2}],0x47
  jne invalidlook
  mov al,[{lookslot+3}]
- cmp al,6
+ cmp al,10
  ja invalidlook
  cmp al,3
+ je invalidlook
+ cmp al,7
  je invalidlook
  mov ah,al
  and al,3
  mov [{graphics}],al
- and ah,4
+ and ah,12
  mov [{strength}],ah
  jmp boot
 invalidlook:
@@ -856,6 +858,9 @@ cmnext:
  cmp byte ptr [{strength}],0
  je strengthline
  add si,66
+ cmp byte ptr [{strength}],8
+ jne strengthline
+ add si,66
 strengthline:
  mov cx,66
  mov ah,0x1f
@@ -987,7 +992,10 @@ other:
  je poll
  cmp ah,0xe2
  jne feedbackbutton
- xor byte ptr [{strength}],4
+ add byte ptr [{strength}],4
+ cmp byte ptr [{strength}],12
+ jb poll
+ mov byte ptr [{strength}],0
  jmp poll
 feedbackbutton:
  mov cl,ah

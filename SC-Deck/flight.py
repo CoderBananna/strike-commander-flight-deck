@@ -159,6 +159,7 @@ MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
 TEST5 = {"DECK.COM":"ce30231a0ee9863103d574cf964eb2ad8eb50a0035157280924c036118a77c90"}
 TEST6 = {"DECK.COM":"5d15c22935e0b54749e4d94dbf19b49c3f243dca7a43ef31eaa409e56ba79edd"}
+TEST10 = {"DECK.COM":"15a22dffe21647983ff8b34092aaac191993a35e07865e82333977bf2a47858d"}
 TEST9 = {"DECK.COM":"3ffa4e3078c14e59189e4301ecd3a6e27c6e31783e876d9036c9f2de48e76ad2"}
 TEST8 = {"DECK.COM":"c308371e85daa3ebfd8939c3f921b0fd481de52e800c1398cd6ece9bad978bd6"}
 TEST8_EARLY = {"DECK.COM":"cabca4c481edb388742bb6888ee89a52299b0fd414f5d6e0835272374d1b06fe"}
@@ -366,7 +367,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,TEST10,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -492,7 +493,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.2"  # Preview 10
+VERSION = "2.1.2"  # Preview 11
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -614,7 +615,7 @@ def feedback_flags(profile, initialise=False):
     # Older menus wrote zero even when the user hadn't touched a switch.
     # Apply the new defaults once, keeping their choice of music. After
     # that even a saved zero is intentional. FDLOOK holds picture (0..2)
-    # and standard rumble (bit 2). Older launchers can still read FDHINT.
+    # and rumble (0 strong, 4 standard, 8 Deck pads). Older launchers can still read FDHINT.
     marker=profile/"FDLOOK.DAT"
     fresh=not path.exists() and not path.is_symlink()
     if fresh:
@@ -643,7 +644,7 @@ def display_options(profile):
     require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
             "Unexpected display preference file. Check FDLOOK.DAT.")
     data=path.read_bytes()
-    require(len(data)==4 and data[:3]==b"FDG" and data[3] in (0,1,2,4,5,6),
+    require(len(data)==4 and data[:3]==b"FDG" and data[3] in (0,1,2,4,5,6,8,9,10),
             "Invalid display preferences. Check FDLOOK.DAT.")
     return data[3]
 
@@ -822,7 +823,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"],TEST9["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"],TEST9["DECK.COM"],TEST10["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -860,7 +861,20 @@ def play(argv):
         go.unlink()
         enhanced=enhanced_command(cmd,PROFILE,request)
         if "--mt32" in enhanced or "--cm32l" in enhanced:env["FD_ROLAND"]=winpath(PROFILE/"Roland")
-        result=subprocess.run(enhanced,cwd=PROFILE,env=env)
+        env.pop("FD_DECK_TAPS",None)
+        if display_options(PROFILE)&8 and feedback_flags(PROFILE)&(8|16|32|64):
+            # The explicit Deck pads setting addresses the handheld itself.
+            # Keep external controllers on their usual Steam Input route.
+            sys.path.insert(0,str(ROOT))
+            import deck_pads
+            with deck_pads.bridge(folder,env,winpath) as ready:
+                if not ready and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+                    note="Deck pads unavailable. Using Strong instead. Try Test Deck pads in Asset Studio."
+                    if shutil.which("kdialog"):subprocess.run(["kdialog","--passivepopup",note,"5"])
+                    elif shutil.which("notify-send"):subprocess.run(["notify-send","Flight Deck",note])
+                result=subprocess.run(enhanced,cwd=PROFILE,env=env)
+        else:
+            result=subprocess.run(enhanced,cwd=PROFILE,env=env)
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,56)]:
         page=marker.read_bytes().strip()[-1]-48
         marker.unlink()

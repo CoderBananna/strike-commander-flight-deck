@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.2-preview.10"
-DECK_VERSION = "2.1.2-preview.10"
+WINDOWS_VERSION = "2.1.2-preview.11"
+DECK_VERSION = "2.1.2-preview.11"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -87,6 +87,8 @@ def studio_assets(portable=False):
 def windows_archive():
     windows = {"Flight Deck.exe": ROOT / "Build" / "Flight Deck.exe"}
     windows.update(studio_assets())
+    for item in ("header.png","hero.jpg","logo.png","portrait.png","icon.png"):
+        windows["Library/flight-"+item]=DECK/("Library/flight-"+item)
     windows["Guides/CD.html"] = DECK/"CD.html"
     for name in ("DOSBox.exe","SDL.dll","SDL_net.dll","GPLv2 - DOSBox (0.74).txt","dosbox-0.74-2.1.tar.gz","SDL-1.2.13.tar.gz","SDL_net-1.2.7.tar.gz","SDL_net-1.2.8.tar.gz"):
         windows["CDRuntime/"+name] = ROOT/"Build/CDRuntime"/name
@@ -101,16 +103,23 @@ def windows_archive():
 def main():
     parser=argparse.ArgumentParser(description="Package the Windows installer and both portable downloads.")
     parser.add_argument("--zip-only",action="store_true",help="Skip Windows Setup for a local ZIP-only build")
+    parser.add_argument("--deck-only",action="store_true",help="Build the SteamOS/Linux kit without touching Windows downloads.")
     opts=parser.parse_args()
-    windows=windows_archive()
+    if not opts.deck_only:windows=windows_archive()
     # Preview Setup uses separate per-user shortcuts, directory and uninstall key.
-    if not opts.zip_only:
+    if not opts.zip_only and not opts.deck_only:
         # Build Setup from the verified archive, not a second list of files.
         sys.path.insert(0,str(ROOT/"tools"))
         import windows_setup
         windows_setup.build(windows,WINDOWS_VERSION,tests=True)
     deck = {name: DECK / name for name in KIT + LAYOUTS + GUIDES}
     deck.update(studio_assets(True))
+    for item in ("deck_pads.py","library.js"):
+        deck[item]=DECK/item
+    for app in ("flight","studio"):
+        for item in ("portrait","hero","logo","header","icon"):
+            image=f"Library/{app}-{item}."+("jpg" if app=="flight" and item=="hero" else "png")
+            deck[image]=DECK/image
     # Include the offline menu for ZIP users too. The one-line installer
     # refreshes these exact two files when it stages the same kit.
     menu = ROOT/"site/install.sh"

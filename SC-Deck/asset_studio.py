@@ -17,6 +17,10 @@ STATIC = ('index.html studio.css studio.js workshop.css workshop.js objects.css 
           'designer.css designer.js compiler.js radio.js inbound.js brief-view.css brief-view.js campaign.js squadron.js campaigns.js campaigns.css maps.css maps.js cinema.css cinema.js music.js music.css score.js media.js theatre.js player.js munt.wasm opl.wasm stats.json mark.svg').split()
 
 
+LIBRARY = {"Asset Studio.txt","Manual.html","Controls.html","History.html","Briefings.html","Campaign comparison.html",
+           "Campaign shots.csv","Designer.jpg","Routes.jpg","StrikeCommander.png"}
+MIME.update({".png":"image/png",".jpg":"image/jpeg",".csv":"text/csv; charset=utf-8"})
+
 def verified(profile):
     disc, tree = profile / 'CD.ISO', profile / 'LILTRE.TRE'
     if not disc.is_file() or not tree.is_file() or tree.stat().st_size != 8034056:
@@ -38,6 +42,7 @@ def assets():
     else:
         icon, fonts = folder / 'mark.svg', folder / 'fonts'
     out = {name: folder / name for name in STATIC}
+    out['library.js'] = ROOT/'library.js'
     out['relay.json'] = ROOT / 'Examples/Silent Relay II.json' if folder == ROOT / 'Studio' else folder / 'Silent Relay II.json'
     out['ridge.json'] = ROOT / 'Examples/Ridge Patrol.json' if folder == ROOT / 'Studio' else folder / 'Ridge Patrol.json'
     out.update({'mark.svg': icon, 'missions.json': ROOT / 'Missions.json'})
@@ -176,6 +181,21 @@ class Local(BaseHTTPRequestHandler):
         if not self.headers['Content-Length'].isdigit() or len(self.headers['Content-Length'])>9 or int(self.headers['Content-Length'])>limit:
             self.send_error(400)
             return
+        if name in ("pad-test","studio-alive","studio-exit"):
+            srv.active=time.monotonic()
+            msg=""
+            if name=="pad-test":
+                with srv.pad_lock:
+                    if srv.active-srv.pad_time < 1:
+                        self.send_error(429)
+                        return
+                    srv.pad_time=srv.active
+                    try:msg=srv.pads.try_pads()
+                    except OSError as exc:msg=str(exc)
+            else:
+                srv.close_at=srv.active+8 if name=="studio-exit" else None
+            self.reply("application/json",json.dumps({"message":msg}).encode())
+            return
         if not srv.media_lock.acquire(False):
             self.send_error(409)
             return
@@ -224,9 +244,35 @@ class Local(BaseHTTPRequestHandler):
             if hashlib.sha256(data).hexdigest()!=pair[0][idx+2]:
                 self.send_error(404)
                 return
+        elif kind=="library":
+            from urllib.parse import unquote
+            doc = unquote(part.partition("?")[0])
+            if doc not in LIBRARY:
+                self.send_error(404)
+                return
+            path = ROOT/doc
+            if path.is_symlink() or not path.is_file():
+                self.send_error(404)
+                return
+            if doc == "Asset Studio.txt":
+                import html
+                guide=html.escape(path.read_text("utf-8"))
+                self.reply("text/html; charset=utf-8",('<!doctype html><title>Asset Studio guide</title>'
+                           '<style>body{background:#0d1c29;color:#ecf5ff;font:18px/1.6 sans-serif;white-space:pre-wrap;'
+                           'max-width:76ch;margin:auto;padding:2rem} @media print{body{color:black;background:white}}</style>'
+                           +guide).encode(),book=True)
+                return
+            if doc == "Briefings.html":
+                data = srv.operations.briefings(show=False,as_html=True)
+            else:
+                data = path.read_bytes()
+            self.reply(MIME[path.suffix],data,book=True)
+            return
         elif name in srv.files:
             file = srv.files[name]
             data, mime = file.read_bytes(), MIME[file.suffix]
+            if name == "index.html":
+                data=data.replace(b"</body>",b'<script type="module" src="library.js"></script></body>')
         elif kind in srv.sources and part.isdecimal() and len(part) < 4:
             with srv.sources[kind].open('rb') as stream:
                 stream.seek(int(part) * BLOCK)
@@ -239,7 +285,7 @@ class Local(BaseHTTPRequestHandler):
             return
         self.reply(mime,data)
 
-    def reply(self,mime,data):
+    def reply(self,mime,data,book=False):
         srv=self.server
         srv.active = time.monotonic()
         self.send_response(200)
@@ -248,8 +294,12 @@ class Local(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; "
+        if not book:self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+        # Offline manuals use inline controls. Only the fixed document list
+        # can run inside the sandboxed viewer. Keep the Studio policy strict.
+        policy = ("default-src 'self'; script-src 'unsafe-inline'; frame-ancestors 'self'; connect-src 'none'; " if book else
+                  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; ")
+        self.send_header('Content-Security-Policy', policy+
                          "object-src 'none'; base-uri 'none'; form-action 'none'; "
                          "style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:")
         self.end_headers()
@@ -273,6 +323,13 @@ def main():
         spec=importlib.util.spec_from_file_location("fd_exports",ROOT/"exports.py")
         server.exports=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(server.exports)
+        sys.path.insert(0,str(ROOT))
+        import operations, deck_pads
+        server.operations=operations
+        server.pads=deck_pads
+        server.pad_lock=threading.Lock()
+        server.pad_time=-10
+        server.close_at=None
         server.profile=args.profile
         server.media_lock=threading.Lock()
         server.last_film=None
@@ -281,10 +338,23 @@ def main():
         url = 'http://' + server.host + server.prefix
         print('Studio is open locally. Press Ctrl+C to stop.\n' + url, flush=True)
         if not args.no_browser:
-            webbrowser.open(url)
+            # A separate window keeps the browser visible to Gamescope.
+            # Desktop Mode uses the player's normal browser and profile.
+            opened=False
+            if os.environ.get("XDG_CURRENT_DESKTOP","").lower()=="gamescope" or os.getenv("SteamOSGameMode")=="1":
+                if shutil.which("flatpak"):
+                    for app in ("org.mozilla.firefox","com.google.Chrome","org.chromium.Chromium","com.microsoft.Edge"):
+                        if subprocess.run(["flatpak","info",app],capture_output=True).returncode==0:
+                            subprocess.Popen(["flatpak","run",app,"--new-window",url])
+                            opened=True
+                            break
+            if not opened and not webbrowser.open(url):
+                raise ValueError("Install a browser in Desktop Mode and open Asset Studio again.")
         server.timeout = 1
         server.active = time.monotonic()
         while time.monotonic() - server.active < 3600:
+            if server.close_at and time.monotonic()>server.close_at and not server.media_lock.locked():
+                break
             server.handle_request()
 
 
@@ -294,4 +364,7 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         pass
     except (ValueError, OSError) as exc:
+        if os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
+            if shutil.which("kdialog"):subprocess.run(["kdialog","--title","Asset Studio","--error",str(exc)])
+            elif shutil.which("zenity"):subprocess.run(["zenity","--error","--no-markup","--text",str(exc)])
         sys.exit(str(exc))
