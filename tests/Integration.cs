@@ -228,7 +228,7 @@ class IntegrationTests {
   }finally{Engine.Root=rootBeforePreview;Engine.Preview=false;}
   Equal(withoutPreview,Files(steam));
   Check(manager.CheckProfile(false,out digital)==null,"Stable profile changed by preview");
-  Console.WriteLine("OK  Stable and Preview 9 coexist with separate mappings, refresh and removal");
+  Console.WriteLine("OK  Stable and Preview 10 coexist with separate mappings, refresh and removal");
   manager.Apply(false,null);
   string rel="{\"tag_name\":\"december_081_fixes\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"NeoSC-0.8.1-win64.zip\",\"size\":1024,\"id\":321,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Neo.Project+"/releases/download/december_081_fixes/NeoSC-0.8.1-win64.zip\"}]}";
   Check(Neo.Parse(rel).version=="0.8.1","NeoSC release detection");
@@ -563,11 +563,11 @@ partial class Flight {
      var buzz=f.Get<System.Windows.Controls.CheckBox>("CMRumble");
      var weapon=f.Get<System.Windows.Controls.CheckBox>("WeaponRumble");
      var damageBox=f.Get<System.Windows.Controls.CheckBox>("DamageRumble");
-     if(!damageBox.IsVisible||damageBox.IsChecked!=false||!weapon.IsVisible||weapon.IsChecked!=false||!count.IsVisible||!buzz.IsVisible||count.IsChecked!=false||buzz.IsChecked!=false)throw new Exception("Feedback defaults");
+     if(!damageBox.IsVisible||damageBox.IsChecked!=true||!weapon.IsVisible||weapon.IsChecked!=true||!count.IsVisible||!buzz.IsVisible||count.IsChecked!=true||buzz.IsChecked!=true)throw new Exception("Feedback defaults");
      var burner=f.Get<System.Windows.Controls.CheckBox>("BurnerRumble");
      var landing=f.Get<System.Windows.Controls.CheckBox>("LandingRumble");
      var gear=f.Get<CheckBox>("GearRumble");
-     if(!burner.IsVisible||!landing.IsVisible||!gear.IsVisible||gear.IsChecked!=true||burner.IsChecked!=false||landing.IsChecked!=true||Roland.Selected!="adlib")throw new Exception("Flight defaults");
+     if(!f.Enhanced||!f.Distant||!burner.IsVisible||!landing.IsVisible||!gear.IsVisible||gear.IsChecked!=true||burner.IsChecked!=true||landing.IsChecked!=true||Roland.Selected!="adlib")throw new Exception("Flight defaults");
      string prefsFile=Path.Combine(Engine.Root,"countermeasures.txt");
      File.WriteAllText(prefsFile,"69");
      if(SavedFeedback(prefsFile)!=(69|32|128))throw new Exception("Upgrade lost preferences");

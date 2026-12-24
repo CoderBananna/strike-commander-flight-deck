@@ -1,8 +1,8 @@
-FLIGHT DECK 2.1.2 TEST 9   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2 TEST 10   /   WINDOWS PREVIEW
 
 Run Windows Setup. Add Flight Deck to Steam is ticked by default.
 Finish any games before agreeing to restart Steam. Open Strike
-Commander - Flight Deck Preview 9 in your Steam library. Your usual
+Commander - Flight Deck Preview 10 in your Steam library. Your usual
 Flight Deck shortcut and pilot stay separate. Earlier previews share
 the test profile. If you skip Steam, you can add it in Steam setup.
 
@@ -15,7 +15,9 @@ For controller layouts, exit Steam and use Steam setup in Flight Deck.
 Use the same menu to remove a portable shortcut before deleting the kit.
 
 Choose Launch game or Jump to mission. Open Controller feedback & HUD
-to pick the effects you want. Both wheel settings start on. You'll
+to pick the effects you want. A new profile starts with enhanced
+scenery, distant buildings, flare and chaff counts and rumble on.
+Your saved Windows preferences still apply. You'll
 feel a tick at lift-off and a bump on touchdown. The landing gear
 clicks when it locks up and gives a firmer clunk when it locks down.
 If the game ignores a gear request, the controller stays quiet.
@@ -39,9 +41,8 @@ optional FFmpeg download in Setup, choose Enable media exports in
 Music or Cinema. If it's already available, just use Save MP3 or Save
 MP4. Playback and WAV work without it.
 
-You can also switch on damage rumble, weapon rumble, flare and chaff
-rumble and the remaining count. These options use the 64-bit game
-window with either graphics setting.
+The feedback options use the 64-bit game window with either graphics
+setting.
 Vibration depends on your controller and Steam Input settings.
 
 If you've got the 2026 Steam Controller, turn it on and choose Launch
@@ -94,8 +95,8 @@ Campaigns opens Operation Southwind. Save campaign before closing Studio.
 Flight library detects the GOG Strategy Guide and Chris Roberts bibliography
 in Downloads or Extras. These bonus books are separate GOG downloads.
 
-Select Launch game or choose a mission, then tick Enhanced scenery.
-The setting is remembered. Turn it off for the original DOSBox.
+Select Launch game or choose a mission to change Enhanced scenery.
+Turn it and the feedback options off to use the original DOSBox.
 The experimental view renders the world at 1280 x 800 with longer
 terrain range. Enhanced flights start full screen. Alt+Enter switches
 to a window or back. Ctrl+F12 compares views.

@@ -149,7 +149,7 @@ partial class Flight {
  // numeric file readable by earlier launchers sharing the preview profile.
  static int SavedFeedback(string path){
   const int wheels=32|128;
-  if(!File.Exists(path))return wheels;
+  if(!File.Exists(path))return 1|2|4|8|16|wheels; // Music still follows the player’s selection.
   int value;
   if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0||
      !Int32.TryParse(File.ReadAllText(path),out value)||value<0||value>255)return 0;
@@ -274,7 +274,7 @@ partial class Flight {
   var path=Path.Combine(Engine.Root,"graphics.txt");
   box.IsEnabled=Scenery.Available;
   if(!box.IsEnabled)box.ToolTip="Enhanced scenery needs the complete 64-bit Windows ZIP.";
-  string saved="";
+  string saved="buildings";
   try{if(!test && File.Exists(path))saved=File.ReadAllText(path);}catch{}
   box.IsChecked=box.IsEnabled&&(saved=="enhanced"||saved=="buildings");
   far.IsChecked=Enhanced&&saved=="buildings";

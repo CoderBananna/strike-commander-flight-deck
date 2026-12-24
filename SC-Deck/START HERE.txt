@@ -1,26 +1,32 @@
-FLIGHT DECK 2.1.2 TEST 9   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 10   /   STEAM DECK   /   DESKTOP STUDIO
 
 New installation? In Desktop Mode extract SC-Deck, exit Steam and run
-Setup.sh. For an existing kit, use the Preview 9 command on GitHub.
+Setup.sh. For an existing kit, use the Preview 10 command on GitHub.
 
-Run Manage Flight Deck.sh in Desktop Mode to enable exports or choose
-Uninstall and keep a backup. This removes the managed Steam shortcut
-and moves your kit and pilot into a dated folder. It keeps the original
-game and uses the same disk space. The menu works offline.
+Open Strike Commander - Flight Deck in Steam. Look for TEST 10.
+Enhanced scenery, distant buildings, the flare and chaff count and
+all the controller effects start on. Press A on Rumble
+strength to compare Strong with Standard. The flare and chaff pulses
+stay the same. Confirm a flight to save your settings.
 
-Open Strike Commander - Flight Deck through Steam. Wheel feedback is
-on by default. You'll feel a tick at lift-off and a bump on landing.
-The gear clicks when it locks up and gives a firmer clunk when it
-locks down. To switch it off, highlight Wheels and landing gear on
-the blue menu and press A. Confirm your flight to save your choice.
+Got your own Roland files? Open Flight Deck - Roland setup on the
+desktop and choose the folder with the .ROM files or a ZIP. If the
+shortcut isn't there, run Roland setup.sh in SC-Deck. It checks the
+files and copies matching pairs to SC-Deck/profile/Roland. We reckon
+you should keep the originals as a backup. You can review and delete
+the loose files it copied. ZIPs stay put. No ROMs are supplied.
 
 Highlight Music and press A to cycle through AdLib, MT-32 and CM-32L.
-AdLib needs no extra files. For a Roland, drop the pair or ZIP onto
-Music in Asset Studio.sh first. Alternatively, make the folder
-SC-Deck/profile/Roland and put one ZIP containing your complete control
-and PCM pairs there. Confirm a Roland flight to import both. In Desktop
-Mode you can also select a ZIP or both .ROM files in the file picker
-when starting a flight with a missing pair. No ROMs are supplied.
+AdLib works straight away. You can also drop ROMs onto Music in
+Asset Studio. The same copies work in the game and Studio.
+
+To enable exports or uninstall, run Manage Flight Deck.sh. You can
+keep a dated backup or permanently delete the whole kit, including
+your saves and copied ROMs. The original Steam game stays put.
+
+You'll feel a tick at lift-off and a bump on landing. The gear clicks
+when it locks up and gives a firmer clunk when it locks down. To
+switch those off, select Wheels and landing gear and press A.
 
 In Desktop Mode, run Asset Studio.sh and choose Music. Search by title
 or filename. Try switching sound cards while listening to the same track.
@@ -33,8 +39,6 @@ optional FFmpeg download in Setup, choose Enable media exports in
 Music or Cinema. If it's already available, just use Save MP3 or Save
 MP4. Playback and WAV work without it.
 
-You can also switch on damage rumble, weapon rumble, flare and chaff
-rumble and the remaining count. All start off on a fresh installation.
 The Steam Deck layout uses L4 for a flare and R4 for chaff. Look in the
 top left for the remaining count. A flare gives a short tick and chaff
 a longer pulse if your controller and Steam Input support vibration.
@@ -63,7 +67,8 @@ Open Manual.html for illustrated walkthroughs. Physical Deck testing is pending.
 
 Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
-far buildings. Choose before A or L3. Each session starts on Original.
+far buildings. Preview 10 starts with both enhancements on. Confirm
+a flight to remember your choice.
 Direct DOSBox shortcuts only support original graphics.
 The experimental view renders the world at 1280 x 800 with longer
 terrain range. Enhanced flights start full screen. Alt+Enter switches

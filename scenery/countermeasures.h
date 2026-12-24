@@ -36,6 +36,22 @@ struct Kick {
  unsigned units=0;
  Uint16 low=0,high=0;
  Uint32 duration=0;
+ // Boost weak tactile cues without flattening both motors on a heavy hit.
+ // Timing and hit priority stay with the simulation. Only extend short taps.
+ Kick tuned(bool strong)const{
+  if(!strong||!duration)return *this;
+  auto gain=[](unsigned v)->Uint16{
+   if(!v)return 0;
+   const unsigned boosted=v<21000?2*v+10500:52500+(v-21000)/3;
+   return Uint16(boosted>65535?65535:boosted);
+  };
+  Kick out=*this;
+  out.low=gain(low);out.high=gain(high);
+  if(!units||weapon!=Weapon::None){
+   if(duration<150)out.duration+=weapon==Weapon::Cannon?24:55;
+  }
+  return out;
+ }
  bool play(SDL_GameController *pad)const{
   return duration && pad && SDL_GameControllerGetAttached(pad) &&
          SDL_GameControllerRumble(pad,low,high,duration)==0;

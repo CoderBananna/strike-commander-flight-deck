@@ -2,6 +2,45 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.2 Preview 10 · Smoother Deck menus, stronger rumble and Roland setup
+
+**The blue menu on the Deck no longer clears the screen every time you move the highlight.** I’ve also given the rumble a bit more of a kick. Flares and chaff were already coming through nicely, so I’ve left those two alone.
+
+### Steam Deck and Linux
+
+If you’ve got 2.1.1 or an earlier 2.1.2 preview, finish your flight, close Flight Deck and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
+
+```bash
+curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-Preview-10.sh | bash
+```
+
+Choose **Install Preview 10**. The installer backs up your kit and asks before restarting Steam. Launch **Strike Commander - Flight Deck** from your Steam library. Look for **PORTABLE 2.1.2 TEST 10**. The regular Strike Commander entry still runs the original game.
+
+- **First install** — Extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-2.1.2-preview.10-Steam-Deck.zip), exit Steam and run **Setup.sh** in Desktop Mode.
+- **Rumble** — Try a burst of cannon fire, light the afterburner or bring the wheels up. Select **Rumble strength** and press **A** to compare **Strong** with **Standard**. You can still switch off individual effects.
+- **Graphics and feedback** — Preview 10 starts with enhanced scenery, distant buildings, the flare and chaff count and rumble switched on. It keeps your music choice. Confirm a flight to remember your changes.
+- **Going back** — Run the command again and choose **Return to stable 2.1.1**.
+
+### Got the ROMs from your old Roland?
+
+Open **Flight Deck - Roland setup** on the desktop. Pick the folder with your MT-32 or CM-32L files or ZIP. If you can’t see the shortcut, open **Roland setup.sh** in your SC-Deck folder.
+
+The helper checks each pair and copies it to `SC-Deck/profile/Roland` for both the game and Asset Studio. You no longer need the originals in that folder you picked. I’d keep them as a backup. If you’d like to delete them, you’ll get a list of the loose files it copied and a chance to confirm. ZIPs stay put.
+
+Highlight **Music** in Flight Deck and press **A** to change sound cards. AdLib works straight away. You’ll need your own ROMs for the Roland options.
+
+### Removing Flight Deck on Linux
+
+Run **Manage Flight Deck.sh** or the Konsole command and choose **Uninstall Flight Deck**. You can keep a dated backup or delete the whole kit. **Deleting it also removes your saves, custom files and any Roland copies inside that folder.** The original Steam game and older backups stay put.
+
+### Windows
+
+Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-2.1.2-preview.10-Windows-Setup.exe) and leave **Add Flight Deck to Steam** ticked. Open **Strike Commander - Flight Deck Preview 10** in Steam. If you prefer the [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-2.1.2-preview.10-Windows.zip), extract the whole folder and run **Flight Deck.exe**.
+
+New Windows profiles start with the same graphics, HUD and rumble effects enabled. Existing Windows settings are remembered. Radio through the grips is still opt-in on a supported Steam Controller. The new rumble strength selector is on the portable launcher.
+
+This is a test release. The menu and motor outputs have been tested in software. I’d love to hear how it feels on a real Deck. [Let me know how you go](https://github.com/CoderBananna/strike-commander-flight-deck/issues).
+
 ## 2.1.2 Preview 9 · Steam shortcuts, optional media exports and uninstall
 
 **Windows Setup now adds Flight Deck to Steam by default.** If you just want to fly, leave the optional FFmpeg download unticked. You can add it later from Asset Studio, even if you’re running the ZIP.

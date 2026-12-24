@@ -1,8 +1,10 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.1.2 Preview 9   •   Steam Deck
+Portable 2.1.2 Preview 10   •   Steam Deck
 
 See START HERE.txt for the optional MP3 and MP4 download. In Desktop
-Mode, Manage Flight Deck.sh also lets you uninstall with a backup.
+Mode, open Flight Deck - Roland setup on your desktop to copy your
+own ROMs. Manage Flight Deck.sh lets you uninstall with a backup
+or permanently delete this whole kit, including saves and ROMs.
 
 Use the D-pad or joystick hat to move the highlight. A or button 1
 selects. B or button 2 goes back. With no hat, try buttons 3 and 4.
@@ -26,7 +28,8 @@ Custom flights require Windows. See Manual.html for the walkthroughs.
 
 Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
-far buildings. Choose before A or L3. Each session starts on Original.
+far buildings. Preview 10 starts with both enhancements on. Confirm
+a flight to remember your choice.
 Direct DOSBox shortcuts only support original graphics.
 The experimental view renders the world at 1280 x 800 with longer
 terrain range. Enhanced flights start full screen. Alt+Enter switches

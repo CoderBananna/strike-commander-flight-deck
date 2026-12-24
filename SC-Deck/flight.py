@@ -159,6 +159,7 @@ MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
 TEST5 = {"DECK.COM":"ce30231a0ee9863103d574cf964eb2ad8eb50a0035157280924c036118a77c90"}
 TEST6 = {"DECK.COM":"5d15c22935e0b54749e4d94dbf19b49c3f243dca7a43ef31eaa409e56ba79edd"}
+TEST9 = {"DECK.COM":"3ffa4e3078c14e59189e4301ecd3a6e27c6e31783e876d9036c9f2de48e76ad2"}
 TEST8 = {"DECK.COM":"c308371e85daa3ebfd8939c3f921b0fd481de52e800c1398cd6ece9bad978bd6"}
 TEST8_EARLY = {"DECK.COM":"cabca4c481edb388742bb6888ee89a52299b0fd414f5d6e0835272374d1b06fe"}
 TEST7 = {"DECK.COM":"e9a72c589caaf32f336eb3bed251322547a16475d5ea3226bbb596cfe7381322"}
@@ -365,7 +366,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -491,7 +492,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.2"  # Preview 9
+VERSION = "2.1.2"  # Preview 10
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -610,13 +611,14 @@ def feedback_flags(profile, initialise=False):
     # Keep launch preferences separate from the route byte and pilot saves.
     # Bit 2 tells the host to leave the original picture selected this time.
     path=profile/"FDHINT.DAT"
-    # Earlier menus wrote a zero even if you never touched the settings.
-    # Mark the first Preview 8 menu so turning wheels off stays off. Keep
-    # the four bytes compatible with the DOS menu and earlier previews.
-    marker=profile/"FDWHEEL.V1"
+    # Older menus wrote zero even when the user hadn't touched a switch.
+    # Apply the new defaults once, keeping their choice of music. After
+    # that even a saved zero is intentional. FDLOOK holds picture (0..2)
+    # and standard rumble (bit 2). Older launchers can still read FDHINT.
+    marker=profile/"FDLOOK.DAT"
     fresh=not path.exists() and not path.is_symlink()
     if fresh:
-        data=b"FCM\x40"
+        data=b"FCM\x7b"
     else:
         require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
                 "Unexpected feedback preference file. Check FDHINT.DAT.")
@@ -624,19 +626,26 @@ def feedback_flags(profile, initialise=False):
         require(len(data)==4 and data[3]!=4 and (data[:3]==b"FCM" or (data[:3]==b"FCL" and data[3]&128)),
                 "Invalid feedback preferences. Check FDHINT.DAT.")
     if initialise:
-        require(not marker.is_symlink() and (not marker.exists() or marker.is_file()),
-                "Unexpected wheel preference file. Check FDWHEEL.V1.")
         first=not marker.exists()
-        if fresh or (first and not data[3]&64):
-            data=data[:3]+bytes([data[3]|64])
+        display_options(profile)
+        if fresh or first:
+            data=data[:3]+bytes([(data[3]&128)|0x7b])
             with tempfile.NamedTemporaryFile(dir=profile,delete=False) as temp:
                 temp.write(data)
             os.replace(temp.name,path)
         if first:
-            marker.touch(exist_ok=False)
+            with marker.open("xb") as stream:stream.write(b"FDG\x02")
     return data[3]
 
-
+def display_options(profile):
+    path=profile/"FDLOOK.DAT"
+    if not path.is_symlink() and not path.exists():return 2
+    require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
+            "Unexpected display preference file. Check FDLOOK.DAT.")
+    data=path.read_bytes()
+    require(len(data)==4 and data[:3]==b"FDG" and data[3] in (0,1,2,4,5,6),
+            "Invalid display preferences. Check FDLOOK.DAT.")
+    return data[3]
 
 # Full control + PCM dumps accepted by the bundled Munt engine. Prefer the
 # original MT-32 revision when a personal archive contains several machines.
@@ -788,6 +797,7 @@ def enhanced_command(cmd,profile,request):
     os.replace(tmp.name,profile/"FDVIEW.conf")
     # rewritten() returns exactly four DOSBox arguments including the exe.
     feedback=[arg for bit,arg in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble")] if flags & bit]
+    if display_options(profile)&4:feedback.append("--standard-rumble")
     if flags&64:feedback.append("--gear-rumble")
     if module:feedback+=["--"+module]+(["--sortie"] if slot else [])
     return cmd[:-4]+[str(engine/"Air.exe"),"--deck","--profile",winpath(profile)]+(["--floppy"] if route[1]=="f" else [])+(["--stick"] if analog else [])+(["--full-roll"] if route[0]=="f" else [])+(["--buildings"] if far else [])+feedback
@@ -812,7 +822,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"],TEST9["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"

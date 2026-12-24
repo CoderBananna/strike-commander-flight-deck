@@ -231,11 +231,48 @@ with TemporaryDirectory() as tmp:
         except installer['Cancelled']:pass
         else:raise AssertionError("Cancellation ignored")
     assert pilot.exists()
-    choices=iter(["uninstall","yes"])
+    choices=iter(["uninstall","backup","yes"])
     with patch.dict(installer,gui=lambda:None,choose=lambda *a:next(choices),message=lambda *a:None,steam_running=lambda:False):
         install(home)
     assert not dest.exists() and next(home.glob("SC-Deck-removed-*/profile/PILOT.SAV")).read_bytes()==b'keep'
 print("Verified DNS retries, offline repair, cancellation and uninstall with backup.")
+
+# Exercise permanent deletion only inside this disposable, simulated Home.
+with TemporaryDirectory() as tmp:
+    home=Path(tmp).resolve()
+    simulate(home,good)
+    dest=home/"SC-Deck"
+    (dest/"profile").mkdir()
+    pilot=dest/"profile/PILOT.SAV"
+    pilot.write_bytes(b"pilot")
+    for name in ("roland_helper.py","Roland setup.sh"):(dest/name).touch()
+    (dest/"flight.py").write_text('VERSION = "2.1.2"  # Preview 10\n')
+    assert installer["installed_version"](dest)==" v2.1.2 Preview 10"
+    link=home/"Desktop/Flight Deck - Roland setup.desktop"
+    desktop=installer["roland_desktop"]
+    link.parent.mkdir()
+    link.write_text("other program")
+    assert "Roland setup.sh" in desktop(home,dest)
+    assert link.read_text()=="other program"
+    link.unlink()
+    assert "desktop" in desktop(home,dest)
+    assert link.read_bytes().startswith(b"[Desktop Entry]") and "roland_helper.py" in link.read_text()
+    desktop(home,dest,True)
+    assert not link.exists()
+    desktop(home,dest)
+    older=home/"SC-Deck-removed-previous"
+    older.mkdir()
+    for response in ("cancel","yes"):
+        choices=iter(["uninstall","delete",response])
+        with patch.dict(installer,gui=lambda:None,choose=lambda *a:next(choices),message=lambda *a:None,steam_running=lambda:False):
+            try:install(home)
+            except installer["Cancelled"]:
+                assert response=="cancel" and pilot.read_bytes()==b"pilot" and link.exists()
+            else:
+                assert response=="yes" and not dest.exists() and not link.exists()
+    assert list(home.glob("SC-Deck-removed-*"))==[older]
+    assert (home/".local/share/Steam/steamapps/common/Strike Commander/STRIKE.EXE").exists()
+print("Verified desktop shortcut ownership, uninstall cancellation, deletion and older backup retention.")
 
 # Several different filesystems and Steam variants, without mounting any disks.
 for rel,kind in [(".local/share/Steam","Steam"),(".steam/debian-installation","Steam"),
@@ -415,6 +452,7 @@ if sys.platform.startswith("linux") and os.geteuid()!=0:
         # no shell confirmation program should have to print the word "yes".
         mock.write_text("""#!/bin/bash
 case "$*" in
+    *"--menu Uninstall"*) echo backup ;;
     *"--menu Manage"*) echo "$ACTION" ;;
     *"--menu Repair"*) echo analogue ;;
     *"--yesno "*) echo confirm >> "$HOME/log"; exit "$DECISION" ;;

@@ -35,14 +35,20 @@ with tempfile.TemporaryDirectory() as tmp:
     (engine.parent / "scenery.sha256").write_text(flight.digest(exe) + " Air.exe\n")
     cmd = ["steam", "proton", "run", "DOSBox.exe", "-conf", "portable.conf", "-exit"]
     hint=profile/"FDHINT.DAT"
-    assert flight.feedback_flags(profile,True)==64 and hint.read_bytes()==b"FCM\x40"
+    assert flight.feedback_flags(profile,True)==123 and hint.read_bytes()==b"FCM\x7b"
+    assert flight.display_options(profile)==2
     for old in (b"FCM\x00", b"FCM\x27", b"FCL\x81"):
-        (profile/"FDWHEEL.V1").unlink()
+        (profile/"FDLOOK.DAT").unlink()
         hint.write_bytes(old)
-        assert flight.feedback_flags(profile,True)==old[3]|64
-        assert hint.read_bytes()==old[:3]+bytes([old[3]|64])
+        assert flight.feedback_flags(profile,True)==(old[3]&128)|123
+        assert hint.read_bytes()==old[:3]+bytes([(old[3]&128)|123])
         hint.write_bytes(old)
         assert flight.feedback_flags(profile,True)==old[3] and hint.read_bytes()==old
+    for level in (0,1,2,4,5,6):
+        (profile/"FDLOOK.DAT").write_bytes(b"FDG"+bytes([level]))
+        flight.feedback_flags(profile,True)
+        assert flight.display_options(profile)==level
+    (profile/"FDLOOK.DAT").write_bytes(b"FDG\x02")
     for bad in (b"",b"BAD!",b"FCM\x04",b"FCM\x20\x00"):
         hint.write_bytes(bad)
         try:flight.feedback_flags(profile)
@@ -68,6 +74,12 @@ with tempfile.TemporaryDirectory() as tmp:
         cfg=(profile/"FDVIEW.conf").read_text()
         assert "mixer master 70" in cfg and "mpu401=intelligent" in cfg
     flight.roland_pair=detect
+    hint.write_bytes(b"FCM\x7b")
+    for option in (6,2):
+        (profile/"FDLOOK.DAT").write_bytes(b"FDG"+bytes([option]))
+        args=flight.enhanced_command(cmd,profile,b"ac2")
+        assert ("--standard-rumble" in args)==bool(option&4)
+        assert "--weapon-rumble" in args and "--gear-rumble" in args and "--buildings" in args
     hint.write_bytes(b"FCM"+bytes(1))
     for i, route in enumerate(("dc", "df", "ac", "af", "fc", "ff"), 1):
         for j in (1, 2):

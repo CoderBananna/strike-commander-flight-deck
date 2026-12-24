@@ -168,10 +168,16 @@ int main(){
  SDL_Delay(130);SDL_GameControllerUpdate();assert(!low&&!high);
  assert(pulse(pad,2)&&low==18500&&high==6000);
  SDL_Delay(200);SDL_GameControllerUpdate();assert(!low&&!high);
- for(const auto &kick:{burst,missile,pair,gun,heavy,burn,land}){
+ for(const auto &kick:{burst,missile,pair,gun,heavy,burn,land,FlightEvents::effect(4),FlightEvents::effect(8),FlightEvents::effect(16)}){
   assert(!kick.play(nullptr) && kick.play(pad) && low==kick.low && high==kick.high);
   SDL_Delay(kick.duration+60);SDL_GameControllerUpdate();assert(!low&&!high);
+  const auto normal=kick.tuned(false),boost=kick.tuned(true);
+  assert(normal.low==kick.low&&normal.high==kick.high&&normal.duration==kick.duration);
+  assert(boost.low>kick.low&&boost.high>kick.high&&boost.duration>=kick.duration);
+  assert(boost.play(pad)&&low==boost.low&&high==boost.high);
+  SDL_Delay(boost.duration+60);SDL_GameControllerUpdate();assert(!low&&!high);
  }
+ assert(!Kick{}.tuned(true).duration);
  SDL_JoystickDetachVirtual(v);assert(!burst.play(pad));assert(!pulse(pad,1));
  SDL_GameControllerClose(pad);
  SDL_Quit();

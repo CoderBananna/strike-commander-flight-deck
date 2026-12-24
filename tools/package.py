@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.2-preview.9"
-DECK_VERSION = "2.1.2-preview.9"
+WINDOWS_VERSION = "2.1.2-preview.10"
+DECK_VERSION = "2.1.2-preview.10"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -73,7 +73,7 @@ def studio_assets(portable=False):
     for name in ("barlow", "barlow-condensed", "ibm-plex-mono"):
         files["Studio/fonts/"+name+".txt"] = fonts/(name+".txt")
     if portable:
-        for name in ("Asset Studio.sh","asset_studio.py","exports.py"):
+        for name in ("Asset Studio.sh","asset_studio.py","exports.py","roland_helper.py","Roland setup.sh"):
             files[name] = DECK/name
         files["Studio/mark.svg"] = ROOT/"site/mark.svg"
         for font in fonts.glob("*.woff2"):

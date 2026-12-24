@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 9',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 10',0x17)
     line(2,4,'─'*72,0x19)
     line(24 if mode<2 else 4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(3 if mode<2 else 5,7,' '*66,0x30)
@@ -29,10 +29,10 @@ def panel(mode):
         line(6,7, '   Launch options               Prideaux   '+('CD / Standard' if not mode else 'Floppy / Harder'),0x1f)
         line(7,7,'   Jump to mission              L3 / keyboard B',0x1f)
         line(9,7,'   Flight input                 Switch joystick / keyboard',0x1f)
-        line(18,7,'   Controller cards             R2 / Space',0x1f)
-        line(19,7,'   Test controller              L2 / T',0x1f)
-        line(20,7,'   Pilot handbook               R5 / K',0x1f)
-        line(21,7,'   Check for updates            R1 / U',0x1f)
+        line(19,7,'   Controller cards             R2 / Space',0x1f)
+        line(20,7,'   Test controller              L2 / T',0x1f)
+        line(21,7,'   Pilot handbook               R5 / K',0x1f)
+        line(22,7,'   Check for updates            R1 / U',0x1f)
         line(23,4,'D-pad / Hat   Move      A / 1 / Enter   Select      B / 2 / Esc   Exit',0x1b)
     else:
         line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
@@ -45,7 +45,7 @@ def panel(mode):
         line(19,7,'To switch, change the Steam layout and move the stick again.',0x17)
         line(20,7,'Xbox    View + A flare   View + B chaff   View + X previous',0x17)
         line(23,6,'B / Esc   Return to the launch screen',0x1b)
-    line(22,4,'─'*72,0x19)
+    if mode==2:line(22,4,'─'*72,0x19)
     return buf(b''.join(rows)+b'\xff\xff')
 screens=[panel(i) for i in range(3)]
 # Preflight reuses the renderer and preserves the selected route and stick type.
@@ -91,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 9','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 10','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -254,14 +254,14 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("GRAPHICS AND CHANGES", """> 2.1.1   /   ENHANCED SCENERY
+("GRAPHICS AND CHANGES", """> 2.1.2   /   ENHANCED SCENERY
 Press L1 or comma on the launch screen before choosing a
 mission. Cycle Original, Enhanced or Enhanced + far buildings.
 Use the Flight Deck shortcut and 64-bit Proton. Start full screen.
 Alt+Enter switches between full screen and a window.
 Use Ctrl+F12 in flight to compare. The cockpit stays original.
 Far buildings can include targets already destroyed. The preview
-does not extend weapon range. Original is the default each time.
+does not extend weapon range. Confirm a flight to save choices.
 
 > 1.6   /   BOTH CAMPAIGNS
 Use Save Game Generator.sh in Desktop Mode for SAV and TO1.
@@ -311,6 +311,11 @@ screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
 graphics=buf(b'\0')
 # The host creates the four-byte FCM + flags slot. Only the DOS menu
 # updates its final byte. Bits 0 and 1 persist, bit 2 asks for native video.
+lookfile=buf(b'FDLOOK.DAT\0')
+lookslot=buf(bytes(4))
+strength=buf(bytes(1))
+strengthtext=buf(b''.join(('   Rumble strength'.ljust(32)+value).ljust(66).encode('ascii')
+ for value in ['Strong         A / change','Standard       A / change']))
 cmfile=buf(b'FDHINT.DAT\0')
 cmslot=buf(bytes(4))
 cmready=buf(bytes(1))
@@ -334,7 +339,7 @@ armed=buf(bytes(1))
 candidate=buf(bytes(1))
 started=buf(bytes(2))
 # Home row order. Existing single-key shortcuts still reach the same handlers.
-commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0xe3,0xe4,0xe5,0xe6,0xe7,0x39,0x14,0x25,0x16]))
+commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0xe3,0xe4,0xe5,0xe6,0xe7,0xe2,0x39,0x14,0x25,0x16]))
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
  '   Roll response                Joystick only',
  '   Roll response                Steady                   Y / G',
@@ -353,11 +358,13 @@ info=buf(b''.join(('   '+txt).ljust(66).encode('ascii') for txt in [
 palette = ""
 for index,rr,gg,bb in [(0,3,5,8),(1,3,6,10),(3,63,42,14),(7,38,44,50),(57,15,22,28),(59,19,55,54),(62,63,46,19),(63,58,60,61)]:
     palette+=f"mov ax,0x1010\n mov bx,{index}\n mov dh,{rr}\n mov cx,{gg*256+bb}\n int 0x10\n"
+# Set VGA mode once. Compose the home and input pages on the hidden text
+# page, then present all 2,000 cells together after drawing the selector.
 asm=f"""
  mov ax,0x3d00
  mov dx,{cmfile}
  int 0x21
- jc start
+ jc boot
  mov bx,ax
  mov ah,0x3f
  mov cx,4
@@ -382,14 +389,55 @@ cmvalid:
 cmclose:
  mov ah,0x3e
  int 0x21
-start:
+ cmp byte ptr [{cmready}],0
+ je boot
+ mov ax,0x3d00
+ mov dx,{lookfile}
+ int 0x21
+ jc boot
+ mov bx,ax
+ mov dx,{lookslot}
+ mov cx,4
+ mov ah,0x3f
+ int 0x21
+ push ax
+ mov ah,0x3e
+ int 0x21
+ pop ax
+ cmp ax,4
+ jne invalidlook
+ cmp word ptr [{lookslot}],0x4446
+ jne invalidlook
+ cmp byte ptr [{lookslot+2}],0x47
+ jne invalidlook
+ mov al,[{lookslot+3}]
+ cmp al,6
+ ja invalidlook
+ cmp al,3
+ je invalidlook
+ mov ah,al
+ and al,3
+ mov [{graphics}],al
+ and ah,4
+ mov [{strength}],ah
+ jmp boot
+invalidlook:
+ mov byte ptr [{lookslot}],0
+boot:
  mov ax,3
  int 0x10
  {palette}
  mov ah,1
  mov cx,0x2000
  int 0x10
- mov ax,0xB800
+start:
+ mov ax,0xb800
+ cmp byte ptr [{review}],0
+ jne page_ready
+ cmp byte ptr [{sel}],2
+ ja page_ready
+ mov ax,0xb900
+page_ready:
  mov es,ax
  xor di,di
  mov ax,0x1120
@@ -715,7 +763,7 @@ excursion:
  jne status
  mov byte ptr [{style}],2
 status:
- mov ax,0xb800
+ mov ax,0xb900
  mov es,ax
  cld
  mov al,byte ptr [{style}]
@@ -804,6 +852,17 @@ cmletter:
 cmnext:
  test bl,bl
  jnz cmrow
+ mov si,{strengthtext}
+ cmp byte ptr [{strength}],0
+ je strengthline
+ add si,66
+strengthline:
+ mov cx,66
+ mov ah,0x1f
+strengthletter:
+ lodsb
+ stosw
+ loop strengthletter
  mov al,[{focus}]
  mov ah,160
  mul ah
@@ -842,6 +901,18 @@ meter:
  add di,72
  dec bp
  jnz meter
+ push ds
+ push es
+ mov ax,0xb900
+ mov ds,ax
+ mov ax,0xb800
+ mov es,ax
+ xor si,si
+ xor di,di
+ mov cx,2000
+ rep movsw
+ pop es
+ pop ds
  mov ah,1
  int 0x16
  jnz getkey
@@ -914,6 +985,11 @@ other:
  jb dispatch
  cmp byte ptr [{cmready}],0
  je poll
+ cmp ah,0xe2
+ jne feedbackbutton
+ xor byte ptr [{strength}],4
+ jmp poll
+feedbackbutton:
  mov cl,ah
  sub cl,0xe0
  mov ah,1
@@ -933,13 +1009,13 @@ cmtoggle:
  jmp poll
 previtem:
  dec byte ptr [{focus}]
- cmp byte ptr [{focus}],16
+ cmp byte ptr [{focus}],17
  jb start
- mov byte ptr [{focus}],15
+ mov byte ptr [{focus}],16
  jmp start
 nextitem:
  inc byte ptr [{focus}]
- cmp byte ptr [{focus}],16
+ cmp byte ptr [{focus}],17
  jb start
  mov byte ptr [{focus}],0
  jmp start
@@ -1182,6 +1258,27 @@ approve:
 begin:
  cmp byte ptr [{cmready}],0
  je saveroute
+ cmp byte ptr [{lookslot}],0
+ je savefeedback
+ mov al,[{graphics}]
+ or al,[{strength}]
+ mov [{lookslot+3}],al
+ mov ax,0x3d02
+ mov dx,{lookfile}
+ int 0x21
+ jc quit
+ mov bx,ax
+ mov dx,{lookslot}
+ mov cx,4
+ mov ah,0x40
+ int 0x21
+ jc quit
+ cmp ax,4
+ jne quit
+ mov ah,0x3e
+ int 0x21
+ jc quit
+savefeedback:
  mov al,[{cmflags}]
  cmp al,0
  je cmwrite
@@ -1285,7 +1382,7 @@ scan:
  add si,66
  jmp scan
 matched:
- mov ax,0xb800
+ mov ax,0xb900
  mov es,ax
  mov ah,0x30
  mov cx,66

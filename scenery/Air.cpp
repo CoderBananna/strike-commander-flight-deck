@@ -296,7 +296,9 @@ int main(int argc,char**argv){
  countermeasures::Impact impact;
  countermeasures::Feedback feedback;
  countermeasures::Ordnance ordnance;
- deck=flag("--deck");usingStick=flag("--stick");assist=!flag("--raw");
+ deck=flag("--deck");
+ const bool strong=deck&&!flag("--standard-rumble");
+ usingStick=flag("--stick");assist=!flag("--raw");
  if(deck){
   for(int i=1;i+1<argc;i++)if(std::string(argv[i])=="--profile"){
    std::error_code ec;
@@ -416,7 +418,7 @@ int main(int argc,char**argv){
    const Uint32 now=SDL_GetTicks();
    const auto bits=(hud||vibrate)?feedback.sample(ram,size,now):0;
    if(impacts){
-    const auto hit=impact.sample(ram,size,frame,now);
+    const auto hit=impact.sample(ram,size,frame,now).tuned(strong);
     if(hit.duration){
      hit.play(controller);
      if(test)std::printf("Impact %u points=%u duration=%u\n",frame,hit.units,unsigned(hit.duration));
@@ -426,14 +428,14 @@ int main(int argc,char**argv){
    const bool busy=impacts && impact.active(now);
    if(motionMask){
     const unsigned event=motion.sample(ram,size)&motionMask;
-    const auto pulse=countermeasures::FlightEvents::effect(event);
+    const auto pulse=countermeasures::FlightEvents::effect(event).tuned(strong);
     if(pulse.duration&&!busy){
      pulse.play(controller);
      if(test)std::printf("Flight cue %u %s duration=%u\n",frame,event&2?"touchdown":event&4?"liftoff":event&8?"gear-up":event&16?"gear-down":"afterburner",unsigned(pulse.duration));
     }
    }
    if(weapons){
-    const auto kick=ordnance.sample(ram,size);
+    const auto kick=ordnance.sample(ram,size).tuned(strong);
     // One rumble channel per controller. Give a simultaneous defensive
     // release priority over a burst of cannon fire.
     if(kick.duration && !busy && !(vibrate && bits)){

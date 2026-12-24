@@ -10,7 +10,7 @@
 #   Exports      Optionally download verified FFmpeg into a compatible kit.
 #   Check        Inspect the local game, Proton, controller files and shortcut.
 #   Remove       Disconnect the managed Steam shortcut. Keep the kit and saves.
-#   Uninstall    Disconnect it and move the whole kit to a dated backup folder.
+#   Uninstall    Choose a dated backup or confirm deletion of the entire kit.
 #   Exit         Close the maintenance menu without changing anything.
 #
 # Install, Repair and Update use the game's own files to build a private copy.
@@ -743,9 +743,9 @@ def installed_version(dest):
     # us what is on disk, even with Wi-Fi off. Only Update asks GitHub.
     file = dest/"flight.py"
     if file.is_file() and not file.is_symlink():
-        match = re.search(r'^VERSION\s*=\s*"([0-9.]+)"',file.read_text("utf-8",errors="replace"),re.M)
+        match = re.search(r'^VERSION\s*=\s*"([0-9.]+)"(?:[ \t]*# (Preview [0-9]+))?',file.read_text("utf-8",errors="replace"),re.M)
         if match:
-            return " v"+match[1]
+            return " v"+match[1]+(" "+match[2] if match[2] else "")
     return ""
 
 
@@ -754,7 +754,7 @@ def action_for(version, dest=None):
                ("repair","Repair this version (offline)"),
                ("check","Check local files and Steam setup"),
                ("remove","Remove shortcut and keep Flight Deck"),
-               ("uninstall","Uninstall and keep a backup"),
+               ("uninstall","Uninstall Flight Deck..."),
                ("exit","Exit without changes")]
     try:
         if dest and (dest/"exports.py").is_file():
@@ -967,29 +967,126 @@ def integrate(home, dest, client, user, choice):
     run_kit(dest,"steam_setup.py",choice,"--steam",client,"--user",user)
 
 
+def roland_desktop(home, dest, remove=False):
+    """The ZIP installer, upgrade and offline manager share this shortcut."""
+    helper = dest/"roland_helper.py"
+    needed = not remove and helper.is_file() and (dest/"Roland setup.sh").is_file()
+    # Honour localised Desktop names. Don't write into Home if the user has
+    # explicitly disabled the Desktop directory in their XDG settings.
+    location = home/"Desktop"
+    fallback = "Run Roland setup.sh in "+str(dest)+" to add your Roland files." if needed else ""
+    try:
+        if home == Path.home() and shutil.which("xdg-user-dir"):
+            value = subprocess.run(["xdg-user-dir","DESKTOP"],capture_output=True,
+                                   text=True,timeout=4)
+            if not value.returncode and Path(value.stdout.strip()).is_absolute():
+                location = Path(value.stdout.strip())
+        if location.resolve() == home.resolve() or dest in location.resolve().parents or location.resolve()==dest:
+            return fallback
+        # Exec is a desktop-entry argument list. There is no shell. Double
+        # percent signs and escape metacharacters at both parsing layers.
+        if any(ord(c)<32 for c in str(helper)):
+            return fallback
+        quoted = "".join("\\"+c if c in '\\"$' or ord(c)==96 else c for c in str(helper))
+        quoted = quoted.replace("\\","\\\\").replace("%","%%")
+        terminal = "false" if shutil.which("kdialog") or shutil.which("zenity") else "true"
+        body = ("[Desktop Entry]\nType=Application\nName=Flight Deck - Roland setup\n"
+                "Comment=Copy your own MT-32 or CM-32L files into Flight Deck\n"
+                "Icon=audio-card\nTerminal="+terminal+"\nExec=python3 -I \""+quoted+"\"\n").encode("utf-8")
+        link = location/"Flight Deck - Roland setup.desktop"
+        # Never overwrite another install's link or remove an edited file.
+        if os.path.lexists(link):
+            if link.is_symlink() or not link.is_file() or link.stat().st_size > 8192 or link.read_bytes().replace(b"Terminal=true\n",b"Terminal=false\n")!=body.replace(b"Terminal=true\n",b"Terminal=false\n"):
+                return fallback
+            if not needed:
+                link.unlink()
+                return ""
+        elif needed:
+            location.mkdir(parents=True,exist_ok=True)
+            with link.open("xb") as out:
+                out.write(body)
+        else:
+            return ""
+        link.chmod(0o755)
+        log("ROLAND", link, 32)
+        return "On your desktop, open Flight Deck - Roland setup\nto choose the folder with your ROM files."
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        log("DESKTOP", "Couldn't change the Roland shortcut. "+str(exc), 33)
+        return fallback
+
+
+def removable_kit(dest, home, client):
+    # A repair may work on a partial folder. Permanent removal needs a
+    # dedicated kit, never a loose collection of files in a shared location.
+    check_folder(dest,home,client)
+    require(dest==dest.resolve() and recognised(dest) and
+            (dest.name=="SC-Deck" or (dest/".flight-deck.json").is_file()) and
+            dest not in [home/n for n in ("Desktop","Downloads","Documents","Music","Videos","Pictures","Games")] and
+            not dest.is_mount() and not any(p.is_dir() and p.is_mount() for p in dest.rglob("*")),
+            "Can't safely delete this folder. Choose the backup option instead.")
+    # Linux bind mounts may have the same device number as their parent.
+    mounts=Path("/proc/self/mountinfo")
+    if mounts.exists():
+        for line in mounts.read_text("utf-8",errors="surrogateescape").splitlines():
+            point=Path(re.sub(r"\\([0-7]{3})",lambda m:chr(int(m[1],8)),line.split()[4]))
+            require(point!=dest and dest not in point.parents, "Unmount drives inside the kit before deleting it.")
+    return dest.stat()
+
+
 def disconnect(home, dest, client, user, uninstall):
-    # No recursive delete. Steam's original game, shared templates and the
-    # Proton prefix stay put. Uninstall retires this whole folder in one rename.
-    # If another account still points at it, disconnect that account first.
+    # No choice affects the Steam game, shared templates, Proton prefix or
+    # earlier dated backups. A shortcut-only removal leaves the kit intact.
     others = set(managed_by(home,dest))-{user}
     require(not uninstall or not others,"Other Steam accounts still use this folder. Remove their shortcuts first.")
     require(user or uninstall,"There is no recorded Flight Deck shortcut here. Nothing changed.")
     backup = spare(dest,"removed") if uninstall else None
+    delete = False
     if uninstall:
-        log("BACKUP", "Proposed backup folder  /  "+str(backup), 33)
-        confirm("Remove Flight Deck from Steam?\n\n"
-                "The kit and saves move to a dated backup.\n"
-                "This keeps the original game and uses the same space.\n"
-                "The backup path is in the terminal.", "Uninstall and keep backup")
+        option = choose("Uninstall Flight Deck\nWhat should happen to this kit and its saves?",
+                        [("backup","Keep a dated backup (recommended)"),
+                         ("delete","Delete this kit and its saves"),
+                         ("cancel","Cancel")])
+        if option == "delete":
+            delete = True
+            original = removable_kit(dest,home,client)
+            confirm("Permanently delete everything in\n"+str(dest)+
+                    "\n\nThis includes saves, missions, imported ROMs and any other files in this folder."
+                    "\nNo new backup will be made. The Steam game and older backups stay put.",
+                    "Delete kit and saves")
+        elif option == "backup":
+            log("BACKUP", "Proposed backup folder  /  "+str(backup), 33)
+            confirm("Remove Flight Deck from Steam?\n\n"
+                    "The kit and saves move to a dated backup.\n"
+                    "This keeps the original game and uses the same space.\n"
+                    "The backup path is in the terminal.", "Uninstall and keep backup")
+        else:
+            raise Cancelled()
     else:
         confirm("Remove the shortcut, bindings and artwork\nfor Steam account "+user+
                 "?\n\nYour game, saves and Flight Deck folder stay put.", "Remove from Steam")
+    if uninstall and (Path.cwd()==dest or dest in Path.cwd().parents):
+        os.chdir(dest.parent)
     with pause_steam(home,client):
+        if delete:
+            require(os.path.samestat(original,removable_kit(dest,home,client)),
+                    "The folder changed during setup. Try again.")
         if user:
             integrate(home,dest,client,user,"remove")
         if uninstall:
             nothing_running()
+            require(not os.path.lexists(backup),"Another folder appeared during setup. Try again.")
             dest.rename(backup)
+            roland_desktop(home,dest,remove=True)
+            if delete:
+                # Retire the verified folder first so no new launches can
+                # re-open it. If removal fails, name the remaining folder.
+                require(not backup.is_symlink() and os.path.samestat(original,backup.stat()),
+                        "The folder changed. Check "+str(backup))
+                try:
+                    shutil.rmtree(backup)
+                except OSError as exc:
+                    raise ValueError("Uninstall incomplete. Check remaining files in "+str(backup)) from exc
+                return "Uninstalled Flight Deck and deleted this kit without a backup. Your Steam game is unchanged."
     return ("Flight Deck is uninstalled. Your files and saves are in\n"+str(backup) if backup else
             "Removed the managed Steam entry. Your installation and saves are in\n"+str(dest))
 
@@ -1188,8 +1285,17 @@ def install(home, argv=()):
         # stays offline. The optional extra cannot undo a successful setup.
         if action!="repair":
             offer_exports(dest)
+        desktop = roland_desktop(home,dest)
         guide = launch_instructions(mode)
-        message(result+"\n\n"+ink(guide, 33), False, ready+"\n\n"+guide)
+        summary = ready+"\n\n"+guide
+        if desktop:
+            # The handheld dialogue has eight lines. Keep paths and old
+            # version numbers in Konsole so both shortcuts stay visible.
+            note = ("Desktop  /  Flight Deck - Roland setup" if desktop.startswith("On your desktop")
+                    else "For Roland files, open Roland setup.sh in the kit.")
+            summary = "Flight Deck"+current+" is ready.\n"+note+"\n"+guide
+            guide += "\n\n"+desktop
+        message(result+"\n\n"+ink(guide, 33), False, summary)
         return
 
 
@@ -1197,7 +1303,11 @@ if __name__ == "__main__":
     try:
         require(sys.version_info >= (3,8),"Flight Deck needs Python 3.8 or newer.")
         require(os.geteuid()!=0,"Run in a terminal as your regular user, without sudo.")
-        install(Path.home(),sys.argv[1:])
+        if sys.argv[1:]==["--roland-desktop"]:
+            note = roland_desktop(Path.home(),Path(__file__).resolve().parent)
+            if note:message(note)
+        else:
+            install(Path.home(),sys.argv[1:])
     except Cancelled as reason:
         log("CANCEL", str(reason) or "Cancelled.", 33)
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,zipfile.BadZipFile) as error:
