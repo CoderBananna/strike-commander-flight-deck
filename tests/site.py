@@ -58,16 +58,22 @@ for source, page in pages.items():
             problems.append(f'Broken {link} from {source}')
 
 assert not problems, '\n'.join(problems)
-current = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
+current = 'Flight-Deck-2.1.2-Intercept-Trailer.mp4'
 for page in ['index.html', 'trailer.html']:
     assert current in pages[page].links
-    assert 'intercept.vtt' in pages[page].links
+    assert 'intercept-212.vtt' in pages[page].links
 assert not any('trailer-original.html' in page.links for page in pages.values())
 assert pages['trailer-original.html'].links == ['trailer.html']
 assert 'trailer-original.html' not in (out / 'sitemap.xml').read_text(encoding='utf-8')
 assert (out / 'intercept.vtt').read_text(encoding='utf-8').count('-->') == 7
+assert (out / 'intercept-212.vtt').read_text(encoding='utf-8').count('-->') == 11
+assert 'Flight-Deck-2.0.0-Intercept-Trailer.mp4' in pages['trailer.html'].links
+for cue in ['56', '72', '80.8']:
+    assert 'trailer.html?t=' + cue in pages['index.html'].links
+assert 'Eleven previews brought us' not in pages['history.html'].words()
 for film in out.glob('*.mp4'):
-    assert film.read_bytes() == (ROOT / 'docs/assets/intercept.mp4').read_bytes()
+    source = 'intercept-212.mp4' if film.name == current else 'intercept.mp4'
+    assert film.read_bytes() == (ROOT / 'docs/assets' / source).read_bytes()
 deck = ROOT / 'SC-Deck'
 history = (out / 'history.html').read_text(encoding='utf-8')
 assert 'changelog.html' not in (out / 'sitemap.xml').read_text(encoding='utf-8')

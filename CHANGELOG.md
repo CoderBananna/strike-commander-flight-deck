@@ -4,202 +4,73 @@
 
 ## SteamOS and Linux web installer · Backup cleanup
 
-Run the [Konsole command](https://coderbananna.github.io/strike-commander-flight-deck/#download) and choose **Clean up old backups**. You can remove one dated copy or all the listed copies. Setup saves older pilots and Roland files separately before removing anything. Your current game and saves stay put. Steam can stay open, and you can keep using 2.1.2.
+[Run the installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) and choose **Clean up old backups**. Review the dates and space you’ll get back. Older pilots and ROMs are kept separately. Your current install and saves stay put.
 
 ## 2.1.2 · Controller feedback, Roland music and Asset Studio
 
-I had to put my ear against the Deck to tell if the rumble was working. You can now try a landing pulse in Asset Studio without having to land the bloody aeroplane first. :)
+[Watch the 2.1.2 trailer](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html) · [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe) · [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip) · [SteamOS and Linux ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)
 
-### Windows
+- **Controller feedback.** Feel the cannon fire, the gear lock and the wheels touch down. Switch effects on or off and see how many flares and chaff you’ve got left on the HUD. Deck trackpad feedback is experimental.
+- **Radio calls.** On Windows, you can hear Billy through the grips of a 2026 Steam Controller. Your speakers still work as usual.
+- **Asset Studio.** Replay the CD films and soundtrack. Try switching from AdLib to MT-32 or CM-32L halfway through the main menu theme. Bring your own Roland ROMs. MP3 and MP4 exports use optional FFmpeg.
 
-Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe) or extract the whole [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip). Leave **Add Flight Deck to Steam** ticked for the controller layouts. The Windows release uses your regular Flight Deck profile. If you played a preview, keep any pilots you created there before removing it. The two profiles are separate.
+**Windows** · Leave **Add Flight Deck to Steam** ticked in Setup. Save any pilots you want from the separate preview profile before removing it.
 
-### Steam Deck and Linux
-
-Run your Steam copy once. Close the game and Asset Studio and leave Steam open. In Desktop Mode paste this into Konsole.
+**SteamOS and Linux** · Run your Steam copy once. Close the game and Asset Studio, leave Steam open and paste this into Konsole in Desktop Mode.
 
 ```bash
 curl -fsSL --connect-timeout 15 --retry 2 https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
 ```
 
-Already installed, including Preview 11? Choose **Update from GitHub → Joystick** (or **Keyboard**) **→ Keep one installation**. Setup needs temporary space to verify the new copy. Once it’s happy, it removes the spare it just made. You can still choose a dated backup. Earlier backups stay put. Use the command above to get the new installer. The old preview command switches between test builds and 2.1.1.
+Coming from a preview? Choose **Update from GitHub**, pick your controls, then **Keep one installation**. Launch **Strike Commander - Flight Deck** in Steam. The regular shortcut runs the original game.
 
-Open **Strike Commander - Flight Deck** in Steam to fly. The regular Strike Commander shortcut runs the original game. **Strike Commander - Asset Studio** opens the browser tools. Leave forced compatibility off for both. Prefer the [SteamOS and Linux ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)? Extract SC-Deck, exit Steam and run Setup.sh.
+You’ll need your own copy of Strike Commander. Thanks to [Pekka Leppaluoto](https://www.youtube.com/watch?v=1Rn_uXZdNOA) for his soundtrack research.
 
-### Give these a crack
-
-- **Music and cinema.** Try the main menu theme in Asset Studio. Switch between AdLib, MT-32 and CM-32L while the track plays. Your own Roland ROMs work in the game and Studio. On Linux, open **Flight Deck - Roland setup** on the desktop and select a ZIP, a pair of ROMs or a folder. AdLib works straight away.
-- **Controller feedback.** Feel the cannon, weapons, hits, afterburner, lift-off, landing gear and touchdown. You can switch effects off individually. The HUD can show the flares and chaff you have left. On Windows a supported 2026 Steam Controller can also play radio calls through the grips.
-- **Steam Deck.** Rest your thumbs on the trackpads and choose **Test Deck pads** in Asset Studio. To try that in flight, highlight **Rumble strength**, press **A** until you see **Deck pads** and confirm a flight. It’s experimental. The strength still needs a hands-on check.
-- **Steam artwork and controls.** Flight Deck has its own library covers, banner, logo and icon. The Deck menu has smoother navigation and the Windows launcher recognises more Steam Input layouts.
-- **Optional exports.** Enable FFmpeg in Setup or Asset Studio for personal MP3 and MP4 exports. Playback and WAV work without it. Uninstall through Windows Installed apps or Manage Flight Deck.sh on Linux.
-
-You’ll need your own game. No game files, recordings or Roland ROMs are supplied. Thanks to Pekka Leppaluoto for the soundtrack research and to everyone who tried the previews.
-
-[Project website](https://coderbananna.github.io/strike-commander-flight-deck/) · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
+[Setup and controls](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
 
 ## 2.1.2 Preview 11 · Steam artwork, Asset Studio shortcuts and Deck haptics
 
-I had to turn the volume down and put my ear against the Deck to tell if the rumble was working. That rather defeats the purpose, so I’ve added a way to try a landing pulse without having to land the bloody aeroplane first. :)
-
-### Steam Deck and Linux
-
-Already on 2.1.1 or an earlier 2.1.2 preview? Finish your flight, close Flight Deck and Asset Studio, and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
-
-```bash
-curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.11/Flight-Deck-Preview-11.sh | bash
-```
-
-Choose **Install Preview 11**. Setup makes a dated backup and asks before restarting Steam. It asks Steam to start minimised so you can read the instructions. They’re also in Konsole.
-
-Open **Library → Non-Steam**. Leave forced compatibility off for both shortcuts.
-
-- **Strike Commander - Flight Deck** launches the game with the fixes. Look for **PORTABLE 2.1.2 TEST 11**. The regular Strike Commander entry still launches the original game.
-- **Strike Commander - Asset Studio** opens the aircraft, maps, mission tools, cinema and music in your browser. **Flight library** has the manuals, controller cards, briefings, comparisons and project history. Save your work before closing the tab.
-
-If you’re starting from scratch, extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.11/Flight-Deck-2.1.2-preview.11-Steam-Deck.zip), exit Steam and run **Setup.sh** in Desktop Mode. To go back to stable, run the command again and choose **Return to stable 2.1.1**.
-
-### Give the trackpads a crack
-
-1. Rest your thumbs on the built-in trackpads. In Asset Studio, press **Test Deck pads**.
-2. If you feel the landing pulse, open Flight Deck. Highlight **Rumble strength** and press **A** until you see **Deck pads**. Confirm a flight to save it.
-3. Try the cannon, afterburner and landing gear. The setting also covers other weapons, hits, lift-off and touchdown. Flares and chaff still use Steam Input.
-
-**Deck pads is experimental.** It sends short pulses straight to the built-in trackpads. It doesn’t change system settings or require sudo. Use **Strong** or **Standard** with a separate controller. Ordinary rumble stays available if Linux can’t reach the pads. The software tests passed. I’d love to know how it feels on your Deck.
-
-### Two shortcuts on the desktop
-
-**Flight Deck - Asset Studio** opens the browser tools. **Flight Deck - Roland setup** lets you select a ZIP, select the two ROMs or search a folder. The file picker now shows ZIPs. The folder picker only shows folders.
-
-If you’ve got the ROMs from your old MT-32 or CM-32L, give it a go. I reckon the music sounds heaps better. The helper verifies and copies the files for both the game and Studio. Choose **Music** in the blue launcher and press **A** to change sound cards. AdLib works without extra files. No ROMs are supplied.
-
-### Windows
-
-Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.11/Flight-Deck-2.1.2-preview.11-Windows-Setup.exe) and leave **Add Flight Deck to Steam** ticked. Open **Strike Commander - Flight Deck Preview 11** in Steam. If you prefer the [portable ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.11/Flight-Deck-2.1.2-preview.11-Windows.zip), extract the whole folder, keep **Library** beside the launcher and use **Steam setup**. Asset Studio is still inside the Windows launcher.
-
-### A fresh coat of paint for Steam
-
-Both platforms have the sunset F-16, a portrait cover, a wide library card, a hero banner, a transparent Strike Commander / Flight Deck logo and a matching icon. The separate Linux Studio entry has its own teal artwork. It all works offline. You can keep your custom artwork.
-
-[Report a problem or let me know how you go](https://github.com/CoderBananna/strike-commander-flight-deck/issues).
+Added Steam artwork, Asset Studio shortcuts on Linux and a **Test Deck pads** button. Trackpad pulses are experimental. The Roland helper now lets you pick a ZIP directly. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.11)
 
 ## 2.1.2 Preview 10 · Smoother Deck menus, stronger rumble and Roland setup
 
-**The blue menu on the Deck no longer clears the screen every time you move the highlight.** I’ve also given the rumble a bit more of a kick. Flares and chaff were already coming through nicely, so I’ve left those two alone.
-
-### Steam Deck and Linux
-
-If you’ve got 2.1.1 or an earlier 2.1.2 preview, finish your flight, close Flight Deck and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
-
-```bash
-curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-Preview-10.sh | bash
-```
-
-Choose **Install Preview 10**. The installer backs up your kit and asks before restarting Steam. Launch **Strike Commander - Flight Deck** from your Steam library. Look for **PORTABLE 2.1.2 TEST 10**. The regular Strike Commander entry still runs the original game.
-
-- **First install** — Extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-2.1.2-preview.10-Steam-Deck.zip), exit Steam and run **Setup.sh** in Desktop Mode.
-- **Rumble** — Try a burst of cannon fire, light the afterburner or bring the wheels up. Select **Rumble strength** and press **A** to compare **Strong** with **Standard**. You can still switch off individual effects.
-- **Graphics and feedback** — Preview 10 starts with enhanced scenery, distant buildings, the flare and chaff count and rumble switched on. It keeps your music choice. Confirm a flight to remember your changes.
-- **Going back** — Run the command again and choose **Return to stable 2.1.1**.
-
-### Got the ROMs from your old Roland?
-
-Open **Flight Deck - Roland setup** on the desktop. Pick the folder with your MT-32 or CM-32L files or ZIP. If you can’t see the shortcut, open **Roland setup.sh** in your SC-Deck folder.
-
-The helper checks each pair and copies it to `SC-Deck/profile/Roland` for both the game and Asset Studio. You no longer need the originals in that folder you picked. I’d keep them as a backup. If you’d like to delete them, you’ll get a list of the loose files it copied and a chance to confirm. ZIPs stay put.
-
-Highlight **Music** in Flight Deck and press **A** to change sound cards. AdLib works straight away. You’ll need your own ROMs for the Roland options.
-
-### Removing Flight Deck on Linux
-
-Run **Manage Flight Deck.sh** or the Konsole command and choose **Uninstall Flight Deck**. You can keep a dated backup or delete the whole kit. **Deleting it also removes your saves, custom files and any Roland copies inside that folder.** The original Steam game and older backups stay put.
-
-### Windows
-
-Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-2.1.2-preview.10-Windows-Setup.exe) and leave **Add Flight Deck to Steam** ticked. Open **Strike Commander - Flight Deck Preview 10** in Steam. If you prefer the [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.10/Flight-Deck-2.1.2-preview.10-Windows.zip), extract the whole folder and run **Flight Deck.exe**.
-
-New Windows profiles start with the same graphics, HUD and rumble effects enabled. Existing Windows settings are remembered. Radio through the grips is still opt-in on a supported Steam Controller. The new rumble strength selector is on the portable launcher.
-
-This is a test release. The menu and motor outputs have been tested in software. I’d love to hear how it feels on a real Deck. [Let me know how you go](https://github.com/CoderBananna/strike-commander-flight-deck/issues).
+Fixed the flicker when moving through the Deck menu. Added rumble strength, a Roland setup shortcut and a backup choice when uninstalling on Linux. New profiles start with the scenery and feedback improvements enabled. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.10)
 
 ## 2.1.2 Preview 9 · Steam shortcuts, optional media exports and uninstall
 
-**Windows Setup now adds Flight Deck to Steam by default.** If you just want to fly, leave the optional FFmpeg download unticked. You can add it later from Asset Studio, even if you’re running the ZIP.
-
-### Steam Deck and Linux
-
-Already running 2.1.1 or one of the first eight 2.1.2 previews? Finish your flight, close Flight Deck and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
-
-```bash
-curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-Preview-9.sh | bash
-```
-
-Choose **Install Preview 9**. The installer backs up your kit and restarts Steam. In your Steam library, open **Strike Commander - Flight Deck**. Look for **PORTABLE 2.1.2 TEST 9** on the blue menu. The regular Strike Commander entry still launches the original game.
-
-- **First install** — Extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-2.1.2-preview.9-Steam-Deck.zip), exit Steam and run **Setup.sh** in Desktop Mode.
-- **Return to 2.1.1** — Run the command again and choose **Return to stable 2.1.1**.
-- **Uninstall** — Run the command again or open **Manage Flight Deck.sh** in your SC-Deck folder. Choose **Uninstall and keep a backup**. This removes the managed shortcut and moves your kit and saves to a dated folder. It keeps the original game and uses the same amount of disk space.
-
-### Windows
-
-Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-2.1.2-preview.9-Windows-Setup.exe). Leave **Add Flight Deck to Steam** ticked for the shortcut and matching controller layouts. Setup asks before restarting Steam. If you’re in the middle of a game, skip that step and use **Steam setup** in Flight Deck later.
-
-Open **Strike Commander - Flight Deck Preview 9** in Steam. The wizard refreshes your earlier preview shortcut and keeps the stable installation separate. For a new pilot it starts with Joystick. If you’ve already chosen Keyboard, it remembers.
-
-- **Uninstall** — Close Flight Deck. In Windows **Settings → Apps → Installed apps**, find **Strike Commander - Flight Deck Preview**. The uninstaller also offers to remove its managed Steam shortcut. Your pilot saves stay put.
-- **Portable** — Extract the [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-2.1.2-preview.9-Windows.zip) and run **Flight Deck.exe**. Use **Steam setup** to add or remove its shortcut. The ZIP doesn’t register itself in Installed apps.
-
-### Saving music and films
-
-Open **Asset Studio → Music** or **Cinema**. If **Save MP3** or **Save MP4** needs FFmpeg, choose **Enable media exports**. Leave Studio open while it checks the download. You can save straight away.
-
-Both installers check for a compatible FFmpeg first. If you need a copy, the optional download is about 120 MB on 64-bit Windows or 65 MB on x86-64 Linux. Flight Deck verifies the archive and keeps the tool in its own folder. There’s no system-wide install. If you skip the download or your connection drops, you can still play, watch the films, listen to the music and save WAV files.
-
-We checked all nine Deck upgrade and rollback paths with test pilots, ran the maintenance menu on Linux and tested Windows Setup with and without FFmpeg. Steam shortcut changes were tested with temporary libraries. We’d love to hear how it goes on a physical Deck.
-
-This is a **prerelease**. [2.1.1 remains the stable download](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). You’ll need your own copy of Strike Commander. Game files, ROMs, recordings and FFmpeg aren’t bundled.
-
-[Previous preview and Cinema notes](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.8) · [FFmpeg builds](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.9/docs/engine/media-exports.md) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
+Windows Setup adds Flight Deck to Steam by default and supports removal through Installed apps. Linux gained an uninstall option. MP3 and MP4 exports use optional FFmpeg. Playback and WAV work without it. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.9)
 
 ## 2.1.2 Preview 8 · Cinema, wheel feedback and radio calls through the grips
 
-**Wheel feedback is on by default.** Give mission 1B a crack. You’ll feel a little tick as you lift off, a click when the gear locks up, a firmer clunk when it locks down and a bump on touchdown.
+Added CD film playback, drag-and-drop Roland setup and radio calls through the grips of a 2026 Steam Controller on Windows. Lift-off, gear and touchdown feedback start on. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.8)
 
-### Steam Deck and Linux
+## 2.1.2 Preview 7 · Missing Roland notes fixed in Asset Studio
 
-Already running Flight Deck 2.1.1 or an earlier 2.1.2 preview? Finish your flight, close Flight Deck and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
+Fixed missing notes on both Rolands in Asset Studio. The main menu theme now starts all 716 notes in our test, up from 434. Reopen Studio to hear the fix. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.7)
 
-```bash
-curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.8/Flight-Deck-Preview-8.sh | bash
-```
+## 2.1.2 Preview 6 · Asset Studio music player and sound card selection
 
-Choose **Install Preview 8**. The installer backs up your folder and restarts Steam. Open **Strike Commander - Flight Deck** in your Steam library. Look for **PORTABLE 2.1.2 TEST 8** on the blue menu.
+Added **Asset Studio → Music**. Switch between AdLib, MT-32 and CM-32L during playback. Choose the in-game sound card separately in the launcher. Both Rolands need your own ROMs. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.6)
 
-- To turn wheel feedback off, highlight **Wheels and landing gear**, press **A**, then confirm your flight to save the change.
-- To go back, run the same command again and choose **Return to stable 2.1.1**.
-- First time installing Flight Deck? Extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.8/Flight-Deck-2.1.2-preview.8-Steam-Deck.zip) and run **Setup.sh** in Desktop Mode. Use **Asset Studio.sh** there for the films and music.
+## 2.1.2 Preview 5 · Roland music and flight rumble
 
-### Windows
+Added optional afterburner and touchdown rumble, plus MT-32 music using your own Roland ROMs. All three start off. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.5)
 
-Extract the whole [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.8/Flight-Deck-2.1.2-preview.8-Windows.zip) and run **Flight Deck Preview 8 → Flight Deck.exe**. For Steam Input, exit Steam, use **Steam setup** to add or update the preview shortcut, then restart Steam. Open **Strike Commander - Flight Deck Preview 8**. Windows previews share a test profile and keep your regular pilot separate.
+## 2.1.2 Preview 4 · Damage rumble
 
-Open **Launch game → Controller feedback & HUD** to change **Take-off and landing** and **Landing gear** separately. On both platforms the new wheel settings start on once, including when you upgrade. If you switch them off, they stay off.
+Added **Damage rumble**. Enemy cannon fire gives a short jolt and a missile hit gives a longer thump. Near misses stay quiet. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.4)
 
-### What else has changed since Preview 7
+## 2.1.2 Preview 3 · Weapon rumble
 
-- **Cinema** plays 16 films from Strike Commander and Tactical Operations. Try **Asset Studio → Cinema → Air intercept**. The CD game handles the colours, fades, speech, effects and music. Give it a moment to prepare the film. You can pause, scrub back, go full screen or open **Inspect** to see how it was put together.
-- **Music and Cinema** let you choose AdLib, MT-32 or CM-32L. AdLib works straight away. For Roland, drop your ZIP or both ROM files into Studio. On Windows there’s a music dropdown and a **How to install ROMs** guide in Launch options.
-- **Personal exports** let you save music as WAV or MP3 and films as MP4. MP3 and MP4 need FFmpeg on your PATH. Playback and WAV work without it.
-- **Radio calls through the grips** is an optional Windows experiment for the 2026 Steam Controller. Turn the controller on, then tick the box in **Controller feedback & HUD**. Leave speech on and give your wingman an order. You’ll hear the reply as usual and feel the voice in both grips. This feature doesn’t work on the Deck’s built-in controls.
-- If you open Flight Deck outside Steam, the launcher lets you know why buttons or rumble might be missing.
+Added weapon feedback. The cannon pulses while it fires. Missiles, rockets and bombs each give a different kick when they leave the aircraft. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.3)
 
-### What we checked
+## 2.1.2 Preview 2 · Flares and chaff
 
-All 16 films reached the end on each of the three sound cards on Windows. We tested the Windows settings, the portable menu and the Deck upgrade and rollback using test profiles. The wireless Steam Controller radio worked in flight on Windows. We’d love some feedback on how it all feels on a physical Deck.
+Added separate HUD and rumble switches for flares and chaff. The HUD shows how many you’ve got left. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.2)
 
-This is a **prerelease**. [2.1.1 remains the stable download](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). You’ll need your own copy of Strike Commander. Game files, recordings and Roland ROMs aren’t included.
+## 2.1.2 Preview 1 · Steam Deck controls
 
-[Cinema notes](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.8/docs/engine/cinema.md) · [Wheel feedback](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.8/docs/engine/countermeasures.md#afterburner-lift-off-and-landing-gear) · [Grip radio and credits](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.8/docs/engine/grip-radio.md) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
+The Steam Deck launcher now reads the D-pad and buttons when the pitch and roll bars work but you can’t select anything. Try **A** to select and **B** to go back. [Archived build and Konsole command](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-deck.1)
 
 ## 2.1.1 · Pick a flight from the couch
 

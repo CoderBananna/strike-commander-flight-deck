@@ -457,3 +457,13 @@ body{font-size:11pt}.wrap{width:100%}
 #studio{border-bottom:1px solid var(--edge)}
 #assets{border-bottom:1px solid var(--edge)}
 @media(max-width:800px){.sortie-gallery{grid-template-columns:1fr}.model-shot{min-width:0}}
+
+#whats-new{border-bottom:1px solid var(--edge);background:linear-gradient(155deg,#102537 0%,#081422 70%)}
+#whats-new h2{margin-bottom:12px}
+.chapters em{display:flex;align-items:center;gap:9px}
+.chapters em .i{width:17px;height:17px}
+.chapters a:hover,.chapters a:focus-visible{border-color:var(--gold)}
+.chapters a:hover em,.chapters a:focus-visible em{color:var(--gold)}
+.chapters img{border-bottom:1px solid var(--edge);aspect-ratio:16/9}
+.chapters strong{font-size:clamp(24px,2.05vw,34px)}
+#whats-new .links{margin-top:26px}

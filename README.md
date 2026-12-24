@@ -8,11 +8,19 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
-## New in 2.1.2
+## [Watch Flight Deck 2.1.2 in action · 1:31](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
 
-Give the main menu theme a crack in **Asset Studio → Music**. If you’ve got the ROMs from an MT-32 or CM-32L, you can switch sound cards while the track plays. On Windows drop your ZIP onto the launcher. On Linux open **Flight Deck - Roland setup** on the desktop. AdLib works out of the box. Thanks to [Pekka Leppaluoto](https://www.youtube.com/watch?v=1Rn_uXZdNOA) for his work on the music.
+I reckon I’ve got my 30 lawns’ worth. Billy now yells “Incoming missile!” through the grips of my Steam Controller. :)
 
-You can feel the gear lock, the cannon fire and the wheels leave the ground. Try **Test Deck pads** in Studio on a Steam Deck, or radio calls through the grips of a supported 2026 Steam Controller on Windows. [Music, rumble and the HUD](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#sound)
+| [Radio and rumble · 0:56](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=56) | [Roland music · 1:12](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=72) | [Cinema · 1:21](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=80.8) |
+| --- | --- | --- |
+| [![Radio calls through the grips](docs/assets/intercept-radio.jpg)](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=56) | [![Main menu theme on the MT-32](docs/assets/intercept-music.jpg)](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=72) | [![The opening dogfight](docs/assets/intercept-cinema.jpg)](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=80.8) |
+
+- **Controller feedback.** Feel the cannon fire, drop a flare or bring the wheels up. You can switch the effects on and off. Radio through the grips needs a 2026 Steam Controller on Windows. On the Deck, try the experimental **Test Deck pads** in Asset Studio.
+- **Asset Studio → Music.** Play the main menu theme and swap sound cards halfway through. AdLib works straight away. For MT-32 or CM-32L, drop your own ROMs or ZIP into Studio or use **Flight Deck - Roland setup** on the Linux desktop. Pick the in-game sound card separately in the launcher.
+- **Asset Studio → Cinema.** Replay the films with your choice of music. Open **Inspect** to see how the team at Origin put the scenes together.
+
+[Music and rumble setup](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#sound) · [All 11 controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Pekka Leppaluoto’s soundtrack research](https://www.youtube.com/watch?v=1Rn_uXZdNOA)
 
 ## Still got your original CD?
 

@@ -175,12 +175,16 @@ if ($('#watch')) {
     projects.onclose = () => rebuild.focus({preventScroll:true});
   }
   const movie = $('#movie'), video = $('#movie video');
-  $('#watch').onclick = event => {
-    if (!movie.showModal || event.ctrlKey || event.metaKey) return;
-    event.preventDefault();
-    movie.showModal();
-    video.play().catch(() => {});
-  };
+  // A chapter link is also a normal URL for sharing or opening in a new tab.
+  all('#watch, [data-cue]').forEach(link => {
+    link.onclick = event => {
+      if (!movie.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      movie.showModal();
+      video.currentTime = Number(link.dataset.cue || 0);
+      video.play().catch(() => {});
+    };
+  });
   movie.onclose = () => video.pause();
   const viewer = $('.viewer'), dialog = $('#enlarged');
   $('#zoom').onclick = () => { dialog.append(viewer); dialog.showModal(); };
@@ -311,4 +315,13 @@ if ($('.ledger #results')) {
   }
   filters.forEach(f => f.onchange = filterShots);
   $('#clear').onclick = () => { filters.forEach(f => f.value = ''); filterShots(); };
+}
+
+const standalone = $('.cinema video');
+if (standalone) {
+  const start = Number(new URLSearchParams(location.search).get('t'));
+  if (Number.isFinite(start) && start > 0 && start < 91.2) {
+    standalone.currentTime = start;
+    standalone.preload = 'metadata';
+  }
 }

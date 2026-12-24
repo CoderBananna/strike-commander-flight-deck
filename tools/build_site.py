@@ -126,23 +126,29 @@ def build(out):
         copy(DOCS / shot, 'assets/' + shot)
     copy(DECK / 'Campaign shots.csv', 'campaign.csv')
     # Keep shared film URLs stable when the launcher version changes.
-    movie = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
+    movie = 'Flight-Deck-2.1.2-Intercept-Trailer.mp4'
+    original = 'Flight-Deck-2.0.0-Intercept-Trailer.mp4'
+    for still in ['radio', 'music', 'cinema']:
+        name = 'assets/intercept-' + still + '.jpg'
+        copy(DOCS / name, name)
     dogfight = REPO + '/releases/download/v2.0.0/Flight-Deck-2.0.0-Dogfight.mp4'
-    copy(DOCS / 'assets/intercept.mp4', movie)
+    copy(DOCS / 'assets/intercept-212.mp4', movie)
+    copy(DOCS / 'assets/intercept.mp4', original)
+    copy(SITE / 'intercept-212.vtt')
     copy(DOCS / 'assets/intercept.jpg', 'assets/intercept.jpg')
     copy(SITE / 'intercept.vtt')
-    # Older forum posts link straight to an MP4. Serve the current cut at those URLs too.
+    # Older forum posts link straight to an MP4. Preserve the one-minute cut at those URLs.
     for alias in ['1.7.0', '1.7.3', '2.0.0']:
         copy(DOCS / 'assets/intercept.mp4', f'Flight-Deck-{alias}-Trailer.mp4')
     video = (f'<video aria-label="Intercept trailer" controls playsinline preload="none" '
              f'poster="assets/intercept.jpg" src="{movie}">'
-             '<track kind="captions" label="English · Radio calls" srclang="en" src="intercept.vtt"></video>')
+             '<track kind="captions" label="English" srclang="en" src="intercept-212.vtt"></video>')
     page('trailer.html', 'overview', 'Intercept trailer',
-         section('Official trailer &nbsp; / &nbsp; 01:00', 'Intercept') +
+         section('Flight Deck 2.1.2 &nbsp; / &nbsp; 01:31', 'Intercept') +
          f'<div class="wrap cinema">{video}<div class="links">'
          '<a href="./#compare">Compare scenery @arrow</a><a href="manual.html#intercept">Fly the pass @arrow</a>'
-         f'<a href="{dogfight}">Uncut cockpit view @play</a><a download href="{movie}">Save video @download</a></div></div>',
-         'Watch the MiG flyby from the F-16 cockpit, compare the graphics and see Flight Deck’s controls and mission editor in action.')
+         f'<a href="{dogfight}">Uncut cockpit view @play</a><a href="{original}">Original Intercept · 1:00 @play</a><a download href="{movie}">Save video @download</a></div></div>',
+         'Watch the MiG flyby, hear Billy through the controller grips and listen to the main menu theme on both Rolands.')
     save('trailer-original.html', '<!doctype html><html lang="en"><meta charset="utf-8">'
          '<meta http-equiv="refresh" content="0;url=trailer.html"><title>Flight Deck</title>'
          '<a href="trailer.html">Watch Intercept</a></html>')
