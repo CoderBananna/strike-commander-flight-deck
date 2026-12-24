@@ -275,6 +275,79 @@ with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
         assert (p/'FDJOY.BAK').read_bytes()==controls and (p/'JOYA.DAT').read_bytes()==bytes(34)
 print("Verified interrupted flights, live game guards, malformed controls, rollback and both backup choices.")
 
+# Air.exe temporarily selects the Roland driver in both config files. A
+# campaign uses the main pair. Jump to Mission uses a generated pair instead.
+music={"SC.CFG":b"=base.tre\r\n-ma\r\n-ds25\r\n","SCTO1.CFG":b"=addon.tre\r\n-ma\r\n-ds25\r\n"}
+def session(home,mode):
+    simulate(home,good)
+    deck=home/'SC-Deck'
+    p=interrupted(deck)
+    drill=p/'DRILL12'
+    drill.mkdir()
+    (drill/'FD12.TAG').write_bytes(b'Flight Deck practice')
+    (p/'FDHINT.DAT').write_bytes(b'FCM\xfb')
+    for d in (p,drill):
+        for n,data in music.items():
+            (d/n).write_bytes(data)
+    active=p if mode=='campaign' else drill
+    if mode=='tactical':
+        (active/'SC.CFG').write_bytes(music['SCTO1.CFG'])
+    for n in music:
+        (active/n).rename(active/(n+'.fd-roland'))
+        (active/n).write_bytes((active/(n+'.fd-roland')).read_bytes().replace(b'-ma',b'-mr'))
+    return deck,p,active
+
+for mode in ('campaign','practice','tactical'):
+    with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+        home=Path(tmp)
+        deck,p,active=session(home,mode)
+        previous={f.name:f.read_bytes() for f in active.glob('SC*.CFG*')}
+        with patch.dict(installer,check_flight=lambda dest:None):
+            simulate(home,good,running=True)
+        restored(deck)
+        for d in (p,p/'DRILL12'):
+            for n,data in music.items():
+                assert (d/n).read_bytes()==data and not (d/(n+'.fd-roland')).exists()
+        recovery=next((deck/'Recovered settings').iterdir())/active.relative_to(p)
+        assert all((recovery/n).read_bytes()==data for n,data in previous.items())
+        assert (p/'FDHINT.DAT').read_bytes()==b'FCM\xfb'
+        assert not installer['flight_settings'](p)
+
+with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+    home=Path(tmp)
+    deck,p,active=session(home,'campaign')
+    (p/'FDJOY.BAK').unlink()  # Sound recovery must also work by itself.
+    current=p/'SC.CFG'
+    selected=current.read_bytes()
+    with patch.dict(installer,check_flight=lambda dest:None):
+        for broken in (selected+b'# changed',selected.replace(b'-ds25',b'-ds20'),b''):
+            current.write_bytes(broken)
+            before=installer['kit_inventory'](deck)
+            events=[]
+            rejected(home,good,running=True,events=events)
+            assert not events and installer['kit_inventory'](deck)==before
+        # Interrupt the switch between Air.exe's two file renames.
+        current.write_bytes(selected)
+        current.rename(p/'SC.CFG.fd-new')
+        simulate(home,good)
+        assert current.read_bytes()==music['SC.CFG'] and not (p/'SC.CFG.fd-new').exists()
+        assert not installer['flight_settings'](p)
+        # A stray practice copy should never be promoted to campaign settings.
+        drill=p/'DRILL12'
+        (drill/'SC.CFG').write_bytes(b'custom practice settings')
+        (drill/'FD12.TAG').write_bytes(b'unrecognised')
+        assert not installer['flight_settings'](p)
+        (drill/'FD12.TAG').write_bytes(b'Flight Deck practice')
+        before=installer['kit_inventory'](deck)
+        rejected(home,good,fail=True)
+        assert before==installer['kit_inventory'](deck)
+        simulate(home,good,retention='backup')
+        assert current.read_bytes()==(drill/'SC.CFG').read_bytes()==music['SC.CFG']
+        assert next((deck/'Recovered settings').glob('*/DRILL12/SC.CFG')).read_bytes()==b'custom practice settings'
+assert installer['roland_config'](b'-Mtest\nother\r-mb') is None
+assert installer['roland_config'](b'\r-Mtest\nother\r')==b'\r-mr\nother\r'
+print("Verified campaign and practice sound recovery, interrupted renames and mismatched settings.")
+
 # Real directory trees under a disposable Home. Never run any backed-up code.
 # Cleanup must work with Steam open and no connection or extra staging space.
 def cleanup_fixture(home, name='SC-Deck'):

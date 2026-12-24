@@ -19,6 +19,8 @@
 # to keep the old folder afterwards. Cleanup is a separate, optional action.
 # After an interrupted flight the working copy can also restore the joystick
 # settings saved by STICK.COM. It keeps the small originals in Recovered controls.
+# Temporary sound and practice settings go in Recovered settings. The game
+# in your Steam library, the Roland ROMs and your music selection stay put.
 # They can install templates under Steam/controller_base/templates, then ask the
 # kit to edit the selected account's shortcuts, controller settings and artwork.
 # The original Strike Commander game and shared controller templates stay put
@@ -916,6 +918,92 @@ def recover_controls(staged):
     log("REPAIR","Restored your joystick settings. Kept the originals in Recovered controls.")
 
 
+def roland_config(data):
+    # Match Config::variant in scenery/roland.h. The game changes exactly
+    # one music line for the flight. Even the line endings must match.
+    result, count = re.subn(rb"(?:\A|(?<=[\r\n]))-[mM][^\r\n]+", b"-mr", data)
+    return result if count == 1 else None
+
+
+def flight_settings(profile):
+    # Plan the entire recovery before writing anything. Paths mapped to None
+    # are temporary files to retire AFTER saving a copy outside the game.
+    changes = {}
+    def read(path):
+        if not os.path.lexists(path):
+            return None
+        require(not path.is_symlink() and path.is_file() and path.stat().st_size <= 8192,
+                "Unexpected settings file: "+str(path.relative_to(profile))+". Your files are unchanged.")
+        return path.read_bytes()
+
+    # The campaign files are authoritative. A Roland flight may have stopped
+    # before Air.exe put the originals back. Only accept an exact match to
+    # the saved file or its single-line Roland variant. Never guess a driver.
+    campaign = {}
+    for name in ("SC.CFG","SCTO1.CFG"):
+        cfg = profile/name
+        backup, pending = profile/(name+".fd-roland"), profile/(name+".fd-new")
+        current, prior, temp = read(cfg), read(backup), read(pending)
+        if prior is not None or temp is not None:
+            original = prior if prior is not None else current
+            expected = roland_config(original) if original else None
+            # Power loss between the two renames can leave just backup + temp.
+            require(expected is not None and temp in (None,expected) and
+                    (current in (original,expected) or (current is None and temp == expected)),
+                    "The saved sound settings don't match "+name+".\n"
+                    "Keep the files in your profile. Your installation is unchanged.")
+            if current != original:
+                changes[cfg] = original
+            if prior is not None:
+                changes[backup] = None
+            if temp is not None:
+                changes[pending] = None
+            current = original
+        campaign[name] = current
+
+    # Jump to Mission borrows the selected campaign's SC.CFG for one sortie.
+    # The tagged practice folder is a generated copy. It can still be set to
+    # Tactical Operations or Roland, even after a normal return to the menu.
+    # Never copy practice settings back over the actual campaign.
+    drill = profile/"DRILL12"
+    if not drill.is_dir() or drill.is_symlink() or read(drill/"FD12.TAG") != b"Flight Deck practice":
+        return changes
+    for name,original in campaign.items():
+        if not original:
+            continue  # Let the kit handle a missing campaign file.
+        cfg = drill/name
+        current = read(cfg)
+        for suffix in (".fd-roland",".fd-new"):
+            sidecar = drill/(name+suffix)
+            if read(sidecar) is not None:
+                changes[sidecar] = None
+        if current is not None and current != original:
+            changes[cfg] = original
+    return changes
+
+
+def recover_settings(staged, changes):
+    # Work only in the installer's disposable tree. In particular, keep any
+    # custom practice config, even when the player chooses one installation.
+    profile = staged/"profile"
+    folder = staged/"Recovered settings"
+    folder.mkdir(exist_ok=True)
+    saved = Path(tempfile.mkdtemp(prefix="flight-",dir=folder))
+    for path in changes:
+        if path.exists():
+            copy = saved/path.relative_to(profile)
+            copy.parent.mkdir(exist_ok=True)
+            shutil.copy2(path,copy)
+            require(copy.read_bytes()==path.read_bytes(), "Couldn't preserve "+path.name+".")
+    for path,value in changes.items():
+        if value is None:
+            path.unlink()
+        else:
+            path.write_bytes(value)
+            require(path.read_bytes()==value, "Couldn't restore "+path.name+".")
+    log("REPAIR","Restored flight settings. Kept the previous files in Recovered settings.")
+
+
 def run_kit(folder, program, *args):
     # Keep paths with spaces as ONE argument. No user input goes through a shell.
     # -I ignores user site packages and PYTHONPATH, including modules in downloads.
@@ -1424,12 +1512,17 @@ def prepare(home, dest, client, user, action, mode, game):
     # the checksum fails, we haven't closed Steam or changed the player's kit.
     upgrading = dest.exists()
     offline = action=="repair"
-    if upgrading and (dest/"profile/FDJOY.BAK").exists():
+    controls = upgrading and (dest/"profile/FDJOY.BAK").exists()
+    settings = upgrading and flight_settings(dest/"profile")
+    if controls or settings:
         # Catch a live flight or an unreadable backup before downloading a kit
         # or asking to shut Steam down. Repeat on the copy after Steam exits.
         check_flight(dest)
-        saved_controls(dest/"profile")
-        log("FOUND", "Joystick settings from a previous flight. Setup will restore them in the working copy.")
+        if controls:
+            saved_controls(dest/"profile")
+            log("FOUND", "Joystick settings from a previous flight. Setup will restore them in the working copy.")
+        if settings:
+            log("FOUND", "Sound or practice settings from a previous flight. Setup will keep a copy before restoring them.")
     if offline:
         require(upgrading,"No previous installation to repair.")
         log("LOCAL", "Offline repair. Using your local files. No download or version check.")
@@ -1473,9 +1566,14 @@ def prepare(home, dest, client, user, action, mode, game):
                 with activity("Copy the current installation and saves to a working folder"):
                     shutil.copytree(dest,staged,symlinks=True)
                 require(not any(p.is_symlink() for p in staged.rglob("*")), "The kit changed during setup.")
-                if (staged/"profile/FDJOY.BAK").exists():
+                settings = flight_settings(staged/"profile")
+                controls = (staged/"profile/FDJOY.BAK").exists()
+                if controls or settings:
                     check_flight(dest)
+                if controls:
                     recover_controls(staged)
+                if settings:
+                    recover_settings(staged,settings)
             else:
                 staged.mkdir()
             if offline:
@@ -1498,7 +1596,7 @@ def prepare(home, dest, client, user, action, mode, game):
             nothing_running()
             backup = spare(dest,"backup") if upgrading else None
             if upgrading:
-                if (dest/"profile/FDJOY.BAK").exists():
+                if controls or settings or (dest/"profile/FDJOY.BAK").exists():
                     check_flight(dest)
                 check_pilot_files(dest,staged,inventory)
                 require((not single or os.path.samestat(original, dest.stat())) and kit_inventory(dest)==inventory,
