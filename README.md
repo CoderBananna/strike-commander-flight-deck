@@ -4,9 +4,17 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe?download=1)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.3/Flight-Deck-2.1.3-Windows-Setup.exe?download=1)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.3/Flight-Deck-2.1.3-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.3/Flight-Deck-2.1.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to [the GOG community and everyone who helped](https://coderbananna.github.io/strike-commander-flight-deck/history.html#credits), Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
+
+## 2.1.3 · The Fixer Upper
+
+I had to turn the sound down and put my ear up to the Steam Deck to work out whether the bloody thing was rumbling. :) We tried all eight effects on an LCD Deck and gave the cannon, take-off and gear going up a longer kick.
+
+**Already flying on the Deck?** We’ve kept your settings. Highlight **Rumble strength**, press **A** until you see **Auto** and start a flight to save it. If you always want the built-in pads, choose **Deck pads**.
+
+**[Rumble Lab](docs/engine/fixer-upper.md)** lets you test a controller, check the buttons and axes, and tell us what you felt. On Windows, open **Settings → Rumble Lab**. On SteamOS or Linux, run the installer and choose **Rumble Lab and diagnostic reports**. It’s an optional download. You can read the report, copy it or send a photo of the QR code. Nothing gets uploaded automatically.
 
 ## [Watch Flight Deck 2.1.2 in action · 1:31](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
 

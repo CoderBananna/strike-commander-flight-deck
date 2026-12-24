@@ -243,8 +243,8 @@ def build(out):
               'Textures & buildings', 'Map selection', 'Camera performance', 'Shot repeatability']
     names += ['asset-studio','mission-scripting','briefings','campaign-progression','in-flight-inspection','neosc-companion','librealspace-feasibility']
     labels += ['Asset Studio','Mission scripts','Briefings','Campaign branches','Damage inspection','NeoSC integration','Feasibility study']
-    names += ['countermeasures','grip-radio','music','cinema','media-exports']
-    labels += ['HUD and rumble','Grip radio','Soundtrack','CD cinema','Media exports']
+    names += ['countermeasures','fixer-upper','grip-radio','music','cinema','media-exports']
+    labels += ['HUD and rumble','Rumble Lab','Grip radio','Soundtrack','CD cinema','Media exports']
     links = [(engine_page(Path(name)), label) for name, label in zip(names, labels)]
     for name, (target, label) in zip(names, links):
         doc = render_md(engine / (name + '.md'))

@@ -1,5 +1,9 @@
 FLIGHT DECK 2.1.3   /   WINDOWS
 
+Open Settings > Rumble Lab to check your controller and try a pulse.
+Use Report & QR in Setup or Settings to read and copy a local report.
+You can also photograph the code. Check it before sharing.
+
 Flight Deck includes Steam covers, a banner, logo and icon. Use Steam
 setup to apply them. You don't need a SteamGridDB key. Your custom
 artwork stays put. Keep the Library folder with the launcher.

@@ -28,7 +28,9 @@ py -3 -I tools/package.py
 
 Build.ps1 compiles a single WPF launcher into Build. It embeds the Steam layouts, the manual, results, logo, patch data and mission presets. The packaging script writes both ZIPs and Windows Setup under dist and prints their SHA-256 hashes. It checks the extracted files against the build inputs, then embeds the same Windows ZIP in a per-user, offline wizard. The wizard takes its F-16 and lettering from site/install.sh. The build tests installation, backup, rollback and removal in temporary folders. You can inspect the wizard screenshots under Build/Setup.
 
-Use the default command for releases. Publish all three files with the matching tag. For a local archive-only build, add `--zip-only`.
+Use the default command for releases. Publish Windows Setup, both platform ZIPs and the optional `Flight-Deck-Rumble-Lab.zip` with the matching tag. For a local archive-only build, add `--zip-only`.
+
+After changing Rumble Lab, the version or the diagnostic viewer, run `py -3 tools/fixer.py --refresh` before building. This updates the marked block in site/install.sh, including the checksum for the optional ZIP. Keep the release tag in support/menu.py and the version in tools/fixer.py in sync. Run `py -3 tests/fixer.py` and `py -3 tests/report_codec.py` with Node 18 or newer available. On Windows, run `.\Build.ps1 -TestRumble` for the virtual controller tests.
 
 The standard patch is distributed as a prebuilt delta in SC-Deck/changes.bin. The portable Python and Windows C# implementations adjust relocations, apply XOR records and verify the resulting executable. SC-Deck/moves.bin contains the optional selector changes. The local game data track supplies both disc variants during setup. Installation fingerprints are in [Checks.txt](SC-Deck/Checks.txt).
 

@@ -7,13 +7,15 @@ compatibility off on both. On the desktop, open Flight Deck - Asset
 Studio or run Asset Studio.sh. Flight library has the pilot's manual,
 printable controller cards, mission briefings and project history.
 
-Can barely feel a thing? In Asset Studio, try Test Deck pads with your
-thumbs resting on the trackpads. In the blue game launcher, highlight
-Rumble strength, press A until you see Deck pads and confirm a flight.
-That's an experimental setting for the built-in Steam Deck pads.
-It adds a short pulse for weapons, hits, afterburner, take-off,
-touchdown and the landing gear. Flares and chaff still use Steam Input.
-Use Strong or Standard for a separate controller.
+On a new Steam Deck profile, Auto adds pulses to both trackpads
+when you're using the Deck on its own. If you're upgrading, highlight
+Rumble strength, press A until it reads Auto and start a flight.
+Choose Deck pads to keep the trackpad effects with another controller
+connected. Strong and Standard use ordinary controller rumble.
+
+To test a controller, run Manage Flight Deck.sh and choose Rumble Lab
+and diagnostic reports. Download the optional lab, pick a controller
+and try a pulse. Read the report before sharing the text or QR photos.
 
 See START HERE.txt for the optional MP3 and MP4 download. In Desktop
 Mode, open Flight Deck - Roland setup on your desktop to copy your

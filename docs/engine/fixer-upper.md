@@ -1,16 +1,20 @@
 # The Fixer Upper
 
-## What we want to find out
+## What changed in 2.1.3
 
-On Andrew’s Deck the chaff and flares came through. For some of the other effects he had to turn the volume down and put his ear up to the thing. We’d like a pulse you can feel while you’re actually flying.
+Chaff and flares came through on the LCD Deck. For some of the other effects I had to turn the volume down and put my ear up to the thing. We ran the eight trackpad effects separately. The five I could feel lasted 120 to 216 ms. The three faint ones lasted 70 to 83 ms at +2 dB.
+
+We kept the pulse timing within each cycle and increased the repeat count and gain. The cannon now gets 128 ms, lift-off 133 ms and gear up 144 ms, all at +3 dB. We haven’t yet measured how much difference that makes in flight.
+
+**Auto** is the default for new Steam Deck profiles. It checks for a Deck and looks for another visible controller before sending anything directly. It also needs a live report from the built-in pads. If the check fails, ordinary controller rumble stays available. Steam can hide the identity of an attached device. Choose **Strong** or **Standard** to use ordinary rumble only. **Deck pads** explicitly adds the built-in effects. To change your saved setting, select **Rumble strength**, press **A** to cycle through the choices and start a flight.
 
 [Valve puts one linear resonant actuator under each trackpad](https://www.steamdeck.com/en/faq). Rest a thumb on each pad, then try the same pulse holding the Deck as you usually would. If the result changes, tell us. The two tests below take different paths to the hardware.
 
 ## Try a controller or flight stick
 
-On Windows, open **Settings → Rumble Lab** in the Trial 2 launcher. If you use a Steam Input layout, open the trial through Steam. A portable copy can also run `"Flight Deck.exe" --rumble-lab` from its own folder.
+On Windows, open **Settings → Rumble Lab** in Flight Deck. If you use a Steam Input layout, open Flight Deck through Steam. A portable copy can also run `"Flight Deck.exe" --rumble-lab` from its own folder.
 
-On Steam Deck or Linux, copy **Flight-Deck-Rumble-Lab-2.sh** to Downloads and run `bash ~/Downloads/Flight-Deck-Rumble-Lab-2.sh` in Konsole. Choose **Install and try Rumble Lab**. You can do this offline. To open the lab again, use the **Flight Deck - Rumble Lab 2** desktop shortcut. On a Deck, select **Other controllers**.
+On Steam Deck or Linux, run the [installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) in Desktop Mode. If you already have Flight Deck, select **Rumble Lab and diagnostic reports**. Choose **Download and try Rumble Lab**. You can open it again from the **Flight Deck - Rumble Lab 2.1.3** desktop shortcut. On a Deck, select **Other controllers** to test an external pad.
 
 1. Plug in your controller. With one device the lab selects it for you. With several, pick one from the list. Press **Rescan** if you reconnect it.
 2. Move a stick and press a button. On Linux, choose **Check buttons & axes** first. The display shows what the driver sends. A D-pad may appear as buttons or a hat. The numbers are the driver’s control numbers and can differ between Windows and Linux.
@@ -29,7 +33,7 @@ In Desktop Mode, use the installer above and open **Deck trackpads**. Leave Stea
 4. Tell us where you had your hands and whether game rumble was on in Steam. Choose **Read report** or **Report & QR**. Copy the text or photograph every numbered square, including the white border. If you’re comparing two ways of holding the Deck, make a report for each.
 5. Choose **Finish**. The favourite lasts for this session and appears in the report. Your aircraft and in-game feedback settings stay as you left them.
 
-Use the same installer command to remove the lab. It checks the files before removing its own folder and desktop shortcut. It leaves your reports in place. The **Install or manage Flight Deck** option opens the regular installer and uses the stable game kit. Running the lab alone doesn’t update it.
+Use the same installer command to remove the lab. It checks the files before removing its own folder and desktop shortcut. It leaves your reports in place. Running the lab leaves your game installation alone.
 
 ## What each route tests
 
@@ -41,7 +45,7 @@ Use the same installer command to remove the lab. It checks the files before rem
 
 ## Reports and privacy
 
-The trial saves the latest report per category as text and a self-contained HTML viewer. On Linux look in ~/.local/state/strike-commander-flight-deck. On Windows open %LOCALAPPDATA%\Strike Commander - Flight Deck\Fixer reports. The trial wizard has a **Report & QR** button. In Flight Deck go to **Settings → Report & QR**. On Linux run the trial installer and choose **Read system report**. The trial menu also offers a report on setup errors. An error before the script downloads or before Python starts can’t launch the viewer.
+Flight Deck saves the latest report per category as text and a self-contained HTML viewer. On Linux look in ~/.local/state/strike-commander-flight-deck. On Windows open %LOCALAPPDATA%\Strike Commander - Flight Deck\Fixer reports. Windows Setup has a **Report & QR** button. In Flight Deck go to **Settings → Report & QR**. On Linux run the installer, select **Rumble Lab and diagnostic reports** if you already have Flight Deck, then choose **Read system report**. The installer also offers a report on setup errors. An error before the script downloads or before Python starts can’t launch the viewer.
 
 Reports contain a UTC timestamp, version, stage, selected failure codes, platform information, Steam detection, storage range, visible controller interfaces and capabilities. The Windows launcher adds the route, calibration summary and feedback preferences when available. Linux reports can include the number of detected Steam libraries, Proton installs and templates. FF means force feedback, RW means read/write access, XY means two stick axes and hat means a directional control. A 1 means yes. The lab includes your favourite and up to 12 recent attempts.
 
@@ -59,6 +63,6 @@ If you’ve already scanned the codes, save each plain scan in its own .txt file
 
 The [viewer](../../support/qr-report.js) compresses the whole report with zlib, then uses Base45 in QR alphanumeric mode. Each part carries a version, the report’s Adler-32 checksum and its position in the set. The [reader](../../tools/read_report.py) checks for missing, conflicting or damaged parts and limits the expanded report to 64 KiB. Everything runs locally.
 
-## Reproducing the trial
+## Reproducing the tests
 
-Run `python tools/fixer.py` from the trial branch to build the standalone Linux script and optional ZIP. The script embeds a SHA-256 check for the exact ZIP and each member. Only the report HTML is compressed inside the script. The [diagnostics](../../support/diagnostics.py), [menu](../../support/menu.py), [lab](../../support/lab.py) and [builder](../../tools/fixer.py) are here for inspection. Run `python tests/fixer.py` on x86-64 Linux with a C compiler to check the pulse layout, removal safeguards and installer error handling. For the Windows trial use Build.ps1 with the normal Flight Deck runtime dependencies, then `py -3 tools/fixer.py --windows`. The wizard tests run against a disposable folder. Run `./Build.ps1 -TestRumble` for the two virtual SDL controllers. This tests controller selection, one-channel output, stopping, replay, disconnects and an input-only stick without needing physical pads.
+Run `python tools/fixer.py` to build the standalone Linux script and optional ZIP. The script embeds a SHA-256 check for the exact ZIP and each member. Only the report HTML is compressed inside the script. The [diagnostics](../../support/diagnostics.py), [menu](../../support/menu.py), [lab](../../support/lab.py) and [builder](../../tools/fixer.py) are here for inspection. Run `python tests/fixer.py` on x86-64 Linux with a C compiler to check the pulse layout, removal safeguards and installer error handling. For Windows use Build.ps1 with the normal Flight Deck runtime dependencies, then `py -3 tools/package.py`. The wizard tests run against a disposable folder. Run `./Build.ps1 -TestRumble` for the two virtual SDL controllers. This tests controller selection, one-channel output, stopping, replay, disconnects and an input-only stick without needing physical pads.

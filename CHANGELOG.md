@@ -2,6 +2,15 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.3 · The Fixer Upper
+
+- Gave the cannon, lift-off and gear coming up a longer pulse on Steam Deck. The other five trackpad effects, flares and chaff stay as they were.
+- New Deck profiles start on **Auto**. When another controller is visible, Steam handles the rumble. Existing profiles keep their settings.
+- Added **Rumble Lab** to Flight Deck’s settings on Windows and as an optional SteamOS and Linux download. Test buttons, axes and supported vibration effects, then rate the ones you can feel.
+- Added local setup and launcher reports. Read or copy the text, or photograph the QR code. Longer reports compress when it saves you a photo.
+
+[Download 2.1.3](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.3) · [Try Rumble Lab](docs/engine/fixer-upper.md)
+
 ## SteamOS and Linux web installer · Interrupted flights and backup cleanup
 
 **Steam button → Exit Game.** Flight Deck now restores your joystick, sound and practice settings when the game closes or the next time you launch it. Save in the game first to keep your progress. The setup window now puts the Steam shortcut first and groups the optional desktop tools underneath.
