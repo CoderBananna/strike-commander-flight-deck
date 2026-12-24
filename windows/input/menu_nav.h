@@ -47,17 +47,47 @@ static int fd_once(FDLastPress *s,int source,DWORD now){
 }
 static int fd_in_menu;
 static FDLastPress fd_sent[256];
-int fd_menu_key(unsigned key,LPARAM lp){
+int fd_menu_key(unsigned key){
     if(!fd_in_menu||key>255)return 1;
-    return fd_once(&fd_sent[key],(lp&0x02000000u)?2:1,GetTickCount());
+    return fd_once(&fd_sent[key],1,GetTickCount());
+}
+
+/* Feed the SDL queue DOSBox actually consumes. With Proton the foreground
+   Windows handle may be a proxy. No desktop key messages or OS key mapping
+   are needed. Supply both the DOS scan and SDL symbol, including for Enter
+   which the WinDIB mapper treats specially. */
+#ifndef FD_TEST_MENU
+static int fd_focused(void){return (SDL_GetAppState()&SDL_APPINPUTFOCUS)!=0;}
+static void fd_deliver(unsigned key, unsigned scan, int sym){
+    SDL_Event pair[2];
+    (void)key;
+    SDL_memset(pair,0,sizeof(pair));
+    pair[0].key.type=SDL_KEYDOWN; pair[0].key.state=SDL_PRESSED;
+    pair[0].key.keysym.sym=(SDLKey)sym;pair[0].key.keysym.scancode=(Uint8)scan;
+    pair[1]=pair[0];pair[1].key.type=SDL_KEYUP;pair[1].key.state=SDL_RELEASED;
+    SDL_PeepEvents(pair,2,SDL_ADDEVENT,0);
+}
+#endif
+static void fd_dispatch(unsigned key){
+    switch(key){
+    case VK_ESCAPE:fd_deliver(key,1,27);break;
+    case VK_RETURN:fd_deliver(key,28,13);break;
+    case VK_OEM_PLUS:fd_deliver(key,13,'=');break;
+    case VK_OEM_MINUS:fd_deliver(key,12,'-');break;
+    case '0':fd_deliver(key,11,'0');break;
+    case '5':fd_deliver(key,6,'5');break;
+    case 'W':fd_deliver(key,17,'w');break;
+    case 'G':fd_deliver(key,34,'g');break;
+    case VK_OEM_COMMA:fd_deliver(key,51,',');break;
+    case VK_OEM_PERIOD:fd_deliver(key,52,'.');break;
+    }
 }
 static int fd_menu_poll(JOYINFOEX *j){
     static FDNav state;
     static int checked,has_hat;
     static DWORD last;
     static WCHAR selection[512];
-    DWORD now=GetTickCount(),pid=0;
-    HWND win;
+    DWORD now=GetTickCount();
     unsigned key;
     if(!checked){
         DWORD n=GetEnvironmentVariableW(L"FD_MENU_PATH",selection,512);
@@ -76,18 +106,11 @@ static int fd_menu_poll(JOYINFOEX *j){
             fd_in_menu=0;return 0;
         }
     }
-    win=GetForegroundWindow();
-    if(!j || !win || !GetWindowThreadProcessId(win,&pid) || pid!=GetCurrentProcessId()){
+    if(!j || !fd_focused()){
         memset(&state,0,sizeof(state));return 1;
     }
     key=fd_step(&state,fd_action(j->dwButtons,j->dwPOV,has_hat),now);
-    if(key){
-        /* Mark our own key messages using a reserved bit outside the
-           scan code, so windib can recognise mirrored keyboard presses. */
-        LPARAM bits=1u|0x02000000u|(MapVirtualKeyA(key,MAPVK_VK_TO_VSC)<<16);
-        PostMessageA(win,WM_KEYDOWN,key,bits);
-        PostMessageA(win,WM_KEYUP,key,bits|0xc0000000u);
-    }
+    if(key && fd_once(&fd_sent[key],2,now))fd_dispatch(key);
     return 1;
 }
 #endif

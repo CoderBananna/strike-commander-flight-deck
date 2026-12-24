@@ -31,6 +31,7 @@ def patch(f,a,b):
 f='src/joystick/win32/SDL_mmjoystick.c'
 patch(f,'#define MAX_JOYSTICKS', '''#include "ports.h"
 #ifdef FD_PORTABLE
+#include "SDL_active.h"
 #include "picker.h"
 #endif
 #define MAX_JOYSTICKS''')
@@ -123,8 +124,8 @@ patch('include/SDL_config_win32.h','#define SDL_ASSEMBLY_ROUTINES\t1','/* Flight
 if args.portable:
     patch('src/video/windib/SDL_dibevents.c','case WM_KEYDOWN: {\n\t\t\tSDL_keysym keysym;',
           'case WM_KEYDOWN: {\n\t\t\tSDL_keysym keysym;\n'
-          '            extern int fd_menu_key(unsigned,LPARAM);\n'
-          '            if (!(lParam & REPEATED_KEYMASK) && !fd_menu_key((unsigned)wParam,lParam)) return 0;')
+          '            extern int fd_menu_key(unsigned);\n'
+          '            if (!(lParam & REPEATED_KEYMASK) && !fd_menu_key((unsigned)wParam)) return 0;')
 zig=args.zig.resolve()
 os.environ['ZIG_GLOBAL_CACHE_DIR']=str(out/'zig-cache')
 os.environ['ZIG_LOCAL_CACHE_DIR']=str(out/'zig-local')

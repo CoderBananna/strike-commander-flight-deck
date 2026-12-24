@@ -61,6 +61,27 @@ def run():
         assert len(shortcuts.parse(vdf.read_bytes()))==1
         apply("remove")
         assert files()==initial
+        # Another PC's Steam Cloud state may arrive after the first launch.
+        apply("analogue")
+        for p,device in [(pad,"neptune"),(external[0],"ps4")]:
+            p.write_bytes(p.read_bytes().replace(b"SC_Flight_Joystick_",b"SC_Flight_10_"))
+            assert "SC_Flight_10_controller_"+device in p.read_text()
+        previous={p:p.read_bytes() for p in (pad,external[0])}
+        assert "Repaired a legacy" in apply("analogue")
+        for p in previous:assert "SC_Flight_Joystick_" in p.read_text()
+        apply("digital")
+        for p in previous:assert "SC_Flight_Keyboard_" in p.read_text()
+        apply("remove")
+        for p in previous:
+            assert p.read_bytes()==previous[p]
+            p.unlink()
+        assert files()==initial
+        name=shortcuts.TITLE.lower()
+        for custom in ['"workshop" "personal"', '"template" "personal.vdf"',
+                       '"template" "SC_Flight_10_controller_neptune.vdf" "group" { "a" "b" }']:
+            data='"controller_config" { "'+name+'" { '+custom+' } }'
+            assert s.cloud_layout(data,name,"neptune","test")== (data,None)
+            assert s.controller(data,"SC_Flight_10_controller_neptune.vdf",True,name)==(data,False)
         local.write_bytes(base.replace(b'"MySetting"',b'"LaunchOptions" "my custom setup"\n"MySetting"'))
         pad.write_text('"controller_config"\n{\n "3067110" { "workshop" "custom" }\n}\n')
         foreign=b'\x00shortcuts\x00'+b'\x000\x00'+shortcuts.encode(b'appname',b'Other game')+b'\x00tags\x00\x08\x08\x08\x08'

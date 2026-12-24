@@ -101,6 +101,33 @@ def put_setting(text, names, field, value, original=None):
     return text[:start]+nl+'\t'*len(names)+'"'+field+'"\t\t'+value+text[start:], ""
 
 
+def cloud_layout(text, app, device, expected, record=None, restore=False):
+    """Steam Cloud can restore our old keyboard layout while retaining the
+    shortcut name. Only change a flat, known Flight Deck template value.
+    Preserve personal, workshop and nested bindings, even on repair.
+    """
+    node = section(text, CONFIG+(app,))
+    if not node:
+        return text, None
+    start,end,_ = node
+    binding = re.fullmatch(r'\s*"template"\s*"([^"]+)"\s*',text[start:end],re.I)
+    if not binding:
+        return text, None
+    current = binding[1]
+    old_names = {f"SC_Flight_{mode}_controller_{device}.vdf" for mode in ("10","Analogue")}
+    previous = (record or {}).get("cloud_original")
+    ours = previous in old_names and current == record.get("template") and current in {
+        f"SC_Flight_{mode}_controller_{device}.vdf" for mode in ("Joystick","Keyboard")}
+    if restore:
+        if not ours:
+            return text,None
+        expected = previous
+    elif current not in old_names and not ours:
+        return text,None
+    return (text[:start+binding.start(1)] + expected + text[start+binding.end(1):],
+            previous if previous in old_names else current)
+
+
 def controller(text, template, remove, app=APP):
     node = section(text, CONFIG)
     require(node, "Unrecognised Steam Input configuration.")
@@ -109,10 +136,11 @@ def controller(text, template, remove, app=APP):
         if not remove:
             return text, False
         start, end, fields = existing
-        if len(fields) != 1 or len(fields.get('template', [])) != 1 or fields['template'][0][2] != json.dumps(template):
+        if not re.fullmatch(r'\s*"template"\s*'+re.escape(json.dumps(template))+r'\s*',text[start:end],re.I):
             return text, False
-        keypos = text.rfind('"'+app+'"', 0, start)
-        require(keypos > 0, "Cannot safely locate template.")
+        key = re.search(re.escape('"'+app+'"')+r'\s*\{\Z',text[:start],re.I)
+        require(key and key.start()>0, "Cannot safely locate template.")
+        keypos = key.start()
         end += 1
         if text[keypos-1:keypos] == '\t':
             keypos -= 1
@@ -134,7 +162,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 
 def fetch(url, limit, key=None):
-    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.1.1"}
+    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.1.2-test.1"}
     if key:
         headers["Authorization"] = "Bearer "+key
     with request.build_opener(NoRedirect).open(request.Request(url, headers=headers), timeout=7) as r:
@@ -223,16 +251,23 @@ def configure(client, user, state, choice, key="", guard=offline):
     blank = '"controller_config"\n{\n}\n'
     layout = before[pad].decode("utf-8") if before[pad] is not None else blank
     title = shortcuts.TITLE.lower()
-    if old and old["managed"]:
+    if old and old.get("cloud_original"):
+        if remove:
+            layout,_ = cloud_layout(layout,title,"neptune",None,old,restore=True)
+    elif old and old["managed"]:
         layout, removed = controller(layout, old["template"], True, APP if legacy else title)
     created = old["padCreated"] if old else before[pad] is None
     art = dict(old["artwork"]) if old else {}
     if not remove:
         require((client/"controller_base/templates"/selected).is_file(), "Run Setup.sh before integrating.")
+        layout, prior_name = cloud_layout(layout,title,"neptune",selected,old)
         layout, managed = controller(layout, selected, False, title)
-        if not managed:
+        if not managed and not prior_name:
             report += "Existing custom layout preserved. "
         new_state = dict(shortcut=entry, template=selected, managed=managed, padCreated=created, artwork=art)
+        if prior_name:
+            new_state["cloud_original"]=prior_name
+            report += "Repaired a legacy Flight Deck layout for the built-in controller. "
     # Install sibling device layouts without replacing custom bindings.
     if not remove:new_state["external"]={}
     for model in ("triton","steamcontroller_gordon","xboxone","xbox360","ps4","ps5","switch_pro"):
@@ -244,11 +279,16 @@ def configure(client, user, state, choice, key="", guard=offline):
         if not remove and not (client/"controller_base/templates"/template).is_file():continue
         before[target]=read(target)
         data=before[target].decode("utf-8") if before[target] is not None else blank
-        if was:data,_=controller(data,was["template"],True,title)
+        original=(was or {}).get("cloud_original")
+        if original:
+            if remove:data,_=cloud_layout(data,title,model,None,was,restore=True)
+        elif was:data,_=controller(data,was["template"],True,title)
         owned=was["created"] if was else before[target] is None
         if not remove:
+            data,prior_name=cloud_layout(data,title,model,template,was)
             data,managed_extra=controller(data,template,False,title)
             if managed_extra:new_state["external"][model]=dict(template=template,created=owned)
+            elif prior_name:new_state["external"][model]=dict(template=template,created=owned,cloud_original=prior_name)
         changes[target]=None if remove and owned and data==blank else data.encode("utf-8")
     changes[pad] = None if remove and created and layout==blank else layout.encode("utf-8")
     grid = conf/"grid"

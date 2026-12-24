@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 2.1.1',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 1',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -34,6 +34,7 @@ def panel(mode):
         line(16,7,'   Pilot handbook               R5 / K',0x1f)
         line(17,7,'   Check for updates            R1 / U',0x1f)
         line(19,7,'SELECTED FLIGHT',0x1e)
+        line(21,7,'Stick only? Hold up/down to move, right to select, left to go back.',0x1b)
         line(23,4,'D-pad / Hat   Move      A / 1 / Enter   Select      B / 2 / Esc   Exit',0x1b)
     else:
         line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
@@ -63,6 +64,7 @@ def options(selected):
     line(13,'X or D-pad   Change difficulty         B / Esc   Back',0x1b)
     line(15,'SELECTED FLIGHT',0x1e)
     line(19,'  A / Enter     Start flight',0x30)
+    line(21,'  Or centre the stick, then hold right to fly. Left goes back.',0x1b)
     return buf(b''.join(rows)+b'\xff\xff')
 previews=buf(struct.pack('<HH',options(0),options(1)))
 review=buf(b'\0')
@@ -91,7 +93,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.1','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 1','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -316,6 +318,11 @@ viewtips=buf(b''.join(x.ljust(66).encode() for x in [
 response=buf(b'\x00')
 focus=buf(b'\x00')
 locked=buf(b'\x00')
+# Menu fallback for a controller with axes but no keyboard events.
+portbtn=buf(bytes(1))
+armed=buf(bytes(1))
+candidate=buf(bytes(1))
+started=buf(bytes(2))
 # Home row order. Existing single-key shortcuts still reach the same handlers.
 commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0x39,0x14,0x25,0x16]))
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
@@ -393,8 +400,7 @@ drawn:
  ja bookkeys
  jmp guidekeys
 bookkeys:
- xor ah,ah
- int 0x16
+ call waitinput
  cmp ah,1
  je back
  cmp ah,0x10
@@ -432,8 +438,7 @@ bookprev:
  mov byte ptr [{sel}],{len(screens)-1}
  jmp start
 guidekeys:
- xor ah,ah
- int 0x16
+ call waitinput
  cmp ah,1
  je back
  cmp ah,0x1c
@@ -542,8 +547,7 @@ briefchar:
  dec bx
  jnz briefrow
 waitkey:
- xor ah,ah
- int 0x16
+ call waitinput
  cmp ah,1
  je cancel12
  cmp ah,0x1c
@@ -636,23 +640,7 @@ regular:
  xor ax,ax
  int 0x33
 poll:
- mov dx,0x201
- xor bx,bx
- mov cx,135
- cli
- out dx,al
-sample:
- in al,dx
- test al,1
- jz sy
- inc bl
-sy:
- test al,2
- jz step
- inc bh
-step:
- loop sample
- sti
+ call readport
  cmp bl,128
  ja invalid
  cmp bh,128
@@ -678,6 +666,7 @@ step:
  mov byte ptr [{latch}],1
  jmp status
 invalid:
+ mov byte ptr [{portbtn}],0x30
  mov byte ptr [{xraw}],64
  mov byte ptr [{yraw}],64
  jmp status
@@ -776,6 +765,11 @@ meter:
  mov ah,1
  int 0x16
  jnz getkey
+ mov bl,[{xraw}]
+ mov bh,[{yraw}]
+ call axiskey
+ test ah,ah
+ jnz other
  cmp byte ptr [{sel}],2
  jne idle
  mov ax,3
@@ -938,9 +932,14 @@ upwait:
  int 0x28
  mov ah,1
  int 0x16
- jz upclock
+ jnz upkeyboard
+ call readport
+ call axiskey
+ jmp cancelexit
+upkeyboard:
  xor ah,ah
  int 0x16
+cancelexit:
  cmp ah,1
  je back
 upclock:
@@ -1001,8 +1000,7 @@ updetails:
  stosw
  loop updetails
 updclose:
- xor ah,ah
- int 0x16
+ call waitinput
  cmp ah,1
  je back
  cmp ah,0x1c
@@ -1049,8 +1047,7 @@ preflight:
  mov di,2574
  call status12
 reviewkey:
- xor ah,ah
- int 0x16
+ call waitinput
  cmp ah,1
  je dismiss
  cmp ah,0x1c
@@ -1166,6 +1163,135 @@ print:
  stosw
  loop print
  jmp poll
+
+waitinput:
+ mov ah,1
+ int 0x16
+ jnz bioskey
+ call readport
+ call axiskey
+ test ah,ah
+ jnz returnkey
+ int 0x28
+ jmp waitinput
+bioskey:
+ xor ah,ah
+ int 0x16
+returnkey:
+ .byte 0x66,0xc3
+readport:
+ mov dx,0x201
+ xor bx,bx
+ mov cx,135
+ cli
+ out dx,al
+sample:
+ in al,dx
+ test al,1
+ jz sy
+ inc bl
+sy:
+ test al,2
+ jz step
+ inc bh
+step:
+ loop sample
+ sti
+ and al,0x30
+ mov byte ptr [{portbtn}],al
+ .byte 0x66,0xc3
+axiskey:
+ cmp bl,128
+ ja disarm
+ cmp bh,128
+ ja disarm
+ mov al,[{portbtn}]
+ cmp al,0x20
+ je buttonone
+ cmp al,0x10
+ je buttontwo
+ cmp bl,48
+ jb horizontal
+ cmp bl,80
+ ja horizontal
+ cmp bh,15
+ jb stickup
+ cmp bh,113
+ ja stickdown
+ cmp bh,48
+ jb resetaxis
+ cmp bh,80
+ ja resetaxis
+ mov byte ptr [{armed}],1
+ jmp resetaxis
+horizontal:
+ cmp bh,48
+ jb resetaxis
+ cmp bh,80
+ ja resetaxis
+ cmp bl,15
+ jb stickleft
+ cmp bl,113
+ jbe resetaxis
+ mov bl,28
+ jmp holdaxis
+stickleft:
+ mov bl,1
+ jmp holdaxis
+stickup:
+ mov bl,13
+ jmp holdaxis
+stickdown:
+ mov bl,12
+holdaxis:
+ cmp byte ptr [{armed}],0
+ je noaxis
+ cmp byte ptr [{sel}],2
+ jne tickaxis
+ cmp bl,1
+ jne resetaxis
+tickaxis:
+ xor ah,ah
+ int 0x1a
+ cmp [{candidate}],bl
+ je compareaxis
+ mov [{candidate}],bl
+ mov [{started}],dx
+ jmp noaxis
+compareaxis:
+ sub dx,[{started}]
+ cmp bl,12
+ je vertical
+ cmp bl,13
+ je vertical
+ cmp dx,12
+ jb noaxis
+ jmp axispress
+vertical:
+ cmp dx,5
+ jb noaxis
+ jmp axispress
+buttonone:
+ mov bl,28
+ jmp checkarm
+buttontwo:
+ mov bl,1
+checkarm:
+ cmp byte ptr [{armed}],0
+ je noaxis
+axispress:
+ mov byte ptr [{armed}],0
+ mov byte ptr [{candidate}],0
+ mov ah,bl
+ xor al,al
+ .byte 0x66,0xc3
+disarm:
+ mov byte ptr [{armed}],0
+resetaxis:
+ mov byte ptr [{candidate}],0
+noaxis:
+ xor ah,ah
+ .byte 0x66,0xc3
 """
 code=bytes(ks.asm(asm,addr=0x103+len(data))[0])
 assert len(data)+len(code)<62000

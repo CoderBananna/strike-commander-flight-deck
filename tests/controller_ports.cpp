@@ -18,16 +18,14 @@ static MMRESULT fakeCaps(UINT_PTR n,JOYCAPSA *c,UINT){
 #define joyGetDevCapsA fakeCaps
 static bool foreground=true;
 static unsigned presses, releases, lastkey;
-static HWND front(){return foreground?(HWND)1:NULL;}
-static DWORD identity(HWND,LPDWORD p){*p=GetCurrentProcessId();return 1;}
-static BOOL posted(HWND h,UINT m,WPARAM key,LPARAM bits){
-    assert(h==(HWND)1 && (bits & 0x02000000u));
-    if(m==WM_KEYDOWN){presses++;lastkey=(unsigned)key;}else{assert(m==WM_KEYUP);releases++;}
-    return TRUE;
+#define FD_TEST_MENU
+static bool fd_focused(){return foreground;}
+static void fd_deliver(unsigned key,unsigned scan,int symbol){
+    if(key==VK_RETURN)assert(scan==28&&symbol==13);
+    if(key==VK_ESCAPE)assert(scan==1&&symbol==27);
+    if(key==VK_OEM_MINUS)assert(scan==12&&symbol=='-');
+    lastkey=key;presses++;releases++;
 }
-#define GetForegroundWindow front
-#define GetWindowThreadProcessId identity
-#define PostMessageA posted
 #include "../windows/input/picker.h"
 static int keys[256];
 static void emit(unsigned k,int on){assert(k<256);keys[k]=on;}
@@ -47,6 +45,7 @@ int main(){
     JOYINFOEX input={};input.dwPOV=65535;
     assert(fd_menu_poll(&input));
     input.dwButtons=1;assert(fd_menu_poll(&input)&&lastkey==VK_RETURN&&presses==1);
+    assert(!fd_menu_key(VK_RETURN));
     fd_menu_poll(&input);assert(presses==1&&releases==1);
     input.dwButtons=0;fd_menu_poll(&input);
     input.dwPOV=18000;fd_menu_poll(&input);assert(lastkey==VK_OEM_MINUS&&presses==2);
