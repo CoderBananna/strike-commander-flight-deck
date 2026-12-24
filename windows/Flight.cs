@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.3.1")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.3.2")]
 [assembly: System.Reflection.AssemblyTitle("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyProduct("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyDescription("Community launcher for Strike Commander with enhanced scenery, missile fixes, modern controls and Asset Studio.")]
@@ -277,6 +277,10 @@ partial class Flight{
   if(settings[1]=="Floppy")floppy.IsChecked=true;
   Describe();
   cd.Checked+=(o,e)=>PickMode();floppy.Checked+=(o,e)=>PickMode();
+  Get<Button>("RumbleLab").Click+=(o,e)=>{
+   DiagnosticSettings();
+   try{RumbleLab.Show(win);}catch(Exception ex){Error(ex);}
+  };
   Get<Button>("Diagnostic").Click+=(o,e)=>{Fixer.Stage="settings";DiagnosticSettings();Fixer.View("Launcher",false);};
   Get<Button>("ImportCD").Click+=(o,e)=>{try{ShowImport();}catch(Exception ex){Error(ex);}};
   Get<Button>("CDGuide").Click+=(o,e)=>{try{Practice.Manual(false);Process.Start(new ProcessStartInfo(Path.Combine(Engine.Root,"Reference 1.2","CD.html")){UseShellExecute=true});}catch(Exception ex){Error(ex);}};
@@ -422,6 +426,7 @@ partial class Flight{
   bool qa=args.Length==2 && (args[0]=="--verify"||args[0]=="--render");
   string dest=qa?Path.GetFullPath(args[1]):"";
   try{
+   if(args.Length==1&&args[0]=="--rumble-lab"){new Application();RumbleLab.Show(null);return 0;}
    if(args.Length==2&&args[0]=="--report-test"){
     Fixer.Write(Path.Combine(Path.GetFullPath(args[1]),"Launcher"),Fixer.Collect("Launcher",new IOException("private_test_name")));
     return 0;

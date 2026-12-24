@@ -11,7 +11,7 @@ BASE=Path(__file__).resolve().parents[1]
 SOURCE=BASE/"support"
 DIST=BASE/"dist"
 BUILD=BASE/"Build/Fixer"
-VERSION="2.1.3-preview.1"
+VERSION="2.1.3-preview.2"
 
 
 def text(path):
@@ -41,6 +41,7 @@ def linux():
     archive=DIST/"Flight-Deck-Rumble-Lab.zip"
     files={"report.html":doc, "lab.html":lab, "lab.py":text("lab.py"),
            "diagnostics.py":text("diagnostics.py"), "LICENSE-qrcode.txt":text("vendor/LICENSE.txt"),
+           "pulses.csv":text("pulses.csv"),
            "deck_pads.py":(BASE/"SC-Deck/deck_pads.py").read_text("utf8")}
     digests={}
     with ZipFile(archive,"w") as package:
@@ -51,7 +52,7 @@ def linux():
     digest=hashlib.sha256(archive.read_bytes()).hexdigest()
     menu=swap(swap(text("menu.py"),"__LAB_HASH__",digest),"__LAB_FILES__",json.dumps(digests,indent=4))
     source=(BASE/"site/install.sh").read_text("utf8")
-    source=swap(source,"# STRIKE COMMANDER FLIGHT DECK", "# THE FIXER UPPER trial 1. Rumble Lab is optional. Check support/ and tools/fixer.py on the trial branch.\n# STRIKE COMMANDER FLIGHT DECK")
+    source=swap(source,"# STRIKE COMMANDER FLIGHT DECK", "# THE FIXER UPPER trial 2. Rumble Lab is optional. Check support/ and tools/fixer.py on the trial branch.\n# STRIKE COMMANDER FLIGHT DECK")
     source=swap(source,"def log(label, detail, colour=36):","def log(label, detail, colour=36):\n    step(label)")
     source=swap(source,"def play_from_steam(kit):","def play_from_steam(kit):\n    step('PLAY')\n    context['dest']=kit")
     source=swap(source,'    version = installed_version(dest) if dest.exists() else None','    context["dest"]=dest\n    version = installed_version(dest) if dest.exists() else None')
@@ -70,6 +71,13 @@ def linux():
     py=source.split("<<'FLIGHT_DECK_PYTHON'\n")[1].split("\nFLIGHT_DECK_PYTHON")[0]
     compile(py,"Flight Deck setup","exec")
     (DIST/"Flight-Deck-Fixer-Upper.sh").write_bytes(source.encode("utf8"))
+    # For local trials, carry the identical verified ZIP inside the
+    # installer. Lab install and removal then work without any network.
+    offline=swap(source,'with get(LAB_URL) as stream:\n                data=stream.read(1024*1024)',
+                 "data=base64.b64decode('"+base64.b64encode(archive.read_bytes()).decode("ascii")+"')")
+    offline=offline.replace("Download and try Rumble Lab","Install and try Rumble Lab").replace(
+            'log("LAB","Downloading "+LAB_NAME)','log("LAB","Checking the included Rumble Lab ZIP")')
+    (DIST/"Flight-Deck-Rumble-Lab-2.sh").write_bytes(offline.encode("utf8"))
     return py
 
 

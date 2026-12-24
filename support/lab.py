@@ -1,4 +1,4 @@
-"""The Fixer Upper. On-demand Deck tests, no root, daemon or device grabs."""
+"""The Fixer Upper. On-demand controller tests, no root, daemon or grabs."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -19,13 +19,67 @@ import deck_pads
 # (strong, weak, milliseconds) from scenery/countermeasures.h::pulse.
 # In Flight Deck SDL sends these through Proton. Here the Linux FF device
 # gets the same magnitudes directly. Steam's translation can differ.
-FF = {"flare":(5500,23500,85),"chaff":(18500,6000,135),
-      "low":(50000,0,240),"high":(0,50000,240),"both":(55000,55000,240)}
+FF = {}
+NAMES = {}
+for row in (HERE/"pulses.csv").read_text("ascii").splitlines():
+    key,title,low,high,duration=row.split(",")
+    FF[key]=int(low),int(high),int(duration)
+    NAMES[key]=title
 STOCK = dict(zip(("cannon","stores","damage","burner","landing","liftoff","gear up","gear down"),
                  [deck_pads.PATTERNS[n] for n in range(1,9)]))
 SIDES = {"left":(1,), "right":(0,), "both":(1,0)}
 LABELS = ("unrated","nothing","faint","good","too much")
 LIMIT = 12
+
+
+def motors(low,high,ms):
+    if (any(type(x) is not int for x in (low,high,ms)) or
+            not (0<=low<=100 and 0<=high<=100 and low+high and 40<=ms<=400)):
+        raise ValueError("Check the motor levels and duration.")
+    return (low*65535+50)//100,(high*65535+50)//100,ms
+
+
+def device_info(device):
+    # The local picker gets a friendly name. Reports only use numeric IDs.
+    label=diag.sample(Path("/sys/class/input")/device["node"].name/"device/name")
+    return dict(name=" ".join(label.split())[:56] or "Controller",node=device["node"].name,
+                code="%04x:%04x"%(device["vid"],device["pid"]),bus=device["bus"],
+                rumble=device["rumble"],write=device["write"],read=device["read"])
+
+
+def live_input(device):
+    # Read only the selected controller's joystick buttons, hats and axes.
+    # No evdev event stream, keyboard keys, serials or raw logs.
+    from fcntl import ioctl
+    node=device["node"]
+    fd=os.open(node,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
+    try:
+        if os.fstat(fd).st_ino!=device["identity"][0]:
+            raise OSError("Device changed")
+        _,vid,pid,_=struct.unpack("<HHHH",ioctl(fd,0x80084502,bytes(8)))
+        if (vid,pid)!=(device["vid"],device["pid"]):
+            raise OSError("Device changed")
+        allowed=ioctl(fd,0x80084523,bytes(8)) # EVIOCGBIT(EV_ABS,8)
+        axes=[]
+        for index,name in enumerate(("X","Y","Z","RX","RY","RZ","Throttle","Rudder","Wheel","Gas","Brake")):
+            if allowed[index//8] & (1<<(index%8)):
+                v,a,b,*_=struct.unpack("<6i",ioctl(fd,0x80184540+index,bytes(24)))
+                if a<b:
+                    axes.append([name,round(100*(v-a)/(b-a))])
+        directions=[]
+        for index,strings in ((16,("left","right")),(17,("up","down"))):
+            if allowed[2] & (1<<(index-16)):
+                v=struct.unpack_from("<i",ioctl(fd,0x80184540+index,bytes(24)))[0]
+                if v:
+                    directions.append(strings[int(v>0)])
+        keymap=ioctl(fd,0x80604521,bytes(96))
+        keys=ioctl(fd,0x80604518,bytes(96))
+        buttons=[n for group in (range(288,320),range(544,548),range(704,744)) for n in group
+                 if keymap[n//8] & (1<<(n%8))]
+        pressed=[i+1 for i,n in enumerate(buttons) if keys[n//8] & (1<<(n%8))]
+        return dict(axes=axes,hat=directions,buttons=pressed,count=len(buttons))
+    finally:
+        os.close(fd)
 
 
 def custom(hz, gain, ms):
@@ -61,12 +115,15 @@ def ff_play(device,values):
     from fcntl import ioctl
     if sys.platform!="linux" or struct.calcsize("P")!=8 or sys.byteorder!="little":
         raise OSError("Requires 64-bit Linux")
-    if device not in routes() or not device["write"]:
-        raise PermissionError("Reconnect")
+    if device not in routes():
+        raise OSError("Device changed")
+    if not device["rumble"] or not device["write"]:
+        raise PermissionError("No rumble access")
     fd=os.open(device["node"],os.O_RDWR|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
     try:
         _,v,p,_=struct.unpack("<HHHH",ioctl(fd,0x80084502,bytes(8)))
-        if (v,p)!=(device["vid"],device["pid"]) or device not in routes():
+        if ((v,p)!=(device["vid"],device["pid"]) or device not in routes() or
+                os.fstat(fd).st_ino!=device["identity"][0]):
             raise OSError("Device changed")
         low,high,ms=values
         effect=bytearray(struct.pack("<HhHHHHHxxHH",0x50,-1,0,0,0,ms,0,low,high).ljust(48,b"\0"))
@@ -83,12 +140,14 @@ def ff_play(device,values):
 
 
 def routes():
-    return [d for d in diag.gamepads() if d["rumble"]]
+    return diag.gamepads()
 
 
 class Session:
     def __init__(self):
         self.devices=routes()
+        self.generation=0
+        self.checked={}
         self.results=[]
         self.last=-1
         self.preferred=None
@@ -96,9 +155,14 @@ class Session:
         self.end=False
 
     def state(self):
-        return dict(pads=[("%s  %04x:%04x%s"%(d["node"].name,d["vid"],d["pid"],
-                    "" if d["write"] else " (no access)")) for d in self.devices],
-                    model=diag.model(),stock=STOCK,ff=FF,results=self.results,best=self.preferred)
+        return dict(pads=[device_info(d) for d in self.devices],generation=self.generation,
+                    model=diag.model(),stock=STOCK,ff=FF,names=NAMES,results=self.results,best=self.preferred)
+
+    def device(self,r):
+        idx=r["device"]
+        if r["generation"]!=self.generation or type(idx) is not int or not 0<=idx<len(self.devices):
+            raise ValueError()
+        return self.devices[idx]
 
     def play(self,r):
         if time.monotonic()-self.last<0.7:
@@ -110,14 +174,16 @@ class Session:
                 raise ValueError()
             values=custom(r["hz"],r["gain"],r["ms"]) if name=="custom" else STOCK[name]
             description="%s %s %d/%dus x%d %+ddB"%(name,side,*values)
+            label=("%d Hz · %+d dB · %d ms"%(r["hz"],r["gain"],r["ms"]) if name=="custom" else name.capitalize())+" · "+side
             action=lambda:native(values,side)
         else:
-            idx=r["device"]
-            if name not in FF or type(idx) is not int or not 0<=idx<len(self.devices):
+            dev=self.device(r)
+            if name!="mix" and name not in FF:
                 raise ValueError()
-            dev=self.devices[idx]
-            description="FF %s %04x:%04x %s %d/%d %dms"%(dev["node"].name,dev["vid"],dev["pid"],name,*FF[name])
-            action=lambda:ff_play(dev,FF[name])
+            values=motors(r["low"],r["high"],r["ms"]) if name=="mix" else FF[name]
+            description="FF %s %04x:%04x %s %s %d/%d %dms"%(dev["node"].name,dev["vid"],dev["pid"],dev["bus"],name,*values)
+            label=("Pad %d · "%(r["device"]+1))+("Low %d%% · High %d%% · %d ms"%(r["low"],r["high"],r["ms"]) if name=="mix" else NAMES[name])
+            action=lambda:ff_play(dev,values)
         self.last=time.monotonic()
         status="sent"
         try:
@@ -125,16 +191,28 @@ class Session:
         except OSError as exc:
             status=("permission" if isinstance(exc,PermissionError) or "access" in str(exc) else
                     "left only" if "Second pad" in str(exc) else
-                    "no live Deck" if "No live" in str(exc) else "rejected")
+                    "no live Deck" if "No live" in str(exc) else
+                    "reconnect and rescan" if "Device changed" in str(exc) else "rejected")
             if exc.errno:
                 status+=" "+str(int(exc.errno))
         self.count+=1
-        self.results.append(dict(id=self.count,test=description,status=status,rating="unrated"))
+        self.results.append(dict(id=self.count,test=description,label=label,status=status,rating="unrated"))
         self.results=self.results[-LIMIT:]
 
     def handle(self,r):
         op=r["op"]
-        if op=="play":
+        if op=="refresh":
+            self.devices=routes()
+            self.generation+=1
+        elif op=="input":
+            dev=self.device(r)
+            try:
+                values=live_input(dev)
+                self.checked[(dev["node"].name,dev["vid"],dev["pid"])]=(len(values["axes"]),values["count"])
+                return values
+            except OSError:
+                return dict(error="Can't read this pad. Reconnect it and choose Rescan.")
+        elif op=="play":
             self.play(r)
         elif op=="rate":
             if not self.results or self.results[-1]["id"]!=r["id"] or self.results[-1]["status"]!="sent" or r["rating"] not in LABELS:
@@ -151,6 +229,8 @@ class Session:
                 raise ValueError()
             lines=["Holding "+hold+", Steam rumble "+rumble,
                    "Favourite "+(self.preferred["test"] if self.preferred else "none")]
+            lines+=["Inputs %s %04x:%04x axes %d buttons %d"%(*key,*value)
+                    for key,value in list(self.checked.items())[-6:]]
             lines+=["%d %s %s %s"%(a["id"],a["test"],a["status"],a["rating"]) for a in self.results]
             text=diag.report("Rumble Lab",details=lines)
             saved=True

@@ -15,7 +15,7 @@ partial class Flight {
   {"RomPane",Rows("RomPaneBack","RomExamples","AddRoms")},
   {"PadPane",Rows("PadPaneBack","FlightDevice Identify","Digital Analog","Calibrate Assist","ButtonPreset ExtremeAuto","CardChoice","Controls PrintCards")},
   {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop","Music","StudioRomImport StudioRomHelp")},
-  {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","ImportCD CDGuide","ConfigRomImport ConfigRomHelp","WindowMode Saves Diagnostic")},
+  {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","ImportCD CDGuide","ConfigRomImport ConfigRomHelp","WindowMode Saves RumbleLab Diagnostic")},
   {"LibraryPane",Rows("LibraryPaneBack","Book0","Book1","Book2","Book3","Book4","Book5","Extras RefreshBooks")}
  };
  readonly Dictionary<string,string> openers=new Dictionary<string,string>{
@@ -87,6 +87,7 @@ partial class Flight {
  };
  void SetScreen(bool fill){
   full=fill;
+  Get<Button>("WindowMode").Content=fill?"Windowed mode":"Full screen";
   win.WindowStartupLocation=WindowStartupLocation.Manual;
   win.WindowState=WindowState.Normal;
   win.WindowStyle=fill?WindowStyle.None:WindowStyle.SingleBorderWindow;

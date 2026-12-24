@@ -1,4 +1,4 @@
-param([switch]$TestIntegration)
+param([switch]$TestIntegration,[switch]$TestRumble)
 # Compile the self-contained WPF launcher with the Windows .NET Framework tools.
 $ErrorActionPreference = 'Stop'
 $source = Join-Path $PSScriptRoot 'windows'
@@ -48,13 +48,19 @@ foreach ($file in 'Studio','ExportTools','StudioMedia','StudioFlight','StudioSce
 }
 & py -3 tools/fixer.py --report
 if ($LASTEXITCODE -ne 0) { throw "Could not embed the diagnostic viewer" }
-$flags += @("$source\Diagnostics.cs","/resource:$bin\Fixer\report.html,fixer-report")
+$flags += @("$source\RumbleLab.cs","/resource:$source\RumbleLab.xaml,rumble-ui","/resource:$PSScriptRoot\support\pulses.csv,pulses","$source\Diagnostics.cs","/resource:$bin\Fixer\report.html,fixer-report")
 if ($TestIntegration) {
    $name='IntegrationTests.exe'
    $flags = @($flags | Where-Object {$_ -notlike '/out:*' -and $_ -ne '/target:winexe'})
    $flags = @('/target:exe','/main:IntegrationTests',"/out:$bin\$name","$PSScriptRoot\tests\Integration.cs") + $flags
 }
+if ($TestRumble) {
+   $name='RumbleTests.exe'
+   $flags = @($flags | Where-Object {$_ -notlike '/out:*' -and $_ -ne '/target:winexe'})
+   $flags = @('/target:exe','/main:RumbleChecks',"/out:$bin\$name","$PSScriptRoot\tests\RumbleLab.cs") + $flags
+}
 & (Join-Path $fx 'csc.exe') @flags
 if ($LASTEXITCODE -ne 0) { throw "Build failed for $name" }
 Write-Output "Built $name"
+if ($TestRumble) { & (Join-Path $bin $name); if ($LASTEXITCODE -ne 0) { throw "Rumble checks failed" } }
 if ($TestIntegration) { & (Join-Path $bin $name); if ($LASTEXITCODE -ne 0) { throw "Integration checks failed" } }

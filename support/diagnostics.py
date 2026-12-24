@@ -11,7 +11,7 @@ import sys
 import tempfile
 import traceback
 
-TRIAL = "The Fixer Upper 2.1.3 trial 1"
+TRIAL = "The Fixer Upper 2.1.3 trial 2"
 ISSUE = "https://github.com/CoderBananna/strike-commander-flight-deck/issues/new"
 events = []
 context = {}
@@ -51,10 +51,18 @@ def gamepads():
             continue
         dev = p/"device"
         cap = dev/"capabilities"
-        if not any(bit(cap/"key", n) for n in (0x120, 0x130, 0x131, 0x133, 0x134)):
+        if not any(bit(cap/"key", n) for n in (0x120, 0x130, 0x131, 0x133, 0x134,0x220,0x2c0)):
             continue
         path = Path("/dev/input")/p.name
+        try:
+            # Session identity only. A new controller can reuse an event
+            # number, even with the same VID and PID as the old one.
+            identity=(path.stat().st_ino,p.resolve().name,dev.resolve().name)
+        except OSError:
+            continue
         result.append(dict(node=path, vid=number(dev/"id/vendor"), pid=number(dev/"id/product"),
+                           identity=identity, read=os.access(path,os.R_OK),
+                           bus={3:"USB",5:"Bluetooth",6:"virtual"}.get(number(dev/"id/bustype"),"other"),
                            write=os.access(path, os.W_OK | os.R_OK), rumble=bit(cap/"ff",80),
                            sticks=bit(cap/"abs",0) and bit(cap/"abs",1), hat=bit(cap/"abs",16)))
     return result
@@ -92,7 +100,7 @@ def describe(home=None):
     pads = gamepads()
     lines.append("Gamepads %d" % len(pads))
     for p in pads[:6]:
-        lines.append("%s %04x:%04x FF%d RW%d XY%d hat%d" % (p["node"].name,p["vid"],p["pid"],p["rumble"],p["write"],p["sticks"],p["hat"]))
+        lines.append("%s %04x:%04x %s FF%d RW%d XY%d hat%d" % (p["node"].name,p["vid"],p["pid"],p["bus"],p["rumble"],p["write"],p["sticks"],p["hat"]))
     dest = context.get("dest", home/"SC-Deck")
     profile = dest/"profile"
     lines.append("Home free %s, kit %s, profile %s" % (free_space(home),yes((dest/"flight.py").is_file()),yes(profile.is_dir())))

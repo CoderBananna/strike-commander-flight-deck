@@ -2,6 +2,13 @@
 #lab label{display:block;font-size:15px;color:#bfdaed;margin-top:10px}
 #lab select{display:block;width:100%;margin:5px 0;max-width:100%;text-align:left}
 #lab .panel{min-width:0}
+#lab #device{max-width:100%;width:100%;min-width:0;text-align:left}
+#lab #padline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+#lab #signals{padding:9px 12px;border-radius:8px;background:#091623;min-height:48px;color:#91e5d9;font:15px/1.35 monospace;margin-top:9px;overflow-wrap:anywhere}
+#lab #live{margin:6px 0 0}
+#lab #mix .range{margin-top:3px}
+#lab #device,#lab #effect{padding:6px 8px;text-overflow:ellipsis}
+#lab #ffinfo{margin:0 0 3px}
 #lab small{display:block;margin-top:6px}
 #lab .range{display:grid;grid-template-columns:94px 1fr 70px;align-items:center;gap:10px}
 input{accent-color:#7fe0d3;width:100%;min-width:60px;height:30px}
@@ -16,11 +23,11 @@ details{padding-top:10px}summary{cursor:pointer;color:#a4d3ee}
 </style>
 <section id="lab">
 <div class="row"><h1>Rumble Lab</h1><b id="model"></b><button id="finish" style="flex:0">Finish</button></div>
-<p>Rest a thumb on each trackpad. Try a pulse, rate it, then compare it with your favourite. F11 gives you more room.</p>
+<p id="intro">Choose a controller, try a pulse and tell us how it feels. F11 gives you more room.</p>
 <div class="grid">
 <div class="panel">
 <h2><span>01 &nbsp;</span> Pick a test</h2>
-<div class="row"><button id="direct">Deck trackpads</button><button id="game">Gamepad rumble</button></div>
+<div class="row" id="routes"><button id="direct">Deck trackpads</button><button id="game">Other controllers</button></div>
 <div id="hid">
 <label>Flight Deck pulse<select id="preset"><option value="custom">Tune your own</option></select></label>
 <div class="row" id="sides"><button>Left</button><button>Both</button><button>Right</button></div>
@@ -33,10 +40,16 @@ details{padding-top:10px}summary{cursor:pointer;color:#a4d3ee}
 <small>Try 160, 200 and 250 Hz at the same gain. Start gently. Each burst stops on its own.</small>
 </div>
 <div id="ff" hidden>
-<label>Controller<select id="device"></select></label>
+<div id="padline"><select id="device" aria-label="Controller"></select><button id="scan">Rescan</button></div>
+<small id="ffinfo"></small>
+<div id="drive">
 <label>Rumble pattern<select id="effect"></select></label>
-<p id="ffinfo"></p>
-<small>These use Linux force feedback. Chaff and flare use the game’s values. Steam can translate them differently in flight.</small>
+<div id="mix">
+<label class="range">Low motor<input type="range" min="0" max="100" value="45" id="low"><output id="lowout"></output></label>
+<label class="range">High motor<input type="range" min="0" max="100" value="45" id="high"><output id="highout"></output></label>
+<label class="range">Duration<input type="range" min="40" max="400" step="10" value="200" id="duration"><output id="durationout"></output></label>
+</div>
+<small id="mixinfo"></small></div>
 </div>
 <div class="row" style="margin-top:12px"><button id="play" class="gold">Test pulse</button><button id="again" disabled>Replay favourite</button></div>
 </div>
@@ -46,6 +59,10 @@ details{padding-top:10px}summary{cursor:pointer;color:#a4d3ee}
 <div id="rate" class="row"><button>Nothing</button><button>Faint</button><button>Good</button><button>Too much</button></div>
 <div class="row" style="margin:8px 0"><button id="pin">Keep as favourite</button></div>
 <small id="best">Your favourite stays in this session. Your game settings stay as they are.</small>
+<div id="inputPanel" hidden>
+<button id="live" aria-pressed="false">Check buttons &amp; axes</button>
+<div id="signals" hidden></div>
+</div>
 <div class="row">
 <label>Where did you feel for it?<select id="hold"><option value="pads">Trackpads</option><option value="grips">Grips</option><option value="both">Both</option></select></label>
 <label>Steam game rumble<select id="rumble"><option value="unsure">Unsure</option><option value="on">On</option><option value="off">Off</option></select></label>
@@ -54,7 +71,8 @@ details{padding-top:10px}summary{cursor:pointer;color:#a4d3ee}
 <small>Includes your favourite and the last 12 tests. No upload.</small>
 </div></div>
 <details><summary>Test history and troubleshooting</summary>
-<p>Sent means Linux accepted the pulse. Only you can tell us how it felt. If the Deck pads don’t respond, finish any game, check haptics and game rumble in Steam, then try the other test. Reopen the lab if you reconnect a pad. Please don’t use sudo.</p>
+<p>Sent means Linux accepted the pulse. Only you can tell us how it felt. If the Deck pads don’t respond, finish any game, check haptics and game rumble in Steam, then try the other test. Choose Rescan if you reconnect a pad. Please don’t use sudo.</p>
+<p>Low and high are two rumble channels. A pad may combine them. The flight presets use the standard game values. Proton or Steam Input can change how they feel. The input check reads the selected pad while this page is visible. The report includes the number of axes and buttons, never your button presses.</p>
 <p>FF means Linux force feedback. RW means you can send pulses. XY and hat refer to stick and D-pad capabilities. A 1 means yes. The Deck can appear next to a virtual Xbox pad. Test one at a time.</p>
 <ol id="results"></ol></details>
 </section>
@@ -64,25 +82,55 @@ const api=async(op,data={})=>{
  if(!res.ok)throw Error('Wait a second and check your controller selection.');
  return res.json();
 };
-let mode='direct',side='both',state,pinned=null,last=null,busy=false;
+let mode='direct',side='both',state,pinned=null,last=null,busy=false,live=false,epoch=0;
+const current=()=>$('device').value===''?null:state.pads[+$('device').value];
+function list(){
+ $('device').replaceChildren();
+ if(state.pads.length!==1)$('device').add(new Option(state.pads.length?'Select a controller':'No controller detected',''));
+ state.pads.forEach((d,i)=>$('device').add(new Option((i+1)+' · '+d.name+' · '+d.bus+' · '+d.node,i)));
+}
+function stopLive(){
+ live=false;epoch++;$('signals').hidden=true;$('live').textContent='Check buttons & axes';$('live').setAttribute('aria-pressed','false');
+}
+async function watch(id){
+ if(!live||epoch!==id)return;
+ if(!document.hidden&&!busy)try{
+  const r=await api('input',{device:+$('device').value,generation:state.generation});
+  if(epoch!==id)return;
+  if(r.error){stopLive();$('log').textContent=r.error;return}
+  $('signals').textContent=r.axes.map(([k,v])=>k+' '+v+'%').join('   ')+'  ·  Buttons '+(r.buttons.join(', ')||'–')+' / '+r.count+'  ·  Hat '+(r.hat.join(' ')||'–');
+ }catch(e){stopLive();error(e);return}
+ setTimeout(()=>watch(id),85);
+}
+function selectRoute(route){
+ stopLive();mode=route;$('hold').value=mode==='direct'?'pads':'grips';update();
+}
 function update(){
+ if(!state)return;
  const native=mode==='direct';
  $('direct').setAttribute('aria-pressed',native);$('game').setAttribute('aria-pressed',!native);
- $('hid').hidden=!native;$('ff').hidden=native;
+ $('hid').hidden=!native;$('ff').hidden=native;$('inputPanel').hidden=native;
  for(const btn of $('sides').children)btn.setAttribute('aria-pressed',side===btn.textContent.toLowerCase());
  for(const k of ['hz','gain','ms'])$(k+'out').textContent=$(k).value+({hz:' Hz',gain:' dB',ms:' ms'})[k];
  const stock=state.stock[$('preset').value];$('tune').hidden=!!stock;$('stock').hidden=!stock;
  if(stock)$('stock').textContent=stock[0]+' µs on, '+stock[1]+' µs off × '+stock[2]+' at +'+stock[3]+' dB.';
- $('ffinfo').textContent=state.pads.length?'Choose the device to test.':'No force feedback pad found. Try Deck trackpads instead.';
- $('play').disabled=busy||(!native&&$('device').value==='');
- $('again').disabled=busy||!pinned;
+ $('intro').textContent=native?'Rest a thumb on each trackpad. Try a pulse and rate it.':'Pick a controller and check the buttons to confirm you’ve got the right one.';
+ const d=current(),tune=$('effect').value==='mix',can=d&&d.rumble&&d.write;
+ for(const k of ['low','high','duration'])$(k+'out').textContent=$(k).value+(k==='duration'?' ms':'%');
+ $('drive').hidden=!can;$('mix').hidden=!tune;
+ $('live').disabled=!d?.read||busy;$('scan').disabled=busy;
+ $('ffinfo').textContent=!d?(state.pads.length?'Choose one pad to test.':'Connect a pad, then choose Rescan.'):d.code+' · '+(!d.read?'Linux hasn’t granted access.':!d.rumble?'Input only. This device reports no rumble.':!d.write?'Input only. Linux hasn’t granted rumble access.':'Rumble available');
+ const preset=state.ff[$('effect').value];
+ $('mixinfo').textContent=tune?'Set one motor to zero to try the other.':preset?'Low '+Math.round(preset[0]/655.35)+'%  ·  High '+Math.round(preset[1]/655.35)+'%  ·  '+preset[2]+' ms':'';
+ $('play').disabled=busy||(!native&&(!can||(tune&&$('low').value==='0'&&$('high').value==='0')));
+ $('again').disabled=busy||!pinned||(native?pinned.device!==undefined:pinned.device!==+$('device').value||!can||pinned.generation!==state.generation);
  const entry=state.results.at(-1);
  for(const btn of $('rate').children){
   btn.disabled=busy||entry?.status!=='sent';
   btn.setAttribute('aria-pressed',entry?.rating===btn.textContent.toLowerCase());
  }
- $('pin').disabled=busy||entry?.status!=='sent';
- $('best').textContent=state.best?'Favourite · '+state.best.test:'Your favourite stays in this session. Your game settings stay as they are.';
+ $('pin').disabled=busy||!last||entry?.status!=='sent';
+ $('best').textContent=state.best?'Favourite · '+state.best.label:'Your favourite stays in this session. Your game settings stay as they are.';
  $('results').replaceChildren(...state.results.slice().reverse().map(r=>{
   const li=document.createElement('li');li.textContent=r.id+' · '+r.test+' · '+r.status+' · '+r.rating;return li;
  }));
@@ -94,7 +142,7 @@ async function play(args){
  try{
   state=await api('play',args);last=args;
   const r=state.results.at(-1);
-  $('log').textContent=r.status==='sent'?'Sent · '+r.test:'Couldn’t finish · '+r.status+'. Try the other route and include this in your report.';
+  $('log').textContent=r.status==='sent'?'Sent · '+r.label:'Couldn’t finish · '+r.status+'. Include this in your report.';
  }catch(e){error(e)}
  finally{setTimeout(()=>{busy=false;update()},750)}
 }
@@ -106,6 +154,7 @@ async function rate(rating,pin=false){
  }catch(e){error(e)}
 }
 async function share(read){
+ stopLive();
  try{
   const r=await api('report',{hold:$('hold').value,rumble:$('rumble').value});
   $('lab').hidden=true;$('back').hidden=false;openReport(r.text);view(read);
@@ -115,19 +164,32 @@ async function share(read){
 $('back').onclick=()=>{$('report').hidden=true;$('lab').hidden=false};
 $('human').onclick=()=>share(true);$('share').onclick=()=>share(false);
 $('finish').onclick=async()=>{try{await api('quit')}catch(e){}$('lab').textContent='All done. You can close this tab.'};
-$('play').onclick=()=>play(mode==='direct'?{name:$('preset').value,side,hz:+$('hz').value,gain:+$('gain').value,ms:+$('ms').value}:{name:$('effect').value,device:+$('device').value});
+$('play').onclick=()=>play(mode==='direct'?{name:$('preset').value,side,hz:+$('hz').value,gain:+$('gain').value,ms:+$('ms').value}:{name:$('effect').value,device:+$('device').value,generation:state.generation,low:+$('low').value,high:+$('high').value,ms:+$('duration').value});
 $('again').onclick=()=>play(pinned);
 $('pin').onclick=()=>rate('good',true);
 for(const btn of $('rate').children)btn.onclick=()=>rate(btn.textContent.toLowerCase());
 for(const btn of $('sides').children)btn.onclick=()=>{side=btn.textContent.toLowerCase();update()};
-for(const k of ['direct','game'])$(k).onclick=()=>{mode=k;update()};
+for(const k of ['direct','game'])$(k).onclick=()=>selectRoute(k);
 for(const el of document.querySelectorAll('input,select'))el.oninput=update;
+$('device').onchange=()=>{stopLive();update()};
+$('scan').onclick=async()=>{
+ if(busy)return;
+ busy=true;stopLive();update();
+ try{state=await api('refresh');list();last=null;$('log').textContent='Found '+state.pads.length+' controller(s). Check your selection.'}
+ catch(e){error(e)}finally{busy=false;update()}
+};
+$('live').onclick=()=>{
+ if(live){stopLive();return}
+ live=true;$('live').textContent='Stop input check';$('live').setAttribute('aria-pressed','true');$('signals').hidden=false;
+ watch(++epoch);
+};
 api('state').then(s=>{
- state=s;$('model').textContent=s.model==='unknown'?'Linux':'Steam Deck · '+s.model;
+ state=s;const deck=s.model!=='unknown'||s.pads.some(p=>p.code==='28de:1205');
+ $('model').textContent=s.model==='unknown'?'Linux':'Steam Deck · '+s.model;
+ $('game').textContent=deck?'Other controllers':'Controllers';
  for(const k in s.stock)$('preset').add(new Option('In game · '+k,k));
- for(const k in s.ff)$('effect').add(new Option(({low:'Strong channel',high:'Weak channel',both:'Both channels',flare:'Flare',chaff:'Chaff'})[k],k));
- if(s.pads.length!==1)$('device').add(new Option('Select a controller',''));
- s.pads.forEach((v,i)=>$('device').add(new Option(v,i)));
- update();
+ $('effect').add(new Option('Tune your own','mix'));
+ for(const k in s.ff)$('effect').add(new Option(s.names[k],k));
+ list();selectRoute(deck?'direct':'game');
 }).catch(error);
 </script>

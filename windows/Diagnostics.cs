@@ -95,7 +95,7 @@ internal static class Fixer {
  }
  internal static string Collect(string kind,Exception e){
   var lines=new StringBuilder();
-  lines.AppendLine("The Fixer Upper 2.1.3 trial 1 / "+kind);
+  lines.AppendLine("The Fixer Upper 2.1.3 trial 2 / "+kind);
   lines.AppendLine(DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm")+" UTC / "+Stage);
   if(e!=null)lines.AppendLine("Error "+Kind(e));
   if(Settings.Length>0)lines.AppendLine(Settings);
@@ -130,6 +130,12 @@ internal static class Fixer {
  }
  internal static void Record(string kind,Exception e){
   try{last=Write(Location(kind+"-error"),Collect(kind,e));}catch{last="";}
+ }
+ internal static void LabReport(string notes){
+  try{
+   string file=Write(Location("Rumble Lab"),Collect("Rumble Lab",null)+notes);
+   Process.Start(new ProcessStartInfo(file){UseShellExecute=true});
+  }catch(Exception e){MessageBox.Show("Couldn’t open your report. "+e.Message,"Rumble Lab");}
  }
  internal static void View(string kind,bool preferError){
   try{

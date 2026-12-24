@@ -1,7 +1,7 @@
 # Bundled into the Linux trial installer. The stable installer and the
 # flight ZIP stay separate. Opening this menu never starts a download.
 LAB_NAME = "Flight-Deck-Rumble-Lab.zip"
-LAB_URL = DOWNLOADS + "v2.1.3-preview.1/" + LAB_NAME
+LAB_URL = DOWNLOADS + "v2.1.3-preview.2/" + LAB_NAME
 LAB_HASH = "__LAB_HASH__"
 LAB_FILES = __LAB_FILES__
 
@@ -19,9 +19,9 @@ def lab_link(home,folder,remove):
         return
     arg="".join("\\"+c if c in '\\"$' or ord(c)==96 else c for c in path)
     arg=arg.replace("\\","\\\\").replace("%","%%")
-    body=('[Desktop Entry]\nType=Application\nName=Flight Deck - Rumble Lab\n'
+    body=('[Desktop Entry]\nType=Application\nName=Flight Deck - Rumble Lab 2\n'
           'Icon=input-gaming\nTerminal=true\nExec=python3 -I -B "'+arg+'"\n').encode("utf8")
-    link=desktop/"Flight Deck - Rumble Lab.desktop"
+    link=desktop/"Flight Deck - Rumble Lab 2.desktop"
     if os.path.lexists(link):
         if not link.is_symlink() and link.is_file() and link.stat().st_size==len(body) and link.read_bytes()==body and remove:
             link.unlink()
@@ -32,7 +32,7 @@ def lab_link(home,folder,remove):
 
 
 def trial_menu(home):
-    folder=home/".local/share/strike-commander-flight-deck/rumble-lab-01"
+    folder=home/".local/share/strike-commander-flight-deck/rumble-lab-02"
     require(not folder.is_symlink(),"Please check your Rumble Lab folder.")
     installed=folder.is_dir()
     options=[("lab","Open Rumble Lab" if installed else "Download and try Rumble Lab"),
@@ -41,7 +41,7 @@ def trial_menu(home):
     if installed:
         options.append(("remove","Remove Rumble Lab"))
     options.append(("exit","Exit"))
-    choice=choose("The Fixer Upper   /   Trial 1\nRumble Lab leaves your game and Steam alone.",options)
+    choice=choose("The Fixer Upper   /   Trial 2\nRumble Lab leaves your game and Steam alone.",options)
     if choice=="report":
         show_report()
     if choice=="manage":

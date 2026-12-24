@@ -35,7 +35,7 @@ internal class Setup {
   var lines=Kit.Read("logo").Split('\n');
   for(int i=0;i<lines.Length;i++)logo.Inlines.Add(new Run(lines[i]+(i==lines.Length-1?"":"\n")){Foreground=i<6?new SolidColorBrush(Color.FromRgb(255,199,86)):Brushes.White});
   Text("Edition","v"+Kit.DisplayVersion);
-  Text("Step","THE FIXER UPPER   /   TRIAL 1");
+  Text("Step","THE FIXER UPPER   /   TRIAL 2");
   Find<Button>("Report").Click+=(o,e)=>Fixer.View("Setup",true);
   bool upgrade=Kit.Managed(Kit.Root);
   Text("Title",upgrade?"Update Flight Deck":"Install Flight Deck");
