@@ -259,7 +259,7 @@ These were private test builds. We named them after the question we were trying 
 
 ### The twelve shots that started it
 
-[Harr-Nuta’s first fix](https://www.gog.com/forum/strike_commander/missile_gullibility/post10) got us started. We recovered the F1.4 flight executable from the original eight-disk floppy set and compared it with the Steam CD edition. Then we flew the same twelve Training shots against one Veteran F/A-18 at 25,000 feet. Six AIM-120s, six AIM-9Ms, one missile per flight.
+[RangerKarl’s 2013 thread](https://www.gog.com/forum/strike_commander/missile_gullibility/post1), [Dregosz’s floppy and CD tests](https://www.gog.com/forum/strike_commander/missile_gullibility/post7) and [Harr-Nuta’s 2017 fix](https://www.gog.com/forum/strike_commander/missile_gullibility/post10) gave us a starting point. We recovered the F1.4 flight executable from the original eight-disk floppy set and compared it with the Steam CD edition. Then we flew the same twelve Training shots against one Veteran F/A-18 at 25,000 feet. Six AIM-120s, six AIM-9Ms, one missile per flight.
 
 The stock CD game credited **one kill in twelve**. The floppy game credited **seven** with the same firing delays and **eight** when we matched the launch ranges instead. From then on we kept track of *which* shots matched. A match means the two debriefs agreed on whether the player earned a kill. A missile could hit and still leave the aircraft flying.
 

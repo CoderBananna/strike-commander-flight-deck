@@ -6,7 +6,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
-Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
+Community project by **GraveGambit**. Thanks to [the GOG community and everyone who helped](https://coderbananna.github.io/strike-commander-flight-deck/history.html#credits), Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
 ## [Watch Flight Deck 2.1.2 in action · 1:31](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
 
@@ -288,6 +288,14 @@ To play the original game, choose its usual Steam entry. If you encounter a prob
 I mowed about thirty lawns to buy Strike Commander as a kid. Years later, the copy I’d kept on floppy turned out to be the perfect way to answer a question about the CD game. Was it just me, or had those MiGs got very good at dodging Sidewinders?
 
 [Read the story](docs/JOURNEY.md) · [The original GOG discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) · [Fabien Sanglard interviews Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html)
+
+## Who got us started?
+
+[RangerKarl](https://www.gog.com/forum/strike_commander/missile_gullibility/post1) asked the question in 2013. Strijkbout had trouble with the AIM-9J too. Shadow86 suggested slowing DOSBox down and argus11111 tried it in the campaign. SilentHunterUK raised the limitations of early missiles. [Dregosz](https://www.gog.com/forum/strike_commander/missile_gullibility/post7) compared his floppies with the CD and [Harr-Nuta](https://www.gog.com/forum/strike_commander/missile_gullibility/post10) showed in 2017 that you could change the way the CD game handled missiles.
+
+We heard Billy through the controller grips for the first time thanks to **Pixel1011’s [SteamHapticsPlayer](https://github.com/Pixel1011/SteamHapticsPlayer) and [TritonLib](https://github.com/Pixel1011/TritonLib)**. [Pekka Leppaluoto’s recordings and track list](https://www.youtube.com/watch?v=1Rn_uXZdNOA) helped us identify the music. Thanks to the ScummVM team, the Munt developers and Nuke.YKT for the reference code and sound card emulation.
+
+[Full credits and original posts](https://coderbananna.github.io/strike-commander-flight-deck/history.html#credits) · [How the grip radio works](docs/engine/grip-radio.md) · [Decoding the soundtrack](docs/engine/music.md)
 
 ## Rebuilding RealSpace
 

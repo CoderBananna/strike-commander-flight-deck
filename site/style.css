@@ -204,7 +204,8 @@ ol,ul{padding-left:22px;color:var(--body)}li{margin:.55em 0}li::marker{color:var
 .banner p{max-width:760px;margin-top:16px;text-wrap:pretty;color:#e1ebf7}
 .banner .links,.cinema .links{margin-top:18px}
 .banner p a,.banner .wrap>a,.prose a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a5793885}
-.prose a:hover,.banner .wrap>a:hover{color:white}
+.film-credits{color:var(--body);font-size:16px;line-height:1.6;margin:22px 0 0}.film-credits a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.prose a:hover,.banner .wrap>a:hover,.film-credits a:hover{color:white}
 .article{display:grid;grid-template-columns:min(23%,245px) minmax(0,1fr);gap:5%;align-items:start;padding-block:50px 90px}
 aside{position:sticky;top:26px;font-size:16px}
 aside nav{margin:0 0 22px}

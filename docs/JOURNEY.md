@@ -6,7 +6,9 @@ I’d taken the CD game up for a spin and watched one Sidewinder after another s
 
 ## What the other pilot saw
 
-Harr-Nuta got the conversation going. The [GOG missile discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) gave us a place to start, including what could go wrong when a change made every missile more effective. [Fabien Sanglard’s reverse engineering](https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php) and his [conversation with Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html) explain how the original game worked.
+Back in May 2013, [RangerKarl](https://www.gog.com/forum/strike_commander/missile_gullibility/post1) had asked much the same question on GOG. [Shadow86](https://www.gog.com/forum/strike_commander/missile_gullibility/post3) suggested slowing DOSBox down. Then [Dregosz](https://www.gog.com/forum/strike_commander/missile_gullibility/post7) dug out his old floppies and found he could turn the speed right back up. That was the comparison I wanted to try.
+
+In February 2017, [Harr-Nuta](https://www.gog.com/forum/strike_commander/missile_gullibility/post10) showed that changing a single byte in the CD game could make a difference. The [rest of the discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) gave us a fair idea of what else we’d need to test. [Fabien Sanglard’s reverse engineering](https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php) and his [conversation with Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html) explain how the original game worked.
 
 We flew the same intercept in both editions, right down to the keystrokes. For each shot we logged which aircraft the seeker picked up, when the pilot spotted the missile and whether he dropped a flare. We also recorded the closest approach and, for a hit, which system copped it.
 

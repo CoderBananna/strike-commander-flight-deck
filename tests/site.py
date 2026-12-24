@@ -85,6 +85,12 @@ assert set(anchors.values()) <= pages['history.html'].ids
 assert anchors['shot-11-and-the-adlib-driver'] == 'shot-11'
 assert anchors['200'] == 'v2.0.0'
 offline = (deck / 'History.html').read_text(encoding='utf-8')
+credits = re.search(r'<article id="credits">(.*?)</article>', offline, re.S)[1]
+assert credits in history
+for contributor in ('RangerKarl', 'Strijkbout', 'Shadow86', 'argus11111', 'SilentHunterUK',
+                    'Dregosz', 'Harr-Nuta', 'Pixel1011', 'Pekka Leppaluoto', 'ScummVM', 'Munt', 'Nuke.YKT'):
+    assert contributor in credits, contributor
+assert 'history.html#credits' in pages['trailer.html'].links
 for source in [history, offline]:
     assert 'First flight' not in source and 'Saves, updates and recovery' not in source
     assert 'AdLib' in source and 'The tick we found in the music' in source

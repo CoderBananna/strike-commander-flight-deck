@@ -147,7 +147,10 @@ def build(out):
          section('Flight Deck 2.1.2 &nbsp; / &nbsp; 01:31', 'Intercept') +
          f'<div class="wrap cinema">{video}<div class="links">'
          '<a href="./#compare">Compare scenery @arrow</a><a href="manual.html#intercept">Fly the pass @arrow</a>'
-         f'<a href="{dogfight}">Uncut cockpit view @play</a><a href="{original}">Original Intercept · 1:00 @play</a><a download href="{movie}">Save video @download</a></div></div>',
+         f'<a href="{dogfight}">Uncut cockpit view @play</a><a href="{original}">Original Intercept · 1:00 @play</a><a download href="{movie}">Save video @download</a></div>'
+         '<p class="film-credits">Thanks to <a href="https://github.com/Pixel1011/SteamHapticsPlayer">Pixel1011</a> for the controller research '
+         'and <a href="https://www.youtube.com/watch?v=1Rn_uXZdNOA">Pekka Leppaluoto</a> for the soundtrack notes. '
+         '<a href="history.html#credits">Full credits @arrow</a></p></div>',
          'Watch the MiG flyby, hear Billy through the controller grips and listen to the main menu theme on both Rolands.')
     save('trailer-original.html', '<!doctype html><html lang="en"><meta charset="utf-8">'
          '<meta http-equiv="refresh" content="0;url=trailer.html"><title>Flight Deck</title>'
@@ -222,16 +225,9 @@ def build(out):
         '<small>Trials', '<small id="trials">Trials')
     save('changelog.html', slots(read(SITE / 'changelog.html'), anchors=json.dumps(anchors)))
 
-    credits = '''<article id="credits"><h2>Credits &amp; sources</h2>
-    <p>Flight Deck is an unofficial community project by <strong>GraveGambit</strong>. Thanks to Harr-Nuta for starting the <a href="https://www.gog.com/forum/strike_commander/missile_gullibility/page1">missile discussion</a> and to everyone who tested, compared notes and shared discoveries.</p>
-    <p>Thanks to Frank Savage and the team at Origin for Strike Commander, and to Fabien Sanglard for his <a href="https://www.fabiensanglard.net/reverse_engineering_strike_commander/index.php">reverse engineering notes</a> and <a href="https://www.fabiensanglard.net/sc_podcast/index.html">interview with Frank Savage</a>.</p>
-    <h3>Rémi Léonard and the libRealSpace team</h3>
-    <p>A special thank you to <a href="https://remileonard.github.io/">Rémi Léonard</a> and his team for carrying Fabien Sanglard’s work forward. They’re rebuilding Origin’s RealSpace engine in the open-source <a href="https://github.com/remileonard/libRealSpace">libRealSpace project</a>. Rémi’s account of <a href="https://remileonard.github.io/librealspace/2025/03/16/strike-commander-remake-missions-copy.html">why objects turned up in the wrong places on the mission maps</a> is a great read.</p>
-    <p>With Flight Deck, we’ve been seeing how much more we can squeeze out of the original DOS engine. I reckon Remi’s approach has even more legs in the long run. He’s doing wonderful work, and I can’t wait to see what he does next.</p>
-    <p><a href="@@repo@@">Source and licences</a> · <a href="engine.html">Engine research</a> · <a href="#history">Release history</a></p></article>'''
     page('history.html', 'archive', 'Project story',
          section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck') +
-         article(chapters(['journey', 'history', 'early', 'scenery']) + credits))
+         article(chapters(['journey', 'history', 'early', 'scenery', 'credits'])))
     page('investigation.html', 'archive', 'Missile investigation',
          report('Missiles', 'Why did my Sidewinder miss?', article(chapters(['fixes', 'testing', 'ai']) +
                 '<p><a href="campaign.html">Compare all 51 campaign shots @arrow</a></p>')))
