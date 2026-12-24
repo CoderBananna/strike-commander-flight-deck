@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# STRIKE COMMANDER FLIGHT DECK   /   Steam Deck and Linux desktop installer
+# STRIKE COMMANDER FLIGHT DECK   /   SteamOS and Linux desktop installer
 #
 # Read this first. The main menu is in install() near the bottom.
 # This is a single file so you can save it, read it and run it with bash.
 # It does NOT need sudo, install packages, change DNS, or open a firewall.
 #
-#   Check        Inspect the local game, Proton, controller files and shortcut.
-#   Repair       Re-run setup with the files already on disk. No internet needed.
 #   Update       Ask GitHub for the latest stable kit and check the download.
+#   Repair       Re-run setup with the files already on disk. No internet needed.
+#   Check        Inspect the local game, Proton, controller files and shortcut.
 #   Remove       Disconnect the managed Steam shortcut. Keep the kit and saves.
 #   Uninstall    Disconnect it and move the whole kit to a dated backup folder.
+#   Exit         Close the maintenance menu without changing anything.
 #
 # Install, Repair and Update use the game's own files to build a private copy.
 # They can install templates under Steam/controller_base/templates, then ask the
@@ -93,7 +94,7 @@ def log(label, detail, colour=36):
 
 def intro():
     if not interactive():
-        print("Strike Commander  /  Flight Deck  /  Steam Deck + Linux", flush=True)
+        print("Strike Commander  /  Flight Deck  /  SteamOS + Linux", flush=True)
         return
     # F-16 in plan view. A narrow Konsole still gets the title, without
     # wrapping a wingtip around onto the next line.
@@ -260,7 +261,7 @@ def transfer(path):
     require(0 < size <= LIMIT, "Unexpected download size.")
     digest = asset.get("digest") or ""
     require(re.fullmatch(r"sha256:[a-f0-9]{64}", digest), "No SHA-256 digest published.")
-    log("LATEST", "Flight Deck "+tag+"  /  Steam Deck + Linux", 33)
+    log("LATEST", "Flight Deck "+tag+"  /  SteamOS + Linux", 33)
     log("ZIP", "%s  (%.1f MiB)" % (name, size/1048576))
     # Stream at most 256 KiB at a time so the whole ZIP needn't sit in RAM.
     # Exclusive creation (xb) refuses to overwrite anything already there.
@@ -456,7 +457,7 @@ def choose(question, options):
             rows = [(key, "%d. %s" % (i, label if len(label)<=44 else label[:14]+"..."+label[-27:]))
                     for i, (key, label) in enumerate(rows, 1)]
             question += "\nFull paths are in the terminal."
-        # The standard maintenance menu has five rows. Leave room for larger
+        # The maintenance menu has six rows. Leave room for larger
         # fonts and the panel on a 1280 x 800 Deck, even at desktop scaling.
         height = str(min(410, 210 + 34*len(rows)))
         args = ([app, "--title", "Flight Deck", "--geometry", "600x"+height,
@@ -479,7 +480,8 @@ def choose(question, options):
             tty.write("\nFlight Deck\n"+question+"\n")
             for i, (_, label) in enumerate(options, 1):
                 tty.write("  %d. %s\n" % (i, label))
-            tty.write("Choose a number, or press Enter to cancel. ")
+            tty.write("Choose a number, or press Enter to exit. " if "exit" in dict(options) else
+                      "Choose a number, or press Enter to cancel. ")
             tty.flush()
             value = keyboard.readline().strip()
             if value.isdigit() and 1 <= int(value) <= len(options):
@@ -734,23 +736,30 @@ def pause_steam(home, client):
                 print("Please reopen Steam.", file=sys.stderr)
 
 
-def action_for(dest):
-    if not dest:
-        return "install"
-    version = ""
+def installed_version(dest):
+    # Read a version string without starting the installed launcher. This tells
+    # us what is on disk, even with Wi-Fi off. Only Update asks GitHub.
     file = dest/"flight.py"
     if file.is_file() and not file.is_symlink():
         match = re.search(r'^VERSION\s*=\s*"([0-9.]+)"',file.read_text("utf-8",errors="replace"),re.M)
         if match:
-            version = " v"+match[1]
-    log("FOUND", "Flight Deck"+version+"  /  "+str(dest), 32)
-    options = [("check","Check game files and Steam setup"),
-               ("repair","Repair files and Steam setup (offline)"),
-               ("update","Update from GitHub"),
+            return " v"+match[1]
+    return ""
+
+
+def action_for(version):
+    options = [("update","Update from GitHub (latest release)"),
+               ("repair","Repair this version (offline)"),
+               ("check","Check local files and Steam setup"),
                ("remove","Remove shortcut and keep Flight Deck"),
                ("uninstall","Uninstall and keep a backup"),
-               ("cancel","Cancel")]
-    return choose("Found Flight Deck"+version, options)
+               ("exit","Exit without changes")]
+    try:
+        return choose("Manage Flight Deck\nInstalled on this device   Flight Deck"+version, options)
+    except Cancelled:
+        # Closing the main menu is a normal exit. A cancelled Steam shutdown
+        # or destructive operation still gets its own, separate explanation.
+        return "exit"
 
 
 # ------- Prepare, verify and connect a private copy -------
@@ -1049,11 +1058,18 @@ def install(home, argv=()):
         dest = default_folder(home,client)
     if dest.exists():
         require(recognised(dest),"Unfamiliar SC-Deck folder at "+str(dest)+". No files changed.")
+    version = installed_version(dest) if dest.exists() else None
+    if version is not None:
+        log("LOCAL", "Installed on this device   Flight Deck"+version+"  /  "+str(dest), 32)
     while True:
-        action = action_for(dest if dest.exists() else None)
-        if action=="cancel":
-            raise Cancelled()
-        log("TASK", action.capitalize()+" Flight Deck", 33)
+        action = action_for(version) if version is not None else "install"
+        if action=="exit":
+            log("EXIT", "Closed the menu. No changes made.")
+            return
+        if action=="update":
+            log("TASK", "Update Flight Deck"+version+" to the latest release from GitHub.", 33)
+        else:
+            log("TASK", action.capitalize()+" Flight Deck", 33)
         if client is None:
             client = select_client(home,dest,args.steam)
         log("STEAM", client_kind(client)+"  /  "+str(client))
@@ -1103,8 +1119,14 @@ def install(home, argv=()):
                 raise
             message(str(exc)+"\nYour old installation is still in place. Choose Repair for offline setup.",True)
             continue
-        log("READY", "Flight Deck is ready.", 32)
-        message(result, False, "Flight Deck is ready.\n\n"+result.split("\n")[0].replace(". Leave", ".\nLeave")+
+        current = installed_version(dest)
+        ready = "Flight Deck"+current+" is ready."
+        if action=="update" and version and current and current!=version:
+            ready = "Updated Flight Deck from"+version+" to"+current+"."
+        elif action=="repair":
+            ready = "Repaired Flight Deck"+current+"."
+        log("READY", ready, 32)
+        message(result, False, ready+"\n\n"+result.split("\n")[0].replace(". Leave", ".\nLeave")+
                 "\n\nSetup details are in the terminal.")
         return
 

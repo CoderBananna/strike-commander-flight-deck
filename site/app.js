@@ -94,6 +94,69 @@ for (const code of all('#deck-command, .install-command')) {
   panel.append(code, copy, review);
 }
 
+// A small replay of the local 2.1.0 installer capture. Keep the recorded
+// numbers separate from the live release links. No shell or ZIP is requested.
+function setupKonsole(preview) {
+  const button = preview.querySelector('button');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const samples = [0, 0.8, 1.8, 2.5, 3.5, 4.2, 5.2, 6, 7, 7.8, 8.8, 9.8, 10.5,
+    11.5, 12.2, 13.2, 14, 15, 16, 16.8, 17.8, 18.5, 19.5, 20.2, 21.2, 22,
+    23, 23.8, 24.8, 25.8, 26.5, 27.5, 28.2, 29.2, 30, 31, 31.8, 32.8, 33.8, 34];
+  const start = 6, end = start + samples.length - 1;
+  const lookup = preview.querySelector('.lookup');
+  const original = Array.from(lookup.childNodes);
+  const transfer = preview.querySelector('.transfer');
+  const verified = preview.querySelector('.verified');
+  const spin = preview.querySelector('.spin');
+  const count = preview.querySelector('.count');
+  const blocks = preview.querySelector('.blocks');
+  let frame, timer, visible = false, paused = false;
+
+  function draw() {
+    const spinner = '|/-\\'[frame % 4];
+    if (frame < start) lookup.textContent = spinner + '  Check GitHub for the latest release';
+    else if (frame === start || frame === end) lookup.replaceChildren(...original);
+    transfer.style.visibility = frame < start ? 'hidden' : 'visible';
+    verified.style.visibility = frame < end ? 'hidden' : 'visible';
+    const mib = samples[Math.max(0, frame - start)];
+    const pct = Math.floor(100 * mib / 34);
+    spin.textContent = frame === end ? '|' : spinner;
+    count.textContent = String(pct).padStart(3) + '%  ' + mib.toFixed(1) + ' / 34.0 MiB';
+    blocks.style.setProperty('--filled', pct + '%');
+    button.textContent = frame === end ? 'Replay' : paused ? 'Resume' : 'Pause';
+  }
+
+  // Wait until the terminal is actually in view on a phone. Stop the timer
+  // while the visitor is reading another tab or the download panel is closed.
+  function sync() {
+    clearTimeout(timer);
+    draw();
+    if (visible && !document.hidden && $('#get').open && !paused && frame < end) {
+      timer = setTimeout(() => { frame++; sync(); }, 120);
+    }
+  }
+  function reset() {
+    paused = false;
+    frame = reduced.matches ? end : 0;
+    sync();
+  }
+  button.onclick = () => {
+    if (frame === end) frame = 0;
+    else paused = !paused;
+    sync();
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .5;
+    sync();
+  }, {threshold: .5});
+  observer.observe(preview);
+  document.addEventListener('visibilitychange', sync);
+  $('#get').addEventListener('close', reset);
+  reduced.addEventListener('change', reset);
+  reset();
+}
+if ($('#konsole')) setupKonsole($('#konsole'));
+
 if ($('#watch')) {
   const projects = $('#projects'), rebuild = $('.rebuild-link');
   if (projects && rebuild && typeof projects.showModal === 'function') {

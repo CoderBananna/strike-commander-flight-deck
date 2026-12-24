@@ -4,7 +4,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Windows.zip)** · **[Download for Steam Deck](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
@@ -84,11 +84,13 @@ Steam loads one layout at a time. To change modes, exit Steam, open Flight Deck 
 
 **Can’t check for updates on 1.7.1 or 1.7.2?** [Get the Windows ZIP from the project website](https://coderbananna.github.io/strike-commander-flight-deck/#download) and upgrade using the instructions above. Version 1.7.3 fixes the Windows connection issue.
 
-## Steam Deck and Linux
+## SteamOS and Linux
 
 ### Install or repair with one command
 
-Run your Steam copy of Strike Commander once, then close your games. On the Deck, open **Konsole** in Desktop Mode. On another Linux desktop, open a terminal. Back up your pilot first if you’re upgrading.
+On SteamOS, open **Konsole** in Desktop Mode. On another Linux desktop, open a terminal. Full hardware testing is still pending on Steam Deck and Steam Machine.
+
+Back up your pilot if you’re upgrading. Run your Steam copy of Strike Commander once, then close your games and leave Steam open.
 
 ```bash
 curl -fsSL --connect-timeout 15 --retry 2 https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
@@ -102,8 +104,11 @@ Open **Library → Non-Steam → Strike Commander - Flight Deck**. Leave forced 
 
 Run the command again or open **Manage Flight Deck.sh** in the SC-Deck folder after your first web install, repair or update with this script.
 
-- **Check** looks for the original game, Proton, the shortcut and controller layouts, then verifies your private game files.
-- **Repair** uses local files and your original game. **Update** downloads the latest stable kit from GitHub and checks its SHA-256 digest. Both keep a dated backup of an existing installation.
+The version shown when the menu opens is the one you have installed.
+
+- **Update from GitHub** downloads the latest stable kit, checks its SHA-256 digest and keeps a dated backup of your old installation.
+- **Repair** keeps your current version and uses local files and your original game. It also keeps a dated backup.
+- **Check** looks for the original game, Proton, the shortcut and controller layouts, then verifies your private game files. Choose **Exit without changes** when you’re done.
 - **Remove from Steam** disconnects the managed shortcut and bindings. **Uninstall** also moves the whole kit to a dated backup beside it. You keep your saves. Shared templates and Proton files stay put.
 
 If you see **temporary failure in name resolution** before the menu appears, check Wi-Fi and try opening the project website in your browser. You can open the local manager offline. On older installations, quit Steam and run **Setup.sh** from the existing SC-Deck folder. If the kit itself is incomplete, choose **Update** once you’re back online.

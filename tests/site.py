@@ -105,7 +105,13 @@ assert (out / 'Flight-Deck-Controls.pdf').read_bytes() == (ROOT / 'docs/Flight-D
 assert (out / 'install.sh').read_bytes() == (ROOT / 'site/install.sh').read_bytes()
 command = re.search('<code id="deck-command">([^<]+)</code>', manual)[1]
 assert command in (ROOT / 'README.md').read_text(encoding='utf-8')
-assert command in (out / 'index.html').read_text(encoding='utf-8')
+for page in ('index.html', 'manual.html', 'controls.html'):
+    dialog = (out/page).read_text('utf-8').split('<dialog id="get"',1)[1].split('</dialog>',1)[0]
+    assert dialog.index('windows-install-title') < dialog.index('deck-install-title') < dialog.index('id="konsole"')
+    assert 'Extract All' in dialog and 'Flight Deck.exe' in dialog
+    assert 'SteamOS and Linux' in dialog and 'Update from GitHub' in dialog
+    assert command in dialog and 'data-os="Windows"' in dialog and 'data-os="Steam-Deck"' in dialog
+    assert 'aria-controls="konsole-screen"' in dialog and 'simulated download speed' in dialog
 assert len(re.findall(r'<tr>', (out / 'results.html').read_text(encoding='utf-8'))) == 148
 for f in out.rglob('*'):
     if f.is_file():

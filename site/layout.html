@@ -45,18 +45,54 @@
 <button class="close plain" aria-label="Close download options">@close</button>
 <div class="eyebrow">Latest release · <span data-version>v@@version@@</span></div>
 <h2 id="get-title">Download Flight Deck</h2>
-<p>On Windows, use a compatible <a href="CD.html">original CD or image</a>, Steam or GOG. Steam Deck and Linux need the Steam edition.</p>
-<div class="choices">
-<a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@windows Windows <small>ZIP</small> @download</a>
-</div>
-<section class="quick-deck" aria-labelledby="deck-install-title">
-<h3 id="deck-install-title">@deck Steam Deck and Linux <small>Preview</small></h3>
-<p>Run Strike Commander once and close your games. Paste this into <strong>Konsole</strong> in Desktop Mode or a Linux terminal. Choose Joystick or Keyboard. Already installed? The same command opens the maintenance menu.</p>
-<code class="install-command">@@command@@</code>
-<p>After setup, open <strong>Manage Flight Deck.sh</strong> in SC-Deck for <a href="manual.html#linux-repair">offline repairs</a>.</p>
-<p class="deck-alternative">Prefer to install by hand?<br><a data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">Download the Steam Deck ZIP @download</a> and review Setup.sh first.</p>
+<section class="choices" aria-labelledby="windows-install-title">
+<div><h3 id="windows-install-title">@windows Windows</h3>
+<p>Right-click the ZIP, choose <strong>Extract All</strong>, then run <strong>Flight Deck.exe</strong> from the extracted folder.</p>
+<p>Use your Steam or GOG copy, or a compatible <a href="CD.html">original CD or image</a>.</p></div>
+<a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@download Windows ZIP</a>
 </section>
-<p class="download-note">Back up your profile before updating. Extract the full ZIP for manual installs. Physical Deck testing is pending.</p>
+<section class="quick-deck" aria-labelledby="deck-install-title">
+<div class="deck-steps">
+<h3 id="deck-install-title">@deck SteamOS and Linux <small>Preview</small></h3>
+<p>Run the Steam edition once, then close your games. Leave Steam open. In Desktop Mode, paste this into <strong>Konsole</strong> or your Linux terminal.</p>
+<code class="install-command">@@command@@</code>
+<p>First time? Choose <strong>Joystick</strong> or <strong>Keyboard</strong>.</p>
+<p>Already installed? Choose <strong>Update from GitHub</strong> for the latest release. <strong>Repair</strong> keeps your current version.</p>
+</div>
+<figure class="konsole" id="konsole">
+<figcaption><span><b aria-hidden="true">&gt;_</b> Konsole preview</span>
+<button type="button" aria-controls="konsole-screen">Replay</button></figcaption>
+<div id="konsole-screen" aria-hidden="true">
+<pre class="konsole-art">             /\                   <em>S T R I K E   C O M M A N D E R</em>
+            /  \
+            |()|                  <em>____ _    ___ ___ _  _ _____</em>
+          / |()| \               <em>|  __| |  |_ _/ __| || |_   _|</em>
+      | _/  |  |  \_ |           <em>|  _|| |__ | | (_ | __ | | |</em>
+  |___/   __|  |__   \___|       <em>|_|  |____|___\___|_||_| |_|</em>
+  |____---. |  | .---____|        <span>___  ___ ___ _  __</span>
+          /_|  |_\               <span>|   \| __/ __| |/ /</span>
+         /__|==|__\              <span>| |) | _| (__|   &lt;</span>
+            '~~'                 <span>|___/|___\___|_|\_\</span></pre>
+<div class="konsole-log">
+<div><b>[TASK  ]</b> Install Flight Deck</div>
+<div class="lookup"><b class="ok">[OK    ]</b> Check GitHub for the latest release</div>
+<div class="transfer">
+<div><em>[LATEST]</em> Flight Deck v2.1.0<span>  /  SteamOS + Linux</span></div>
+<div><b>[ZIP   ]</b> Flight-Deck-2.1.0-Steam-Deck.zip</div>
+<div><b>[BUSY  ]</b> Download the kit</div>
+<em class="meter"><span class="spin">|</span> [<span class="blocks"></span>] <span class="count"></span></em>
+</div>
+<div class="verified"><b class="ok">[OK    ]</b> Verified file size and SHA-256<span> for v2.1.0</span></div>
+</div>
+</div>
+<div class="konsole-note">Recorded with v2.1.0 at a simulated download speed.</div>
+</figure>
+<div class="deck-options">
+<p>For <a href="manual.html#linux-repair">offline repairs</a>, open <strong>Manage Flight Deck.sh</strong> in SC-Deck.</p>
+<p class="deck-alternative">Prefer to install by hand? <a data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">Download the Linux ZIP @download</a> and review Setup.sh first.</p>
+</div>
+</section>
+<p class="download-note">Back up your profile before updating. Full hardware testing is still pending on Steam Deck and Steam Machine.</p>
 <div class="links"><a href="manual.html">Installation guide @arrow</a><a href="@@repo@@/releases">All releases @external</a></div>
 </dialog>
 </body>

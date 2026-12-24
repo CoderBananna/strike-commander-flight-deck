@@ -92,7 +92,7 @@ def simulate(home, data, digest=None, blocked=False, running=False, fail=False, 
                 # Real confirmation buttons return a status, no selected row.
                 return subprocess.CompletedProcess(args,answer,"","")
             assert "Close Steam and continue" not in args, "Shutdown must not use an OK/Cancel list"
-            key="update" if any("Found Flight Deck" in s for s in args) else "manual"
+            key="update" if any("Manage Flight Deck" in s for s in args) else "manual"
             return subprocess.CompletedProcess(args,0,key+"\n","")
         assert args[:2] == [sys.executable, '-I'] and args[2]=='flight.py'
         assert not active[0]
@@ -204,12 +204,10 @@ with TemporaryDirectory() as tmp:
     def dns(url):
         calls.append(url)
         raise urllib.error.URLError(socket.gaierror(-3,"Temporary failure in name resolution"))
-    keys=iter(["update","digital","cancel"])
+    keys=iter(["update","digital","exit"])
     with patch.dict(installer,get=dns,choose=lambda *a:next(keys),message=lambda v,*a:messages.append(v),
                     pause_steam=lambda *a: (_ for _ in ()).throw(AssertionError("Premature shutdown"))),patch("time.sleep"):
-        try:install(home)
-        except installer['Cancelled']:pass
-        else:raise AssertionError("Cancel ignored")
+        install(home)
     assert len(calls)==3 and 'DNS' in messages[0] and pilot.read_bytes()==b'keep'
     assert not list(home.glob('SC-Deck-backup-*'))
     assert (dest/'Manage Flight Deck.sh').is_file()
@@ -347,16 +345,36 @@ for app in ("kdialog","zenity"):
         (dest/"flight.py").write_text('VERSION = "2.1.0"\n')
         with patch.dict(installer, gui=lambda:app),redirect_stdout(io.StringIO()) as out:
             with patch.object(subprocess,"run",return_value=subprocess.CompletedProcess([],0,"repair\n","")) as ui:
-                assert installer["action_for"](dest)=="repair"
+                assert installer["action_for"](installer["installed_version"](dest))=="repair"
                 args=ui.call_args.args[0]
-                assert str(dest) in out.getvalue() and str(dest) not in " ".join(args)
-                assert "Found Flight Deck v2.1.0" in args
-                assert "Cancel" not in args and max(map(len,args))<=42
+                assert str(dest) not in " ".join(args)
+                assert any("Installed on this device   Flight Deck v2.1.0" in a for a in args)
+                assert "Cancel" not in args and max(len(line) for a in args for line in a.splitlines())<=48
+                assert args[-12:-10]==["update","Update from GitHub (latest release)"]
+                assert args[-2:]==["exit","Exit without changes"]
                 if app=="kdialog":
-                    assert args[args.index("--geometry")+1]=="600x380"
+                    assert args[args.index("--geometry")+1]=="600x410"
                 else:
-                    assert "--width=600" in args and "--height=380" in args
-print("Verified compact Deck menus, version detection and full paths in the terminal.")
+                    assert "--width=600" in args and "--height=410" in args
+# Reopening the menu after Check is not a second discovery or download.
+with TemporaryDirectory() as tmp:
+    home=Path(tmp)
+    simulate(home,good)
+    (home/'SC-Deck/flight.py').write_text('VERSION = "2.0.0"\n')
+    for decision in ("exit",installer["Cancelled"]()):
+        replies=iter(["check",decision])
+        def pick(*args):
+            answer=next(replies)
+            if isinstance(answer,Exception):raise answer
+            return answer
+        def unexpected(*args):
+            raise AssertionError("Local check and exit must not download or close Steam")
+        with patch.dict(installer,choose=pick,health=lambda *a:"checked",message=lambda *a:None,
+                        get=unexpected,pause_steam=unexpected),redirect_stdout(io.StringIO()) as out:
+            install(home)
+        report=out.getvalue()
+        assert report.count("v2.0.0")==1 and "[EXIT" in report and "Cancelled" not in report
+print("Verified compact Deck menus, installed version, local check and clean exit.")
 
 # Exercise the actual shell, Python -I, local manager, menu and Steam writer
 # on Linux. The placeholder game cannot fly. No Steam login or internet needed.
@@ -384,7 +402,7 @@ if sys.platform.startswith("linux") and os.geteuid()!=0:
         # no shell confirmation program should have to print the word "yes".
         mock.write_text("""#!/bin/bash
 case "$*" in
-    *"--menu Found"*) echo "$ACTION" ;;
+    *"--menu Manage"*) echo "$ACTION" ;;
     *"--menu Repair"*) echo analogue ;;
     *"--yesno "*) echo confirm >> "$HOME/log"; exit "$DECISION" ;;
     *"--warningyesno "*) exit 0 ;;
