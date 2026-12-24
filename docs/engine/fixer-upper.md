@@ -53,7 +53,9 @@ If your report fits in one QR code, your phone can read it as plain text. When c
 
 For several squares, include every numbered photo. If a code is missing we can tell you which one to send again. Older browsers without compression support show the plain codes.
 
-To read compressed reports locally, run `python tools/read_report.py first.jpg second.jpg` with the photos in any order. For photos, install Pillow and zxing-cpp in your Python environment. You can also put the text from each scan on a separate line in a .txt file and pass that file to the same command using just Python. Keep the spaces inside each code.
+To read photos locally, install Pillow and zxing-cpp, then run `python tools/read_report.py first.jpg second.jpg`. You can give it the photos in any order, including the ones from Trial 1. Keep each report’s photos together. Only the compressed codes have a checksum to tell us if you’ve mixed up two sets.
+
+If you’ve already scanned the codes, save each plain scan in its own .txt file. For **FDZ1** codes you can put all the scans in one file, one per line. Keep the spaces inside each code. Pass the files to the same command using just Python.
 
 The [viewer](../../support/qr-report.js) compresses the whole report with zlib, then uses Base45 in QR alphanumeric mode. Each part carries a version, the report’s Adler-32 checksum and its position in the set. The [reader](../../tools/read_report.py) checks for missing, conflicting or damaged parts and limits the expanded report to 64 KiB. Everything runs locally.
 
