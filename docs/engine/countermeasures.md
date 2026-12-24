@@ -1,4 +1,4 @@
-# Flight feedback and Roland music in Flight Deck 2.1.2 Test 5
+# Flight feedback and Roland music in Flight Deck 2.1.2 Preview 8
 
 The right-hand weapons display gives us a handy way to check what the simulator actually did. Press W, note F and C, then release one flare and one bundle of chaff. In mission 1A the F-16 started on 30 of each. In 15A the F-22 carried 60 of each.
 
@@ -34,10 +34,13 @@ Windows uses one value per option in the preview profile. Add the values for the
 | Weapon rumble | 4 | 8 |
 | Damage rumble | 8 | 16 |
 | Afterburner rumble | 16 | 32 |
-| Touchdown rumble | 32 | 64 |
+| Take-off and landing | 32 | 64 |
+| Landing gear | 128 | 64 (shared with take-off and landing) |
 | Roland music | 64 | 128 |
 
-On SteamOS, value 4 asks the 64-bit host to keep the original graphics when any of these options are on. With all seven switches off, normal flights keep their existing launch path.
+Preview 8 starts with take-off, landing and gear feedback enabled, including on upgrades. Windows remembers the change with a countermeasures.txt.wheels marker on the first settings save. SteamOS uses FDWHEEL.V1 on the first menu launch. This lets us distinguish an earlier default of zero from a pilot deliberately turning the new effects off. The flags stay compatible with older menus.
+
+On SteamOS, value 4 asks the 64-bit host to keep the original graphics when any of these options are on. With all switches off, normal flights keep their existing launch path.
 
 ## Following a shot
 
@@ -98,7 +101,7 @@ All twelve original inspection cases matched the archived aircraft inspection an
 
 The [virtual controller test](../../tests/countermeasures.cpp) also covers a near miss, a two-stage hit, a friendly attacker, focus changes, a damaged aircraft at startup, malformed object lists and the automatic end of each pulse. The physical feel still needs checking on real hardware.
 
-## Lighting the burner and putting it back on the runway
+## Afterburner, lift-off and landing gear
 
 Try taking off in mission 1B. Go to military power, engage the burner, then move through the other four stages. You should feel it light once. Back the throttle off to military power and light it again for a second pulse.
 
@@ -106,6 +109,8 @@ The CD simulator keeps the player's near pointer at `DS:5092h`. In the tested fl
 
 * Follow the unaligned word at player +81 to the flight controller. Check its tag `0x217a` and the backlink at +2. A word at +32 changes from 0 to 1 when the wheels take the weight.
 * Follow the word at controller +65 to the engine block. Check the backlink at +4 and the tag `0x215e` at +42. The byte at +55 ranges from 0 to 10. Crossing from 5 or lower to 6 or higher requests a 245 ms pulse.
+* Arm the take-off cue after 45 consecutive grounded samples. On the first take-off, four clear samples give an 80 ms tick. After a landing, wait for 16 clear samples. In a 1B circuit with MT-32 music we saw a bounce at frame 3288 lasting about 11 samples. The longer check filters that out.
+* The gear animation is separate from ground contact. At player +98 the animation counts from 4 down through 0 to FF on retraction. At player +115 bit 3 is set while the gear is moving. When it clears, verify both the animation endpoint and bit 2. FF with bit 2 clear means up (105 ms, higher frequency motor). Step 4 with bit 2 set means down (175 ms, stronger low motor). Only confirm the change in flight. In missions 1B, 15A and Tactical A1 two full cycles each gave two up and two down confirmations. Pressing L twice while parked gave none.
 * Wait for 45 consecutive airborne samples before accepting a ground contact. The 145 ms bump stays quiet during taxi and short bounces. If you get airborne again for long enough, you can feel another landing. The strength stays the same however firmly you put it down.
 
 We flew the F-16 off the runway and back onto it. With the ordinary sound driver the burner lit at frame 1478 and the wheels touched at 2727. Retracting the gear on the same approach gave no touchdown pulse. We also tested the F-22 throttle, the first Tactical Operations flight and an F-16 runway circuit with Roland sound. In the latter, a separate set of inputs produced one burner pulse at 1592 and one touchdown at 3131. The drivers take different amounts of time to start. Don't assume a recorded input frame means the same thing across drivers.

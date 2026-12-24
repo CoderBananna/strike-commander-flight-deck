@@ -2,6 +2,46 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.2 Preview 8 · Cinema, wheel feedback and radio calls through the grips
+
+**Wheel feedback is on by default.** Give mission 1B a crack. You’ll feel a little tick as you lift off, a click when the gear locks up, a firmer clunk when it locks down and a bump on touchdown.
+
+### Steam Deck and Linux
+
+Already running Flight Deck 2.1.1 or an earlier 2.1.2 preview? Finish your flight, close Flight Deck and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
+
+```bash
+curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.8/Flight-Deck-Preview-8.sh | bash
+```
+
+Choose **Install Preview 8**. The installer backs up your folder and restarts Steam. Open **Strike Commander - Flight Deck** in your Steam library. Look for **PORTABLE 2.1.2 TEST 8** on the blue menu.
+
+- To turn wheel feedback off, highlight **Wheels and landing gear**, press **A**, then confirm your flight to save the change.
+- To go back, run the same command again and choose **Return to stable 2.1.1**.
+- First time installing Flight Deck? Extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.8/Flight-Deck-2.1.2-preview.8-Steam-Deck.zip) and run **Setup.sh** in Desktop Mode. Use **Asset Studio.sh** there for the films and music.
+
+### Windows
+
+Extract the whole [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.8/Flight-Deck-2.1.2-preview.8-Windows.zip) and run **Flight Deck Preview 8 → Flight Deck.exe**. For Steam Input, exit Steam, use **Steam setup** to add or update the preview shortcut, then restart Steam. Open **Strike Commander - Flight Deck Preview 8**. Windows previews share a test profile and keep your regular pilot separate.
+
+Open **Launch game → Controller feedback & HUD** to change **Take-off and landing** and **Landing gear** separately. On both platforms the new wheel settings start on once, including when you upgrade. If you switch them off, they stay off.
+
+### What else has changed since Preview 7
+
+- **Cinema** plays 16 films from Strike Commander and Tactical Operations. Try **Asset Studio → Cinema → Air intercept**. The CD game handles the colours, fades, speech, effects and music. Give it a moment to prepare the film. You can pause, scrub back, go full screen or open **Inspect** to see how it was put together.
+- **Music and Cinema** let you choose AdLib, MT-32 or CM-32L. AdLib works straight away. For Roland, drop your ZIP or both ROM files into Studio. On Windows there’s a music dropdown and a **How to install ROMs** guide in Launch options.
+- **Personal exports** let you save music as WAV or MP3 and films as MP4. MP3 and MP4 need FFmpeg on your PATH. Playback and WAV work without it.
+- **Radio calls through the grips** is an optional Windows experiment for the 2026 Steam Controller. Turn the controller on, then tick the box in **Controller feedback & HUD**. Leave speech on and give your wingman an order. You’ll hear the reply as usual and feel the voice in both grips. This feature doesn’t work on the Deck’s built-in controls.
+- If you open Flight Deck outside Steam, the launcher lets you know why buttons or rumble might be missing.
+
+### What we checked
+
+All 16 films reached the end on each of the three sound cards on Windows. We tested the Windows settings, the portable menu and the Deck upgrade and rollback using test profiles. The wireless Steam Controller radio worked in flight on Windows. We’d love some feedback on how it all feels on a physical Deck.
+
+This is a **prerelease**. [2.1.1 remains the stable download](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). You’ll need your own copy of Strike Commander. Game files, recordings and Roland ROMs aren’t included.
+
+[Cinema notes](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.8/docs/engine/cinema.md) · [Wheel feedback](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.8/docs/engine/countermeasures.md#afterburner-lift-off-and-landing-gear) · [Grip radio and credits](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.8/docs/engine/grip-radio.md) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
+
 ## 2.1.1 · Pick a flight from the couch
 
 - Use the D-pad or joystick hat to move the highlight in the SteamOS launcher. A or button 1 selects. B or button 2 goes back. Try buttons 3 and 4 on a stick without a hat.

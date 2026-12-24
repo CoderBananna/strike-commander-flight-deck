@@ -1,5 +1,5 @@
 STRIKE COMMANDER   /   FLIGHT DECK
-ASSET STUDIO   •   Flight Deck 2.1.2 Preview 7
+ASSET STUDIO   •   Flight Deck 2.1.2 Preview 8
 
 MUSIC   /   LISTEN TO THE ORIGINAL SCORE
 
@@ -7,11 +7,23 @@ Try the main menu first. Press Play, let it get going and swap between
 AdLib, MT-32 and CM-32L. It takes a moment to prepare each version.
 You'll pick up where you left off. Your choice here won't change the game.
 
-If you tried Preview 6, give Main menu (FILE23.XMI) another go. We've
-fixed the missing notes on both Rolands. Reopen Studio from this build.
+AdLib works straight away. Fancy hearing the Roland version? Drop your
+own ZIP or both .ROM files onto Music or Cinema. On Windows you can also
+drop them onto Settings, Launch options or Asset Studio in the launcher.
+Use Add ROMs if you'd rather browse. Choose your sound card again on
+the launch screen to hear it in the game.
 
-AdLib works straight away. For the Rolands, add your own control and PCM
-ROMs in the launcher first. See START HERE for the Windows and Deck steps.
+  MT-32     MT32_CONTROL.ROM     MT32_PCM.ROM
+  CM-32L    CM32L_CONTROL.ROM    CM32L_PCM.ROM
+
+Versioned .ROM filenames are fine. Flight Deck checks the contents,
+keeps any working pair and stores the files under the names above. Use
+one ZIP up to 32 MB or drop both files together. No ROMs are included.
+
+Play a track, then choose Save WAV or Save MP3 for your own collection.
+Save MP3 and Save MP4 use a local FFmpeg installation with libmp3lame,
+libx264 and AAC. Put ffmpeg on your PATH and restart Flight Deck. You
+can play the music, watch the films and save WAV files without FFmpeg.
 
 Select Cinematics, Gameflow or Combat, or search by filename or title.
 Try Selim's Bar or FILE28.XMI for Training. Repeat plays one entry again.
@@ -253,11 +265,21 @@ variant. Look at the separate game fields for the actual disc entry.
 A damage field and a guide kill number can describe different quantities.
 
 Cinema
-Contains spoilers. Choose a reel, play or step through a track, change the
-backdrop, or inspect the original layer. Preview reel is a silent montage
-with reconstructed colour choices, timing and cuts. Recordings, script
-cards and credits are independent. These are not complete synchronised
-in-game movies. Turn your volume down before playing old voice samples.
+Pick a film, choose AdLib, MT-32 or CM-32L and press Play. Try Air
+intercept first. The actual CD game runs in a temporary folder, so
+allow a little time for the first pass. Your pilot stays put.
+
+Click the picture or press Space to pause. Use the slider to go back
+or the arrows to skip five seconds with the picture in focus. Picking
+another card starts a new run. Some scenes sound much the same. Save
+MP4 makes a personal copy with the card you've chosen.
+
+Open Inspect below the player for the original artwork, recordings,
+script cards and credits. The silent montages in there are our guesses
+at how the drawings fit together. The main player lets the game do it.
+
+On SteamOS, open Asset Studio.sh in Desktop Mode. Cinema uses Proton
+from your Steam library. The game and Studio share the same ROMs.
 
 Maps
 Choose a region and a mission. Zoom in and select an object to inspect its

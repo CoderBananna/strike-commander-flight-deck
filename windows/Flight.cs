@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.2.7")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.2.8")]
 
 partial class Flight{
  Window win;
@@ -39,7 +39,7 @@ partial class Flight{
   s.Text=msg;s.ToolTip=msg;s.Foreground=c;Get<System.Windows.Shapes.Ellipse>("Lamp").Fill=c;
  }
  void Describe(){
-  Get<TextBlock>("Details").Text=Hard?"Prideaux gets his flares and chaff back. That makes his YF-23 harder to hit in the final duel.":"Prideaux flies the final duel with his CD loadout. You keep the other flight and damage fixes.";
+  Get<TextBlock>("Details").Text=Hard?"Prideaux has flares and chaff in the final duel, making his YF-23 harder to hit.":"Only the final duel changes. All the other flight and damage fixes stay on.";
  }
  void Error(Exception e){Status(e.Message,false);if(!test)MessageBox.Show(win,e.Message,"Flight Deck",MessageBoxButton.OK,MessageBoxImage.Warning);}
  void Open(string x){
@@ -110,6 +110,7 @@ partial class Flight{
  void RefreshStick(string port){
   if(port==lastPort||working||!IsAnalog||cliMode=="--digital")return;
   lastPort=port;ProbeStick();
+  if(sheetName=="Preflight"||sheetName=="FeedbackPane"){RefreshDevices();ProbeGrips();}
  }
  async void ProbeStick(){
   if(test||!IsAnalog)return;
@@ -140,8 +141,9 @@ partial class Flight{
   working=value;Get<Button>("Studio").IsEnabled=!value;
   Get<CheckBox>("Enhanced").IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Distant").IsEnabled=!value&&Enhanced;
+  Get<CheckBox>("GripRadio").IsEnabled=!value;
   foreach(var name in FeedbackControls)Get<CheckBox>(name).IsEnabled=!value&&Scenery.Available;
-  foreach(var sound in SoundControls)Get<Button>(sound).IsEnabled=!value&&Scenery.Available;
+  Get<ComboBox>("MusicChoice").IsEnabled=Get<Button>("AddRoms").IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
   Get<CheckBox>("MatchInput").IsEnabled=!value;Get<Button>("Calibrate").IsEnabled=!value;
   foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),Get<Button>("SaveLab"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
@@ -175,6 +177,9 @@ partial class Flight{
   }catch(Exception e){Error(e);return;}
   Lock(true);Engine.Studio=custom!=null;
   try{
+   string grips=RadioRoute&&gripPreference!=""?await Task.Run(()=>Scenery.ProbeRadio()):"";
+   if(grips!=gripPreference)grips="";
+   if(grips!="")host=true;
    bool gl=SteamGL&&cliMode!=null;
    string app=await Task.Run(()=>Engine.Prepare(p,mode,gl));
    bool assist=analog&&Assist;
@@ -186,6 +191,10 @@ partial class Flight{
    if(host)si=await Task.Run(()=>Scenery.Prepare(mode,analog,assist,mission!=null,ai,distant,stickSettings,(feedback&64)!=0));
    else if(assist)Steering.Configure(si,stickSettings,gl);
    if(host)si.Arguments+=Scenery.FeedbackOptions(feedback,enhanced);
+   if(grips!=""){
+    si.EnvironmentVariables["FD_RADIO_DEVICE"]=grips;
+    si.Arguments+=" --grip-radio"+(mission!=null&&!si.Arguments.Contains("--sortie")?" --sortie":"");
+   }
    if(custom!=null){
     var target=await Task.Run(()=>custom.Apply(Engine.Profile,mode,host));
     if(host)si.WorkingDirectory=target;

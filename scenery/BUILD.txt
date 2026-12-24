@@ -12,6 +12,7 @@ Use a separate working directory named Draw17. Put these source files inside it 
     mingw32-make.exe -j8 -f ../../local.mk
     Set-Location ../..
     c++ -std=c++17 -O3 -ffp-contract=off -fno-use-linker-plugin -static-libgcc -static-libstdc++ -shared -o near2.dll near2.cpp
+    c++ -std=gnu++17 -O3 -fno-use-linker-plugin -Isource/libretro/deps/common/include Cinema.cpp test.dll -o Cinema.exe
     c++ -std=gnu++17 -O3 -fno-use-linker-plugin -Isource/libretro/deps/common/include Air.cpp test.dll near2.dll -lSDL2 -lwinmm -o Air.exe
 
 The test harness calls the compiled emulator sc3.dll. The Windows executable links the same binary under its internal name test.dll. Keep the two library names in Engine as test.dll and near2.dll. The launchers verify the engine components against scenery.sha256 before startup. An independent build will usually need new hashes after verifying the changes. Include runtime loads SDL2.dll and SDL3.dll when collecting libraries, in addition to the dependencies in the import table.
@@ -23,7 +24,7 @@ Headless diagnostics can be invoked from a prepared mission directory by passing
 
 Entry points and data
 
-Keep the headers and .inc files beside Air.cpp and near2.cpp, including maps.inc and inspection.h.
+Keep grip.h and the other headers and .inc files beside Air.cpp and near2.cpp, including maps.inc and inspection.h.
 The Windows Southwind option sets SC_SORTIE_ID to a fresh 32-character lowercase hex identifier for the host process. The recorder writes a 52-byte FDI1 reading to FD-<id>.dmg in the private flight profile. The launcher consumes it after a confirmed result. No sampling takes place without that variable. --original starts the host on the original picture. For standalone headless tests combine --verify with an isolated working directory and a unique ID. Existing files are never overwritten.
 The renderer uses one immutable scene per call. The six-lane cap includes the
 caller. FD_RENDER_THREADS allows 1 to 8 for profiling. Keep -ffp-contract=off.

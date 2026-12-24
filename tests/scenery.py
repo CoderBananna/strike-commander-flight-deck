@@ -35,7 +35,14 @@ with tempfile.TemporaryDirectory() as tmp:
     (engine.parent / "scenery.sha256").write_text(flight.digest(exe) + " Air.exe\n")
     cmd = ["steam", "proton", "run", "DOSBox.exe", "-conf", "portable.conf", "-exit"]
     hint=profile/"FDHINT.DAT"
-    assert flight.feedback_flags(profile,True)==0
+    assert flight.feedback_flags(profile,True)==64 and hint.read_bytes()==b"FCM\x40"
+    for old in (b"FCM\x00", b"FCM\x27", b"FCL\x81"):
+        (profile/"FDWHEEL.V1").unlink()
+        hint.write_bytes(old)
+        assert flight.feedback_flags(profile,True)==old[3]|64
+        assert hint.read_bytes()==old[:3]+bytes([old[3]|64])
+        hint.write_bytes(old)
+        assert flight.feedback_flags(profile,True)==old[3] and hint.read_bytes()==old
     for bad in (b"",b"BAD!",b"FCM\x04",b"FCM\x20\x00"):
         hint.write_bytes(bad)
         try:flight.feedback_flags(profile)
@@ -75,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     if mask&4 and j==2:continue
                     hint.write_bytes(b"FCM"+bytes([mask]))
                     test=flight.enhanced_command(cmd, profile, request.encode())
-                    for bit,flag in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble")]:
+                    for bit,flag in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble"),(64,"--gear-rumble")]:
                         assert (flag in test)==bool(mask&bit)
                 hint.write_bytes(b"FCM"+bytes(1))
                 assert args[:7] == cmd[:-4] + [str(exe), "--deck", "--profile", flight.winpath(profile)]

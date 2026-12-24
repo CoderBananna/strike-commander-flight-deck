@@ -1,6 +1,6 @@
 # Asset Studio
 
-[Using the five tools](../../studio/Guide.txt) · [Building a new mission](mission-scripting.md) · [Example project](../../studio/Ridge%20Patrol.json) · [Round-trip checks](../../tests/studio.mjs)
+[Using Asset Studio](../../studio/Guide.txt) · [Building a new mission](mission-scripting.md) · [Example project](../../studio/Ridge%20Patrol.json) · [Round-trip checks](../../tests/studio.mjs)
 
 Flight Deck reads a verified Strike Commander CD installation. On Windows choose **Asset Studio** on the home screen. The local launcher serves the interface from its own resources. In Desktop Mode on Steam Deck, **Asset Studio.sh** serves the same interface from the package and reads a prepared profile. Both use a random port on the loopback interface and an unguessable session path. The Windows process owns the session. The portable helper stops after an hour without requests.
 
@@ -10,7 +10,8 @@ The original disc may store 2,048 bytes per sector or 2,352 with data at byte 16
 
 * **Objects.** BIGTRE.TRE begins at logical byte 5,488,640. TOBIGTRE.TRE begins at 47,003,648. A four-byte little-endian count precedes entries starting at byte 8, with a stride of 74. We use the path at +1, relative offset at +66 and size at +70. The object viewer decodes local IFF meshes, texture maps, detail levels, sprites and data records. The camera, shading and filtering in the inspector are independent of the DOS rasteriser and of the live scenery frontend.
 * **Reference.** The 63 guide lookups in [stats.json](../../studio/stats.json) cite printed pages 84–92 of Origin’s Playtesters’ Guide. The gallery keeps combat figures separate from raw object fields. A guide number can describe a class or a role. It need not match every variant. One example is the pair of friendly and hostile F-16 kill numbers on page 89.
-* **Cinema.** The CD supplies the compressed graphics, audio, text and credit rolls. The 15 silent montages use Studio editing decisions. Voices and cards follow their own archive order. The inspector does not reproduce the game's scene VM or music sequencing.
+* **[Cinema](cinema.md).** The local preview runs 16 scenes through the CD game in a temporary directory with a choice of three sound cards. The layer inspector still offers the earlier silent montages.
+* **[Music](music.md).** Compare individual cues and save a personal WAV or MP3 from your own game files.
 * **Terrain.** The world is an 18 × 18 array of tiles. Its three resolutions store 20 × 20, 10 × 10 and 5 × 5 vertices per tile. Six bytes describe a vertex. A height edit changes the signed little-endian elevation, updates aligned samples at the coarser levels, and refreshes the maximum for the affected tile. The exporter preserves the directory tags and untouched members. Existing runway geometry and placed buildings remain fixed, so the brush protects their surroundings by default.
 
 ## Editing missions without rewriting their scripts

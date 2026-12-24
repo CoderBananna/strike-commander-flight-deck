@@ -49,3 +49,30 @@
   .cine .cine-display select{width:65%}
 }
 
+
+.film-list{display:grid;gap:2px;margin:8px 0 15px}
+.film-list button{text-align:left;padding:6px 9px;border-color:transparent;background:transparent;font-size:16px}
+.film-list button:hover:not(:disabled){background:#193448}
+.film-list button[aria-pressed=true]{color:#ffce71;background:#302919;border-color:#986f32}
+.film-list button span{display:inline-block;font:12px var(--mono);min-width:32px;opacity:.78}
+.film-list strong{color:var(--muted);font-size:14px;margin:11px 9px 5px}
+.projection header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}
+.projection h2{font:700 34px/1.1 var(--cond);margin:2px 0 0}
+.projection-room{background:#02060a;border:1px solid var(--edge);border-radius:7px;overflow:hidden;display:flex;flex-direction:column}
+.glass{position:relative;display:grid;place-items:center;flex:1;min-height:0}
+.glass canvas{width:min(100%,64vh);height:auto;aspect-ratio:4/3;image-rendering:pixelated;cursor:pointer;object-fit:fill}
+.film-go{position:absolute;bottom:12%;font-size:18px;box-shadow:0 5px 24px #0009}
+.film-go,.film-controls .primary{color:#09151b;background:var(--gold);border-color:#ffd78d;font-weight:bold;padding:10px 22px}
+.film-go:hover:not(:disabled),.film-controls .primary:hover:not(:disabled){background:#ffce76}
+.projection-room:fullscreen .glass canvas{width:min(100vw,calc((100vh - 90px)*1.3333))}
+.film-controls{padding:9px 12px;background:#091723}
+.film-controls [data-seek]{flex:1 1 100px}
+.film-controls [data-volume]{width:85px}
+.film-controls input{padding:0;accent-color:var(--aqua)}
+.film-controls output{font:13px var(--mono);color:var(--aqua)}
+.projection [data-status]{color:var(--muted);margin:11px 0;font-size:15px}
+.film-cards span{margin-right:8px}
+.inspection{margin-top:18px}
+.inspection>summary{font-size:18px;font-weight:600;cursor:pointer;color:var(--aqua)}
+@media(max-width:1000px){.films{grid-template-columns:220px minmax(0,1fr)}.film-list button{font-size:15px;padding:6px 3px}.film-list button span{min-width:24px}}
+@media(max-width:760px){.films{grid-template-columns:1fr}.film-list{max-height:135px;overflow:auto}.projection h2{font-size:27px}.film-controls [data-volume]{width:56px}.projection{padding:9px}.glass canvas{width:100%}}

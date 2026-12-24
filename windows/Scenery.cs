@@ -12,7 +12,25 @@ internal static class Scenery {
  internal static readonly string Folder=Path.Combine(Engine.Here,"Scenery","Engine");
  internal static bool Available { get {return Environment.Is64BitOperatingSystem && File.Exists(Path.Combine(Folder,"Air.exe")) && System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("scenery.sha256");} }
  internal static string FeedbackOptions(int flags,bool enhanced){
-  return (enhanced?"":" --original")+((flags&1)!=0?" --cm-hud":"")+((flags&2)!=0?" --cm-rumble":"")+((flags&4)!=0?" --weapon-rumble":"")+((flags&8)!=0?" --damage-rumble":"")+((flags&16)!=0?" --burner-rumble":"")+((flags&32)!=0?" --landing-rumble":"");
+  return (enhanced?"":" --original")+((flags&1)!=0?" --cm-hud":"")+((flags&2)!=0?" --cm-rumble":"")+((flags&4)!=0?" --weapon-rumble":"")+((flags&8)!=0?" --damage-rumble":"")+((flags&16)!=0?" --burner-rumble":"")+((flags&32)!=0?" --landing-rumble":"")+((flags&128)!=0?" --gear-rumble":"");
+ }
+ // The Steam desktop and a receiver both show up as devices with no pad
+ // attached. Accept only a fresh controller-state report. Never use the
+ // printable-card guess as evidence that we may send output to the grips.
+ internal static string ProbeRadio(){
+  if(!Available)return "";
+  try{
+   Check();
+   var start=new ProcessStartInfo(Path.Combine(Folder,"Air.exe"),"--probe-radio"){
+    WorkingDirectory=Folder,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+   using(var p=Process.Start(start)){
+    if(!p.WaitForExit(3000)){try{p.Kill();}catch{}return "";}
+    var key=p.StandardOutput.ReadToEnd().Trim();
+    ulong number;
+    if(p.ExitCode==0&&UInt64.TryParse(key,out number)&&number!=0&&key==number.ToString())return key;
+   }
+  }catch{}
+  return "";
  }
  internal static void Check(){
   if(!Available)throw new IOException("Extract the complete 64-bit Windows release to use enhanced scenery. Original graphics are always available.");
@@ -54,64 +72,200 @@ internal static class Scenery {
 partial class Flight {
  bool Enhanced {get{return Get<CheckBox>("Enhanced").IsChecked==true;}}
  bool Distant {get{return Enhanced && Get<CheckBox>("Distant").IsChecked==true;}}
- static readonly string[] FeedbackControls={"CMHud","CMRumble","WeaponRumble","DamageRumble","BurnerRumble","LandingRumble"};
- static readonly string[] SoundControls={"MusicFM","MusicMT","MusicCM","AddRoms"};
+ static readonly string[] FeedbackControls={"CMHud","CMRumble","WeaponRumble","DamageRumble","BurnerRumble","LandingRumble","GearRumble"};
+
+ // Bit 64 already stores Roland music in existing previews.
+ static int FeedbackBit(int index){return index==6?128:1<<index;}
  int FeedbackFlags { get {
   int flags=Roland.Selected=="adlib"?0:64;
-  for(int i=0;i<FeedbackControls.Length;i++)if(Get<CheckBox>(FeedbackControls[i]).IsChecked==true)flags|=1<<i;
+  for(int i=0;i<FeedbackControls.Length;i++)if(Get<CheckBox>(FeedbackControls[i]).IsChecked==true)flags|=FeedbackBit(i);
   return flags;
  }}
+ Action refreshSound;
+ bool SteamLaunch(){
+  // A running Steam client by itself doesn't activate this game's layout.
+  return cliMode=="--steam"&&SteamIntegration.Running()&&
+   new[]{"SteamAppId","SteamGameId","SteamOverlayGameId","SteamClientLaunch"}.Any(k=>!String.IsNullOrEmpty(Environment.GetEnvironmentVariable(k)));
+ }
+ string gripKey="",gripPreference="";
+ int gripProbe;
+ string GripFile {get{return Path.Combine(Engine.Root,"grip-radio.txt");}}
+ internal static bool GripRoute(FlightPort d,int count,int native){
+  if(native!=0||count>1)return false;
+  // Keyboard layouts need no virtual joystick. The Joystick layout is
+  // normally represented by Steam's single virtual Xbox 360 controller.
+  if(count==0)return d==null;
+  if(d==null)return false;
+  return (d.vid==0x045e&&d.pid==0x028e)||
+    (d.vid==0x28de&&(d.pid==0x1302||d.pid==0x1304||d.pid==0x1305||d.pid==0x11ff));
+ }
+ bool RadioRoute {get{
+  if(test||!Scenery.Available||!GripRoute(active,ports.Count,NativeProfile))return false;
+  // A physical Xbox pad outside Steam looks like Steam's virtual 360.
+  return active==null||active.vid!=0x045e||SteamLaunch();
+ }}
+ async void ProbeGrips(){
+  var box=Get<CheckBox>("GripRadio");
+  int serial=++gripProbe;
+  box.Visibility=Visibility.Collapsed;gripKey="";
+  if(!RadioRoute)return;
+  string token=await System.Threading.Tasks.Task.Run(()=>Scenery.ProbeRadio());
+  if(serial!=gripProbe||working||(sheetName!="Preflight"&&sheetName!="FeedbackPane")||token==""||!RadioRoute)return;
+  gripKey=token;
+  box.IsChecked=token==gripPreference;
+  box.Visibility=Visibility.Visible;FeedbackText();
+ }
+ void WireGrips(){
+  if(test)return;
+  try{
+   if(File.Exists(GripFile)&&(File.GetAttributes(GripFile)&FileAttributes.ReparsePoint)==0)
+    gripPreference=File.ReadAllText(GripFile).Trim();
+  }catch{}
+  var box=Get<CheckBox>("GripRadio");
+  box.Click+=(s,e)=>{
+   try{
+    if(gripKey==""||!RadioRoute){box.IsChecked=false;return;}
+    Directory.CreateDirectory(Engine.Root);
+    if(File.Exists(GripFile)&&(File.GetAttributes(GripFile)&FileAttributes.ReparsePoint)!=0)
+     throw new IOException("Unexpected link in the radio setting.");
+    string choice=box.IsChecked==true?gripKey:"";
+    File.WriteAllText(GripFile,choice);
+    gripPreference=choice;FeedbackText();
+   }catch(Exception ex){box.IsChecked=gripPreference==gripKey;Status("Couldn't save the grip setting. "+ex.Message,false);}
+  };
+ }
+ static readonly string[] MusicIds={"adlib","mt32","cm32l"};
+ int MusicIndex {get{return Math.Max(0,Array.IndexOf(MusicIds,Roland.Selected));}}
+ void FeedbackText(){
+  int count=FeedbackControls.Skip(1).Count(n=>Get<CheckBox>(n).IsChecked==true);
+  var radio=Get<CheckBox>("GripRadio");
+  string summary=count==0?"Rumble off":count==1?"1 rumble effect":count+" rumble effects";
+  summary+=Get<CheckBox>("CMHud").IsChecked==true?"   ·   HUD count on":"   ·   HUD count off";
+  if(radio.Visibility==Visibility.Visible)summary+=radio.IsChecked==true?"   ·   Grip radio on":"   ·   Grip radio off";
+  Get<TextBlock>("FeedbackSummary").Text=summary;
+ }
+ // Older previews had no landing gear switch. Apply the new pair of
+ // defaults once, then honour even an explicitly saved zero. Keep the
+ // numeric file readable by earlier launchers sharing the preview profile.
+ static int SavedFeedback(string path){
+  const int wheels=32|128;
+  if(!File.Exists(path))return wheels;
+  int value;
+  if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0||
+     !Int32.TryParse(File.ReadAllText(path),out value)||value<0||value>255)return 0;
+  return File.Exists(path+".wheels")?value:value|wheels;
+ }
  void WireFeedback(){
+  WireGrips();
   var boxes=FeedbackControls.Select(name=>Get<CheckBox>(name)).ToArray();
   foreach(var box in boxes)box.IsEnabled=Scenery.Available;
-  foreach(var name in SoundControls)Get<Button>(name).IsEnabled=Scenery.Available;
-  var models=new[]{"adlib","mt32","cm32l"};
+  var choice=Get<ComboBox>("MusicChoice");
+  var pick=Get<Button>("AddRoms");
+  choice.IsEnabled=pick.IsEnabled=Scenery.Available;
   var help=Get<TextBlock>("SoundInfo");
+  var outcome=Get<TextBlock>("RomResult");
+  string wanted=null;
+  bool refreshing=false;
   var path=Path.Combine(Engine.Root,"countermeasures.txt");
-  int value=0;
   if(!test&&Scenery.Available)try{
-   if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)==0)Int32.TryParse(File.ReadAllText(path),out value);
-   if(value>=0&&value<=127)for(int i=0;i<boxes.Length;i++)boxes[i].IsChecked=(value&(1<<i))!=0;
+   int value=SavedFeedback(path);
+   for(int i=0;i<boxes.Length;i++)boxes[i].IsChecked=(value&FeedbackBit(i))!=0;
    Roland.Selected=Roland.Preferred(value);
   }catch(Exception ex){Status(ex.Message,false);}
-  Action refresh=()=>{
-   for(int i=0;i<3;i++){
-    var button=Get<Button>(SoundControls[i]);var selected=models[i]==Roland.Selected;
-    button.Background=Tint(selected?"#82DFCD":"#142838");
-    button.Foreground=Tint(selected?"#081F27":"#D2E8F6");
-    button.BorderBrush=Tint(selected?"#ACF9E7":"#3F596B");
-    var pair=i==0||test?null:Roland.Find(models[i]);
-    button.Content=new[]{"AdLib","MT-32","CM-32L"}[i]+(pair==null?"":"  "+pair[1]);
-   }
-   help.Text=Roland.Selected=="adlib"?"AdLib music and Sound Blaster effects. No ROMs needed.":"Roland music via Munt. Speech and effects stay on Sound Blaster.";
+  Action<string,bool> message=(text,good)=>{
+   outcome.Text=text;outcome.Foreground=Tint(good?"#86DFCD":"#FFD087");
   };
+  Action refresh=()=>{
+   FeedbackText();
+   if(choice.IsDropDownOpen||refreshing)return;
+   refreshing=true;
+   try{
+    var mt=test?null:Roland.Find("mt32");var cm=test?null:Roland.Find("cm32l");
+    choice.ItemsSource=new[]{"AdLib  ·  Built in","Roland MT-32"+(mt==null?"  ·  Add ROMs":"  ·  "+mt[1]),
+     "Roland CM-32L"+(cm==null?"  ·  Add ROMs":"  ·  "+cm[1])};
+    choice.SelectedIndex=MusicIndex;
+    string ready=mt!=null&&cm!=null?"MT-32 and CM-32L are ready.":mt!=null?"MT-32 is ready.":cm!=null?"CM-32L is ready.":"";
+    foreach(var item in new[]{"ConfigRomReady","StudioRomReady"})
+     Get<TextBlock>(item).Text=ready!=""?ready:"Drop your ZIP or both files here.";
+    if(sheetName!="RomPane")message(ready,true);
+    help.Text="We reckon the music sounds much better on a Roland. "+(mt==null&&cm==null?"AdLib works straight away.":"Try it in Asset Studio.");
+   }finally{refreshing=false;}
+  };
+  refreshSound=refresh;
   refresh();
+  Action<string,string> guide=(opener,requested)=>{
+   wanted=requested;
+   Get<Border>("RomFiles").Visibility=Visibility.Collapsed;
+   Get<Button>("RomExamples").Content="Show example filenames";
+   refresh();
+   OpenOption("RomPane",opener,"AddRoms");
+   if(wanted!=null)message("Add your "+(wanted=="mt32"?"MT-32":"CM-32L")+" files to use this sound card.",false);
+  };
+  foreach(var item in new[]{"ConfigRomHelp","StudioRomHelp","FlightRomHelp"})Get<Button>(item).Click+=(s,e)=>guide(item,null);
+  Get<Button>("RomExamples").Click+=(s,e)=>{
+   var files=Get<Border>("RomFiles");
+   bool more=files.Visibility!=Visibility.Visible;
+   files.Visibility=more?Visibility.Visible:Visibility.Collapsed;
+   Get<Button>("RomExamples").Content=more?"Hide example filenames":"Show example filenames";
+  };
   if(test||!Scenery.Available)return;
+  win.Activated+=(s,e)=>{if(!working&&sheetName!=null)refresh();};
   RoutedEventHandler save=(s,e)=>{
+   FeedbackText();
    try{
     Directory.CreateDirectory(Engine.Root);
     if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected feedback preference link.");
     File.WriteAllText(path,FeedbackFlags.ToString());
+    if(!File.Exists(path+".wheels"))using(File.Open(path+".wheels",FileMode.CreateNew,FileAccess.Write)){}
    }catch(Exception ex){Status("Could not save feedback settings. "+ex.Message,false);}
   };
   foreach(var box in boxes){box.Checked+=save;box.Unchecked+=save;}
-  Action<string> select=model=>{
+  Action commit=()=>{
+   int next=choice.SelectedIndex;
+   if(refreshing||next<0||next>=MusicIds.Length||next==MusicIndex)return;
+   string model=MusicIds[next];
    try{
-    if(model==null||(model!="adlib"&&Roland.Find(model)==null)){
-     var picker=new Microsoft.Win32.OpenFileDialog{Title="Choose a ROM ZIP or your control and PCM files together",Multiselect=true,
-       Filter="Roland ROMs or ZIP|*.rom;*.zip|ROM files|*.rom|ZIP archives|*.zip"};
-     if(picker.ShowDialog(win)!=true)return;
-     var first=Roland.Import(picker.FileNames);
-     refresh();
-     if(model!=null&&Roland.Find(model)==null)throw new IOException("That selection did not include a complete "+(model=="mt32"?"MT-32":"CM-32L")+" pair.");
-     model=model??first;
+    if(next!=0&&Roland.Find(model)==null){
+     choice.SelectedIndex=MusicIndex;
+     guide("MusicChoice",model);return;
     }
     Roland.Remember(model);save(null,null);refresh();
-   }catch(Exception ex){Error(ex);}
+   }catch(Exception ex){refresh();Error(ex);}
   };
-  for(int i=0;i<SoundControls.Length;i++){
-   var target=i<3?models[i]:null;
-   Get<Button>(SoundControls[i]).Click+=(s,e)=>select(target);
+  choice.DropDownClosed+=(s,e)=>commit();
+  choice.SelectionChanged+=(s,e)=>{if(!choice.IsDropDownOpen&&!refreshing)commit();};
+  Action<string[]> add=paths=>{
+   bool flight=sheetName=="Preflight"||parentSheet=="Preflight";
+   string request=sheetName=="RomPane"?wanted:null;
+   try{
+    string first;lock(typeof(Roland)){first=Roland.Import(paths);}
+    string use=request??first;
+    if(request!=null&&Roland.Find(request)==null){
+     refresh();message("Those files are for the other Roland. Add the "+(request=="mt32"?"MT-32":"CM-32L")+" pair, or go back and choose the other model.",false);return;
+    }
+    if(flight){Roland.Remember(use);save(null,null);}
+    refresh();wanted=null;
+    message(flight?(use=="mt32"?"MT-32":"CM-32L")+" is selected. Go back to start your flight.":"Ready to use in Launch options and Asset Studio.",true);
+    Status("Roland music is ready in Flight Deck and Asset Studio.",true);
+   }catch(Exception ex){
+    if(sheetName!="RomPane")guide(sheetName=="Preflight"?"FlightRomHelp":sheetName=="ConfigPane"?"ConfigRomHelp":"StudioRomHelp",null);
+    message(ex is InvalidDataException?"That ZIP won’t open. Try another copy or select both files together.":ex.Message,false);
+   }
+  };
+  foreach(var name in new[]{"StudioRomImport","ConfigRomImport","AddRoms"}){
+   Get<Button>(name).Click+=(sender,e)=>{
+    var dialog=new Microsoft.Win32.OpenFileDialog{Multiselect=true,Title="Choose the ZIP or both files from your Roland",Filter="Roland files or ZIP|*.rom;*.zip"};
+    if(dialog.ShowDialog(win)==true)add(dialog.FileNames);
+   };
+  }
+  foreach(var name in new[]{"Preflight","ConfigPane","AssetPane","RomPane"}){
+   var area=Get<Grid>(name);
+   area.AllowDrop=true;
+   area.PreviewDragOver+=(s,e)=>{e.Effects=!working&&e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;};
+   area.PreviewDrop+=(s,e)=>{
+    e.Handled=true;
+    if(!working&&e.Data.GetDataPresent(DataFormats.FileDrop))add((string[])e.Data.GetData(DataFormats.FileDrop));
+   };
   }
  }
  void WireGraphics(){
@@ -127,7 +281,7 @@ partial class Flight {
   Action refresh=()=>{
    far.IsEnabled=Enhanced&&!working;
    if(!Enhanced&&far.IsChecked==true)far.IsChecked=false;
-   Get<TextBlock>("GraphicsInfo").Text=Enhanced?"1280 × 800   /   Extended terrain   ·   Ctrl+F12 compares views":"Original graphics   /   Tick to extend terrain and render at 1280 × 800";
+   far.Tag=Enhanced?"Extend the view of towns and bases":"Requires enhanced scenery";
    Get<TextBlock>("MissionGraphics").Text=Enhanced?"Enhanced scenery   ·   Practice leaves your saves untouched.":"Original graphics   ·   Practice leaves your saves untouched.";
   };
   RoutedEventHandler change=(s,e)=>{
@@ -180,7 +334,7 @@ internal static class Roland {
   File.WriteAllText(Preference,kind);Selected=kind;
  }
  internal static string Preferred(int flags){
-  if(flags<0||flags>127||(flags&64)==0)return "adlib";
+  if(flags<0||flags>255||(flags&64)==0)return "adlib";
   if(File.Exists(Preference)&&(File.GetAttributes(Preference)&FileAttributes.ReparsePoint)==0){
    string value=File.ReadAllText(Preference).Trim();
    return (value=="mt32"||value=="cm32l")&&Find(value)!=null?value:"adlib";
@@ -228,7 +382,7 @@ internal static class Roland {
    }
   }
   var ready=Pairs.Where(row=>images.ContainsKey(row[2])&&images.ContainsKey(row[3])).GroupBy(row=>row[0]).Select(group=>group.First()).ToArray();
-  if(ready.Length==0)throw new IOException("Select a complete MT-32 or CM-32L control and PCM pair, or a ZIP with both images.");
+  if(ready.Length==0)throw new IOException("I couldn’t find a matching pair. Pick the CONTROL and PCM files for the same Roland together, or try the original ZIP.");
   Directory.CreateDirectory(Dir);if((File.GetAttributes(Dir)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected Roland folder link.");
   Directory.CreateDirectory(Path.Combine(Dir,"soundfonts"));
   foreach(var pair in ready){

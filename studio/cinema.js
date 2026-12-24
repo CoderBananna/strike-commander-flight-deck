@@ -354,7 +354,32 @@ function storyboard(pack) {
 }
 
 
-export async function mount(root, api) {
+// The still is a browsing aid. Once play starts the CD draws every frame.
+export async function poster(api,key,scene){
+  const files=await catalog(api,archives[+key.startsWith('TO')]);
+  const pack=decodePack(await files.get(key+'.PAK')(),key);
+  const canvas=new Uint8ClampedArray(320*200*4);
+  const slot=scene===33?32:scene===34?34:reels.find(r=>r[0]===key)[2];
+  const sky=layers[key]?.[slot];
+  if(sky==='sun'||sky==='sky'||scene===34){
+    const shared=key==='MIDGAMES'?pack:decodePack(await files.get('MIDGAMES.PAK')(),'MIDGAMES');
+    const base=shared.tracks.find(t=>t.slot===(sky==='sun'?42:44));
+    if(base)render(canvas,base,base.poster,colours(shared,base));
+  }
+  function layer(n,depth){
+    if(depth>4||typeof n!=='number')return;
+    const t=pack.tracks.find(t=>t.slot===n);
+    if(!t)return;
+    layer(layers[key]?.[n],depth+1);
+    const pal=colours(pack,t);
+    if(usesBase(key,t))render(canvas,t,0,pal);
+    render(canvas,t,t.poster,pal);
+  }
+  layer(slot,0);
+  return canvas;
+}
+
+export async function inspect(root, api, initial, scene) {
   const screen = document.createElement('div');
   screen.className = 'workspace cine';
   screen.innerHTML = `
@@ -370,7 +395,7 @@ export async function mount(root, api) {
         <header class="toolbar">
           <span class="eyebrow" data-heading></span>
           <span class="muted" data-source></span>
-          <button class="btn" data-preview title="Play a silent montage of highlights from this reel">Preview reel</button>
+          <button class="btn" data-preview title="Play a silent montage of highlights from this reel">Silent montage</button>
           <button class="btn" data-full hidden>Full screen</button>
         </header>
         <div class="cine-screen"><canvas width="320" height="200" tabindex="0" title="Space to play, arrow keys to step" aria-label="Cinematic frame"></canvas></div>
@@ -487,7 +512,7 @@ export async function mount(root, api) {
   function displayControls(isPreview, length) {
     $('.cine-display').hidden = isPreview;
     $('.cine-stops').hidden = !isPreview;
-    preview.textContent = isPreview ? 'Back to layer' : 'Preview reel';
+    preview.textContent = isPreview ? 'Back to layer' : 'Silent montage';
     preview.title = isPreview ? 'Return to the selected artwork' : 'Play a silent montage of highlights from this reel';
     slider.max = length;
     play.disabled = prev.disabled = next.disabled = slider.disabled = speed.disabled = length === 1;
@@ -699,7 +724,7 @@ export async function mount(root, api) {
       thumbnails(feature);
       selectTrack(feature);
       player.hidden = false;
-      const name = key.startsWith('TO') ? 'TOMIDVOC.PAK' : (key === shared.key ? 'MID33' : key) + 'VOC.PAK';
+      const name = key.startsWith('TO') ? 'TOMIDVOC.PAK' : (key === shared.key ? (scene===34?'MID34':'MID33') : key) + 'VOC.PAK';
       if ([...bank.options].some(opt => opt.value === name)) {
         bank.value = name;
         audio.hidden = false;
@@ -748,6 +773,7 @@ export async function mount(root, api) {
   });
   for (const no of [1,2,5,12,15,16,17,20,33,34,36]) makeOption(bank, 'Reel ' + pad(no), 'MID' + no + 'VOC.PAK');
   makeOption(bank, 'Tactical Ops', 'TOMIDVOC.PAK');
+  reel.value=String(Math.max(0,reels.findIndex(r=>r[0]===initial)));
   reel.onchange = openReel;
   reel.disabled = false;
   await openReel();

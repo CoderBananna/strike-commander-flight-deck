@@ -159,6 +159,8 @@ MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
 TEST5 = {"DECK.COM":"ce30231a0ee9863103d574cf964eb2ad8eb50a0035157280924c036118a77c90"}
 TEST6 = {"DECK.COM":"5d15c22935e0b54749e4d94dbf19b49c3f243dca7a43ef31eaa409e56ba79edd"}
+TEST8_EARLY = {"DECK.COM":"cabca4c481edb388742bb6888ee89a52299b0fd414f5d6e0835272374d1b06fe"}
+TEST7 = {"DECK.COM":"e9a72c589caaf32f336eb3bed251322547a16475d5ea3226bbb596cfe7381322"}
 TEST4 = {"DECK.COM":"90b66d91609c9bf7a293516e67d2fac2fcd84b8a9e971013d44ef96b74ae1df3"}
 TEST3 = {"DECK.COM":"2bdf74ab0fe04f2ed1740663758097f606780bd7a3f9ff3aba43d1ecdd0dc01e"}
 TEST2 = {"DECK.COM":"7b124a798a7a007ec898426f240b536e6f9d2fae8c2d5870884b6bdd05a431de"}
@@ -362,7 +364,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8_EARLY,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -429,7 +431,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.1.2 test 7.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.1.2 test 8.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -488,7 +490,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.2"  # Damage rumble preview 4
+VERSION = "2.1.2"  # Preview 8
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -607,16 +609,30 @@ def feedback_flags(profile, initialise=False):
     # Keep launch preferences separate from the route byte and pilot saves.
     # Bit 2 tells the host to leave the original picture selected this time.
     path=profile/"FDHINT.DAT"
-    if not path.exists() and not path.is_symlink():
-        if initialise:
-            with path.open("xb") as f:
-                f.write(b"FCM\x00")
-        return 0
-    require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
-            "Unexpected feedback preference file. Check FDHINT.DAT.")
-    data=path.read_bytes()
-    require(len(data)==4 and data[3]!=4 and (data[:3]==b"FCM" or (data[:3]==b"FCL" and data[3]&128)),
-            "Invalid feedback preferences. Check FDHINT.DAT.")
+    # Earlier menus wrote a zero even if you never touched the settings.
+    # Mark the first Preview 8 menu so turning wheels off stays off. Keep
+    # the four bytes compatible with the DOS menu and earlier previews.
+    marker=profile/"FDWHEEL.V1"
+    fresh=not path.exists() and not path.is_symlink()
+    if fresh:
+        data=b"FCM\x40"
+    else:
+        require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
+                "Unexpected feedback preference file. Check FDHINT.DAT.")
+        data=path.read_bytes()
+        require(len(data)==4 and data[3]!=4 and (data[:3]==b"FCM" or (data[:3]==b"FCL" and data[3]&128)),
+                "Invalid feedback preferences. Check FDHINT.DAT.")
+    if initialise:
+        require(not marker.is_symlink() and (not marker.exists() or marker.is_file()),
+                "Unexpected wheel preference file. Check FDWHEEL.V1.")
+        first=not marker.exists()
+        if fresh or (first and not data[3]&64):
+            data=data[:3]+bytes([data[3]|64])
+            with tempfile.NamedTemporaryFile(dir=profile,delete=False) as temp:
+                temp.write(data)
+            os.replace(temp.name,path)
+        if first:
+            marker.touch(exist_ok=False)
     return data[3]
 
 
@@ -701,6 +717,9 @@ def import_roms(profile,sources):
             if not p.exists():
                 with p.open("xb") as f:f.write(images[key])
 
+    return next((family for family,_,control,pcm in ROLAND_PAIRS
+                 if control in images and pcm in images and roland_files(profile,family)),None)
+
 def roland_pair(profile):
     family=sound_choice(profile)
     if roland_files(profile,family):return family
@@ -768,6 +787,7 @@ def enhanced_command(cmd,profile,request):
     os.replace(tmp.name,profile/"FDVIEW.conf")
     # rewritten() returns exactly four DOSBox arguments including the exe.
     feedback=[arg for bit,arg in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble")] if flags & bit]
+    if flags&64:feedback.append("--gear-rumble")
     if module:feedback+=["--"+module]+(["--sortie"] if slot else [])
     return cmd[:-4]+[str(engine/"Air.exe"),"--deck","--profile",winpath(profile)]+(["--floppy"] if route[1]=="f" else [])+(["--stick"] if analog else [])+(["--full-roll"] if route[0]=="f" else [])+(["--buildings"] if far else [])+feedback
 
@@ -791,7 +811,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8_EARLY["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -836,8 +856,9 @@ def play(argv):
         open_controls(True,page,flight_card(port))
     if result.returncode:raise Issue('DOSBox exited with code '+str(result.returncode))
 
-def shortcut_command(roots, prefix):
+def shortcut_command(roots, prefix, environment=None):
     """Start our own Proton session without borrowing the store game's prefix."""
+    target=os.environ if environment is None else environment
     candidates = []
     for client in roots:
         for library in libraries(client):
@@ -853,17 +874,34 @@ def shortcut_command(roots, prefix):
     require(candidates, "Install Proton Experimental or a current Proton release from Steam Library > Tools, then try again.")
     _, _, client, proton = max(candidates, key=lambda x:x[:2])
     prefix.mkdir(parents=True,exist_ok=True)
-    os.environ["STEAM_COMPAT_CLIENT_INSTALL_PATH"]=str(client.resolve())
-    os.environ["STEAM_COMPAT_DATA_PATH"]=str(prefix.resolve())
-    os.environ["STEAM_COMPAT_INSTALL_PATH"]=str(PROFILE)
-    os.environ.pop("WINEPREFIX",None)
+    target["STEAM_COMPAT_CLIENT_INSTALL_PATH"]=str(client.resolve())
+    target["STEAM_COMPAT_DATA_PATH"]=str(prefix.resolve())
+    target["STEAM_COMPAT_INSTALL_PATH"]=str(PROFILE)
+    target.pop("WINEPREFIX",None)
     return [str(proton),"waitforexitandrun",str(PROFILE/"DOSBOX/DOSBox.exe")]
 
+
+def steam_notice():
+    if any(os.environ.get(key) for key in ("SteamAppId","SteamGameId","SteamOverlayGameId","SteamClientLaunch")):
+        return True
+    note=("You opened Flight Deck outside Steam. Controller buttons and rumble may not work as expected. "
+          "Use Integrate.sh, then open Strike Commander - Flight Deck in your Steam library. "
+          "You can still play with a keyboard or direct joystick.")
+    print(note,flush=True)
+    if os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"):
+        if shutil.which("kdialog"):
+            return subprocess.run(["kdialog","--title","Flight Deck","--yes-label","Play anyway",
+                                   "--no-label","Go back","--yesno",note]).returncode==0
+        if shutil.which("zenity"):
+            return subprocess.run(["zenity","--question","--title=Flight Deck","--width=510",
+                                   "--ok-label=Play anyway","--cancel-label=Go back","--text="+note]).returncode==0
+    return True
 
 def main(args):
     if args[:1]==["play"] or args==["shortcut"]:
         try:
             if args==["shortcut"]:
+                if not steam_notice():return
                 play(shortcut_command(clients(),Path.home()/".local/share/strike-commander-flight-deck/proton"))
             else:
                 play(args[1:])
@@ -899,7 +937,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.1.2 test 7, CD and Floppy.")
+        print("Verified Flight Deck 2.1.2 test 8, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

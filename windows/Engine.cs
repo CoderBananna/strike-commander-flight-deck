@@ -133,7 +133,7 @@ static class Engine {
      File.Copy(p,Path.Combine(dst,name),true);
   }
  }
- static void Disc(string p,string where,bool floppy){
+ internal static void Disc(string p,string where,bool floppy){
   string path=Path.Combine(where,floppy?"FLOPPY.ISO":"CD.ISO"),expected=floppy?Hard:Easy;
   if(File.Exists(path)){
    if(Hash(path)!=expected)throw new InvalidDataException("Profile image changed. Back up your profile before rebuilding it.");

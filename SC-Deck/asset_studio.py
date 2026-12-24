@@ -14,7 +14,7 @@ BLOCK = 1024 * 1024
 MIME = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
         '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm':'application/wasm'}
 STATIC = ('index.html studio.css studio.js workshop.css workshop.js objects.css objects.js '
-          'designer.css designer.js compiler.js radio.js inbound.js brief-view.css brief-view.js campaign.js squadron.js campaigns.js campaigns.css maps.css maps.js cinema.css cinema.js music.js music.css score.js player.js munt.wasm opl.wasm stats.json mark.svg').split()
+          'designer.css designer.js compiler.js radio.js inbound.js brief-view.css brief-view.js campaign.js squadron.js campaigns.js campaigns.css maps.css maps.js cinema.css cinema.js music.js music.css score.js media.js theatre.js player.js munt.wasm opl.wasm stats.json mark.svg').split()
 
 
 def verified(profile):
@@ -45,9 +45,153 @@ def assets():
     return out
 
 
+
+# Only this Studio session can submit the four media operations. No user
+# filenames, destination paths, shell commands or codec flags cross the API.
+import os, shutil, subprocess, struct, tempfile, threading, re
+FILMS = {str(n) for n in (1,2,3,5,12,14,15,16,17,20,33,34,36,101,102,103)}
+INPUTS = {
+ "SCCD.EXE":"5dbfe18c528f51b9b1b0c989c1578cb297ba56c64038be7ca9d903dd88e93d01",
+ "OPTTEST.EXE":"e8c47cfea7cd280b24d9bdb5c5be66e92447da5a3f7082cf8e6dbb4524eaa1f1",
+ "TOPTTST1.EXE":"98ec6747a80837e0efb8084cabb86f97076816caebb1903d9da14e15cb308034",
+ "LILTRE.TRE":"ac1ae00c3873c50d69d1cc1871b9ff24b187df87967c2da51214cdf7971578de",
+ "JEMM.OVL":"fcdcd5f2aa0134e98063d9c888f9ad16937709dedb10c6c0b5a273301e2be10e"
+}
+
+def check_media(ok):
+    if not ok:
+        raise ValueError('Check the CD files and the complete Flight Deck kit.')
+
+def drop_roms(srv, work, data):
+    check_media(len(data)>=5 and data[:4]==b'FDR1' and 0<data[4]<=32)
+    files=[]
+    pos=5
+    for i in range(data[4]):
+        kind, size=struct.unpack_from('<BI',data,pos)
+        pos+=5
+        check_media((kind==0 and 0<size<=1048576 or kind==1 and data[4]==1 and 0<size<=33554432) and pos+size<=len(data))
+        path=work/(str(i)+('.zip' if kind else '.rom'))
+        path.write_bytes(data[pos:pos+size])
+        files.append(path)
+        pos+=size
+    check_media(pos==len(data))
+    imported=srv.flight.import_roms(srv.profile,files)
+    check_media(imported)
+    return 'application/json',json.dumps({'imported':imported}).encode()
+
+def movie_command(srv):
+    engine=ROOT/'Scenery'/'Engine'
+    check_media((engine/'Cinema.exe').is_file())
+    manifest=(engine.parent/'scenery.sha256').read_text('ascii').splitlines()
+    check_media(any(line.endswith(' Cinema.exe') for line in manifest))
+    for row in manifest:
+        sha,name=row.split(" ",1)
+        check_media(re.fullmatch(r"[\w.+-]+",name) and srv.flight.digest(engine/name)==sha)
+    env=os.environ.copy()
+    cmd=[str(engine/'Cinema.exe')]
+    if os.name!='nt':
+        # Use a private Proton prefix, never the running game's prefix.
+        prefix=Path.home()/'.local/share/strike-commander-flight-deck/cinema'
+        cmd=srv.flight.shortcut_command(srv.flight.clients(),prefix,env)[:-1]+cmd
+    return cmd,env
+
+def render_movie(srv,work,scene,card,cmd,env):
+    key=(scene,card)
+    if srv.last_film and srv.last_film[0]==key:
+        return srv.last_film[1]
+    srv.last_film=None
+    for name,sha in INPUTS.items():
+        shutil.copyfile(srv.profile/name, work/name)
+        check_media(srv.flight.digest(work/name)==sha)
+    defaults=srv.profile/'OPTDFLT.CFG'
+    if defaults.is_file() and defaults.stat().st_size==50:
+        for name in ('OPTIONS.CFG','OPTDFLT.CFG'):
+            shutil.copyfile(defaults,work/name)
+    shutil.copyfile(srv.profile/'CD.ISO',work/'CD.ISO')
+    check_media(srv.flight.digest(work/'CD.ISO')==srv.flight.CD)
+    (work/'soundfonts').mkdir()
+    if card!='adlib':
+        pair=srv.flight.roland_files(srv.profile,card)
+        check_media(pair)
+        (work/'Roland/soundfonts').mkdir(parents=True)
+        for file in pair[1]:
+            shutil.copyfile(file,work/'Roland'/file.name)
+    (work/'film.job').touch()
+    subprocess.run(cmd+[scene,card],env=env,cwd=work,check=True,timeout=210,stdout=subprocess.DEVNULL)
+    data=(work/'film.fd').read_bytes()
+    magic,video,rate,count=struct.unpack_from('<4sIII',data)
+    check_media(magic==b'FDC8' and rate==44100 and 16+video+4*count==len(data))
+    srv.last_film=(key,data)
+    return data
+
+def media(srv,name,work,body):
+    if name=='roms':
+        return drop_roms(srv,work,body)
+    if name=='mp3':
+        check_media(len(body)>44 and len(body)%4==0 and body[:4]==b'RIFF' and body[8:16]==b'WAVEfmt ' and
+                    struct.unpack_from('<HHI',body,20)==(1,2,32000) and struct.unpack_from('<H',body,34)==(16,) and
+                    struct.unpack_from('<I',body,40)[0]==len(body)-44)
+        subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-f','s16le','-ar','32000','-ac','2','-i','pipe:0',
+                        '-c:a','libmp3lame','-q:a','2','track.mp3'],cwd=work,input=body[44:],check=True,timeout=90)
+        return 'audio/mpeg',(work/'track.mp3').read_bytes()
+    kind,scene,card=name.split('/')
+    check_media(kind in ('movie','mp4') and scene in FILMS and card in ('adlib','mt32','cm32l'))
+    cmd,env=movie_command(srv)
+    env["FD_CINEMA_DIR"]=str(work) if os.name=="nt" else srv.flight.winpath(work)
+    data=render_movie(srv,work,scene,card,cmd,env)
+    if kind=='movie':
+        return 'application/octet-stream',data
+    if not (work/'film.fd').exists():
+        (work/'film.fd').write_bytes(data)
+    offset=16+struct.unpack_from('<I',data,4)[0]
+    with subprocess.Popen(cmd+['--frames'],cwd=work,env=env,stdout=subprocess.PIPE) as source:
+        try:
+            subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-f','rawvideo','-pixel_format','bgra','-video_size','320x200',
+                            '-framerate','35','-i','pipe:0','-f','s16le','-ar','44100','-ac','2','-skip_initial_bytes',str(offset),
+                            '-i','film.fd','-vf','scale=960:720:flags=neighbor,setsar=1','-c:v','libx264','-threads','3','-preset','veryfast',
+                            '-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','film.mp4'],
+                           cwd=work,stdin=source.stdout,check=True,timeout=240)
+            check_media(source.wait(12)==0)
+        finally:
+            source.stdout.close()
+            if source.poll() is None:source.kill()
+    return 'video/mp4',(work/'film.mp4').read_bytes()
+
 class Local(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+    def do_POST(self):
+        srv=self.server
+        if (self.headers.get('Host')!=srv.host or not self.path.startswith(srv.prefix) or
+            self.headers.get('Origin')!='http://'+srv.host or self.headers.get('Content-Type')!='application/octet-stream' or
+            'Transfer-Encoding' in self.headers or len(self.headers.get_all('Content-Length',[]))!=1):
+            self.send_error(403)
+            return
+        name=self.path[len(srv.prefix):]
+        limit={'roms':33555000,'mp3':80000000}.get(name,0)
+        if not self.headers['Content-Length'].isdigit() or len(self.headers['Content-Length'])>9 or int(self.headers['Content-Length'])>limit:
+            self.send_error(400)
+            return
+        if not srv.media_lock.acquire(False):
+            self.send_error(409)
+            return
+        try:
+            self.connection.settimeout(30)
+            srv.active=time.monotonic()
+            n=int(self.headers['Content-Length'])
+            body=self.rfile.read(n)
+            check_media(len(body)==n)
+            with tempfile.TemporaryDirectory(prefix='fd-film-') as d:
+                mime,data=media(srv,name,Path(d),body)
+        except Exception as e:
+            print('Studio media:',str(e)[:180],flush=True)
+            self.send_error(400)
+            return
+        finally:
+            srv.active=time.monotonic()
+            srv.media_lock.release()
+        self.reply(mime,data)
 
     def do_GET(self):
         srv = self.server
@@ -58,6 +202,8 @@ class Local(BaseHTTPRequestHandler):
         kind, _, part = name.partition('/')
         if name == 'info.json':
             mime, data = 'application/json', b'{"canFly":false}'
+        elif name=="media.json":
+            mime,data='application/json',json.dumps({'encoder':bool(shutil.which('ffmpeg'))}).encode()
         elif name=="synth.json":
             devices={"selected":srv.flight.sound_choice(srv.profile)}
             for family in ("mt32","cm32l"):
@@ -88,6 +234,10 @@ class Local(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
             return
+        self.reply(mime,data)
+
+    def reply(self,mime,data):
+        srv=self.server
         srv.active = time.monotonic()
         self.send_response(200)
         self.send_header('Content-Length', str(len(data)))
@@ -118,6 +268,8 @@ def main():
         server.flight=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(server.flight)
         server.profile=args.profile
+        server.media_lock=threading.Lock()
+        server.last_film=None
         server.host = '127.0.0.1:' + str(server.server_port)
         server.prefix = '/' + secrets.token_hex(16) + '/'
         url = 'http://' + server.host + server.prefix

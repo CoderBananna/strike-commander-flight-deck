@@ -12,7 +12,7 @@ using System.Windows.Controls;
 using System.Web.Script.Serialization;
 
 // A loopback-only bridge. No filesystem paths, arbitrary URLs or commands from the browser.
-internal sealed class StudioServer : IDisposable {
+internal sealed partial class StudioServer : IDisposable {
  const int block=1048576;
  readonly TcpListener socket=new TcpListener(IPAddress.Loopback,0);
  readonly string token="/"+Guid.NewGuid().ToString("N")+"/";
@@ -43,7 +43,7 @@ internal sealed class StudioServer : IDisposable {
   socket.Start(12);host="127.0.0.1:"+((IPEndPoint)socket.LocalEndpoint).Port;
   new Thread(Accept){IsBackground=true}.Start();
  }
- public void Dispose(){closed=true;socket.Stop();}
+ public void Dispose(){closed=true;socket.Stop();ClearFilm();}
  void Accept(){
   try{
    while(!closed){
@@ -111,12 +111,24 @@ internal sealed class StudioServer : IDisposable {
    }catch(Exception){Send(s,400);return;}
    Send(s,200,"application/json",Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(new{requested=true,id})));return;
   }
+  if(parts[0]=="POST"){
+   int n;
+   if(!h.ContainsKey("Origin")||h["Origin"]!="http://"+host||
+      !h.ContainsKey("Content-Type")||h["Content-Type"]!="application/octet-stream"||
+      h.ContainsKey("Transfer-Encoding")||!h.ContainsKey("Content-Length")||
+      !Int32.TryParse(h["Content-Length"],out n)||n<0||n>(file=="roms"?33555000:file=="mp3"?80000000:0)){
+    Send(s,403);return;
+   }
+   ServeMedia(s,file,n);return;
+  }
   if(parts[0]!="GET"){Send(s,405);return;}
   if(file=="")file="index.html";
   byte[] data=null;string mime="application/octet-stream";
   if(file.StartsWith("flight/")&&file.Length==39){
    mime="application/json";
    lock(reports){reports.TryGetValue(file.Substring(7),out data);}
+  }else if(file=="media.json"){
+   mime="application/json";data=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(new{encoder=Encoder()!=null}));
   }else if(file=="synth.json"){
    mime="application/json";data=Encoding.UTF8.GetBytes(Roland.Info());
   }else if(file.StartsWith("synth/")){
@@ -180,6 +192,7 @@ partial class Flight {
    string crew=f.callsign==null?"":"\n\nPilot   /   "+f.callsign+"      AIM-9J   "+Math.Min(2,f.stock[0])+"      AGM-65D   "+Math.Min(4,f.stock[6])+"      Mk 82   "+Math.Min(4,f.stock[3]);
    string prompt=f.design==null?"Fly "+f.code+"   /   "+f.Template.title+"?":"Fly this original mission?";
    if(f.TrackDamage)crew+=Scenery.Available?"\nAutomatic inspection uses the Flight Deck host with "+(Enhanced?"enhanced":"original")+" graphics.":"\nRecorder unavailable. Inspect your jet manually after landing.";
+   if(!SteamLaunch())crew+="\n\nOutside Steam, some controller buttons and rumble may not work. Use Steam setup, then launch Flight Deck from Steam for the matching layout.";
    if(MessageBox.Show(win,prompt+"\n\n"+f.Summary+crew+
     "\n\nStudio uses a separate profile and the current input layout. Your original pilot and game saves are untouched.",
     "Flight Deck   /   Test mission",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)

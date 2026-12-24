@@ -34,6 +34,7 @@ extern "C" int render(const void*,const int16_t*,uint32_t*,unsigned*);
 extern "C" int materials(const char*);
 extern "C" void terrain_counts(uint64_t*);
 #include "maps.inc"
+#include "grip.h"
 static bool test=false,assist=true,deck=false;
 static int setting(const char*key,int fallback){
  const char *val=getenv(key);if(!val||!*val)return fallback;
@@ -283,12 +284,14 @@ static SDL_Window *openDisplay(){
  return win;
 }
 int main(int argc,char**argv){
+ if(argc==2&&std::string(argv[1])=="--probe-radio")return grip::probe();
  test=argc>=2 && std::string(argv[1])=="--verify";
  if(test){SDL_setenv("SDL_VIDEODRIVER","dummy",1);SDL_setenv("SDL_AUDIODRIVER","dummy",1);}
  const auto flag=[&](const char*arg){for(int i=1;i<argc;i++)if(std::string(argv[i])==arg)return true;return false;};
  const bool hud=flag("--cm-hud"),vibrate=flag("--cm-rumble");
  const bool weapons=flag("--weapon-rumble"),impacts=flag("--damage-rumble");
- const unsigned motionMask=(flag("--burner-rumble")?1u:0u)|(flag("--landing-rumble")?2u:0u);
+ const unsigned motionMask=(flag("--burner-rumble")?1u:0u)|(flag("--landing-rumble")?6u:0u)|
+    (flag("--gear-rumble")?24u:0u);
  countermeasures::FlightEvents motion;
  countermeasures::Impact impact;
  countermeasures::Feedback feedback;
@@ -387,6 +390,11 @@ int main(int argc,char**argv){
  std::printf("Active core %.3f Hz, audio %.0f Hz. Click once to capture the mouse. Ctrl+F10 releases it.\n",fps,av.timing.sample_rate);
  std::vector<std::array<int,5>> automation;
  if(test){std::ifstream f("smoke.txt");int x,y,btn,k,down;while(f>>x>>y>>btn>>k>>down)automation.push_back({x,y,btn,k,down});}
+ grip::Radio radio;
+ const char *pad=std::getenv("FD_RADIO_DEVICE");
+ const bool verifyRadio=test&&flag("--radio-check");
+ const bool grips=verifyRadio||(!test&&!deck&&flag("--grip-radio")&&pad&&*pad);
+ if(grips)try{radio.start(verifyRadio,flag("--sortie"),pad?pad:"");}catch(...){}
  const auto frequency=double(SDL_GetPerformanceFrequency());double next=SDL_GetPerformanceCounter();
  unsigned long long st[16]={};unsigned frame=0;
  while(!stop){
@@ -397,6 +405,8 @@ int main(int argc,char**argv){
   }
   getstick(frame);retro_run();frame++;
   if(stop)break; // RETRO_ENVIRONMENT_SHUTDOWN may already have freed guest RAM.
+  if(grips)radio.frame(static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),
+    retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM),focus&&fw==320&&fh==200,frame);
   if(!ticket.empty())damage.sample(static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
   if(hud||vibrate||weapons||impacts||motionMask){
    const unsigned previous=feedback.visible;
@@ -419,7 +429,7 @@ int main(int argc,char**argv){
     const auto pulse=countermeasures::FlightEvents::effect(event);
     if(pulse.duration&&!busy){
      pulse.play(controller);
-     if(test)std::printf("Flight cue %u %s duration=%u\n",frame,event&2?"touchdown":"afterburner",unsigned(pulse.duration));
+     if(test)std::printf("Flight cue %u %s duration=%u\n",frame,event&2?"touchdown":event&4?"liftoff":event&8?"gear-up":event&16?"gear-down":"afterburner",unsigned(pulse.duration));
     }
    }
    if(weapons){
@@ -466,6 +476,7 @@ int main(int argc,char**argv){
    if(dt < -0.1)next=SDL_GetPerformanceCounter();
   }
  }
+ radio.close();
  unsigned stats[9]={};retro_stages(stats);
  bool recorded=ticket.empty()||damage.save(ticket);
  release();retro_unload_game();retro_deinit();

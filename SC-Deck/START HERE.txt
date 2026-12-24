@@ -1,11 +1,14 @@
-FLIGHT DECK 2.1.2 TEST 7   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 8   /   STEAM DECK   /   DESKTOP STUDIO
 
-Open Strike Commander - Flight Deck through Steam. On the blue menu,
-highlight Afterburner rumble or Touchdown rumble and press A. Confirm
-your flight to remember the settings. Each has its own switch.
+Open Strike Commander - Flight Deck through Steam. Wheel feedback is
+on by default. You'll feel a tick at lift-off and a bump on landing.
+The gear clicks when it locks up and gives a firmer clunk when it
+locks down. To switch it off, highlight Wheels and landing gear on
+the blue menu and press A. Confirm your flight to save your choice.
 
 Highlight Music and press A to cycle through AdLib, MT-32 and CM-32L.
-AdLib needs no extra files. For a Roland, make the folder
+AdLib needs no extra files. For a Roland, drop the pair or ZIP onto
+Music in Asset Studio.sh first. Alternatively, make the folder
 SC-Deck/profile/Roland and put one ZIP containing your complete control
 and PCM pairs there. Confirm a Roland flight to import both. In Desktop
 Mode you can also select a ZIP or both .ROM files in the file picker
@@ -14,8 +17,11 @@ when starting a flight with a missing pair. No ROMs are supplied.
 In Desktop Mode, run Asset Studio.sh and choose Music. Search by title
 or filename. Try switching sound cards while listening to the same track.
 
-If you tried Preview 6, give Main menu (FILE23.XMI) another go. We've
-fixed the missing notes on both Rolands. Reopen Studio from this build.
+Choose Cinema, pick a film and press Play. The CD game prepares it
+locally. Open Inspect below the player to see the individual drawings.
+Drop both .ROM files or one ZIP onto Music or Cinema. Use Which files?
+for the exact names. MP3 and MP4 export use FFmpeg on your PATH.
+See Asset Studio.txt for the details.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. All start off on a fresh installation.

@@ -37,7 +37,7 @@ const api={
   flight(id){return get('flight/'+id)},
   async fly(data){return get('sortie','json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}
 };
-const modules={music:()=>import('./music.js'),objects:()=>import('./objects.js'),cinema:()=>import('./cinema.js'),maps:()=>import('./maps.js'),workshop:()=>import('./workshop.js'),designer:()=>import('./designer.js'),campaigns:()=>import('./campaigns.js')};
+const modules={music:()=>import('./music.js'),objects:()=>import('./objects.js'),cinema:()=>import('./theatre.js'),maps:()=>import('./maps.js'),workshop:()=>import('./workshop.js'),designer:()=>import('./designer.js'),campaigns:()=>import('./campaigns.js')};
 function error(e){
   const box=document.createElement('div');box.className='panel';box.setAttribute('role','alert');
   box.textContent=e.message+'  •  Check that Flight Deck is still open.';desk.replaceChildren(box);
@@ -88,3 +88,21 @@ function annotate(root){
 }
 annotate(document.body);
 new MutationObserver(list=>{for(const m of list)m.addedNodes.forEach(annotate)}).observe(document.body,{childList:true,subtree:true});
+
+// A ROM dropped over a map or mission must not navigate away from unsaved work.
+window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+window.addEventListener('drop',async e=>{
+ if(e.defaultPrevented)return;
+ e.preventDefault();
+ const files=[...e.dataTransfer.files];
+ if(!files.length||!files.every(f=>/\.(rom|zip)$/i.test(f.name)))return;
+ const media=desk.querySelector('[data-sound]');
+ if(media){media.ondrop?.(e);return}
+ const {romPanel,info}=await import('./media.js');
+ const popup=document.createElement('dialog');
+ popup.className='panel rom-drop';
+ popup.innerHTML='<form method="dialog"><button>Close</button></form><h2>Roland music</h2><div></div>';
+ document.body.append(popup);
+ popup.onclose=()=>popup.remove();popup.showModal();
+ await romPanel(popup.querySelector('div'),await info(),()=>{}).add(files);
+});

@@ -189,7 +189,7 @@ struct Impact {
 // player and the controller carry backlinks. No keyboard input is sampled.
 struct FlightEvents {
  struct State {
-  unsigned aircraft=0,controls=0,engine=0,stage=0;
+  unsigned aircraft=0,controls=0,engine=0,stage=0,gear=0,gearFlags=0;
   bool grounded=false;
   bool read(const Byte* mem,size_t size){
    using inspection::word;
@@ -197,8 +197,9 @@ struct FlightEvents {
    if(!mem||size<ds+65536)return false;
    const auto seg=mem+ds;
    aircraft=word(seg+0x5092);
-   if(!aircraft||aircraft>65536-100)return false;
+   if(!aircraft||aircraft>65536-116)return false;
    const auto a=seg+aircraft;
+   gear=a[98];gearFlags=a[115]&12;
    if(word(a)!=0x25f6||a[80]!=1||a[83]!=0)return false;
    const auto model=inspection::farptr(a+14);
    if(model+51>size || (std::memcmp(mem+model+43,"F-16",4)&&std::memcmp(mem+model+43,"F-22",4)))return false;
@@ -215,27 +216,46 @@ struct FlightEvents {
    return stage<=10;
   }
  } last;
- unsigned airborne=0;
- enum { Light=1, Contact=2 };
+ unsigned airborne=0,runway=0;
+ bool rolling=false,landed=false;
+ enum { Light=1, Contact=2, Liftoff=4, GearUp=8, GearDown=16 };
+ void resetContact(){airborne=runway=0;rolling=landed=false;}
  unsigned sample(const Byte* mem,size_t size){
   State current;
-  if(!current.read(mem,size)){last={};airborne=0;return 0;}
+  if(!current.read(mem,size)){last={};resetContact();return 0;}
   const State prev=last;last=current;
   if(prev.aircraft!=current.aircraft||prev.controls!=current.controls||prev.engine!=current.engine){
-   airborne=0;return 0;
+   resetContact();return 0;
   }
   // Military power is 5. Passing through the other burner stages, or
   // starting a flight already in burner, must not give another pulse.
   unsigned bits=prev.stage<=5 && current.stage>5 ? Light : 0;
-  if(!current.grounded){if(airborne<45)++airborne;}
-  else{
-   if(!prev.grounded && airborne>=45)bits|=Contact;
+  // Gear travels between animation step 4 and -1. Wait for the motion
+  // flag to clear and the matching lock state before confirming either.
+  if((prev.gearFlags&8)&&!(current.gearFlags&8)&&!current.grounded){
+   if(current.gear==255&&current.gearFlags==0)bits|=GearUp;
+   if(current.gear==4&&current.gearFlags==4)bits|=GearDown;
+  }
+  // The first departure needs four clear samples. After landing allow
+  // extra time to reject a brief bounce (11 samples in the 1B replay).
+  if(!current.grounded){
+   runway=0;
+   if(airborne<45)++airborne;
+   if(rolling&&airborne==(landed?16u:4u)){bits|=Liftoff;rolling=false;}
+  }else{
+   if(!prev.grounded)rolling=false; // A bounce resets the ground run too.
+   if(runway<45)++runway;
+   if(runway==45)rolling=true;
+   if(!prev.grounded && airborne>=45){bits|=Contact;landed=true;rolling=false;}
    airborne=0;
   }
   return bits;
  }
  static Kick effect(unsigned bits){
   if(bits&Contact)return {Weapon::None,0,24500,9300,145};
+  if(bits&Liftoff)return {Weapon::None,0,7200,15400,80};
+  if(bits&GearUp)return {Weapon::None,0,4600,18800,105};
+  if(bits&GearDown)return {Weapon::None,0,20800,4300,175};
   if(bits&Light)return {Weapon::None,0,19000,6300,245};
   return {};
  }

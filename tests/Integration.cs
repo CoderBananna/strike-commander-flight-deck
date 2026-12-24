@@ -218,7 +218,7 @@ class IntegrationTests {
   }finally{Engine.Root=rootBeforePreview;Engine.Preview=false;}
   Equal(withoutPreview,Files(steam));
   Check(manager.CheckProfile(false,out digital)==null,"Stable profile changed by preview");
-  Console.WriteLine("OK  Stable and Preview 7 coexist with separate mappings, refresh and removal");
+  Console.WriteLine("OK  Stable and Preview 8 coexist with separate mappings, refresh and removal");
   manager.Apply(false,null);
   string rel="{\"tag_name\":\"december_081_fixes\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"NeoSC-0.8.1-win64.zip\",\"size\":1024,\"id\":321,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Neo.Project+"/releases/download/december_081_fixes/NeoSC-0.8.1-win64.zip\"}]}";
   Check(Neo.Parse(rel).version=="0.8.1","NeoSC release detection");
@@ -375,6 +375,13 @@ class IntegrationTests {
   }
  }
  static void TestPorts(){
+  var steamPad=new FlightPort{id=0,vid=0x045e,pid=0x028e};
+  Check(Flight.GripRoute(null,0,0)&&Flight.GripRoute(steamPad,1,0),"Radio keyboard and Steam route");
+  Check(!Flight.GripRoute(steamPad,2,0)&&!Flight.GripRoute(steamPad,1,4),"Ambiguous or direct radio route");
+  Check(!Flight.GripRoute(new FlightPort{vid=0x046d,pid=0xc215},1,0),"Never send controller radio on a flight stick");
+  foreach(int pid in new[]{0x1302,0x1304,0x1305})
+   Check(Flight.GripRoute(new FlightPort{vid=0x28de,pid=pid},1,0),"Triton transport");
+  Check(!Flight.GripRoute(new FlightPort{vid=0x28de,pid=0x1102},1,0),"Original Steam Controller has no PCM radio");
   var primary=new FlightPort{id=0,vid=0x54c,pid=0xce6,name="DualSense"};
   var second=new FlightPort{id=3,vid=0x46d,pid=0xc215,name="Logitech"};
   var other=new FlightPort{id=5,vid=second.vid,pid=second.pid,ordinal=1};
@@ -529,6 +536,19 @@ partial class Flight {
     Console.WriteLine("OK  Manual update, no startup check, Escape, timeout screen and duplicate suppression");
     if(Scenery.Available){
      f.OpenSheet("Preflight");f.win.UpdateLayout();
+     Action<bool,string> verifyOption=(b,why)=>{if(!b)throw new Exception(why);};
+     var music=f.Get<ComboBox>("MusicChoice");
+     verifyOption(music.IsVisible&&music.SelectedIndex==0&&music.Items.Count==3,"Music menu");
+     f.FocusPad("MusicChoice");f.Navigate(Key.Enter);f.Navigate(Key.Down);f.Navigate(Key.Escape);f.win.UpdateLayout();
+     verifyOption(music.SelectedIndex==0&&f.Showing("Preflight"),"Keep current card on cancellation");
+     f.FocusPad("FlightRomHelp");f.Navigate(Key.Enter);f.win.UpdateLayout();
+     verifyOption(f.Showing("RomPane")&&!f.Showing("Preflight"),"Open Roland guide");
+     f.FocusPad("RomExamples");f.Navigate(Key.Enter);f.win.UpdateLayout();
+     verifyOption(f.Get<Border>("RomFiles").IsVisible,"Show filenames");
+     f.Navigate(Key.Escape);f.win.UpdateLayout();
+     verifyOption(f.Showing("Preflight"),"Return to launch options");
+     f.FocusPad("FeedbackOpen");f.Navigate(Key.Enter);f.win.UpdateLayout();
+     verifyOption(f.Showing("FeedbackPane"),"Open feedback preferences");
      var count=f.Get<System.Windows.Controls.CheckBox>("CMHud");
      var buzz=f.Get<System.Windows.Controls.CheckBox>("CMRumble");
      var weapon=f.Get<System.Windows.Controls.CheckBox>("WeaponRumble");
@@ -536,18 +556,22 @@ partial class Flight {
      if(!damageBox.IsVisible||damageBox.IsChecked!=false||!weapon.IsVisible||weapon.IsChecked!=false||!count.IsVisible||!buzz.IsVisible||count.IsChecked!=false||buzz.IsChecked!=false)throw new Exception("Feedback defaults");
      var burner=f.Get<System.Windows.Controls.CheckBox>("BurnerRumble");
      var landing=f.Get<System.Windows.Controls.CheckBox>("LandingRumble");
-     var music=f.Get<System.Windows.Controls.Button>("MusicFM");
-     if(!burner.IsVisible||!landing.IsVisible||!music.IsVisible||burner.IsChecked!=false||landing.IsChecked!=false||Roland.Selected!="adlib")throw new Exception("Flight defaults");
-     for(int mode=1;mode<128;mode++){
+     var gear=f.Get<CheckBox>("GearRumble");
+     if(!burner.IsVisible||!landing.IsVisible||!gear.IsVisible||gear.IsChecked!=true||burner.IsChecked!=false||landing.IsChecked!=true||Roland.Selected!="adlib")throw new Exception("Flight defaults");
+     string prefsFile=Path.Combine(Engine.Root,"countermeasures.txt");
+     File.WriteAllText(prefsFile,"69");
+     if(SavedFeedback(prefsFile)!=(69|32|128))throw new Exception("Upgrade lost preferences");
+     for(int mode=0;mode<256;mode++){
+      gear.IsChecked=(mode&128)!=0;
       burner.IsChecked=(mode&16)!=0;landing.IsChecked=(mode&32)!=0;Roland.Selected=(mode&64)!=0?"mt32":"adlib";
       count.IsChecked=(mode&1)!=0;buzz.IsChecked=(mode&2)!=0;weapon.IsChecked=(mode&4)!=0;damageBox.IsChecked=(mode&8)!=0;
-      if(File.ReadAllText(Path.Combine(Engine.Root,"countermeasures.txt"))!=mode.ToString())throw new Exception("Feedback setting");
+      if(File.ReadAllText(prefsFile)!=mode.ToString()||SavedFeedback(prefsFile)!=mode)throw new Exception("Feedback setting");
       foreach(bool enhanced in new[]{true,false}){
        string cmargs=Scenery.FeedbackOptions(mode,enhanced);
-       if(cmargs.Contains("--original")==enhanced || cmargs.Contains("--cm-hud")!=((mode&1)!=0) || cmargs.Contains("--cm-rumble")!=((mode&2)!=0) || cmargs.Contains("--weapon-rumble")!=((mode&4)!=0) || cmargs.Contains("--damage-rumble")!=((mode&8)!=0)||cmargs.Contains("--burner-rumble")!=((mode&16)!=0)||cmargs.Contains("--landing-rumble")!=((mode&32)!=0))throw new Exception("Feedback flags");
+       if(cmargs.Contains("--original")==enhanced || cmargs.Contains("--cm-hud")!=((mode&1)!=0) || cmargs.Contains("--cm-rumble")!=((mode&2)!=0) || cmargs.Contains("--weapon-rumble")!=((mode&4)!=0) || cmargs.Contains("--damage-rumble")!=((mode&8)!=0)||cmargs.Contains("--burner-rumble")!=((mode&16)!=0)||cmargs.Contains("--landing-rumble")!=((mode&32)!=0)||cmargs.Contains("--gear-rumble")!=((mode&128)!=0))throw new Exception("Feedback flags");
       }
      }
-     Roland.Selected="adlib";f.CloseSheet();Console.WriteLine("OK  Independent pre-flight feedback, persistence and both graphics routes");
+     Roland.Selected="adlib";f.CloseSheet();f.CloseSheet();Console.WriteLine("OK  Independent pre-flight feedback, persistence and both graphics routes");
     }
     Console.WriteLine("OK  Launcher focus, calibration, both campaigns, generator, Steam settings and Back");
     poll.Stop();

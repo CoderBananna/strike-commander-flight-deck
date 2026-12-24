@@ -112,7 +112,8 @@ partial class Flight {
   string name=rows.SelectMany(r=>r).FirstOrDefault(n=>Get<FrameworkElement>(n).IsKeyboardFocusWithin||focus==Get<FrameworkElement>(n));
   var combo=name==null?null:Get<ComboBox>(name);
   if(combo!=null&&combo.IsDropDownOpen){
-   if(key==Key.Escape&&openedCombo==combo)combo.SelectedIndex=originalSelection;
+   if(key==Key.Escape&&name=="MusicChoice")combo.SelectedIndex=MusicIndex;
+   else if(key==Key.Escape&&openedCombo==combo)combo.SelectedIndex=originalSelection;
    if(key==Key.Enter||key==Key.Escape)combo.IsDropDownOpen=false;
    else Step(combo,key==Key.Up||key==Key.Left?-1:1);
    return true;
@@ -151,7 +152,7 @@ partial class Flight {
   if(name=="Sorties"&&key==Key.Left){FocusPad("BaseGame");return true;}
   if(name=="Sorties"&&key==Key.Right&&!Available("MapFrame")){FocusPad("FlyChosen");return true;}
   if(!vertical&&element is Slider){var s=(Slider)element;s.Value+=delta*s.SmallChange;return true;}
-  if(!vertical&&combo!=null&&name!="FlightDevice"&&name!="ButtonPreset"){Step(combo,delta);return true;}
+  if(!vertical&&combo!=null&&name!="FlightDevice"&&name!="ButtonPreset"&&name!="MusicChoice"){Step(combo,delta);return true;}
   if(rows==homeRows&&key==Key.Up&&(name=="Launch"||name=="Pads")){FocusPad("Settings");return true;}
   if(rows==homeRows&&key==Key.Down&&name=="NeoOpen"&&Available("Campaigns")){FocusPad("Campaigns");return true;}
   int y=Array.FindIndex(rows,r=>r.Contains(name)),x=Array.IndexOf(rows[y],name);

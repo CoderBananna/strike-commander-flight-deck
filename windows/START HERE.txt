@@ -1,30 +1,46 @@
-FLIGHT DECK 2.1.2 TEST 7   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2 TEST 8   /   WINDOWS PREVIEW
 
 Extract the whole folder and run Flight Deck.exe. Use Steam setup to add
-the Preview 7 shortcut or update your earlier test shortcut. Open the preview
+the Preview 8 shortcut or update your earlier test shortcut. Open the preview
 through Steam for the matching layout. The previews share a pilot profile
 and preferences. Your usual Flight Deck shortcut and pilot stay separate.
 
-Choose Launch game or Jump to mission. Under Feedback + music, tick
-Afterburner rumble to feel the burner light and Touchdown rumble for
-that little bump as the wheels meet the runway. Each has its own switch.
+Choose Launch game or Jump to mission. Open Controller feedback & HUD
+to pick the effects you want. Both wheel settings start on. You'll
+feel a tick at lift-off and a bump on touchdown. The landing gear
+clicks when it locks up and gives a firmer clunk when it locks down.
+If the game ignores a gear request, the controller stays quiet.
 
-Under Music, choose AdLib to use the original FM sound. No ROMs needed.
-For a Roland, click Add ROMs and choose one ZIP or select the control
-and PCM .ROM files together. Choose MT-32 or CM-32L before flying.
-Flight Deck keeps a private copy of each pair. No ROMs are supplied.
+Under Music, AdLib works straight away. We reckon the music sounds
+much better on a Roland. If you have the files from your MT-32 or
+CM-32L, choose How to install ROMs. Drop in the ZIP as it is or hold
+Ctrl and select the CONTROL and PCM files together. Flight Deck keeps
+a copy for the game and Asset Studio. Your originals stay put.
+You can also drop the files onto Settings, Launch options or Asset Studio.
 
 Open Asset Studio and choose Music player. Search by title or filename
 and try changing sound cards while the track plays. The player keeps
 your place. This choice only affects Studio.
 
-If you tried Preview 6, give Main menu (FILE23.XMI) another go. We've
-fixed the missing notes on both Rolands. Reopen Studio from this build.
+Choose Cinema, pick a film and press Play. The CD game prepares it
+locally. Open Inspect below the player to see the individual drawings.
+Drop both .ROM files or one ZIP onto Music or Cinema. Use Which files?
+for the exact names. MP3 and MP4 export use FFmpeg on your PATH.
+See Asset Studio.txt for the details.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. These options use the 64-bit game
 window with either graphics setting.
 Vibration depends on your controller and Steam Input settings.
+
+If you've got the 2026 Steam Controller, turn it on and choose Launch
+game, then Controller feedback & HUD. Tick Radio calls through the
+grips to try it. You still hear the voices and music through your
+speakers. Only the radio calls come through the grips.
+Leave Speech on under Alt+O, Audio. The box only appears when Flight
+Deck can identify one live controller. If you switched it on late,
+back out and open Launch game again. After a disconnect, start a new
+flight to reconnect. Unplug any extra pads if the choice is unclear.
 
 One controller? Just play. In Joystick mode with several connected, pick
 the stick you want in Control mappings or use Press to identify. Calibration

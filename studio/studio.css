@@ -49,3 +49,21 @@ a{color:var(--aqua)}code{font:500 13px var(--mono)}
 [hidden]{display:none!important}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.listing{max-height:200px}#modes a{padding:12px 10px;font-size:16px}.rail,.panel{padding:12px}.session{display:none}}
 @media(max-width:580px){#modes a{width:50%;padding:9px 4px;gap:5px;font-size:15px}.brand{gap:10px}.brand img{width:45px}h1{font-size:31px}.eyebrow{font-size:11px}#desk{padding-top:10px}}
+
+.rom-panel{padding:12px 14px;background:#0a1926;border:1px dashed #3b6975;border-radius:6px;font-size:15px;color:var(--muted);margin-top:14px}
+.rom-panel.drag{border-color:var(--gold);background:#263037}
+.rom-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rom-panel .rom-guide{margin-left:auto;border:0;padding:3px;background:none;color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.rom-panel .btn{font-size:15px;padding:6px 13px}
+.rom-panel details:not([open]),.rom-notice:empty,.export-help:empty{display:none}
+.rom-panel details{overflow:auto;padding-top:12px}.rom-panel summary{color:var(--ink)}
+.rom-panel table{font:13px var(--mono);width:100%;text-align:left;border-collapse:collapse}
+.rom-panel th,.rom-panel td{padding:6px 8px;border-bottom:1px solid var(--edge)}
+.rom-panel th,.rom-panel strong{color:var(--ink)}
+.rom-notice,.export-help{color:var(--aqua);margin-top:10px}
+.rom-notice.warn,.export-help{color:var(--gold)}
+.media-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.media-actions small{color:var(--muted)}
+
+.rom-drop{width:min(92vw,650px);color:var(--ink)}.rom-drop form{float:right}.rom-drop h2{margin:5px 0 18px;font:700 30px var(--cond)}
+.rom-drop::backdrop{background:#020910cf}
