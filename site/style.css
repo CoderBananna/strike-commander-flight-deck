@@ -353,7 +353,7 @@ dialog{padding:34px 20px}.bottom .wrap{font-size:15px}
 .deck-alternative a:hover{text-decoration:underline}
 .deck-alternative .download{width:.95em;height:.95em}
 #get .download-note{color:var(--soft);font-size:15px}
-@media(max-height:760px),(max-width:480px){
+@media(max-height:840px),(max-width:480px){
   #get{padding-block:18px}
   #get h2{font-size:clamp(27px,8vw,34px)}
   #get p{margin:9px 0;font-size:16px}

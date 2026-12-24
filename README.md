@@ -84,19 +84,37 @@ Steam loads one layout at a time. To change modes, exit Steam, open Flight Deck 
 
 **Can’t check for updates on 1.7.1 or 1.7.2?** [Get the Windows ZIP from the project website](https://coderbananna.github.io/strike-commander-flight-deck/#download) and upgrade using the instructions above. Version 1.7.3 fixes the Windows connection issue.
 
-## Steam Deck
+## Steam Deck and Linux
 
-### Install or upgrade with one command
+### Install or repair with one command
 
-Run your Steam copy of Strike Commander once. Close your games and open **Konsole** in Desktop Mode. The command below asks Steam to quit and reopens it after setup if it was running. Back up any existing pilot before upgrading.
+Run your Steam copy of Strike Commander once, then close your games. On the Deck, open **Konsole** in Desktop Mode. On another Linux desktop, open a terminal. Back up your pilot first if you’re upgrading.
 
 ```bash
-curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
+curl -fsSL --connect-timeout 15 --retry 2 https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
 ```
 
-[Review the installer](site/install.sh). It downloads the latest stable Steam Deck kit, checks its SHA-256 digest against GitHub, installs it in `~/SC-Deck` and runs **Setup.sh**. A recognised existing installation is backed up in Home. No sudo required.
+[Read the installer](site/install.sh). It checks for an existing copy before downloading the game kit. If there’s more than one Steam client or account, pick the one you use for Strike Commander. Choose **Joystick** or **Keyboard**. Setup asks before closing Steam and starts it again if it was running.
 
-Choose **Yes**, then **Joystick** or **Keyboard**. Open **Library → Non-Steam → Strike Commander - Flight Deck**. Leave forced compatibility off for this shortcut. It starts Proton itself. If you used an earlier version, run setup again to restore the original game’s settings wherever they still match what Flight Deck installed. Move the stick past halfway and let it centre. Press **A** to fly, **L3** to choose a mission, **R2** for controls, **R5** for help or **R1** to check for updates.
+Open **Library → Non-Steam → Strike Commander - Flight Deck**. Leave forced compatibility off. The shortcut starts Proton itself. Move the stick past halfway, let it centre and press **A** to fly. **L3** picks a mission, **R2** shows the controls and **R5** opens help.
+
+### Already installed?
+
+Run the command again or open **Manage Flight Deck.sh** in the SC-Deck folder after your first web install, repair or update with this script.
+
+- **Check** looks for the original game, Proton, the shortcut and controller layouts, then verifies your private game files.
+- **Repair** uses local files and your original game. **Update** downloads the latest stable kit from GitHub and checks its SHA-256 digest. Both keep a dated backup of an existing installation.
+- **Remove from Steam** disconnects the managed shortcut and bindings. **Uninstall** also moves the whole kit to a dated backup beside it. You keep your saves. Shared templates and Proton files stay put.
+
+If you see **temporary failure in name resolution** before the menu appears, check Wi-Fi and try opening the project website in your browser. You can open the local manager offline. On older installations, quit Steam and run **Setup.sh** from the existing SC-Deck folder. If the kit itself is incomplete, choose **Update** once you’re back online.
+
+### Other Linux desktops
+
+We look for Steam, rather than guessing how you installed it from the name of your distro. The installer checks Valve and Debian folders, XDG data, Flatpak and Snap, then reads Steam’s library list for SD cards and other drives. With native Steam the usual folder is `~/SC-Deck`. For Flatpak and Snap we use the app’s data folder. We don’t change sandbox permissions. External libraries must already be accessible to Steam.
+
+For a custom folder, save [install.sh](https://coderbananna.github.io/strike-commander-flight-deck/install.sh) and run it with `bash install.sh --steam "/path/to/Steam" --game "/path/to/Strike Commander"`. Use `--folder "/path/to/SC-Deck"` to find a kit you moved. The Steam client folder contains userdata. The game folder contains STRIKE.EXE.
+
+The desktop menu uses KDialog, Zenity or the terminal. We’ve tested the folder layouts with simulated installs. Bazzite, Pop!_OS, CachyOS and SteamOS still need hands-on testing. Flatpak and Snap discovery doesn’t guarantee a game will launch inside the sandbox.
 
 ### Manual ZIP installation
 

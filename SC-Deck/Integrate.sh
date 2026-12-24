@@ -2,7 +2,9 @@
 # Optional integration for the separate Flight Deck shortcut on SteamOS.
 set -eu
 cd -- "$(dirname -- "$0")"
-if (( $# )); then
+# Setup may pass the chosen Steam directory before the player picks a mode.
+# When the caller already specified a mode, keep the command-line behaviour.
+if (( $# )) && [[ "$1" != --steam* ]]; then
     exec python3 -I steam_setup.py "$@"
 fi
 if ! command -v kdialog >/dev/null || [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
@@ -13,7 +15,7 @@ mode=$(kdialog --title 'Flight Deck / Steam integration' --menu 'Choose a layout
     analogue 'Controller to Joystick - proportional steering' \
     digital 'Controller to Keyboard - arrow keys' \
     remove 'Remove the Flight Deck shortcut and managed artwork') || exit 0
-options=()
+options=("$@")
 if [[ "$mode" != remove ]] && kdialog --title 'Flight Deck / Library artwork' --yesno 'Use community art from SteamGridDB? This needs a personal API key. Choose No to keep the artwork from Steam.'; then
     options+=(--art)
 fi

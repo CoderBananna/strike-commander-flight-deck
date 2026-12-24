@@ -45,15 +45,16 @@
 <button class="close plain" aria-label="Close download options">@close</button>
 <div class="eyebrow">Latest release · <span data-version>v@@version@@</span></div>
 <h2 id="get-title">Download Flight Deck</h2>
-<p>On Windows, use a compatible <a href="CD.html">original CD or image</a>, Steam or GOG. Steam Deck needs the Steam edition.</p>
+<p>On Windows, use a compatible <a href="CD.html">original CD or image</a>, Steam or GOG. Steam Deck and Linux need the Steam edition.</p>
 <div class="choices">
 <a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@windows Windows <small>ZIP</small> @download</a>
 </div>
 <section class="quick-deck" aria-labelledby="deck-install-title">
-<h3 id="deck-install-title">@deck Steam Deck <small>Preview</small></h3>
-<p>Run Strike Commander once, then close your games. In Desktop Mode, paste this into <strong>Konsole</strong>. Setup closes Steam and reopens it afterwards if it was running. Choose Yes to add <strong>Strike Commander - Flight Deck</strong> under <strong>Library → Non-Steam</strong>. The original game keeps its own entry.</p>
+<h3 id="deck-install-title">@deck Steam Deck and Linux <small>Preview</small></h3>
+<p>Run Strike Commander once and close your games. Paste this into <strong>Konsole</strong> in Desktop Mode or a Linux terminal. Choose Joystick or Keyboard. Already installed? The same command opens the maintenance menu.</p>
 <code class="install-command">@@command@@</code>
-<p class="deck-alternative">To check the installer before running it, use the ZIP.<br><a data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">Download the Steam Deck ZIP @download</a> and review Setup.sh first.</p>
+<p>After setup, open <strong>Manage Flight Deck.sh</strong> in SC-Deck for <a href="manual.html#linux-repair">offline repairs</a>.</p>
+<p class="deck-alternative">Prefer to install by hand?<br><a data-os="Steam-Deck" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Steam-Deck.zip">Download the Steam Deck ZIP @download</a> and review Setup.sh first.</p>
 </section>
 <p class="download-note">Back up your profile before updating. Extract the full ZIP for manual installs. Physical Deck testing is pending.</p>
 <div class="links"><a href="manual.html">Installation guide @arrow</a><a href="@@repo@@/releases">All releases @external</a></div>

@@ -66,32 +66,27 @@ def clients():
             pass
         yield Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Steam"
     else:
-        for rel in (".local/share/Steam", ".steam/steam", ".steam/root"):
-            yield Path.home() / rel
+        # The installer and the in-game Proton selector must see the same client.
+        # -I leaves the kit out of sys.path when this file runs directly.
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0,str(ROOT))
+        from steam_paths import linux_clients
+        yield from linux_clients(Path.home())
 
 def libraries(root):
-    yield root
-    for where in ("steamapps", "config"):
-        f = root / where / "libraryfolders.vdf"
-        if f.is_file():
-            for p in re.findall(r'"(?:path|[0-9]+)"\s+"([^"\n]+)"', f.read_text("utf-8", errors="replace"), re.I):
-                loc = Path(p.replace("\\\\", "\\"))
-                if loc.is_absolute():
-                    yield loc
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0,str(ROOT))
+    from steam_paths import library_paths
+    yield from library_paths(root)
 
 def detect(root=None):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0,str(ROOT))
+    from steam_paths import installed_game
     for steam in [root] if root else clients():
-        for lib in libraries(steam):
-            apps = lib / "steamapps"
-            acf = apps / "appmanifest_3067110.acf"
-            name = "Strike Commander"
-            if acf.is_file():
-                m = re.search(r'"installdir"\s+"([^/\\"]+)"', acf.read_text("utf-8",errors="replace"), re.I)
-                if m and m[1] not in (".", ".."):
-                    name = m[1]
-            p = apps / "common" / name
-            if match(p, "STRIKE.EXE").is_file():
-                return p.resolve()
+        game = installed_game(steam)
+        if game:
+            return game
     raise Issue('Game not found. Run setup with --game "/path/to/Strike Commander".')
 
 def patch(exe):

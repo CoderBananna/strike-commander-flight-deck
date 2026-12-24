@@ -32,7 +32,7 @@ def require(cond, msg):
 
 
 def offline():
-    require(Path("/proc").is_dir(), "Run on SteamOS in Desktop Mode.")
+    require(Path("/proc").is_dir(), "Run on a Linux desktop with Steam closed.")
     for path in Path("/proc").glob("[0-9]*/comm"):
         try:
             if path.read_text().strip() == "steam":

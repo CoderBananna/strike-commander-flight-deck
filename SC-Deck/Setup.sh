@@ -1,5 +1,6 @@
 #!/bin/bash
-# For Steam Deck Desktop Mode. Copy only the nine named templates.
+# Steam Deck Desktop Mode and other Linux desktops. Keep controller templates
+# and the game on the same Steam client when --steam is supplied.
 set -eu
 cd -- "$(dirname -- "$0")"
 fail() {
@@ -17,7 +18,14 @@ if ! details=$(python3 -I flight.py setup "$@" 2>&1); then
     fail "$details"
 fi
 printf '%s\n' "$details"
-if ! result=$(python3 -I flight.py templates install 2>&1); then
+client=()
+for ((i=1; i<=$#; i++)); do
+    case "${!i}" in
+        --steam) j=$((i+1)); client=(--steam "${!j}") ;;
+        --steam=*) client=("${!i}") ;;
+    esac
+done
+if ! result=$(python3 -I flight.py templates install "${client[@]}" 2>&1); then
     fail "Game files prepared. Controller templates need attention.
 $result
 See Read me.txt for manual installation."
@@ -30,7 +38,7 @@ if command -v kdialog >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]];
         printf '%s\n' 'For manual setup, add Flight Deck.sh as a non-Steam game. See START HERE.txt.'
         exit 0
     fi
-    exec bash ./Integrate.sh
+    exec bash ./Integrate.sh "${client[@]}"
 fi
 printf '%s\n' 'Adding the Joystick shortcut. Run bash Integrate.sh digital for Keyboard.'
-exec bash ./Integrate.sh analogue
+exec bash ./Integrate.sh analogue "${client[@]}"

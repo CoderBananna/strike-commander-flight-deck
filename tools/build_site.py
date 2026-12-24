@@ -152,6 +152,8 @@ def build(out):
     copy(DECK / 'CD.html', 'CD.html')
     manual_body = local(manual.split('</nav>')[1].split('<footer>')[0].strip())
     steps = manual_body.split('<article id="hangar">')[0]
+    # The front page contains only the first two articles of the manual.
+    steps = steps.replace('href="#linux-repair"', 'href="manual.html#linux-repair"')
     page('index.html', 'overview', '', slots(read(SITE / 'index.html'), quote=quote, steps=steps, video=video))
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',

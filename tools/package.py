@@ -13,7 +13,7 @@ LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODEL
     f"Layouts/SC_Flight_Joystick_controller_{name}.vdf" for name in MODELS[:-1]]
 KIT = [
     "Missions.json", "Briefings.html", "Briefings.sh", "Check for updates.sh", "Save Game Generator.sh", "operations.py",
-    "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Choose controller.sh", "Integrate.sh", "steam_setup.py", "shortcuts.py", "Flight Deck.sh", "Controls.sh", "flight.py",
+    "Read me.txt", "START HERE.txt", "Checks.txt", "Setup.sh", "Choose controller.sh", "Integrate.sh", "steam_paths.py", "steam_setup.py", "shortcuts.py", "Flight Deck.sh", "Controls.sh", "flight.py",
     "changes.bin", "moves.bin", "FLIGHT.BAT", "STICK.COM", "DECK.COM", "ROUTE.COM",
     "Prepare on Windows.cmd", "Play on Windows.cmd", "1A.INV", "1B.INV", "10C.INV",
     "12B.INV", "14B.INV", "15A.INV"
