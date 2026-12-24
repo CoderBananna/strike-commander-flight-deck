@@ -1,12 +1,22 @@
 // Flight Deck / GPL-2.0-or-later. Only touch the session's private copies.
 // The game loads its own Roland driver, patches and adaptive score.
 #pragma once
+#include <windows.h>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
 namespace roland {
 namespace fs=std::filesystem;
+// Munt can cut off a ringing sound to free partials for a new one.
+// The base fits in 48 but some combat and cinematic cues exceed 64.
+// Keep the original hardware limit available for listening comparisons.
+inline const char *partials(){
+ const char *value=std::getenv("FD_MT32_PARTIALS");
+ return value && !std::strcmp(value,"32")?"32":"96";
+}
 struct Config {
  fs::path file,backup;
  std::string original,selected;

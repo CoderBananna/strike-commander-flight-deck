@@ -36,6 +36,29 @@ From Preview 7, Studio uses Munt's `playMsg` and `playSysex` queue. Munt retries
 
 The regression test uses Munt's voice callbacks to count starts in the opening three seconds and across the whole track. Both the MT-32 and CM-32L now start all 716. That checks this particular fault. It doesn't establish that every cue sounds identical to the original hardware.
 
+## Why the music could drop out at the base
+
+I first noticed it on the Steam Deck, sitting at the base and choosing weapons. It sounded as though the MT-32 was missing notes.
+
+The game uses the same Roland emulator on Windows and under Proton. It had 32 sound generators to share between all the instruments. Roland calls them *partials*. A single note can use several, and they stay busy while the sound fades. Once they're all in use, Munt can cut a sound short or skip a new note altogether.
+
+We ran the CD game from the same save twice. Heading straight to **Fly Mission**, we counted 259 starts on both runs. At 32 partials the emulator cut five sounds short, four of them in the first 13 seconds on the weapons screen. With more room, it didn't cut any. We also let the opening sequence run for 8,055 frames. All 2,327 notes started both times. The number of forced cuts went from 160 to zero.
+
+Then we played each of the 197 entries separately in Studio at 32 and 48 partials. We tried 64 on the ones that still had trouble and checked the whole lot at 96. Here's how many entries had at least one forced cut. A cut can happen as a note fades, so you won't necessarily hear every one.
+
+| Roland module | 32 partials | 48 | 64 | 96 |
+| --- | ---: | ---: | ---: | ---: |
+| MT-32 v1.07 | 63 | 19 | 5 | 0 |
+| CM-32L v1.02 | 64 | 19 | 5 | 0 |
+
+At 32 the MT-32 also refused nine new notes across `FILE11.XMI`, `FILE12.XMI` and `GAMEFLOW.ROL / 103.XMI` (Prideaux’s corner). The CM-32L accepted them. At 96 neither module refused a note for lack of space.
+
+The game, Cinema and the Studio player now allow 96 partials. It gives the busy endings and combat cues room to finish. For an in-game comparison with the old limit, set `FD_MT32_PARTIALS=32` before starting Flight Deck. In Steam on Linux, put `FD_MT32_PARTIALS=32 %command%` in the shortcut’s launch options. Remove it to go back to 96. The browser music player always uses 96. The score, timing and AdLib settings haven't changed.
+
+Two original MIDI events are worth keeping in mind when counting starts. The credits send one event on an unassigned channel. `GAMEFLOW.ROL / 112.XMI` uses a percussion key which plays on the CM-32L and stays silent on our MT-32. We checked by omitting each event in a private test. We've left both in the score.
+
+These are PC measurements. Studio plays a cue once on its own. In the game you can arrive at the same screen with different music still playing. The counts tell us where the emulator ran out of room. They can't tell us whether the Deck's audio output also stuttered.
+
 ## Checks
 
 * We decoded all 197 entries on each of AdLib, MT-32 v1.07 and CM-32L v1.02. Gameflow 97 and 98 contained no notes in either bank. The other 195 produced audio on all three devices. This is a playback check. We haven't compared every instrument against a physical module.
@@ -44,6 +67,14 @@ The regression test uses Munt's voice callbacks to count starts in the opening t
 * We checked browsing, searching, pausing, switching devices at 12 seconds, silent entries and tab changes in a browser against both local servers. The portable tests ran on a PC. They don't cover a physical Deck.
 
 Run `node tests/music.mjs PATH_TO_PROFILE PATH_TO_ROLAND_FOLDER` with Node 22 or later. Set `FD_ALL_MUSIC=1` for all entries. Without the second path, the test checks both indexes and plays the AdLib tests in memory. No audio files are saved.
+
+For the short in-game comparison on Windows, put MinGW g++ on your PATH and run
+
+```text
+python tests/mt32_game.py PATH_TO_ENGINE PATH_TO_PROFILE PATH_TO_BASE_SAVE PATH_TO_ROLAND_FOLDER
+```
+
+Use a CD save where the F-16 at the base opens **Fly Mission** and leads to the weapons screen. The test builds a temporary copy of Munt with counters, copies the save and game settings, and runs the hidden Deck launch path twice. It checks for forced cuts, rejected notes, clipping and changes to the copied save or settings. It doesn't open a sound device. The exact counts depend on the save.
 
 ## Source and credits
 

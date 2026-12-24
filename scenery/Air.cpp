@@ -204,6 +204,7 @@ static bool RETRO_CALLCONV env(unsigned cmd,void *p){
    if(!std::strcmp(q->key,"dosbox_core_mididevice"))q->value="mt32";
    if(!std::strcmp(q->key,"dosbox_core_mt32.type"))q->value=module;
    if(!std::strcmp(q->key,"dosbox_core_mt32.thread"))q->value="false";
+   if(!std::strcmp(q->key,"dosbox_core_mt32.partials"))q->value=roland::partials();
   }
   if(usingStick && !std::strcmp(q->key,"dosbox_core_joystick_force_2axis"))q->value="true";
   if(usingStick && !std::strcmp(q->key,"dosbox_core_timed"))q->value="false";
