@@ -1,0 +1,37 @@
+/* The library stays beside the transport on a desktop and below it on a handheld. */
+.music-room{display:grid;grid-template-columns:minmax(400px,39%) minmax(0,1fr);gap:18px;align-items:start}
+.shelf-header,.bank-tabs,.device-tabs,.transport{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.music-room .shelf-header{justify-content:space-between}
+.music-library{display:grid;gap:12px}
+.music-room button{font:600 16px Barlow,sans-serif;letter-spacing:0;text-transform:none}
+.music-room input[type=search]{width:100%;background:#07151f;color:white;border:1px solid #41586a;border-radius:5px;padding:12px;font:17px Barlow,sans-serif}
+.bank-tabs button,.device-tabs button{padding:9px 10px;flex:1;justify-content:center}
+.bank-tabs button[aria-pressed=true],.device-tabs button[aria-pressed=true]{background:#83e1cd;color:#082122;border-color:#91f4df}
+.cue-list{height:clamp(320px,calc(100vh - 390px),720px);overflow-y:auto;scrollbar-color:#47707a #0b1b28;overscroll-behavior:contain}
+.cue-list button{display:grid;width:100%;grid-template-columns:1fr 105px 52px;gap:6px;padding:12px 9px;border-radius:0;background:transparent;border:none;border-bottom:1px solid #263d4b;text-align:left;align-items:center}
+.cue-list button span+span{font:12px var(--mono);color:var(--muted);text-align:right}
+.cue-list button:hover{background:#1d3542}
+.cue-list button[aria-pressed=true]{background:#263532;color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+.receiver{padding:clamp(16px,2.2vw,34px);background:linear-gradient(140deg,#172c3d,#0f2130 66%);border-top:2px solid #476276}
+.receiver .display{background:linear-gradient(#061a20c9,#061514e8),repeating-linear-gradient(0deg,#29544d 0 1px,transparent 1px 4px);border:1px solid #335758;border-radius:7px;margin:16px 0 20px;box-shadow:inset 0 6px 13px #0006;padding:clamp(14px,2vw,30px);font:14px var(--mono);color:var(--aqua)}
+.receiver .display small{color:#9bced0;letter-spacing:.055em;text-transform:uppercase}
+.receiver h2{font-size:clamp(32px,3.3vw,52px);color:#d3fff7;margin:12px 0 8px}
+.receiver canvas{display:block;width:100%;height:80px}
+.receiver input[type=range]{accent-color:var(--aqua);padding:0;min-width:0;height:20px}
+.display input{width:100%;margin:4px 0 11px}
+.transport button{display:inline-flex;align-items:center;justify-content:center;padding:9px}
+.transport .play-key{background:var(--gold);color:#17202c;min-width:105px;border-color:#f3c266}
+.transport label{display:flex;align-items:center;gap:7px;margin-left:6px}
+.transport label:last-child{margin-left:auto}
+#volume{width:96px}
+.receiver #listen{font-size:15px;color:#a4bfd2;min-height:24px;margin:12px 0 16px;border-bottom:1px solid #314653;padding:0 0 14px}
+.device-tabs{margin:8px 0}
+.liners summary{cursor:pointer;color:var(--gold);font-weight:600}.liners p{margin:13px 0 0}
+@media(max-width:1000px){.music-room{grid-template-columns:minmax(330px,39%) minmax(0,1fr);gap:10px}.music-library{padding:10px}.bank-tabs{gap:4px}.bank-tabs button{padding:8px 5px;font-size:14px}.cue-list button{grid-template-columns:1fr 84px 44px}}
+@media(max-width:780px){.music-room{grid-template-columns:1fr}.music-room .stage{grid-row:1}.cue-list{height:360px}.receiver canvas{height:40px}.transport label:last-child{margin-left:0}.receiver .display{margin:10px 0}}
+@media(min-width:781px) and (max-width:1370px){#modes a{padding-inline:12px}}
+.music-room .transport .play-key:not(:disabled):hover,.music-room .transport .play-key:focus-visible{color:#142030;background:#ffd689}
+.music-room .device-tabs button[aria-pressed=true]:hover,.music-room .bank-tabs button[aria-pressed=true]:hover{background:#a5eddd;color:#06191e}
+@media(min-width:1100px) and (max-height:830px){
+ .music-room .receiver{padding:19px 23px}.receiver .display{padding:14px 19px;margin:10px 0 14px}.receiver #listen{margin:7px 0 10px;padding:0 0 8px}.receiver canvas{height:64px}
+}

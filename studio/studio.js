@@ -37,7 +37,7 @@ const api={
   flight(id){return get('flight/'+id)},
   async fly(data){return get('sortie','json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}
 };
-const modules={objects:()=>import('./objects.js'),cinema:()=>import('./cinema.js'),maps:()=>import('./maps.js'),workshop:()=>import('./workshop.js'),designer:()=>import('./designer.js'),campaigns:()=>import('./campaigns.js')};
+const modules={music:()=>import('./music.js'),objects:()=>import('./objects.js'),cinema:()=>import('./cinema.js'),maps:()=>import('./maps.js'),workshop:()=>import('./workshop.js'),designer:()=>import('./designer.js'),campaigns:()=>import('./campaigns.js')};
 function error(e){
   const box=document.createElement('div');box.className='panel';box.setAttribute('role','alert');
   box.textContent=e.message+'  •  Check that Flight Deck is still open.';desk.replaceChildren(box);
@@ -70,7 +70,7 @@ const tips={
  mode:{select:'Click a marker to change its orders. Drag it to move it.',enemy:'Pick a hostile aircraft and click the map. Check its objective and arrival.',friendly:'Place an ally and select Protect if it must survive.',building:'Pick a structure and click the map. Choose Destroy to make it a target.',point:'Click to place a required fly-through zone. Adjust the radius on the right.'},
  audio:{close:'Return to the mission.',record:'Start or stop recording from your microphone. Apply the take to keep it.',play:'Listen to the current take.',import:'Choose an audio file from this device.',wav:'Download a WAV copy of this take.',clear:'Clear this take.',remove:'Remove this radio call from the mission.',preview:'Apply your edits and preview the message.',save:'Apply this to the draft. Save JSON to keep it after closing the tab.',trigger:'Choose which mission event plays the call.',text:'Write what the pilot should hear. You can also record the line.',success:'Write the report for a successful sortie.',failure:'Write the report for an unsuccessful sortie.',briefing:'Set out the orders before take-off.'},
  brief:{close:'Return to the editor.',play:'Listen to the attached voice-over.',stop:'Stop playback.',overview:'Fit the mission to the map.',region:'Show the full region.',detail:'Zoom in on the selected marker.',launch:'Send this mission to Flight Deck. Confirm the flight in the launcher.',save:'Download your progress before closing the tab.',edit:'Return to the mission draft.'},
- nav:{objects:'Compare the CD models at two resolutions.',cinema:'Browse scenes from the local game files.',maps:'Inspect or edit terrain and locations.',workshop:'Adapt an existing game mission or map.',designer:'Build your own mission from scratch.',campaigns:'Link missions together and manage a squadron.'}
+ nav:{objects:'Compare the CD models at two resolutions.',cinema:'Browse scenes from the local game files.',maps:'Inspect or edit terrain and locations.',workshop:'Adapt an existing game mission or map.',designer:'Build your own mission from scratch.',music:'Play the original soundtrack and compare sound cards.',campaigns:'Link missions together and manage a squadron.'}
 };
 const interactive='button,a[href],input:not([type=hidden]),textarea,select,summary,canvas[tabindex],[role=button],[role=tab]';
 function explain(el){

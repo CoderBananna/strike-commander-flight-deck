@@ -28,8 +28,8 @@ internal static class Scenery {
  }
  internal static ProcessStartInfo Prepare(bool floppy,bool analog,bool assist,bool sortie,bool ai,bool distant,Stick settings,bool roland=false){
   Check();
-  var pair=roland?Roland.Find():null;
-  if(roland&&pair==null)throw new IOException("Choose your ROM ZIP in pre-flight or untick Roland music.");
+  var pair=roland?Roland.Find(Roland.Selected):null;
+  if(roland&&pair==null)throw new IOException("Select your ROMs or choose AdLib in Launch options.");
   string loader=sortie?"cd DRILL12\r\nsortie.exe":ai?"ai12.exe":"sccd.exe";
   string[] conf={"[dosbox]","memsize=16","machine=svga_s3","[cpu]","core=auto","cycles=fixed 26500","[sblaster]","irq=5",
    "[midi]",roland?"mpu401=intelligent":"mididevice=none","[joystick]",analog?"joysticktype=2axis":"joysticktype=none","timed=false",
@@ -54,39 +54,39 @@ internal static class Scenery {
 partial class Flight {
  bool Enhanced {get{return Get<CheckBox>("Enhanced").IsChecked==true;}}
  bool Distant {get{return Enhanced && Get<CheckBox>("Distant").IsChecked==true;}}
- static readonly string[] FeedbackControls={"CMHud","CMRumble","WeaponRumble","DamageRumble","BurnerRumble","LandingRumble","RolandMusic"};
+ static readonly string[] FeedbackControls={"CMHud","CMRumble","WeaponRumble","DamageRumble","BurnerRumble","LandingRumble"};
+ static readonly string[] SoundControls={"MusicFM","MusicMT","MusicCM","AddRoms"};
  int FeedbackFlags { get {
-  int flags=0;
+  int flags=Roland.Selected=="adlib"?0:64;
   for(int i=0;i<FeedbackControls.Length;i++)if(Get<CheckBox>(FeedbackControls[i]).IsChecked==true)flags|=1<<i;
   return flags;
  }}
  void WireFeedback(){
   var boxes=FeedbackControls.Select(name=>Get<CheckBox>(name)).ToArray();
-  var choose=Get<Button>("AddRoms");
   foreach(var box in boxes)box.IsEnabled=Scenery.Available;
-  choose.IsEnabled=Scenery.Available;
-  if(!choose.IsEnabled||test)return;
-  var music=boxes[6];
+  foreach(var name in SoundControls)Get<Button>(name).IsEnabled=Scenery.Available;
+  var models=new[]{"adlib","mt32","cm32l"};
+  var help=Get<TextBlock>("SoundInfo");
   var path=Path.Combine(Engine.Root,"countermeasures.txt");
   int value=0;
-  Action<string[]> show=pair=>{music.Content=pair==null?"Roland music":"Roland "+(pair[0]=="mt32"?"MT-32":"CM-32L")+"  ·  v"+pair[1];};
-  try{
-   show(Roland.Find());
+  if(!test&&Scenery.Available)try{
    if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)==0)Int32.TryParse(File.ReadAllText(path),out value);
+   if(value>=0&&value<=127)for(int i=0;i<boxes.Length;i++)boxes[i].IsChecked=(value&(1<<i))!=0;
+   Roland.Selected=Roland.Preferred(value);
   }catch(Exception ex){Status(ex.Message,false);}
-  if(value>=0&&value<=127)for(int i=0;i<boxes.Length;i++)boxes[i].IsChecked=(value&(1<<i))!=0;
-  Action import=()=>{
-   try{
-    var file=new Microsoft.Win32.OpenFileDialog{Title="Your own MT-32 or CM-32L ROMs",Filter="Roland ROM archive (*.zip)|*.zip"};
-    if(file.ShowDialog(win)==true){show(Roland.Install(file.FileName));music.IsChecked=true;}
-   }catch(Exception ex){MessageBox.Show(win,ex.Message,"Roland music",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  Action refresh=()=>{
+   for(int i=0;i<3;i++){
+    var button=Get<Button>(SoundControls[i]);var selected=models[i]==Roland.Selected;
+    button.Background=Tint(selected?"#82DFCD":"#142838");
+    button.Foreground=Tint(selected?"#081F27":"#D2E8F6");
+    button.BorderBrush=Tint(selected?"#ACF9E7":"#3F596B");
+    var pair=i==0||test?null:Roland.Find(models[i]);
+    button.Content=new[]{"AdLib","MT-32","CM-32L"}[i]+(pair==null?"":"  "+pair[1]);
+   }
+   help.Text=Roland.Selected=="adlib"?"AdLib music and Sound Blaster effects. No ROMs needed.":"Roland music via Munt. Speech and effects stay on Sound Blaster.";
   };
-  choose.Click+=(s,e)=>import();
-  music.Click+=(s,e)=>{
-   if(music.IsChecked!=true)return;
-   try{if(Roland.Find()!=null)return;}catch(Exception ex){Status(ex.Message,false);}
-   music.IsChecked=false;import();
-  };
+  refresh();
+  if(test||!Scenery.Available)return;
   RoutedEventHandler save=(s,e)=>{
    try{
     Directory.CreateDirectory(Engine.Root);
@@ -95,6 +95,24 @@ partial class Flight {
    }catch(Exception ex){Status("Could not save feedback settings. "+ex.Message,false);}
   };
   foreach(var box in boxes){box.Checked+=save;box.Unchecked+=save;}
+  Action<string> select=model=>{
+   try{
+    if(model==null||(model!="adlib"&&Roland.Find(model)==null)){
+     var picker=new Microsoft.Win32.OpenFileDialog{Title="Choose a ROM ZIP or your control and PCM files together",Multiselect=true,
+       Filter="Roland ROMs or ZIP|*.rom;*.zip|ROM files|*.rom|ZIP archives|*.zip"};
+     if(picker.ShowDialog(win)!=true)return;
+     var first=Roland.Import(picker.FileNames);
+     refresh();
+     if(model!=null&&Roland.Find(model)==null)throw new IOException("That selection did not include a complete "+(model=="mt32"?"MT-32":"CM-32L")+" pair.");
+     model=model??first;
+    }
+    Roland.Remember(model);save(null,null);refresh();
+   }catch(Exception ex){Error(ex);}
+  };
+  for(int i=0;i<SoundControls.Length;i++){
+   var target=i<3?models[i]:null;
+   Get<Button>(SoundControls[i]).Click+=(s,e)=>select(target);
+  }
  }
  void WireGraphics(){
   WireFeedback();
@@ -141,10 +159,11 @@ internal static class Roland {
   new[]{"cm32l","1.02","08d68695e5bff6bbcbb751d6e4453db9f5ead0b5f41e86480798a04376dfe090","0dc50190bb7ea3fb212c970346b771a511772b528801e7eda6d27efda8c40698"},
   new[]{"cm32l","1.00","c8aea5fb1b28183523601bbc5fd7e2f48397c1cb26f8687d240333c2190e83e2","0dc50190bb7ea3fb212c970346b771a511772b528801e7eda6d27efda8c40698"}
  };
- internal static string[] Find(){
+ internal static string[] Find(string kind=null){
   if(!Directory.Exists(Dir))return null;
-  if((File.GetAttributes(Dir)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected Roland folder link.");
+  if((File.GetAttributes(Dir)&FileAttributes.ReparsePoint)!=0)return null;
   foreach(string family in new[]{"mt32","cm32l"}){
+   if(kind!=null&&kind!=family)continue;
    var paths=Names.Select(n=>Path.Combine(Dir,family.ToUpperInvariant()+n)).ToArray();
    if(paths.Any(p=>!File.Exists(p)||(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0||new FileInfo(p).Length>1048576))continue;
    var id=paths.Select(p=>Engine.Hash(p)).ToArray();
@@ -153,36 +172,76 @@ internal static class Roland {
   }
   return null;
  }
- internal static string[] Install(string zip){
-  if(new FileInfo(zip).Length>33554432)throw new IOException("Choose a ROM ZIP under 32 MB.");
+ internal static string Selected="adlib";
+ static string Preference {get{return Path.Combine(Engine.Root,"music-device.txt");}}
+ internal static void Remember(string kind){
+  Directory.CreateDirectory(Engine.Root);
+  if(File.Exists(Preference)&&(File.GetAttributes(Preference)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected music preference link.");
+  File.WriteAllText(Preference,kind);Selected=kind;
+ }
+ internal static string Preferred(int flags){
+  if(flags<0||flags>127||(flags&64)==0)return "adlib";
+  if(File.Exists(Preference)&&(File.GetAttributes(Preference)&FileAttributes.ReparsePoint)==0){
+   string value=File.ReadAllText(Preference).Trim();
+   return (value=="mt32"||value=="cm32l")&&Find(value)!=null?value:"adlib";
+  }
+  var prior=Find();return prior==null?"adlib":prior[0];
+ }
+ internal static string Info(){
+  var mt=Find("mt32");var cm=Find("cm32l");
+  return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{selected=Selected,mt32=mt==null?null:mt[1],cm32l=cm==null?null:cm[1]});
+ }
+ // Only the two verified local pairs are addressable by this Studio session.
+ internal static byte[] ReadPart(string request){
+  foreach(string family in new[]{"mt32","cm32l"})for(int j=0;j<2;j++){
+   if(request!="synth/"+family+(j==0?"/control":"/pcm"))continue;
+   var pair=Find(family);if(pair==null)return null;
+   var bytes=File.ReadAllBytes(Path.Combine(Dir,family.ToUpperInvariant()+Names[j]));
+   return Engine.Hash(bytes)==pair[j+2]?bytes:null;
+  }
+  return null;
+ }
+ internal static string[] Install(string zip){return Find(Import(new[]{zip}));}
+ internal static string Import(string[] sources){
   var images=new System.Collections.Generic.Dictionary<string,byte[]>();
-  using(var archive=System.IO.Compression.ZipFile.OpenRead(zip)){
-   if(archive.Entries.Count>128)throw new IOException("Too many files in this ROM ZIP.");
-   foreach(var entry in archive.Entries){
-    if(!entry.Name.EndsWith(".rom",StringComparison.OrdinalIgnoreCase)||
-       !new long[]{65536,131072,524288,1048576}.Contains(entry.Length))continue;
-    using(var stream=entry.Open())using(var reader=new BinaryReader(stream)){
-     var data=reader.ReadBytes((int)entry.Length);
-     if(data.Length!=entry.Length||stream.ReadByte()!=-1)throw new IOException("Incorrect ROM length.");
-     var digest=Engine.Hash(data);
-     if(Pairs.Any(row=>row[2]==digest||row[3]==digest))images[digest]=data;
+  if(sources.Length==1&&sources[0].EndsWith(".zip",StringComparison.OrdinalIgnoreCase)){
+   var zip=sources[0];
+   if(new FileInfo(zip).Length>33554432)throw new IOException("Choose a ROM ZIP under 32 MB.");
+   using(var archive=System.IO.Compression.ZipFile.OpenRead(zip)){
+    if(archive.Entries.Count>128)throw new IOException("Too many files in this ROM ZIP.");
+    foreach(var entry in archive.Entries){
+     if(!entry.Name.EndsWith(".rom",StringComparison.OrdinalIgnoreCase)||!new long[]{65536,131072,524288,1048576}.Contains(entry.Length))continue;
+     using(var stream=entry.Open())using(var reader=new BinaryReader(stream)){
+      var data=reader.ReadBytes((int)entry.Length);
+      if(data.Length!=entry.Length||stream.ReadByte()!=-1)throw new IOException("Incorrect ROM length.");
+      var digest=Engine.Hash(data);
+      if(Pairs.Any(row=>row[2]==digest||row[3]==digest))images[digest]=data;
+     }
     }
    }
+  }else{
+   if(sources.Length>128||sources.Any(p=>!p.EndsWith(".rom",StringComparison.OrdinalIgnoreCase)))throw new IOException("Choose one ZIP or select your control and PCM files together.");
+   foreach(var path in sources){
+    var file=new FileInfo(path);
+    if(!new long[]{65536,131072,524288,1048576}.Contains(file.Length))continue;
+    var data=File.ReadAllBytes(path);images[Engine.Hash(data)]=data;
+   }
   }
-  var pair=Pairs.FirstOrDefault(row=>images.ContainsKey(row[2])&&images.ContainsKey(row[3]));
-  if(pair==null)throw new IOException("Choose a ZIP with a complete MT-32 or CM-32L control and PCM ROM pair.");
-  Directory.CreateDirectory(Dir);
-  Find(); // Reject links before writing.
-  Directory.CreateDirectory(Path.Combine(Dir,"soundfonts")); // DOSBox enumerates this even for Munt.
-  var targets=Names.Select(n=>Path.Combine(Dir,pair[0].ToUpperInvariant()+n)).ToArray();
-  for(int j=0;j<2;j++)if(File.Exists(targets[j])&&
-    ((File.GetAttributes(targets[j])&FileAttributes.ReparsePoint)!=0||Engine.Hash(targets[j])!=pair[j+2]))
-   throw new IOException("A different ROM is already in "+Dir+". Back it up before replacing it.");
-  for(int j=0;j<2;j++)if(!File.Exists(targets[j])){
-   var data=images[pair[j+2]];
-   using(var f=new FileStream(targets[j],FileMode.CreateNew,FileAccess.Write))f.Write(data,0,data.Length);
+  var ready=Pairs.Where(row=>images.ContainsKey(row[2])&&images.ContainsKey(row[3])).GroupBy(row=>row[0]).Select(group=>group.First()).ToArray();
+  if(ready.Length==0)throw new IOException("Select a complete MT-32 or CM-32L control and PCM pair, or a ZIP with both images.");
+  Directory.CreateDirectory(Dir);if((File.GetAttributes(Dir)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected Roland folder link.");
+  Directory.CreateDirectory(Path.Combine(Dir,"soundfonts"));
+  foreach(var pair in ready){
+   if(Find(pair[0])!=null)continue; // Keep a working pair, even if a different revision is supplied.
+   var targets=Names.Select(n=>Path.Combine(Dir,pair[0].ToUpperInvariant()+n)).ToArray();
+   for(int j=0;j<2;j++)if(File.Exists(targets[j])&&
+     ((File.GetAttributes(targets[j])&FileAttributes.ReparsePoint)!=0||Engine.Hash(targets[j])!=pair[j+2]))
+    throw new IOException("A different ROM is already in "+Dir+". Back it up before replacing it.");
+   for(int j=0;j<2;j++)if(!File.Exists(targets[j])){
+    var data=images[pair[j+2]];
+    using(var f=new FileStream(targets[j],FileMode.CreateNew,FileAccess.Write))f.Write(data,0,data.Length);
+   }
   }
-  if(Find()[0]!=pair[0])throw new IOException("The installed MT-32 takes priority. Back up its two ROMs and move them out of "+Dir+" to use the CM-32L.");
-  return pair;
+  return ready[0][0];
  }
 }

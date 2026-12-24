@@ -6,6 +6,7 @@ Build/
 dist/
 *.log
 *.zip
+!studio/synth-source.zip
 *.tmp
 *.bak
 __pycache__/

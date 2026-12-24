@@ -1,14 +1,18 @@
-FLIGHT DECK 2.1.2 TEST 5   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 6   /   STEAM DECK   /   DESKTOP STUDIO
 
 Open Strike Commander - Flight Deck through Steam. On the blue menu,
 highlight Afterburner rumble or Touchdown rumble and press A. Confirm
 your flight to remember the settings. Each has its own switch.
 
-Got your own Roland ROMs? Create the folder SC-Deck/profile/Roland
-and put one ZIP containing complete MT-32 or CM-32L control and PCM
-ROMs in it. Turn on Roland music in the blue menu. Flight Deck keeps
-a private copy of the pair and prefers MT-32 if both are present.
-Turn it off to use the usual sound. No ROMs are supplied.
+Highlight Music and press A to cycle through AdLib, MT-32 and CM-32L.
+AdLib needs no extra files. For a Roland, make the folder
+SC-Deck/profile/Roland and put one ZIP containing your complete control
+and PCM pairs there. Confirm a Roland flight to import both. In Desktop
+Mode you can also select a ZIP or both .ROM files in the file picker
+when starting a flight with a missing pair. No ROMs are supplied.
+
+In Desktop Mode, run Asset Studio.sh and choose Music. Search by title
+or filename. Try switching sound cards while listening to the same track.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. All start off on a fresh installation.

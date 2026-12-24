@@ -8,7 +8,7 @@ image = (Path(__file__).resolve().parents[1]/'SC-Deck/DECK.COM').read_bytes()
 B, A, L3, X, Y = 1, 0x1c, 0x30, 0x11, 0x22
 up, down, left, right = 0x0d, 0x0c, 0x06, 0x0b
 
-def check(keys, expected, code=1, analog=False, updates=None, prefs=0, stored=None):
+def check(keys, expected, code=1, analog=False, updates=None, prefs=0, stored=None, cm=False, was_cm=False):
     if expected is not None:keys=keys+[A]
     cpu = Uc(UC_ARCH_X86, UC_MODE_16)
     cpu.mem_map(0, 0x100000)
@@ -18,7 +18,7 @@ def check(keys, expected, code=1, analog=False, updates=None, prefs=0, stored=No
     pending = iter(keys)
     requested = False
     ticks = 0
-    feedback = bytearray(b"FCM"+bytes([prefs]))
+    feedback = bytearray((b"FCL" if was_cm else b"FCM")+bytes([prefs]))
     read_cm = False
     def bios(u, n, ctx):
         nonlocal requested, ticks, read_cm
@@ -89,7 +89,7 @@ def check(keys, expected, code=1, analog=False, updates=None, prefs=0, stored=No
     cpu.hook_add(UC_HOOK_INTR, bios)
     cpu.hook_add(UC_HOOK_INSN, gameport, None, 1, 0, UC_X86_INS_IN)
     cpu.emu_start(0x100, 0xffff, count=3_000_000)
-    if stored is not None:assert feedback==b"FCM"+bytes([stored]),feedback
+    if stored is not None:assert feedback==(b"FCL" if cm else b"FCM")+bytes([stored]),feedback
     assert requested == bool(updates)
     assert next(pending, None) is None
     assert result == ([] if expected is None else [expected]) + [code], (keys, result, expected, code)
@@ -131,6 +131,9 @@ for analog in (False, True):
         changes+=[up]*11
         check(first+changes+[A],0,code+(16 if mask else 0),analog,stored=(mask|4 if mask else 0))
         check(first+[0x33,0x33,L3,down,A,A],1,code+32,analog,prefs=(mask|4 if mask else 0),stored=mask)
-        check(first+changes+[A],0,code,analog,prefs=mask,stored=0)
+        if mask&128:
+            check(first+changes[:-11]+[A]+[up]*11+[A],0,code+16,analog,stored=mask|4,cm=True)
+            check(first+changes+[A],0,code,analog,prefs=mask,stored=0,was_cm=True)
+        else:check(first+changes+[A],0,code,analog,prefs=mask,stored=0)
 check([down,A,down,A,A],1,3) # centred raw pad, no stick deflection
 print("Verified DOS menu sequences, feedback choices and persistence, including D-pad-only menus, A/B, hotkeys, graphics and mission retention.")

@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  2.1.2 TEST 5" Width="1280" Height="800" MinWidth="790" MinHeight="490" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Strike Commander  •  Flight Deck  •  2.1.2 TEST 6" Width="1280" Height="800" MinWidth="790" MinHeight="490" WindowStartupLocation="CenterScreen" Background="#09131D" FontFamily="Segoe UI" Foreground="#EDF2F7" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#DFEAF2"/><Setter Property="Background" Value="#152534"/><Setter Property="BorderBrush" Value="#334656"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="14,7"/>
@@ -47,7 +47,7 @@
 <Button x:Name="CheckUpdates" Content="Check for updates" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/><Button x:Name="Settings" Content="Settings" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/><Button x:Name="Exit" Content="Exit" FontSize="18" Height="49" Margin="9,0,0,0" Background="#DC0A1A2C" BorderBrush="#606E7B"/>
 </StackPanel>
 <StackPanel Margin="54,40,52,0" VerticalAlignment="Top">
- <TextBlock Text="FLIGHT DECK     /     2.1.2 TEST 5     /     COMMUNITY EDITION" FontSize="16" FontFamily="Consolas" Foreground="#ADDCF2" FontWeight="Bold"/>
+ <TextBlock Text="FLIGHT DECK     /     2.1.2 TEST 6     /     COMMUNITY EDITION" FontSize="16" FontFamily="Consolas" Foreground="#ADDCF2" FontWeight="Bold"/>
  <Grid Margin="0,30,0,0" HorizontalAlignment="Left" Width="650" Height="199">
  <Image x:Name="Art" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
  <StackPanel x:Name="Wordmark" Visibility="Collapsed"><TextBlock Text="STRIKE COMMANDER" FontSize="54" FontWeight="Bold"/></StackPanel>
@@ -199,10 +199,14 @@
        <CheckBox x:Name="DamageRumble" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" Content="Damage rumble" FontSize="18" Foreground="#B9DFE8" VerticalContentAlignment="Center" ToolTip="A sharp jolt when you take enemy fire and a longer thump for a missile hit. Near misses stay quiet. Requires a controller with vibration enabled."/>
        <CheckBox x:Name="BurnerRumble" Grid.Row="2" Margin="0,6,0,0" Content="Afterburner rumble" FontSize="18" Foreground="#B9DFE8" VerticalContentAlignment="Center" ToolTip="A low pulse as you light the burner. Changing stages keeps it quiet."/>
        <CheckBox x:Name="LandingRumble" Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" Content="Touchdown rumble" FontSize="18" Foreground="#B9DFE8" VerticalContentAlignment="Center" ToolTip="Feel the wheels meet the runway after a flight."/>
-       <CheckBox x:Name="RolandMusic" Grid.Row="3" Margin="0,9,0,0" Content="Roland music" FontSize="18" Foreground="#B9DFE8" VerticalContentAlignment="Center" ToolTip="Use the original Roland score with Munt and your own ROMs. Untick to go back to the usual sound."/>
-       <Button x:Name="AddRoms" Grid.Row="3" Grid.Column="1" Margin="0,9,0,0" Content="Choose ROM ZIP…" Height="35" FontSize="16" ToolTip="Import your MT-32 or CM-32L pair. If both are present, Flight Deck prefers MT-32 v1.07."/>
+       <UniformGrid Grid.Row="3" Grid.ColumnSpan="2" Columns="4" Margin="0,10,0,0">
+        <Button x:Name="MusicFM" Content="AdLib" FontSize="16" Height="39" Margin="0,0,5,0" ToolTip="Play the original FM soundtrack through the emulated Sound Blaster. No ROMs needed."/>
+        <Button x:Name="MusicMT" Content="MT-32" FontSize="16" Height="39" Margin="0,0,5,0" ToolTip="Choose the Roland MT-32. If you haven't added its ROMs yet, select the pair or a ZIP."/>
+        <Button x:Name="MusicCM" Content="CM-32L" FontSize="16" Height="39" Margin="0,0,5,0" ToolTip="Choose the Roland CM-32L. If you haven't added its ROMs yet, select the pair or a ZIP."/>
+        <Button x:Name="AddRoms" Content="Add ROMs…" Height="39" FontSize="16" ToolTip="Select one ZIP or your control and PCM .ROM files together. Flight Deck remembers a local copy of each complete pair."/>
+       </UniformGrid>
       </Grid>
-      <TextBlock Text="Roland music needs your own MT-32 or CM-32L ROMs." FontSize="16" TextWrapping="Wrap" Foreground="#AFC5D5" Margin="0,5,0,0"/>
+      <TextBlock x:Name="SoundInfo" Text="AdLib music and Sound Blaster effects. No ROMs needed." FontSize="16" TextWrapping="Wrap" Foreground="#AFC5D5" Margin="0,5,0,0"/>
      </StackPanel>
     </Border>
     <Button x:Name="FlyNow" Content="Start flight" FontSize="18" Height="49" Background="#FFBC54" BorderBrush="#FFCF71" Foreground="#191D23" FontWeight="Bold" Margin="0,7,0,6"/>    <CheckBox x:Name="MatchInput" IsChecked="True" Content="Use matching Steam Input profile" Foreground="#B9DFE8" Height="27" VerticalContentAlignment="Center" FontSize="17" FontWeight="SemiBold" Margin="1,7,0,0" ToolTip="Check integrated Steam shortcut before launch. Turn off to keep using your own Steam layout or play directly."/></StackPanel></Border></Grid><Grid x:Name="PadPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
@@ -266,7 +270,8 @@
  <DockPanel><Button x:Name="AssetPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>
  <StackPanel><TextBlock Text="04    /    ORIGINAL GAME FILES" Foreground="#72E2D4" FontFamily="Consolas" FontSize="16" FontWeight="Bold"/>
  <TextBlock Text="Asset Studio" FontSize="35" FontWeight="Bold" Margin="0,3,0,13"/></StackPanel></DockPanel>
- <TextBlock FontSize="17" Text="These tools read your copy of Strike Commander. Keep Flight Deck open while you work in the browser." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Studio" Content="Aircraft and buildings" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="Cinema" Content="Cinematics" FontSize="18" Height="49" /></Border></UniformGrid><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Maps" Content="Terrain and maps" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Workshop" Content="Mission workshop" FontSize="18" Height="49" /></Border></UniformGrid></StackPanel></Border></Grid><Grid x:Name="ConfigPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+ <TextBlock FontSize="17" Text="These tools read your copy of Strike Commander. Keep Flight Deck open while you work in the browser." TextWrapping="Wrap" Foreground="#B7CFDC" Margin="0,8,0,14"/><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Studio" Content="Aircraft and buildings" FontSize="18" Height="49" Background="#71E0D0" Foreground="#071B2B"/></Border><Border Padding="5,0"><Button x:Name="Cinema" Content="Cinematics" FontSize="18" Height="49" /></Border></UniformGrid><UniformGrid Columns="2" Margin="-5,3,-5,3"><Border Padding="5,0"><Button x:Name="Maps" Content="Terrain and maps" FontSize="18" Height="49" /></Border><Border Padding="5,0"><Button x:Name="Workshop" Content="Mission workshop" FontSize="18" Height="49" /></Border></UniformGrid>
+ <Button x:Name="Music" Content="Music player    ·    AdLib, MT-32 and CM-32L" FontSize="18" Height="49" Margin="0,4,0,0" ToolTip="Play music straight from your game files. Compare the same track on each sound card."/></StackPanel></Border></Grid><Grid x:Name="ConfigPane" Background="#C5050E19" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
  <Border Width="835" Background="#0E2031" BorderBrush="#506780" BorderThickness="1" CornerRadius="13" Padding="34,26" VerticalAlignment="Center">
  <StackPanel>
  <DockPanel><Button x:Name="ConfigPaneBack" Content="B   /   Back" DockPanel.Dock="Right" FontSize="17" Height="43" VerticalAlignment="Center"/>

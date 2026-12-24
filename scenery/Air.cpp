@@ -377,7 +377,9 @@ int main(int argc,char**argv){
  if(usingStick){if(test)std::puts("Attach gameport");retro_set_controller_port_device(0,517);}
  retro_system_av_info av{};retro_get_system_av_info(&av);
  double fps=av.timing.fps>20?av.timing.fps:70.086;
- if(SDL_InitSubSystem(SDL_INIT_AUDIO)==0){
+ // Verification deliberately runs ahead of real time. Count the audio
+ // batches above but never open a host device, even with an SDL override.
+ if(!test&&SDL_InitSubSystem(SDL_INIT_AUDIO)==0){
   SDL_AudioSpec a{};a.freq=(int)av.timing.sample_rate;a.format=AUDIO_S16SYS;a.channels=2;a.samples=1024;
   if(a.freq>0)sound=SDL_OpenAudioDevice(nullptr,0,&a,nullptr,0);
   if(sound)SDL_PauseAudioDevice(sound,0);

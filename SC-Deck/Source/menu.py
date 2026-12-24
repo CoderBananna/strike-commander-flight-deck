@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 5',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 6',0x17)
     line(2,4,'─'*72,0x19)
     line(24 if mode<2 else 4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(3 if mode<2 else 5,7,' '*66,0x30)
@@ -91,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 5','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 6','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -316,8 +316,11 @@ cmslot=buf(bytes(4))
 cmready=buf(bytes(1))
 cmflags=buf(bytes(1))
 cmtext=buf(b''.join(('   '+name.ljust(29)+state).ljust(66).encode('ascii')
- for name in ['Flares / chaff on HUD','Flare / chaff rumble','Weapon rumble','Damage rumble','Afterburner rumble','Touchdown rumble','Roland music (needs ROMs)']
+ for name in ['Flares / chaff on HUD','Flare / chaff rumble','Weapon rumble','Damage rumble','Afterburner rumble','Touchdown rumble']
  for state in ['Off','On','Use Flight Deck.sh']))
+# The fourth label is selected by the header byte in FDHINT.DAT.
+cmtext_music=buf(b''.join(('   Music'.ljust(32)+state).ljust(66).encode('ascii') for state in
+  ('AdLib          A / change','Roland MT-32   A / change','AdLib          Use Flight Deck.sh','Roland CM-32L  A / change')))
 viewtips=buf(b''.join(x.ljust(66).encode() for x in [
  '   Graphics                     Original                 L1 / ,',
  '   Graphics                     Enhanced scenery         L1 / ,',
@@ -366,7 +369,12 @@ asm=f"""
  cmp word ptr [{cmslot}],0x4346
  jne cmclose
  cmp byte ptr [{cmslot+2}],0x4d
+ je cmvalid
+ cmp byte ptr [{cmslot+2}],0x4c
  jne cmclose
+ test byte ptr [{cmslot+3}],128
+ jz cmclose
+cmvalid:
  mov al,[{cmslot+3}]
  and al,251
  mov [{cmflags}],al
@@ -772,6 +780,11 @@ cmrow:
  test byte ptr [{cmflags}],bl
  jz cmshow
  add si,66
+ cmp bl,128
+ jne cmshow
+ cmp byte ptr [{cmslot+2}],0x4c
+ jne cmshow
+ add si,132
  jmp cmshow
 cmoffline:
  add si,132
@@ -905,6 +918,17 @@ other:
  sub cl,0xe0
  mov ah,1
  shl ah,cl
+ cmp ah,128
+ jne cmtoggle
+ test byte ptr [{cmflags}],128
+ jz cmtoggle
+ cmp byte ptr [{cmslot+2}],0x4c
+ je fmselect
+ mov byte ptr [{cmslot+2}],0x4c
+ jmp poll
+fmselect:
+ mov byte ptr [{cmslot+2}],0x4d
+cmtoggle:
  xor byte ptr [{cmflags}],ah
  jmp poll
 previtem:

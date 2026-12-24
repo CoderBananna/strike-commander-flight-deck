@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
 import hashlib
+import json
 import secrets
 import sys
 import time
@@ -11,9 +12,9 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent
 BLOCK = 1024 * 1024
 MIME = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-        '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json'}
+        '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm':'application/wasm'}
 STATIC = ('index.html studio.css studio.js workshop.css workshop.js objects.css objects.js '
-          'designer.css designer.js compiler.js radio.js inbound.js brief-view.css brief-view.js campaign.js squadron.js campaigns.js campaigns.css maps.css maps.js cinema.css cinema.js stats.json mark.svg').split()
+          'designer.css designer.js compiler.js radio.js inbound.js brief-view.css brief-view.js campaign.js squadron.js campaigns.js campaigns.css maps.css maps.js cinema.css cinema.js music.js music.css score.js player.js munt.wasm opl.wasm stats.json mark.svg').split()
 
 
 def verified(profile):
@@ -57,6 +58,23 @@ class Local(BaseHTTPRequestHandler):
         kind, _, part = name.partition('/')
         if name == 'info.json':
             mime, data = 'application/json', b'{"canFly":false}'
+        elif name=="synth.json":
+            devices={"selected":srv.flight.sound_choice(srv.profile)}
+            for family in ("mt32","cm32l"):
+                pair=srv.flight.roland_files(srv.profile,family)
+                devices[family]=pair[0][1] if pair else None
+            mime,data="application/json",json.dumps(devices).encode()
+        elif kind=="synth" and part in ("mt32/control","mt32/pcm","cm32l/control","cm32l/pcm"):
+            family,key=part.split("/")
+            pair=srv.flight.roland_files(srv.profile,family)
+            if not pair:
+                self.send_error(404)
+                return
+            idx=0 if key=="control" else 1
+            mime,data="application/octet-stream",pair[1][idx].read_bytes()
+            if hashlib.sha256(data).hexdigest()!=pair[0][idx+2]:
+                self.send_error(404)
+                return
         elif name in srv.files:
             file = srv.files[name]
             data, mime = file.read_bytes(), MIME[file.suffix]
@@ -78,7 +96,7 @@ class Local(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
-        self.send_header('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; "
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; "
                          "object-src 'none'; base-uri 'none'; form-action 'none'; "
                          "style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:")
         self.end_headers()
@@ -95,6 +113,11 @@ def main():
     args = parser.parse_args()
     with ThreadingHTTPServer(('127.0.0.1', 0), Local) as server:
         server.sources, server.files = verified(args.profile), assets()
+        import importlib.util
+        spec=importlib.util.spec_from_file_location("flight",ROOT/"flight.py")
+        server.flight=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server.flight)
+        server.profile=args.profile
         server.host = '127.0.0.1:' + str(server.server_port)
         server.prefix = '/' + secrets.token_hex(16) + '/'
         url = 'http://' + server.host + server.prefix

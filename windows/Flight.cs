@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.2.5")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.2.6")]
 
 partial class Flight{
  Window win;
@@ -141,7 +141,7 @@ partial class Flight{
   Get<CheckBox>("Enhanced").IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Distant").IsEnabled=!value&&Enhanced;
   foreach(var name in FeedbackControls)Get<CheckBox>(name).IsEnabled=!value&&Scenery.Available;
-  Get<Button>("AddRoms").IsEnabled=!value&&Scenery.Available;
+  foreach(var sound in SoundControls)Get<Button>(sound).IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
   Get<CheckBox>("MatchInput").IsEnabled=!value;Get<Button>("Calibrate").IsEnabled=!value;
   foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),Get<Button>("SaveLab"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;

@@ -10,9 +10,9 @@ using System.Threading.Tasks;
 partial class Flight {
  readonly Dictionary<string,string[][]> sheets=new Dictionary<string,string[][]>{
   {"NeoPane",Rows("NeoPaneBack","NeoReport","Neo0 Neo1 Neo2","NeoPlay NeoCheck NeoInstall NeoLocate","NeoFolder NeoProject NeoNotes")},
-  {"Preflight",Rows("PreflightBack","CD Floppy","Enhanced Distant","CMHud CMRumble","WeaponRumble DamageRumble","BurnerRumble LandingRumble","RolandMusic AddRoms","FlyNow","MatchInput")},
+  {"Preflight",Rows("PreflightBack","CD Floppy","Enhanced Distant","CMHud CMRumble","WeaponRumble DamageRumble","BurnerRumble LandingRumble","MusicFM MusicMT MusicCM AddRoms","FlyNow","MatchInput")},
   {"PadPane",Rows("PadPaneBack","FlightDevice Identify","Digital Analog","Calibrate Assist","ButtonPreset ExtremeAuto","CardChoice","Controls PrintCards")},
-  {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop")},
+  {"AssetPane",Rows("AssetPaneBack","Studio Cinema","Maps Workshop","Music")},
   {"ConfigPane",Rows("ConfigPaneBack","Browse Detect DetectGog","ImportCD CDGuide","WindowMode Saves")},
   {"LibraryPane",Rows("LibraryPaneBack","Book0","Book1","Book2","Book3","Book4","Book5","Extras RefreshBooks")}
  };

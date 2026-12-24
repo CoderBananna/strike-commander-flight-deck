@@ -1,5 +1,22 @@
 STRIKE COMMANDER   /   FLIGHT DECK
-ASSET STUDIO   •   Flight Deck 2.1.1
+ASSET STUDIO   •   Flight Deck 2.1.2 Preview 6
+
+MUSIC   /   LISTEN TO THE ORIGINAL SCORE
+
+Try the main menu first. Press Play, let it get going and swap between
+AdLib, MT-32 and CM-32L. It takes a moment to prepare each version.
+You'll pick up where you left off. Your choice here won't change the game.
+
+AdLib works straight away. For the Rolands, add your own control and PCM
+ROMs in the launcher first. See START HERE for the Windows and Deck steps.
+
+Select Cinematics, Gameflow or Combat, or search by filename or title.
+Try Selim's Bar or FILE28.XMI for Training. Repeat plays one entry again.
+The game strings the short sections together while you're flying. We've
+left them as individual entries here. Gameflow 97 and 98 have no notes.
+
+Thanks to Pekka Leppaluoto for the track notes. Titles with question
+marks are his best guesses. You'll find the credits in the Music tab.
 
 CAMPAIGNS   /   OPERATION SOUTHWIND
 

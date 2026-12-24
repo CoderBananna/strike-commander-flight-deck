@@ -29,7 +29,7 @@ foreach ($layout in (Get-ChildItem -LiteralPath "$deck\Layouts" -Filter 'SC_Flig
    $flags += "/resource:$($layout.FullName),$($layout.Name)"
 }
 $studio = Join-Path $PSScriptRoot 'studio'
-foreach ($asset in 'index.html','studio.css','studio.js','cinema.css','cinema.js','maps.css','maps.js','objects.css','objects.js','workshop.css','workshop.js','designer.js','designer.css','compiler.js','radio.js','inbound.js','brief-view.js','brief-view.css','campaign.js','campaigns.js','campaigns.css','squadron.js','stats.json') {
+foreach ($asset in 'index.html','studio.css','studio.js','cinema.css','cinema.js','music.js','music.css','score.js','player.js','munt.wasm','opl.wasm','maps.css','maps.js','objects.css','objects.js','workshop.css','workshop.js','designer.js','designer.css','compiler.js','radio.js','inbound.js','brief-view.js','brief-view.css','campaign.js','campaigns.js','campaigns.css','squadron.js','stats.json') {
    $flags += "/resource:$studio\$asset,Studio/$asset"
 }
 $flags += "/resource:$studio\Ridge Patrol.json,Studio/ridge.json"

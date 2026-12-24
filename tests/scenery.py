@@ -46,11 +46,14 @@ with tempfile.TemporaryDirectory() as tmp:
     selection = profile / "FD12.SEL"
     hint.write_bytes(b"FCM\x80")
     selection.write_bytes(bytes(1))
+    flight.choose_roms=lambda:[]
     try:flight.enhanced_command(cmd,profile,b"dc1")
     except flight.Issue as ex:assert "ROM ZIP" in str(ex)
     else:raise AssertionError("Missing ROMs")
     detect=flight.roland_pair
     for module,slot in [("mt32",0),("cm32l",1)]:
+        hint.write_bytes((b"FCL" if module=="cm32l" else b"FCM")+bytes([128]))
+        assert flight.sound_choice(profile)==module
         flight.roland_pair=lambda profile:module
         selection.write_bytes(bytes([slot]))
         args=flight.enhanced_command(cmd,profile,b"dc1")

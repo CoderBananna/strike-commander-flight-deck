@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.2-preview.5"
-DECK_VERSION = "2.1.2-preview.5"
+WINDOWS_VERSION = "2.1.2-preview.6"
+DECK_VERSION = "2.1.2-preview.6"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -68,6 +68,7 @@ def studio_assets(portable=False):
              "Examples/Silent Relay.json": ROOT/"studio"/"Silent Relay.json",
              "Examples/Silent Relay II.json": ROOT/"studio"/"Silent Relay II.json",
              "Examples/Ridge Patrol.json": ROOT/"studio"/"Ridge Patrol.json"}
+    files["Studio/synth-source.zip"]=ROOT/"studio/synth-source.zip"
     fonts = ROOT/"docs/assets/fonts"
     for name in ("barlow", "barlow-condensed", "ibm-plex-mono"):
         files["Studio/fonts/"+name+".txt"] = fonts/(name+".txt")
@@ -78,7 +79,7 @@ def studio_assets(portable=False):
         for font in fonts.glob("*.woff2"):
             files["Studio/fonts/"+font.name] = font
         for name in ("index.html","stats.json","studio.css","studio.js","maps.css","maps.js",
-                     "objects.css","objects.js","cinema.css","cinema.js","workshop.css","workshop.js","designer.js","designer.css","compiler.js","radio.js","inbound.js","brief-view.css","brief-view.js","campaign.js","squadron.js","campaigns.js","campaigns.css"):
+                     "objects.css","objects.js","cinema.css","cinema.js","music.js","music.css","score.js","player.js","munt.wasm","opl.wasm","workshop.css","workshop.js","designer.js","designer.css","compiler.js","radio.js","inbound.js","brief-view.css","brief-view.js","campaign.js","squadron.js","campaigns.js","campaigns.css"):
             files["Studio/"+name] = ROOT/"studio"/name
     return files
 
@@ -94,7 +95,7 @@ def windows_archive():
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})
     windows.update({"Steering/"+f: ROOT/"Build"/"Steering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
     windows["Guides/Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
-    return archive("Windows", "Flight Deck Preview 5" if "-" in WINDOWS_VERSION else "Flight Deck", windows, WINDOWS_VERSION)
+    return archive("Windows", "Flight Deck Preview 6" if "-" in WINDOWS_VERSION else "Flight Deck", windows, WINDOWS_VERSION)
 
 
 def main():

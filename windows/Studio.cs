@@ -79,7 +79,7 @@ internal sealed class StudioServer : IDisposable {
   data=data??new byte[0];
   string headers="HTTP/1.1 "+code+(code==200?" OK":" Error")+"\r\nConnection: close\r\nCache-Control: no-store\r\n"+
    "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\n"+
-   "Content-Security-Policy: default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; worker-src 'self' blob:\r\n"+
+   "Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; worker-src 'self' blob:\r\n"+
    "Content-Type: "+type+"\r\nContent-Length: "+data.Length+"\r\n\r\n";
   var b=Encoding.ASCII.GetBytes(headers);s.Write(b,0,b.Length);s.Write(data,0,data.Length);
  }
@@ -117,6 +117,10 @@ internal sealed class StudioServer : IDisposable {
   if(file.StartsWith("flight/")&&file.Length==39){
    mime="application/json";
    lock(reports){reports.TryGetValue(file.Substring(7),out data);}
+  }else if(file=="synth.json"){
+   mime="application/json";data=Encoding.UTF8.GetBytes(Roland.Info());
+  }else if(file.StartsWith("synth/")){
+   data=Roland.ReadPart(file);
   }else if(file.StartsWith("iso/")||file.StartsWith("tre/"))data=Chunk(file.Split('/'));
   else if(file=="info.json"||file=="missions.json"){
    mime="application/json";
@@ -132,6 +136,7 @@ internal sealed class StudioServer : IDisposable {
       case ".css":mime="text/css; charset=utf-8";break;
       case ".html":mime="text/html; charset=utf-8";break;
       case ".json":mime="application/json";break;
+      case ".wasm":mime="application/wasm";break;
       case ".svg":mime="image/svg+xml";break;
      }
     }
@@ -148,7 +153,7 @@ partial class Flight {
  void WireStudio(){
   win.Closed+=(o,e)=>{if(studio!=null)studio.Dispose();};
   StudioLink("Studio","objects");StudioLink("Designer","designer");StudioLink("Campaigns","campaigns");
-  StudioLink("Maps","maps");StudioLink("Cinema","cinema");StudioLink("Workshop","workshop");
+  StudioLink("Maps","maps");StudioLink("Cinema","cinema");StudioLink("Music","music");StudioLink("Workshop","workshop");
  }
  void StudioLink(string control,string section){
   var button=Get<Button>(control);
