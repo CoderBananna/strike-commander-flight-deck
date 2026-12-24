@@ -11,7 +11,7 @@ import sys
 import tempfile
 import traceback
 
-TRIAL = "The Fixer Upper 2.1.3"
+TRIAL = "The Fixer Upper 2.1.4 Preview 1"
 ISSUE = "https://github.com/CoderBananna/strike-commander-flight-deck/issues/new"
 events = []
 context = {}

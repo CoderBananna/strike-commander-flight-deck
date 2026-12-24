@@ -139,7 +139,7 @@ internal class Setup {
  internal void SteamResult(int code,string uri){
   steamAdded=code==0;
   steamUri=steamAdded?uri:null;
-  steamNote=steamAdded?"For controller layouts, open Strike Commander - Flight Deck in your Steam library.":
+  steamNote=steamAdded?"For controller layouts, open "+Kit.Name+" in your Steam library.":
    code==3?"Steam wasn’t found. Sign in once, then use Steam setup in Flight Deck.":
    code==4?"Several accounts found. Pick yours in Flight Deck’s Steam setup.":
    code==5?"Steam is busy. Finish your game, then use Steam setup in Flight Deck.":

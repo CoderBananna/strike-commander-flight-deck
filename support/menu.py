@@ -1,7 +1,7 @@
 # The controller lab is a separate, optional download. Opening this
 # menu never contacts GitHub, closes Steam or changes a pilot profile.
 LAB_NAME = "Flight-Deck-Rumble-Lab.zip"
-LAB_URL = DOWNLOADS + "v2.1.3/" + LAB_NAME
+LAB_URL = DOWNLOADS + "v2.1.4-preview.1/" + LAB_NAME
 LAB_HASH = "__LAB_HASH__"
 LAB_FILES = __LAB_FILES__
 

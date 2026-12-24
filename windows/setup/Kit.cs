@@ -13,8 +13,8 @@ using Microsoft.Win32;
 // executable patches or game detection. Steam and media tools are optional.
 internal static class Kit {
 #if PREVIEW
- internal const string Name="Strike Commander - Flight Deck - The Fixer Upper";
- const string Channel="FixerUpper";
+ internal const string Name="Strike Commander - Flight Deck - Roland Preview";
+ const string Channel="RolandPreview214";
 #else
  internal const string Name="Strike Commander - Flight Deck";
  const string Channel="";

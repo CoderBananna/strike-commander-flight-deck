@@ -1,4 +1,20 @@
-FLIGHT DECK 2.1.3   /   WINDOWS
+FLIGHT DECK 2.1.4 Preview 1   /   WINDOWS
+
+Run Windows Setup or extract the whole ZIP and open Flight Deck.exe.
+This preview keeps its own pilot folder, Roland files and Steam shortcut.
+Your regular copy stays put.
+
+Setup offers to add the preview to Steam. Finish any games before you
+agree to restart Steam. For the ZIP, exit Steam and use Steam setup in
+the launcher. Open Strike Commander - Flight Deck - Roland Preview in Steam.
+
+In Launch options, add your own Roland ROMs and select MT-32 or CM-32L.
+Try the intro, the base and the weapons screen. To compare the old sound,
+set FD_MT32_PARTIALS to 32 before starting the launcher.
+
+To remove the installed preview, open Settings > Apps > Installed apps.
+Choose Strike Commander - Flight Deck - Roland Preview. Setup can
+remove its Steam shortcut too. Your saves stay put.
 
 Open Settings > Rumble Lab to check your controller and try a pulse.
 Use Report & QR in Setup or Settings to read and copy a local report.
@@ -8,23 +24,7 @@ Flight Deck includes Steam covers, a banner, logo and icon. Use Steam
 setup to apply them. You don't need a SteamGridDB key. Your custom
 artwork stays put. Keep the Library folder with the launcher.
 
-Run Windows Setup. Add Flight Deck to Steam is ticked by default.
-Finish any games before agreeing to restart Steam. Open Strike
-Commander - Flight Deck in your Steam library. Setup updates your
-regular Flight Deck shortcut. If you skipped Steam, open Steam setup.
-
-Coming from a test build? Windows previews kept a separate profile.
-Use Open saves in the preview to keep any new pilots before removing
-it. Copy those slots into a free slot in your regular profile. Leave
-your existing saves alone. Add your own Roland files again if needed.
-
-To uninstall, close Flight Deck and choose Strike Commander - Flight
-Deck under Windows Settings > Apps > Installed apps. Setup
-can remove its Steam shortcut too. Your saves stay put.
-
-Prefer the ZIP? Extract the whole folder and open Flight Deck.exe.
-For controller layouts, exit Steam and use Steam setup in Flight Deck.
-Use the same menu to remove a portable shortcut before deleting the kit.
+Use Steam setup to remove a portable shortcut before deleting the kit.
 
 Choose Launch game or Jump to mission. Open Controller feedback & HUD
 to pick the effects you want. A new profile starts with enhanced

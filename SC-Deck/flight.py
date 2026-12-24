@@ -169,6 +169,7 @@ TEST4 = {"DECK.COM":"90b66d91609c9bf7a293516e67d2fac2fcd84b8a9e971013d44ef96b74a
 TEST3 = {"DECK.COM":"2bdf74ab0fe04f2ed1740663758097f606780bd7a3f9ff3aba43d1ecdd0dc01e"}
 TEST2 = {"DECK.COM":"7b124a798a7a007ec898426f240b536e6f9d2fae8c2d5870884b6bdd05a431de"}
 TEST1 = {"DECK.COM":"663028009b0ca4f4068079a907c4dd5a1b36894eae859d7a6b245e348e7c6d48"}
+PREV213 = {"DECK.COM":"011d7fabbe50a68f030f9e4cf1dc726e4a2555e02061b9154531d24aedc29d78"}
 PREV212 = {"DECK.COM":"0f0ee7f8b94bbb7bd51492ede6d0570b7b27268315f9e6c737f3f696ba82badc"}
 PREV211 = {"DECK.COM":"b4d89679cf5ee45490818cda06944c511c896b1989b765ea783d95aaa28a999d",
            "DOSBOX/SDL.dll":"90c3151c62e8d241837effc02f6671911ca51f19bfa739d4c29e25d81a1381a6"}
@@ -369,7 +370,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,PREV212,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,TEST10,TEST11,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,PREV212,PREV213,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,TEST10,TEST11,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -436,7 +437,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.1.3.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.1.4 Preview 1.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -495,7 +496,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.3"
+VERSION = "2.1.4"  # Preview 1
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -545,7 +546,7 @@ def check_updates():
 
 def desktop_updates():
     title, summary = check_updates()
-    text = "Installed    " + VERSION + "\n" + title + "\n\n" + summary
+    text = "Installed    " + VERSION + " Preview 1\n" + title + "\n\n" + summary
     print(text + "\n" + WEBSITE + "\n" + RELEASES)
     if os.name=="posix" and shutil.which("kdialog") and (os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")):
         result = subprocess.run(["kdialog", "--title", "Flight Deck updates", "--yes-label", "Project website",
@@ -969,7 +970,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.1.3, CD and Floppy.")
+        print("Verified Flight Deck 2.1.4 Preview 1, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

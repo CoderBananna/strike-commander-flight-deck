@@ -11,7 +11,7 @@ BASE=Path(__file__).resolve().parents[1]
 SOURCE=BASE/"support"
 DIST=BASE/"dist"
 BUILD=BASE/"Build/Fixer"
-VERSION="2.1.3"
+VERSION="2.1.4-preview.1"
 
 
 def text(path):
@@ -85,7 +85,7 @@ def linux():
                  "data=base64.b64decode('"+base64.b64encode(archive.read_bytes()).decode("ascii")+"')")
     offline=offline.replace("Download and try Rumble Lab","Install and try Rumble Lab").replace(
             'log("LAB","Downloading "+LAB_NAME)','log("LAB","Checking the included Rumble Lab ZIP")')
-    (DIST/"Flight-Deck-Rumble-Lab-2.1.3.sh").write_bytes(offline.encode("utf8"))
+    (DIST/f"Flight-Deck-Rumble-Lab-{VERSION}.sh").write_bytes(offline.encode("utf8"))
     return py
 
 

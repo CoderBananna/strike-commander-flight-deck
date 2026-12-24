@@ -53,13 +53,13 @@ def archive(extra=None):
 
 def simulate(home, data, digest=None, blocked=False, running=False, fail=False, events=None, desktop='kdialog', answer=0, retention="single"):
     steam(home)
-    asset = dict(name='Flight-Deck-1.8.0-Steam-Deck.zip', size=len(data), state='uploaded',
+    asset = dict(name='Flight-Deck-2.1.4-preview.1-Steam-Deck.zip', size=len(data), state='uploaded',
                  digest='sha256:' + (digest or hashlib.sha256(data).hexdigest()))
-    metadata = dict(tag_name='v1.8.0', assets=[asset], draft=False, prerelease=False)
+    metadata = dict(tag_name='v2.1.4-preview.1', assets=[asset], draft=False, prerelease=True)
     def reply(url):
         if url == installer['API']:
             return io.BytesIO(json.dumps(metadata).encode())
-        assert url == installer['DOWNLOADS'] + 'v1.8.0/' + asset['name']
+        assert url == installer['DOWNLOADS'] + 'v2.1.4-preview.1/' + asset['name']
         return io.BytesIO(data)
 
     if events is None:
@@ -721,7 +721,7 @@ with redirect_stdout(io.StringIO()) as out, TemporaryDirectory() as tmp:
     simulate(Path(tmp),good)
     lines=out.getvalue()
     assert "\r" not in lines and "\033" not in lines
-    assert "Flight Deck v1.8.0" in lines and "100%" in lines and "Verified file size" in lines
+    assert "Flight Deck v2.1.4-preview.1" in lines and "100%" in lines and "Verified file size" in lines
 with redirect_stdout(io.StringIO()) as out, TemporaryDirectory() as tmp:
     rejected(Path(tmp), good, digest="0"*64)
     assert "Verified file size" not in out.getvalue() and "[READY" not in out.getvalue()
@@ -741,7 +741,7 @@ for app in ("kdialog","zenity"):
                 assert str(dest) not in " ".join(args)
                 assert any("Installed on this device   Flight Deck v2.1.0" in a for a in args)
                 assert "Cancel" not in args and max(len(line) for a in args for line in a.splitlines())<=48
-                assert args[-14:-12]==["update","Update from GitHub (latest release)"]
+                assert args[-14:-12]==["update","Install 2.1.4 Preview 1 from GitHub"]
                 assert "Rumble Lab and diagnostic reports" in args
                 assert args[-2:]==["exit","Exit without changes"]
                 if app=="kdialog":
