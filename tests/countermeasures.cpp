@@ -124,6 +124,35 @@ int main(){
  body[119]=6;assert(hit(53).duration==95);
  body[72]=12;body[119]=7;assert(!hit(54).duration);
  std::puts("OK: damage, near miss, multi-stage hit, F-22, reset, owner, cycles and focus change");
+ // Seed each aircraft in burner on the ground. Starting a flight,
+ // cycling burner stages and short wheel bounces must stay quiet.
+ for(const auto *jet:{"F-16","F-22"}){
+  std::memcpy(model+43,jet,5);
+  auto controls=ds+0xb100;
+  auto engine=ds+0xb400;
+  set(player+81,0xb100);player[83]=0;
+  set(controls,0x217a);set(controls+2,0xa500);set(controls+65,0xb400);
+  set(engine+4,0xb100);set(engine+42,0x215e);
+  FlightEvents flight;
+  auto step=[&](unsigned stage,unsigned weight,unsigned expected){
+   engine[55]=Byte(stage);set(controls+32,weight);
+   assert(flight.sample(ram.data(),ram.size())==expected);
+  };
+  step(10,1,0);step(5,1,0);step(6,1,1);
+  for(int i=7;i<=10;i++)step(i,1,0);
+  step(6,1,0);step(5,1,0);step(10,1,1);
+  for(int i=0;i<44;i++)step(5,0,0);
+  step(5,1,0);
+  for(int i=0;i<45;i++)step(5,0,0);
+  step(5,1,2);step(5,1,0);
+  for(int i=0;i<50;i++)step(4,0,0);
+  set(engine+4,0);step(6,1,0);set(engine+4,0xb100);step(6,1,0);
+  step(11,0,0);step(10,1,0);
+  assert(!flight.sample(nullptr,0));
+ }
+ auto burn=FlightEvents::effect(1),land=FlightEvents::effect(2);
+ assert(burn.duration==245&&land.duration==145&&!FlightEvents::effect(0).duration);
+ std::puts("OK: burner, five stages, ground contact, bounce, invalid data, both aircraft");
  SDL_SetMainReady();
  assert(SDL_Init(SDL_INIT_GAMECONTROLLER|SDL_INIT_TIMER)==0);
  SDL_VirtualJoystickDesc spec{};
@@ -139,7 +168,7 @@ int main(){
  SDL_Delay(130);SDL_GameControllerUpdate();assert(!low&&!high);
  assert(pulse(pad,2)&&low==18500&&high==6000);
  SDL_Delay(200);SDL_GameControllerUpdate();assert(!low&&!high);
- for(const auto &kick:{burst,missile,pair,gun,heavy}){
+ for(const auto &kick:{burst,missile,pair,gun,heavy,burn,land}){
   assert(!kick.play(nullptr) && kick.play(pad) && low==kick.low && high==kick.high);
   SDL_Delay(kick.duration+60);SDL_GameControllerUpdate();assert(!low&&!high);
  }

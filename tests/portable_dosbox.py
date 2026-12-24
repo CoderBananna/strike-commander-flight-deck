@@ -99,7 +99,7 @@ exit
 """,encoding='ascii')
     prefs=test/'FDHINT.DAT'
     prefs.write_bytes(b'FCM\x00')
-    for keys,want,hard in [('DADRAXAA',8,True),('DADBUAA',0,False),('drdrrr',1,False),('drdlurr',0,False),('DDDDDADADADAUUUUUUUUAA',0,True),('AA',0,True)]:
+    for keys,want,hard in [('DADRAXAA',8,True),('DADBUAA',0,False),('drdrrr',1,False),('drdlurr',0,False),('D'*5+'A'+'DA'*6+'U'*11+'AA',0,True),('AA',0,True)]:
         route=test/'FD12.SEL'
         harder=test/'HARD.TXT'
         for file in [route,harder]:
@@ -110,6 +110,6 @@ exit
         # DOS opens a redirected output before IF tests the exit code.
         result=harder.read_bytes().strip() if harder.exists() else b''
         assert route.read_bytes()==bytes([want]) and result==(b'harder' if hard else b''),(keys,route.read_bytes(),result)
-        if keys in ('DDDDDADADADAUUUUUUUUAA','AA'):
-            assert prefs.read_bytes()==b'FCM\x1f',prefs.read_bytes()
+        if keys in ('D'*5+'A'+'DA'*6+'U'*11+'AA','AA'):
+            assert prefs.read_bytes()==b'FCM\xff',prefs.read_bytes()
         print('OK',keys,'mission',want,'harder',hard,flush=True)

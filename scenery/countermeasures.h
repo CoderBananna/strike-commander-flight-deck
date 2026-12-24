@@ -185,6 +185,61 @@ struct Impact {
   return {Weapon::None,points,Uint16(missile?54500:33000),Uint16(missile?33000:42000),length};
  }
 };
+// The CD flight controller points at the engine control block. Both the
+// player and the controller carry backlinks. No keyboard input is sampled.
+struct FlightEvents {
+ struct State {
+  unsigned aircraft=0,controls=0,engine=0,stage=0;
+  bool grounded=false;
+  bool read(const Byte* mem,size_t size){
+   using inspection::word;
+   constexpr unsigned ds=inspection::ds;
+   if(!mem||size<ds+65536)return false;
+   const auto seg=mem+ds;
+   aircraft=word(seg+0x5092);
+   if(!aircraft||aircraft>65536-100)return false;
+   const auto a=seg+aircraft;
+   if(word(a)!=0x25f6||a[80]!=1||a[83]!=0)return false;
+   const auto model=inspection::farptr(a+14);
+   if(model+51>size || (std::memcmp(mem+model+43,"F-16",4)&&std::memcmp(mem+model+43,"F-22",4)))return false;
+   controls=word(a+81);
+   if(!controls||controls>65536-67)return false;
+   const auto ctrl=seg+controls;
+   if(word(ctrl)!=0x217a||word(ctrl+2)!=aircraft||word(ctrl+32)>1)return false;
+   grounded=word(ctrl+32)!=0;
+   engine=word(ctrl+65);
+   if(!engine||engine>65536-56)return false;
+   const auto motor=seg+engine;
+   if(word(motor+4)!=controls||word(motor+42)!=0x215e)return false;
+   stage=motor[55];
+   return stage<=10;
+  }
+ } last;
+ unsigned airborne=0;
+ enum { Light=1, Contact=2 };
+ unsigned sample(const Byte* mem,size_t size){
+  State current;
+  if(!current.read(mem,size)){last={};airborne=0;return 0;}
+  const State prev=last;last=current;
+  if(prev.aircraft!=current.aircraft||prev.controls!=current.controls||prev.engine!=current.engine){
+   airborne=0;return 0;
+  }
+  // Military power is 5. Passing through the other burner stages, or
+  // starting a flight already in burner, must not give another pulse.
+  unsigned bits=prev.stage<=5 && current.stage>5 ? Light : 0;
+  if(!current.grounded){if(airborne<45)++airborne;}
+  else{
+   if(!prev.grounded && airborne>=45)bits|=Contact;
+   airborne=0;
+  }
+  return bits;
+ }
+ static Kick effect(unsigned bits){
+  if(bits&Contact)return {Weapon::None,0,24500,9300,145};
+  if(bits&Light)return {Weapon::None,0,19000,6300,245};
+  return {};
+ }
+};
 struct Feedback {
  Stores last{};
  unsigned visible=0;

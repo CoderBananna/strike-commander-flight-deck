@@ -17,18 +17,18 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 4',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 5',0x17)
     line(2,4,'─'*72,0x19)
-    line(4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
-    line(5,7,' '*66,0x30)
-    line(7,7,'ROLL',0x1b)
-    line(7,43,'PITCH',0x1b)
-    line(7,14,'[                     ]',0x17)
-    line(7,50,'[                     ]',0x17)
+    line(24 if mode<2 else 4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
+    line(3 if mode<2 else 5,7,' '*66,0x30)
+    line(4 if mode<2 else 7,7,'ROLL',0x1b)
+    line(4 if mode<2 else 7,43,'PITCH',0x1b)
+    line(4 if mode<2 else 7,14,'[                     ]',0x17)
+    line(4 if mode<2 else 7,50,'[                     ]',0x17)
     if mode<2:
-        line(9,7, '   Launch options               Prideaux   '+('CD / Standard' if not mode else 'Floppy / Harder'),0x1f)
-        line(10,7,'   Jump to mission              L3 / keyboard B',0x1f)
-        line(12,7,'   Flight input                 Switch joystick / keyboard',0x1f)
+        line(6,7, '   Launch options               Prideaux   '+('CD / Standard' if not mode else 'Floppy / Harder'),0x1f)
+        line(7,7,'   Jump to mission              L3 / keyboard B',0x1f)
+        line(9,7,'   Flight input                 Switch joystick / keyboard',0x1f)
         line(18,7,'   Controller cards             R2 / Space',0x1f)
         line(19,7,'   Test controller              L2 / T',0x1f)
         line(20,7,'   Pilot handbook               R5 / K',0x1f)
@@ -91,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 4','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 5','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -316,7 +316,7 @@ cmslot=buf(bytes(4))
 cmready=buf(bytes(1))
 cmflags=buf(bytes(1))
 cmtext=buf(b''.join(('   '+name.ljust(29)+state).ljust(66).encode('ascii')
- for name in ['Flares / chaff on HUD','Flare / chaff rumble','Weapon rumble','Damage rumble']
+ for name in ['Flares / chaff on HUD','Flare / chaff rumble','Weapon rumble','Damage rumble','Afterburner rumble','Touchdown rumble','Roland music (needs ROMs)']
  for state in ['Off','On','Use Flight Deck.sh']))
 viewtips=buf(b''.join(x.ljust(66).encode() for x in [
  '   Graphics                     Original                 L1 / ,',
@@ -331,7 +331,7 @@ armed=buf(bytes(1))
 candidate=buf(bytes(1))
 started=buf(bytes(2))
 # Home row order. Existing single-key shortcuts still reach the same handlers.
-commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0xe7,0xef,0x39,0x14,0x25,0x16]))
+commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0xe3,0xe4,0xe5,0xe6,0xe7,0x39,0x14,0x25,0x16]))
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
  '   Roll response                Joystick only',
  '   Roll response                Steady                   Y / G',
@@ -368,9 +368,7 @@ asm=f"""
  cmp byte ptr [{cmslot+2}],0x4d
  jne cmclose
  mov al,[{cmslot+3}]
- cmp al,31
- ja cmclose
- and al,27
+ and al,251
  mov [{cmflags}],al
  mov byte ptr [{cmready}],1
 cmclose:
@@ -663,7 +661,7 @@ show12:
 normalpage:
  cmp byte ptr [{sel}],2
  je regular
- mov di,1294
+ mov di,814
  call status12
 regular:
  mov byte ptr [{latch}],0
@@ -718,6 +716,10 @@ status:
  add ax,{info}
  mov si,ax
  mov di,814
+ cmp byte ptr [{sel}],2
+ je statuspos
+ mov di,494
+statuspos:
  mov ah,0x30
  cmp byte ptr [{style}],1
  je tint
@@ -738,7 +740,7 @@ wordloop:
  mul ah
  add ax,{viewtips}
  mov si,ax
- mov di,1774
+ mov di,1294
  mov ah,0x1f
  mov cx,66
 viewtext:
@@ -753,14 +755,14 @@ viewtext:
  je tipline
  add si,66
 tipline:
- mov di,2094
+ mov di,1614
  mov ah,0x1f
  mov cx,66
 tiploop:
  lodsb
  stosw
  loop tiploop
- mov di,2254
+ mov di,1774
  mov bl,1
  mov dx,{cmtext}
 cmrow:
@@ -787,13 +789,13 @@ cmletter:
  jne cmnext
  mov bl,8
 cmnext:
- cmp bl,32
- jb cmrow
+ test bl,bl
+ jnz cmrow
  mov al,[{focus}]
  mov ah,160
  mul ah
  mov di,ax
- add di,1454
+ add di,974
  mov byte ptr es:[di],0x3e
  inc di
  mov cx,66
@@ -804,6 +806,10 @@ focusline:
 bars:
  mov si,{xraw}
  mov di,1150
+ cmp byte ptr [{sel}],2
+ je meterpos
+ mov di,670
+meterpos:
  mov bp,2
 meter:
  push di
@@ -895,18 +901,21 @@ other:
  jb dispatch
  cmp byte ptr [{cmready}],0
  je poll
- sub ah,0xdf
+ mov cl,ah
+ sub cl,0xe0
+ mov ah,1
+ shl ah,cl
  xor byte ptr [{cmflags}],ah
  jmp poll
 previtem:
  dec byte ptr [{focus}]
- cmp byte ptr [{focus}],13
+ cmp byte ptr [{focus}],16
  jb start
- mov byte ptr [{focus}],12
+ mov byte ptr [{focus}],15
  jmp start
 nextitem:
  inc byte ptr [{focus}]
- cmp byte ptr [{focus}],13
+ cmp byte ptr [{focus}],16
  jb start
  mov byte ptr [{focus}],0
  jmp start

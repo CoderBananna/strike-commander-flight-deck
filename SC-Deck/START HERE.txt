@@ -1,15 +1,21 @@
-FLIGHT DECK 2.1.2 TEST 4   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 5   /   STEAM DECK   /   DESKTOP STUDIO
 
 Open Strike Commander - Flight Deck through Steam. On the blue menu,
-highlight Damage rumble and press A. Confirm your flight to remember it.
-Enemy cannon hits give a sharp jolt. A missile hit gives a longer thump.
-Weapon rumble covers your own guns, missiles, rockets and bombs.
-You can turn the flare and chaff count and rumble on separately.
-All four options start off on a fresh installation.
+highlight Afterburner rumble or Touchdown rumble and press A. Confirm
+your flight to remember the settings. Each has its own switch.
+
+Got your own Roland ROMs? Create the folder SC-Deck/profile/Roland
+and put one ZIP containing complete MT-32 or CM-32L control and PCM
+ROMs in it. Turn on Roland music in the blue menu. Flight Deck keeps
+a private copy of the pair and prefers MT-32 if both are present.
+Turn it off to use the usual sound. No ROMs are supplied.
+
+You can also switch on damage rumble, weapon rumble, flare and chaff
+rumble and the remaining count. All start off on a fresh installation.
 The Steam Deck layout uses L4 for a flare and R4 for chaff. Look in the
 top left for the remaining count. A flare gives a short tick and chaff
 a longer pulse if your controller and Steam Input support vibration.
-All four options use the 64-bit host with either graphics setting.
+These options use the 64-bit host with either graphics setting.
 
 Use the D-pad or joystick hat to move the highlight. A or button 1
 selects. B or button 2 goes back. With no hat, try buttons 3 and 4.

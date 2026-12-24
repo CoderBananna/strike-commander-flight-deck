@@ -1,17 +1,22 @@
-FLIGHT DECK 2.1.2 TEST 4   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2 TEST 5   /   WINDOWS PREVIEW
 
 Extract the whole folder and run Flight Deck.exe. Use Steam setup to add
-the Preview 4 shortcut or update your earlier test shortcut. Open the preview
+the Preview 5 shortcut or update your earlier test shortcut. Open the preview
 through Steam for the matching layout. The previews share a pilot profile
 and preferences. Your usual Flight Deck shortcut and pilot stay separate.
 
-Choose Launch game or Jump to mission. Tick Damage rumble under Flight
-feedback. Enemy cannon hits give a sharp jolt. A missile hit gives a longer,
-heavier thump. You can feel a hit even while you're firing back.
+Choose Launch game or Jump to mission. Under Feedback + music, tick
+Afterburner rumble to feel the burner light and Touchdown rumble for
+that little bump as the wheels meet the runway. Each has its own switch.
 
-Weapon rumble covers your own guns, missiles, rockets and bombs. You can
-also switch the flare and chaff count and rumble on separately. The four
-options use the 64-bit game window, even with original graphics.
+Got your own Roland ROMs? Click Choose ROM ZIP and select a ZIP with
+complete MT-32 or CM-32L control and PCM ROMs. Flight Deck keeps a
+private copy of the pair. If both are present it prefers the MT-32.
+Untick Roland music to go back to the usual sound. No ROMs are supplied.
+
+You can also switch on damage rumble, weapon rumble, flare and chaff
+rumble and the remaining count. These options use the 64-bit game
+window with either graphics setting.
 Vibration depends on your controller and Steam Input settings.
 
 One controller? Just play. In Joystick mode with several connected, pick

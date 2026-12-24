@@ -1,4 +1,4 @@
-# Damage, weapons and countermeasures in Flight Deck 2.1.2 Test 4
+# Flight feedback and Roland music in Flight Deck 2.1.2 Test 5
 
 The right-hand weapons display gives us a handy way to check what the simulator actually did. Press W, note F and C, then release one flare and one bundle of chaff. In mission 1A the F-16 started on 30 of each. In 15A the F-22 carried 60 of each.
 
@@ -25,7 +25,19 @@ The observer reads guest RAM once after each emulation step. A decrease of one o
 
 The host draws the counts after presenting the original or enhanced texture to the renderer. Each count stays up for 1.45 seconds. The two timers are independent. SDL requests an 85 ms pulse for a flare and a 135 ms pulse for chaff. Steam Input, Proton and controller firmware can all change what reaches your hands. With ambiguous controller identities we skip vibration.
 
-Windows stores four independent choices in the preview profile. The values 1, 2, 4 and 8 select HUD count, countermeasure rumble, weapon rumble and damage rumble respectively. On SteamOS, Flight Deck.sh creates FDHINT.DAT with the three ASCII bytes FCM and one flags byte. Bits 0 and 1 select the count and vibration. Bits 3 and 4 select weapon and damage rumble. Bit 2 asks the 64-bit host to keep original graphics for that flight. The mission route in FD12.SEL stays one byte. With all four switches off, normal flights keep their existing launch path.
+Windows uses one value per option in the preview profile. Add the values for the enabled options. SteamOS keeps the three ASCII bytes FCM and one settings byte in `FDHINT.DAT`. The mission selection in `FD12.SEL` stays one byte.
+
+| Option | Windows | SteamOS |
+| --- | ---: | ---: |
+| Remaining flare and chaff count | 1 | 1 |
+| Flare and chaff rumble | 2 | 2 |
+| Weapon rumble | 4 | 8 |
+| Damage rumble | 8 | 16 |
+| Afterburner rumble | 16 | 32 |
+| Touchdown rumble | 32 | 64 |
+| Roland music | 64 | 128 |
+
+On SteamOS, value 4 asks the 64-bit host to keep the original graphics when any of these options are on. With all seven switches off, normal flights keep their existing launch path.
 
 ## Following a shot
 
@@ -85,3 +97,27 @@ We flew [22 controlled scenarios](damage-rumble-results.csv) in the CD simulator
 All twelve original inspection cases matched the archived aircraft inspection and simulator report byte for byte. We repeated six flights with damage rumble off, including both F-22 missile cases. There were no impact pulses in those repeats. The recorded scene fields matched wherever enhanced rendering was active, excluding host render time. A blank comparison cell in the CSV means that comparison was outside the test.
 
 The [virtual controller test](../../tests/countermeasures.cpp) also covers a near miss, a two-stage hit, a friendly attacker, focus changes, a damaged aircraft at startup, malformed object lists and the automatic end of each pulse. The physical feel still needs checking on real hardware.
+
+## Lighting the burner and putting it back on the runway
+
+Try taking off in mission 1B. Go to military power, engage the burner, then move through the other four stages. You should feel it light once. Back the throttle off to military power and light it again for a second pulse.
+
+The CD simulator keeps the player's near pointer at `DS:5092h`. In the tested flights the data segment starts at linear address `0x6fc10`. All field offsets below are decimal. These observations are specific to the supported CD build.
+
+* Follow the unaligned word at player +81 to the flight controller. Check its tag `0x217a` and the backlink at +2. A word at +32 changes from 0 to 1 when the wheels take the weight.
+* Follow the word at controller +65 to the engine block. Check the backlink at +4 and the tag `0x215e` at +42. The byte at +55 ranges from 0 to 10. Crossing from 5 or lower to 6 or higher requests a 245 ms pulse.
+* Wait for 45 consecutive airborne samples before accepting a ground contact. The 145 ms bump stays quiet during taxi and short bounces. If you get airborne again for long enough, you can feel another landing. The strength stays the same however firmly you put it down.
+
+We flew the F-16 off the runway and back onto it. With the ordinary sound driver the burner lit at frame 1478 and the wheels touched at 2727. Retracting the gear on the same approach gave no touchdown pulse. We also tested the F-22 throttle, the first Tactical Operations flight and an F-16 runway circuit with Roland sound. In the latter, a separate set of inputs produced one burner pulse at 1592 and one touchdown at 3131. The drivers take different amounts of time to start. Don't assume a recorded input frame means the same thing across drivers.
+
+## How the Roland music works
+
+[Pekka Leppaluoto’s recordings and track notes](https://www.youtube.com/watch?v=1Rn_uXZdNOA) gave us a good place to start. His setup used a 486 and a physical MT-32. He also mastered the recording afterwards. Flight Deck uses Munt in the supplied DOSBox core with the player's own control and PCM ROMs. The aim is to let the game's own audio system follow the action.
+
+The floppy and CD copies we checked have matching `ROLAND.DRV`, `STRIKE.MT` and 120 gameflow cues. We counted 47 combat entries on floppy and 48 on CD. Both copies have 29 entries in `RMUSIC.PAK`, with differences between editions. In the CD intro we counted 179 Roland DT1 messages. Those let the game load the instrument settings expected by its score. Simply playing an extracted XMI in a MIDI player can give you different instruments.
+
+Flight Deck changes the music line in the private session's `SC.CFG` and, where present, `SCTO1.CFG` to `-mr`. It keeps `-ds25` for digital audio. The host uses the intelligent MPU-401 interface and selects the matching Munt machine. It restores the settings on exit. If power is lost during a flight, a matching `.fd-roland` backup can be recovered by launching again with Roland music selected and exiting normally. Back up any mismatched files before investigating.
+
+The intro test found 25 clipped samples at full mixer level. At 70% master volume it found none with either MT-32 v1.07 or CM-32L v1.02. This also reduces the overall level of the digital effects. We checked stereo output in the intro and in flight and compared it with the same flight with MIDI disabled. We haven't checked every cue against a real module.
+
+Music credits from the game and Pekka’s notes include Nenad Vugrinec and Dana Glover for flight music, Dana Glover, Marc Schaefgen and Randy Buck for cinematics, Nenad Vugrinec for the options scene and Martin Galway for additional music. Nenad Vugrinec and Martin Galway developed the NIM Dynamic Audio System. Sound effects by Nenad Vugrinec, John Lipton and Kirk Winterrowd.

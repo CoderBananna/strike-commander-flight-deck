@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.2.4")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.2.5")]
 
 partial class Flight{
  Window win;
@@ -140,7 +140,8 @@ partial class Flight{
   working=value;Get<Button>("Studio").IsEnabled=!value;
   Get<CheckBox>("Enhanced").IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Distant").IsEnabled=!value&&Enhanced;
-  Get<CheckBox>("CMHud").IsEnabled=Get<CheckBox>("CMRumble").IsEnabled=Get<CheckBox>("WeaponRumble").IsEnabled=Get<CheckBox>("DamageRumble").IsEnabled=!value&&Scenery.Available;
+  foreach(var name in FeedbackControls)Get<CheckBox>(name).IsEnabled=!value&&Scenery.Available;
+  Get<Button>("AddRoms").IsEnabled=!value&&Scenery.Available;
   Get<CheckBox>("Assist").IsEnabled=!value&&Steering.Available;
   Get<CheckBox>("MatchInput").IsEnabled=!value;Get<Button>("Calibrate").IsEnabled=!value;
   foreach(var ctrl in new Control[]{Get<RadioButton>("Digital"),Get<RadioButton>("Analog"),Get<Button>("Integration"),Get<Button>("Practice"),Get<Button>("SaveLab"),path,launch,floppy,cd,Get<Button>("Browse"),Get<Button>("Detect")})ctrl.IsEnabled=!value;
@@ -182,7 +183,7 @@ partial class Flight{
    Library(p);
    Get<TextBlock>("PlayInfo").Text="Game running  •  return here when you finish flying.";
    var si=new ProcessStartInfo(app,(mission!=null||ai)?@"-conf ..\dosboxSC.conf -conf ..\FD12.conf -noconsole":!analog?@"-conf ..\dosboxSC.conf -conf ..\Flight.conf -noconsole":@"-conf ..\dosboxSC.conf -conf ..\FlightAnalog.conf -noconsole"){WorkingDirectory=Path.GetDirectoryName(app),UseShellExecute=false};
-   if(host)si=await Task.Run(()=>Scenery.Prepare(mode,analog,assist,mission!=null,ai,distant,stickSettings));
+   if(host)si=await Task.Run(()=>Scenery.Prepare(mode,analog,assist,mission!=null,ai,distant,stickSettings,(feedback&64)!=0));
    else if(assist)Steering.Configure(si,stickSettings,gl);
    if(host)si.Arguments+=Scenery.FeedbackOptions(feedback,enhanced);
    if(custom!=null){

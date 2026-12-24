@@ -122,9 +122,13 @@ for analog in (False, True):
     check(first+[up]*3+[A,down,B]+[down]*3+[A],0,code,analog)
     check(first+[up]*4+[A,right,left,B]+[down]*4+[A],0,code,analog)
     check(first+[A,right],0,code+1,analog)
-    for mask in range(32):
+    for mask in range(256):
         if mask&4:continue
-        changes=[down]*5+([A] if mask&1 else [])+[down]+([A] if mask&2 else [])+[down]+([A] if mask&8 else [])+[down]+([A] if mask&16 else [])+[up]*8
+        changes=[down]*5
+        for i,bit in enumerate([1,2,8,16,32,64,128]):
+            if i:changes.append(down)
+            if mask&bit:changes.append(A)
+        changes+=[up]*11
         check(first+changes+[A],0,code+(16 if mask else 0),analog,stored=(mask|4 if mask else 0))
         check(first+[0x33,0x33,L3,down,A,A],1,code+32,analog,prefs=(mask|4 if mask else 0),stored=mask)
         check(first+changes+[A],0,code,analog,prefs=mask,stored=0)

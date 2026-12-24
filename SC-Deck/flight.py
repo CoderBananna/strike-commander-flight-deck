@@ -157,6 +157,7 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+TEST4 = {"DECK.COM":"90b66d91609c9bf7a293516e67d2fac2fcd84b8a9e971013d44ef96b74ae1df3"}
 TEST3 = {"DECK.COM":"2bdf74ab0fe04f2ed1740663758097f606780bd7a3f9ff3aba43d1ecdd0dc01e"}
 TEST2 = {"DECK.COM":"7b124a798a7a007ec898426f240b536e6f9d2fae8c2d5870884b6bdd05a431de"}
 TEST1 = {"DECK.COM":"663028009b0ca4f4068079a907c4dd5a1b36894eae859d7a6b245e348e7c6d48"}
@@ -359,7 +360,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -426,7 +427,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.1.2 test 4.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.1.2 test 5.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -612,9 +613,68 @@ def feedback_flags(profile, initialise=False):
     require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
             "Unexpected feedback preference file. Check FDHINT.DAT.")
     data=path.read_bytes()
-    require(data[:3]==b"FCM" and len(data)==4 and data[3] in range(32) and data[3]!=4,
+    require(data[:3]==b"FCM" and len(data)==4 and data[3]!=4,
             "Invalid feedback preferences. Check FDHINT.DAT.")
     return data[3]
+
+
+
+# Full control + PCM dumps accepted by the bundled Munt engine. Prefer the
+# original MT-32 revision when a personal archive contains several machines.
+ROLAND_PAIRS = (
+    ('mt32', '1.07', 'a73a06c23ed38370e58a11fb1b86f7ea4c547061a60d7aa62bae446235fd2dff', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('mt32', '2.07', 'a1ee6ac3190bb94daeae1785b1c4b0f91dc1648880ecef0772df794f20673dfb', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('mt32', '2.06', '91332e9baeb64971433497a5060b5f5aa5324a8bdf2db8e24a049386cf32bc7c', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('mt32', '2.04', 'a5339b966142dd2ca0e49b7c4cc1307510a753ea3331c85355706d306ac01d86', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('mt32', '1.06', '1942ad350727dad28f986f89f473e5fb86b17aabf9c9b91fd1382ad6767b83a6', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('mt32', '1.05', 'a476d2f8273c06ffba54f6c828eb8184b44d89a6aed38a26dfd9096a2c8cc11a', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('mt32', '1.04', 'c0ea149eaadc48049572ec429e45f90ab1bb75f1ed07000c636fc0124b64da23', 'd9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238'),
+    ('cm32l', '1.02', '08d68695e5bff6bbcbb751d6e4453db9f5ead0b5f41e86480798a04376dfe090', '0dc50190bb7ea3fb212c970346b771a511772b528801e7eda6d27efda8c40698'),
+    ('cm32l', '1.00', 'c8aea5fb1b28183523601bbc5fd7e2f48397c1cb26f8687d240333c2190e83e2', '0dc50190bb7ea3fb212c970346b771a511772b528801e7eda6d27efda8c40698'),
+)
+
+def roland_pair(profile):
+    import zipfile
+    folder=profile/"Roland"
+    require(not folder.is_symlink(),"Check the Roland folder. Links aren't supported.")
+    folder.mkdir(exist_ok=True)
+    (folder/"soundfonts").mkdir(exist_ok=True)  # The core scans this even for Munt.
+    def paths(family):
+        return [folder/(family.upper()+suffix+".ROM") for suffix in ("_CONTROL","_PCM")]
+    for family in ("mt32","cm32l"):
+        files=paths(family)
+        if all(not p.is_symlink() and p.is_file() and p.stat().st_size<=1048576 for p in files):
+            ids=tuple(map(digest,files))
+            if any(row[0]==family and row[2:]==ids for row in ROLAND_PAIRS):return family
+    # Only inspect the selected private folder. Never use archive paths as filenames.
+    candidates=[f for f in folder.iterdir() if f.suffix.lower()==".zip"]
+    require(len(candidates)==1,"Put your own MT-32 or CM-32L ROM ZIP in "+str(folder)+" or turn Roland music off.")
+    src=candidates[0]
+    require(not src.is_symlink() and src.is_file() and src.stat().st_size<=33554432,"Choose a regular ROM ZIP under 32 MB.")
+    images={}
+    try:
+        with zipfile.ZipFile(src) as z:
+            require(len(z.infolist())<=128,"Too many entries in the ROM ZIP.")
+            for entry in z.infolist():
+                if not entry.filename.lower().endswith(".rom") or entry.file_size not in (65536,131072,524288,1048576):continue
+                with z.open(entry) as stream:
+                    data=stream.read(entry.file_size+1)
+                require(len(data)==entry.file_size,"Invalid ROM length.")
+                key=hashlib.sha256(data).hexdigest()
+                if any(key in row[2:] for row in ROLAND_PAIRS):images[key]=data
+    except (zipfile.BadZipFile,RuntimeError,NotImplementedError) as e:
+        raise Issue("Check your ROM ZIP. "+str(e)) from e
+    for family,version,control,pcm in ROLAND_PAIRS:
+        if control not in images or pcm not in images:continue
+        targets=list(zip(paths(family),(control,pcm)))
+        for p,key in targets:
+            require(not p.is_symlink() and (not p.exists() or (p.is_file() and p.stat().st_size==len(images[key]) and digest(p)==key)),
+                    "Back up the existing Roland files before changing ROMs.")
+        for p,key in targets:
+            if not p.exists():
+                with p.open("xb") as f:f.write(images[key])
+        return family
+    raise Issue("Choose a ZIP with complete MT-32 or CM-32L control and PCM ROMs, or turn Roland music off.")
 
 
 def enhanced_command(cmd,profile,request):
@@ -662,12 +722,16 @@ def enhanced_command(cmd,profile,request):
     conf=("[dosbox]\nmemsize=16\nmachine=svga_s3\n[cpu]\ncore=auto\ncycles=fixed 26500\n"
           "[sblaster]\nirq=5\n[midi]\nmididevice=none\n[joystick]\njoysticktype="+("2axis" if analog else "none")+
           "\ntimed=false\n[autoexec]\n"+"\n".join(boot)+"\n")
+    flags=feedback_flags(profile)
+    module=roland_pair(profile) if flags&128 else None
+    if module:
+        conf=conf.replace("mididevice=none","mpu401=intelligent").replace("@echo off\n","@echo off\nmixer master 70 > nul\n")
     with tempfile.NamedTemporaryFile(dir=profile,delete=False) as tmp:
         tmp.write(conf.replace("\n","\r\n").encode("ascii"))
     os.replace(tmp.name,profile/"FDVIEW.conf")
     # rewritten() returns exactly four DOSBox arguments including the exe.
-    flags=feedback_flags(profile)
-    feedback=[arg for bit,arg in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble")] if flags & bit]
+    feedback=[arg for bit,arg in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble")] if flags & bit]
+    if module:feedback+=["--"+module]+(["--sortie"] if slot else [])
     return cmd[:-4]+[str(engine/"Air.exe"),"--deck","--profile",winpath(profile)]+(["--floppy"] if route[1]=="f" else [])+(["--stick"] if analog else [])+(["--full-roll"] if route[0]=="f" else [])+(["--buildings"] if far else [])+feedback
 
 
@@ -690,7 +754,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -727,6 +791,7 @@ def play(argv):
         request=go.read_bytes()
         go.unlink()
         enhanced=enhanced_command(cmd,PROFILE,request)
+        if "--mt32" in enhanced or "--cm32l" in enhanced:env["FD_ROLAND"]=winpath(PROFILE/"Roland")
         result=subprocess.run(enhanced,cwd=PROFILE,env=env)
     if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<24 and marker.read_bytes().strip() in [b'print'+bytes([n]) for n in range(48,56)]:
         page=marker.read_bytes().strip()[-1]-48
@@ -797,7 +862,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.1.2 test 4, CD and Floppy.")
+        print("Verified Flight Deck 2.1.2 test 5, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

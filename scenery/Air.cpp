@@ -28,6 +28,7 @@ extern "C" int render(const void*,const int16_t*,uint32_t*,unsigned*);
 #undef far
 #undef near
 #include "inspection.h"
+#include "roland.h"
 #include "countermeasures.h"
 #include "structures.inc"
 extern "C" int materials(const char*);
@@ -139,7 +140,9 @@ static void updateView(unsigned frame,int width,int height,bool measuring,const 
 static std::map<std::string,std::string> opts;
 static std::set<unsigned> held;
 static retro_keyboard_event_t key;
-static std::string cwd;
+static std::string cwd,romdir;
+static const char *module=nullptr;
+static unsigned long long stereoSamples=0,clippedSamples=0;
 static bool displayError=false;
 static bool stop=false, captured=false;
 static int mouse[8], w=0, h=0, fw=0, fh=0;
@@ -153,7 +156,7 @@ static void RETRO_CALLCONV note(enum retro_log_level level, const char* fmt, ...
 static bool RETRO_CALLCONV env(unsigned cmd,void *p){
  switch(cmd){
  case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:((retro_log_callback*)p)->log=note;return true;
- case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
+ case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:*(const char**)p=module?romdir.c_str():cwd.c_str();return true;
  case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
  case RETRO_ENVIRONMENT_GET_CORE_ASSETS_DIRECTORY:*(const char**)p=cwd.c_str();return true;
  case RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK:key=((retro_keyboard_callback*)p)->callback;return true;
@@ -167,6 +170,11 @@ static bool RETRO_CALLCONV env(unsigned cmd,void *p){
  case RETRO_ENVIRONMENT_GET_VARIABLE:{
   auto q=(retro_variable*)p;auto a=opts.find(q->key);if(a==opts.end())return false;
   q->value=a->second.c_str();
+  if(module){
+   if(!std::strcmp(q->key,"dosbox_core_mididevice"))q->value="mt32";
+   if(!std::strcmp(q->key,"dosbox_core_mt32.type"))q->value=module;
+   if(!std::strcmp(q->key,"dosbox_core_mt32.thread"))q->value="false";
+  }
   if(usingStick && !std::strcmp(q->key,"dosbox_core_joystick_force_2axis"))q->value="true";
   if(usingStick && !std::strcmp(q->key,"dosbox_core_timed"))q->value="false";
   return true;}
@@ -188,6 +196,10 @@ static void RETRO_CALLCONV video(const void* data,unsigned x,unsigned y,size_t s
 }
 static size_t RETRO_CALLCONV audio(const int16_t* data,size_t n){
  if(n)++batches;
+ if(test && module)for(size_t j=0;j<n;j++){
+  stereoSamples+=data[j*2]!=data[j*2+1];
+  for(unsigned k=0;k<2;k++)clippedSamples+=data[j*2+k]==32767 || data[j*2+k]==-32768;
+ }
  if(sound && SDL_GetQueuedAudioSize(sound)<24000)SDL_QueueAudio(sound,data,Uint32(4*n));
  return n;
 }
@@ -276,6 +288,8 @@ int main(int argc,char**argv){
  const auto flag=[&](const char*arg){for(int i=1;i<argc;i++)if(std::string(argv[i])==arg)return true;return false;};
  const bool hud=flag("--cm-hud"),vibrate=flag("--cm-rumble");
  const bool weapons=flag("--weapon-rumble"),impacts=flag("--damage-rumble");
+ const unsigned motionMask=(flag("--burner-rumble")?1u:0u)|(flag("--landing-rumble")?2u:0u);
+ countermeasures::FlightEvents motion;
  countermeasures::Impact impact;
  countermeasures::Feedback feedback;
  countermeasures::Ordnance ordnance;
@@ -313,7 +327,7 @@ int main(int argc,char**argv){
   }
   if(!controller&&!fd_active)return error("No controller was detected. Choose keyboard input or connect a compatible controller.");
  }
- if((vibrate||weapons||impacts)&&!test&&!controller&&SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
+ if((vibrate||weapons||impacts||motionMask)&&!test&&!controller&&SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
   // Proton's WinMM and SDL may give the same virtual gamepad different
   // identifiers. Only relax matching if both see a single device.
   unsigned devices=0;
@@ -334,6 +348,22 @@ int main(int argc,char**argv){
  cwd=std::filesystem::current_path().u8string();
  std::string conf=cwd+"\\FDVIEW.conf";
  if(!std::filesystem::is_regular_file("FDVIEW.conf"))return error("Start through Flight Deck.");
+ roland::Session music;
+ if(flag("--mt32")||flag("--cm32l")){
+  module=flag("--cm32l")?"cm32l":"mt32";
+  const wchar_t *roms=_wgetenv(L"FD_ROLAND");
+  if(!roms||!*roms)return error("Choose your Roland ROM pair in Flight Deck first.");
+  romdir=std::filesystem::path(roms).u8string();
+  if(romdir.size()>4000)return error("Choose a shorter path for your Roland ROMs.");
+  // The custom map observer runs one level below the private Studio profile.
+  auto profile=std::filesystem::current_path();
+  if(profile.filename()=="Observer")profile=profile.parent_path();
+  auto folder=flag("--sortie")?profile/"DRILL12":profile;
+  if(!std::filesystem::is_regular_file(profile/"flight-deck.version") &&
+     !std::filesystem::is_regular_file(profile/"DECK.COM"))
+   return error("Roland playback requires a Flight Deck profile.");
+  if(!music.start(folder))return error("Check the private SC.CFG and SCTO1.CFG files and their .fd-roland backups.");
+ }
  retro_set_environment(env);retro_set_video_refresh(video);retro_set_audio_sample(sample);retro_set_audio_sample_batch(audio);
  retro_set_input_poll(poll);retro_set_input_state(state);retro_init();retro_sc_set(0);
  retro_game_info file={conf.c_str(),nullptr,0,nullptr};
@@ -366,7 +396,7 @@ int main(int argc,char**argv){
   getstick(frame);retro_run();frame++;
   if(stop)break; // RETRO_ENVIRONMENT_SHUTDOWN may already have freed guest RAM.
   if(!ticket.empty())damage.sample(static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
-  if(hud||vibrate||weapons||impacts){
+  if(hud||vibrate||weapons||impacts||motionMask){
    const unsigned previous=feedback.visible;
    const bool flight=focus&&fw==320&&fh==200;
    const auto ram=flight?static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)):nullptr;
@@ -382,6 +412,14 @@ int main(int argc,char**argv){
    }
    // SDL has one motor pair. Preserve a hit while firing or dispensing.
    const bool busy=impacts && impact.active(now);
+   if(motionMask){
+    const unsigned event=motion.sample(ram,size)&motionMask;
+    const auto pulse=countermeasures::FlightEvents::effect(event);
+    if(pulse.duration&&!busy){
+     pulse.play(controller);
+     if(test)std::printf("Flight cue %u %s duration=%u\n",frame,event&2?"touchdown":"afterburner",unsigned(pulse.duration));
+    }
+   }
    if(weapons){
     const auto kick=ordnance.sample(ram,size);
     // One rumble channel per controller. Give a simultaneous defensive
@@ -429,6 +467,8 @@ int main(int argc,char**argv){
  unsigned stats[9]={};retro_stages(stats);
  bool recorded=ticket.empty()||damage.save(ticket);
  release();retro_unload_game();retro_deinit();
+ if(!music.finish())return error("Could not restore the original sound settings. Check the .fd-roland backup in your Flight Deck profile.");
+ if(module&&test)std::printf("Roland %s stereo=%llu clipped=%llu\n",module,stereoSamples,clippedSamples);
  std::printf("Frames %u, views %u/%u, external %u, other %u, presented %u. Cuts %u, gap %u, expired %u, refused %u, skipped %u. Ground %llu model %llu.\n",frame,used,stats[0],external,other,presented,changes,peak,falls,refused,missing,total[15],total[16]);
  std::printf("Held unchanged video for %u late refreshes.\n",holds);
  uint64_t modes[10];terrain_counts(modes);
@@ -436,6 +476,7 @@ int main(int argc,char**argv){
  std::printf("Graphics %llu scenes, %llu near faces, %llu near writes, %llu distant draws, %llu distant writes, %llu hidden. Materials %llu %llu %llu %llu %llu.\n",st3[0],st3[1],st3[2],st3[3],st3[4],st3[5],modes[0],modes[1],modes[2],modes[3],modes[4]);
  bool good=modes[6]==used&&st3[0]==used&&texture&&batches&&displayed&&used>=40&&used==stats[0]&&!refused&&!missing;
  if(startOriginal)good=texture&&batches&&originalFrames>=40&&stats[0]>=40&&!displayError;
+ if(test&&module&&flag("--verify-intro"))good=texture&&batches&&stereoSamples>50000&&!clippedSamples&&!displayError;
  good=good&&recorded;
  if(journal)std::fclose(journal);
  if(controller)SDL_GameControllerClose(controller);

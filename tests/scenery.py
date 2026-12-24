@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cmd = ["steam", "proton", "run", "DOSBox.exe", "-conf", "portable.conf", "-exit"]
     hint=profile/"FDHINT.DAT"
     assert flight.feedback_flags(profile,True)==0
-    for bad in (b"",b"BAD!",b"FCM\xff",b"FCM\x04",b"FCM\x20"):
+    for bad in (b"",b"BAD!",b"FCM\x04",b"FCM\x20\x00"):
         hint.write_bytes(bad)
         try:flight.feedback_flags(profile)
         except flight.Issue:pass
@@ -44,6 +44,21 @@ with tempfile.TemporaryDirectory() as tmp:
         assert hint.read_bytes()==bad
     hint.write_bytes(b"FCM"+bytes(1))
     selection = profile / "FD12.SEL"
+    hint.write_bytes(b"FCM\x80")
+    selection.write_bytes(bytes(1))
+    try:flight.enhanced_command(cmd,profile,b"dc1")
+    except flight.Issue as ex:assert "ROM ZIP" in str(ex)
+    else:raise AssertionError("Missing ROMs")
+    detect=flight.roland_pair
+    for module,slot in [("mt32",0),("cm32l",1)]:
+        flight.roland_pair=lambda profile:module
+        selection.write_bytes(bytes([slot]))
+        args=flight.enhanced_command(cmd,profile,b"dc1")
+        assert "--"+module in args and ("--sortie" in args)==bool(slot)
+        cfg=(profile/"FDVIEW.conf").read_text()
+        assert "mixer master 70" in cfg and "mpu401=intelligent" in cfg
+    flight.roland_pair=detect
+    hint.write_bytes(b"FCM"+bytes(1))
     for i, route in enumerate(("dc", "df", "ac", "af", "fc", "ff"), 1):
         for j in (1, 2):
             request = route + str(j)
@@ -52,12 +67,12 @@ with tempfile.TemporaryDirectory() as tmp:
             for choice in (0, 1, 76, 77, 78, 153):
                 selection.write_bytes(bytes([choice]))
                 args = flight.enhanced_command(cmd, profile, request.encode()+b"\r\n")
-                for mask in range(32):
+                for mask in range(128):
                     if mask==4:continue
                     if mask&4 and j==2:continue
                     hint.write_bytes(b"FCM"+bytes([mask]))
                     test=flight.enhanced_command(cmd, profile, request.encode())
-                    for bit,flag in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble")]:
+                    for bit,flag in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble")]:
                         assert (flag in test)==bool(mask&bit)
                 hint.write_bytes(b"FCM"+bytes(1))
                 assert args[:7] == cmd[:-4] + [str(exe), "--deck", "--profile", flight.winpath(profile)]
