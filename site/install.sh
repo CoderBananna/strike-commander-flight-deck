@@ -1027,9 +1027,21 @@ def prepare(home, dest, client, user, action, mode, game):
             except (ValueError,OSError) as exc:
                 raise ValueError("The game files are ready. Steam setup needs attention.\n"+str(exc)+
                                  "\nRun Manage Flight Deck.sh and choose Repair.\n"+str(dest)) from exc
-    done = ("Open Library → Non-Steam → Strike Commander - Flight Deck. Leave forced compatibility off."
-            if mode!="manual" else "Add Flight Deck.sh as a non-Steam game if you want a shortcut.")
-    return done+"\n\nOffline menu\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
+    return "Offline menu\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
+
+
+def launch_instructions(mode):
+    # Keep the shortcut name and the reason to use it together in both
+    # Konsole and the last window. Files-only setup hasn't added a shortcut.
+    if mode=="manual":
+        start = ("In Steam, add Flight Deck.sh as a non-Steam game.\n"
+                 "Name it Strike Commander - Flight Deck and launch it.")
+    else:
+        start = ("In Steam, open Library → Non-Steam and launch\n"
+                 "Strike Commander - Flight Deck")
+    return (start+"\nLeave forced compatibility off for this shortcut.\n\n"
+            "The regular Strike Commander entry runs the original\n"
+            "game without the Flight Deck fixes.")
 
 
 # ------- Start here if you want to follow the normal user journey -------
@@ -1126,8 +1138,8 @@ def install(home, argv=()):
         elif action=="repair":
             ready = "Repaired Flight Deck"+current+"."
         log("READY", ready, 32)
-        message(result, False, ready+"\n\n"+result.split("\n")[0].replace(". Leave", ".\nLeave")+
-                "\n\nSetup details are in the terminal.")
+        guide = launch_instructions(mode)
+        message(result+"\n\n"+ink(guide, 33), False, ready+"\n\n"+guide)
         return
 
 

@@ -46,7 +46,8 @@ def run():
             assert files()==initial
         vdf=local.parent/'shortcuts.vdf'
         marker=root/"state"/uid/"installed.json"
-        apply("analogue")
+        guide=apply("analogue")
+        assert shortcuts.TITLE in guide and "without the Flight Deck fixes" in guide
         assert "SC_Flight_Joystick" in pad.read_text() and local.read_bytes()==base
         rows=shortcuts.parse(vdf.read_bytes())
         assert len(rows)==1 and shortcuts.fields(rows[0][1])[b'appname']==shortcuts.TITLE.encode()

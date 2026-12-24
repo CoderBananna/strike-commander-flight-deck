@@ -35,7 +35,14 @@ chmod +x 'Flight Deck.sh'
 printf '%s\n' 'Flight Deck uses its own non-Steam shortcut. Leave compatibility overrides off on that shortcut.'
 if command -v kdialog >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
     if ! kdialog --title 'Flight Deck' --yesno 'Add Strike Commander - Flight Deck to your Non-Steam library? This also restores the original game if an earlier setup connected it. Choose No for manual setup.'; then
-        printf '%s\n' 'For manual setup, add Flight Deck.sh as a non-Steam game. See START HERE.txt.'
+        guide='In Steam, add Flight Deck.sh as a non-Steam game.
+Name it Strike Commander - Flight Deck and launch it.
+Leave forced compatibility off for this shortcut.
+
+The regular Strike Commander entry runs the original
+game without the Flight Deck fixes.'
+        printf '%s\n' "$guide"
+        kdialog --title 'Flight Deck / Manual setup' --msgbox "$guide" || true
         exit 0
     fi
     exec bash ./Integrate.sh "${client[@]}"

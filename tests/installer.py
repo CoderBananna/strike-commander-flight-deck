@@ -376,6 +376,19 @@ with TemporaryDirectory() as tmp:
         assert report.count("v2.0.0")==1 and "[EXIT" in report and "Cancelled" not in report
 print("Verified compact Deck menus, installed version, local check and clean exit.")
 
+# The success dialogue must keep both Steam entries visible even on a
+# small display. The manual option should never suggest setup added a shortcut.
+for mode in ("analogue","digital","manual"):
+    help_text = installer["launch_instructions"](mode)
+    assert "Strike Commander - Flight Deck" in help_text and "without the Flight Deck fixes" in help_text
+    assert ("add Flight Deck.sh" in help_text)==(mode=="manual")
+    summary = "Updated Flight Deck from v2.0.0 to v2.1.0.\n\n"+help_text
+    for app in ("kdialog","zenity"):
+        with patch.dict(installer, gui=lambda:app), patch.object(subprocess,"run") as ui, redirect_stdout(io.StringIO()):
+            installer["message"]("Setup paths", False, summary)
+            assert ui.call_args.args[0][-1]==summary
+print("Verified the complete Steam launch instructions in both desktop dialogues.")
+
 # Exercise the actual shell, Python -I, local manager, menu and Steam writer
 # on Linux. The placeholder game cannot fly. No Steam login or internet needed.
 if sys.platform.startswith("linux") and os.geteuid()!=0:
@@ -406,7 +419,7 @@ case "$*" in
     *"--menu Repair"*) echo analogue ;;
     *"--yesno "*) echo confirm >> "$HOME/log"; exit "$DECISION" ;;
     *"--warningyesno "*) exit 0 ;;
-    *"--msgbox "*) exit 0 ;;
+    *"--msgbox "*) echo "$*" > "$HOME/message"; exit 0 ;;
     *) exit 42 ;;
 esac
 """)
@@ -440,6 +453,10 @@ fi''')]:
         assert installer['integration_found'](home,dest,client,'12'),result
         assert 'Offline repair' in result.stdout and 'No download' in result.stdout
         assert 'Restarting Steam' in result.stdout and '[READY' in result.stdout
+        for output in (result.stdout.split('[READY')[-1], (home/'message').read_text()):
+            assert "Steam, open Library → Non-Steam" in output
+            assert "Strike Commander - Flight Deck" in output
+            assert "without the Flight Deck fixes" in output
         import time
         def wait_start(expected):
             for _ in range(150):

@@ -305,7 +305,12 @@ def configure(client, user, state, choice, key="", guard=offline):
             for p in reversed(done):
                 replace(p,changes[p],before[p])
             raise
-    return report+("Removed Flight Deck integration." if remove else "Look for Strike Commander - Flight Deck under Library > Non-Steam when Steam reopens.")
+    if remove:
+        return report+"Removed Flight Deck integration."
+    return report+("In Steam, open Library → Non-Steam and launch\n"+shortcuts.TITLE+
+                   "\nLeave forced compatibility off for this shortcut.\n\n"
+                   "The regular Strike Commander entry runs the original\n"
+                   "game without the Flight Deck fixes.")
 
 
 def main():

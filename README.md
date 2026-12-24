@@ -98,7 +98,9 @@ curl -fsSL --connect-timeout 15 --retry 2 https://coderbananna.github.io/strike-
 
 [Read the installer](site/install.sh). It checks for an existing copy before downloading the game kit. If there’s more than one Steam client or account, pick the one you use for Strike Commander. Choose **Joystick** or **Keyboard**. Setup asks before closing Steam and starts it again if it was running.
 
-Open **Library → Non-Steam → Strike Commander - Flight Deck**. Leave forced compatibility off. The shortcut starts Proton itself. Move the stick past halfway, let it centre and press **A** to fly. **L3** picks a mission, **R2** shows the controls and **R5** opens help.
+In Steam, open **Library → Non-Steam** and launch **Strike Commander - Flight Deck**. The regular **Strike Commander** entry runs the original game without the Flight Deck fixes.
+
+Leave forced compatibility off. The shortcut starts Proton itself. Move the stick past halfway, let it centre and press **A** to fly. **L3** picks a mission, **R2** shows the controls and **R5** opens help.
 
 ### Already installed?
 

@@ -371,7 +371,8 @@ dialog{padding:34px 20px}.bottom .wrap{font-size:15px}
 }
 /* Keep the command first on phones. On a Deck the replay sits beside it. */
 .deck-steps,.deck-options,.konsole{min-width:0}
-#get .deck-steps p:last-child{margin-bottom:0}
+#get .steam-launch{margin-bottom:0;border-left:3px solid var(--gold);background:#142636;padding:8px 12px}
+.steam-launch strong:last-of-type{color:var(--gold);font-size:1.13em}
 .konsole{margin:16px 0 0;border:1px solid #365465;border-radius:5px;color:#d6e5ef;background:#050c14;overflow:hidden;container-type:inline-size}
 .konsole figcaption,.konsole-note{background:#102537;padding:0 14px}
 .konsole figcaption{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:16px;border-bottom:1px solid #294358}
@@ -417,6 +418,9 @@ dialog{padding:34px 20px}.bottom .wrap{font-size:15px}
   #get .choices{margin:9px 0}
   #get .eyebrow{margin-bottom:7px}
   #get .download-note{margin:6px 0}
+  #get .quick-deck{row-gap:8px}
+  #get .quick-deck p{line-height:1.32}
+  #get .deck-alternative{margin-top:6px}
   .konsole-log{line-height:1.4}
 }
 .command-panel{background:#071423;border:1px solid #2f5062;border-radius:4px;margin:14px 0;padding:12px 15px}

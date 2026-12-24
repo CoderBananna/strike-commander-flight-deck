@@ -110,6 +110,7 @@ for page in ('index.html', 'manual.html', 'controls.html'):
     assert dialog.index('windows-install-title') < dialog.index('deck-install-title') < dialog.index('id="konsole"')
     assert 'Extract All' in dialog and 'Flight Deck.exe' in dialog
     assert 'SteamOS and Linux' in dialog and 'Update from GitHub' in dialog
+    assert 'Strike Commander - Flight Deck' in dialog and 'without the Flight Deck fixes' in dialog
     assert command in dialog and 'data-os="Windows"' in dialog and 'data-os="Steam-Deck"' in dialog
     assert 'aria-controls="konsole-screen"' in dialog and 'simulated download speed' in dialog
 assert len(re.findall(r'<tr>', (out / 'results.html').read_text(encoding='utf-8'))) == 148
