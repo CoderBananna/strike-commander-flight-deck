@@ -16,16 +16,28 @@ internal static class Test {
  [STAThread] public static void Main(string[] args){
   var app=new Application();
   var wizard=new Setup();
+  Check(((System.Windows.Controls.CheckBox)wizard.View.FindName("Steam")).IsChecked==true);
   Shot(wizard.View,Path.Combine(args[0],"start.png"));
   wizard.Complete(null);Shot(wizard.View,Path.Combine(args[0],"finish.png"));
   string temp=Path.Combine(args[0],"verify-"+Guid.NewGuid().ToString("N"));
   string appdir=Path.Combine(temp,"Flight Deck");
   try{
    int progress=0;
+   // Network failure is non-fatal and an unverified archive must never run.
+   bool rejected=false;
+   try{ExportTools.Stage(temp,n=>{},(p,f)=>File.WriteAllText(p,"invalid"));}
+   catch(IOException){rejected=true;}
+   Check(rejected&&!Directory.Exists(Path.Combine(temp,ExportTools.Folder)));
    var first=Kit.Install(appdir,true,(n,s)=>{Check(n>=progress);progress=n;},(p,d)=>Check(p==appdir&&d));
    Check(first==null&&Kit.Managed(appdir)&&progress==96);
    var version=System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(appdir,Kit.Exe));
-   Check(version.FileVersion==Kit.Version+".0");
+   Check(version.FileVersion==typeof(Kit).Assembly.GetName().Version.ToString());
+   string key=@"Software\FlightDeckTest-"+Guid.NewGuid().ToString("N");
+   using(var probe=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(key))try{
+    Kit.WriteEntry(probe,appdir);
+    Check((string)probe.GetValue("UninstallString")=="\""+Path.Combine(appdir,Kit.RemoveExe)+"\"");
+    Check((string)probe.GetValue("DisplayName")==Kit.Name&&(string)probe.GetValue("DisplayVersion")==Kit.DisplayVersion);
+   }finally{Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(key,false);}
    Check(Kit.OwnLink(temp,appdir,true));
    Check(Kit.OwnLink(temp,appdir,false)&&!Kit.OwnLink(temp,temp,false));
    string pilot=Path.Combine(appdir,"personal.sav");

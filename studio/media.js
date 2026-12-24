@@ -16,15 +16,54 @@ export function download(blob,name){
  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 export const info=()=>fetch('synth.json',{cache:'no-store'}).then(r=>r.json());
-export async function encoder(button,help){
- let ok=false;
- try{ok=(await (await fetch('media.json',{cache:'no-store'})).json()).encoder}catch{}
- if(!ok){
-  button.disabled=true;
-  button.title='Install FFmpeg and reopen Flight Deck.';
-  help.textContent='For MP3 and MP4, install FFmpeg on your PATH and reopen Flight Deck. Playback works without it.';
+// Music and Cinema can both be open in one Studio. Share the request
+// and refresh both buttons without reloading a prepared film or track.
+let installing;
+export async function encoder(kind,help,changed){
+ let state;
+ try{
+  const r=await fetch('media.json',{cache:'no-store'});
+  if(!r.ok)throw Error();
+  state=await r.json();
+ }catch{
+  help.textContent='Couldn’t check media exports. Reopen Asset Studio from Flight Deck.';
+  return;
  }
- return ok;
+ if(!help.isConnected)return;
+ const update=(status,success=false)=>{
+  const ready=!!(status[kind]??status.encoder);
+  changed(ready);
+  if(ready)help.textContent=success?'MP3 and MP4 exports are ready.':'';
+  return ready;
+ };
+ if(update(state))return;
+ if(!state.available){
+  help.textContent='For '+kind.toUpperCase()+' export, install FFmpeg for your system and reopen Flight Deck. Playback works without it.';
+  return;
+ }
+ const add=document.createElement('button'),note=document.createElement('span');
+ add.type='button';add.className='btn';add.textContent='Enable media exports';
+ note.textContent='Download FFmpeg ('+state.mb+' MB) into Flight Deck for MP3 and MP4. Playback works without it.';
+ add.title=state.provider+'. No changes to your system settings.';
+ help.setAttribute('role','status');help.replaceChildren(add,note);
+ async function follow(){
+  add.disabled=true;note.textContent='Downloading and checking FFmpeg ('+state.mb+' MB)…';
+  try{
+   const result=await installing;
+   if(help.isConnected&&!update(result,true))throw Error();
+  }catch{
+   add.disabled=false;add.textContent='Try again';
+   note.textContent='Couldn’t set up FFmpeg. Check your connection, free space and write access to the Flight Deck folder. Playback still works.';
+  }
+ }
+ add.onclick=()=>{
+  if(!installing){
+   installing=post('enable-exports').then(r=>r.json()).finally(()=>{installing=null});
+   document.querySelectorAll('.export-help').forEach(el=>el.dispatchEvent(new Event('flight-deck-exports')));
+  }else follow();
+ };
+ help.addEventListener('flight-deck-exports',()=>{if(help.isConnected)follow()});
+ if(installing)follow();
 }
 export function romPanel(host,source,onChange){
  host.classList.add('rom-panel');

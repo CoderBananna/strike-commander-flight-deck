@@ -14,13 +14,9 @@ internal sealed partial class StudioServer {
  byte[] film;
  string filmId;
  void ClearFilm(){film=null;filmId=null;}
- static string Encoder(){
-  foreach(var dir in (Environment.GetEnvironmentVariable("PATH")??"").Split(';')){
-   var path=dir.Trim().Trim('"');
-   if(path.Length<3||path[1]!=':'||path[2]!='\\')continue;
-   var file=Path.Combine(path,"ffmpeg.exe");if(File.Exists(file))return file;
-  }
-  return null;
+ static byte[] MediaStatus(bool install){
+  var state=install?ExportTools.Install(ExportTools.Root,n=>{}):ExportTools.Find(ExportTools.Root);
+  return Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(state.Status()));
  }
  static string ImportDrop(string folder,byte[] body){
   var files=new List<string>();
@@ -95,7 +91,7 @@ internal sealed partial class StudioServer {
  }
  const string Quiet="-hide_banner -nostdin -loglevel error ";
  byte[] Encode(string work,byte[] data,bool video){
-  var encoder=Encoder();if(encoder==null)throw new IOException("FFmpeg missing");
+  var tools=ExportTools.Find(ExportTools.Root);var encoder=video?tools.Video:tools.Audio;if(encoder==null)throw new IOException("FFmpeg missing");
   if(video){
    var input=Path.Combine(work,"film.fd");if(!File.Exists(input))File.WriteAllBytes(input,data);
    int offset=16+BitConverter.ToInt32(data,4);
@@ -132,7 +128,9 @@ internal sealed partial class StudioServer {
    if(closed)return;
    Directory.CreateDirectory(work);
    byte[] data;string type;
-   if(route=="roms"){
+   if(route=="enable-exports"&&length==0){
+    data=MediaStatus(true);type="application/json";
+   }else if(route=="roms"){
     var first=ImportDrop(work,Read(s,length));
     data=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(new{imported=first}));
     type="application/json";

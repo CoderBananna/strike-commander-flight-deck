@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.2-preview.8"
-DECK_VERSION = "2.1.2-preview.8"
+WINDOWS_VERSION = "2.1.2-preview.9"
+DECK_VERSION = "2.1.2-preview.9"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -73,7 +73,7 @@ def studio_assets(portable=False):
     for name in ("barlow", "barlow-condensed", "ibm-plex-mono"):
         files["Studio/fonts/"+name+".txt"] = fonts/(name+".txt")
     if portable:
-        for name in ("Asset Studio.sh","asset_studio.py"):
+        for name in ("Asset Studio.sh","asset_studio.py","exports.py"):
             files[name] = DECK/name
         files["Studio/mark.svg"] = ROOT/"site/mark.svg"
         for font in fonts.glob("*.woff2"):
@@ -95,7 +95,7 @@ def windows_archive():
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})
     windows.update({"Steering/"+f: ROOT/"Build"/"Steering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
     windows["Guides/Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
-    return archive("Windows", "Flight Deck Preview 8" if "-" in WINDOWS_VERSION else "Flight Deck", windows, WINDOWS_VERSION)
+    return archive("Windows", "Flight Deck Preview "+WINDOWS_VERSION.split(".")[-1] if "-" in WINDOWS_VERSION else "Flight Deck", windows, WINDOWS_VERSION)
 
 
 def main():
@@ -103,14 +103,25 @@ def main():
     parser.add_argument("--zip-only",action="store_true",help="Skip Windows Setup for a local ZIP-only build")
     opts=parser.parse_args()
     windows=windows_archive()
-    # Preview archives extract beside stable. Only ship Setup for stable versions.
-    if not opts.zip_only and "-" not in WINDOWS_VERSION:
+    # Preview Setup uses separate per-user shortcuts, directory and uninstall key.
+    if not opts.zip_only:
         # Build Setup from the verified archive, not a second list of files.
         sys.path.insert(0,str(ROOT/"tools"))
         import windows_setup
         windows_setup.build(windows,WINDOWS_VERSION,tests=True)
     deck = {name: DECK / name for name in KIT + LAYOUTS + GUIDES}
     deck.update(studio_assets(True))
+    # Include the offline menu for ZIP users too. The one-line installer
+    # refreshes these exact two files when it stages the same kit.
+    menu = ROOT/"site/install.sh"
+    manager = ROOT/"Build/DeckManager"
+    manager.mkdir(exist_ok=True,parents=True)
+    payload=menu.read_text("utf8").split("<<'FLIGHT_DECK_PYTHON'\n")[1].split("\nFLIGHT_DECK_PYTHON")[0]
+    ns={"__name__":"builder","INSTALLER_SOURCE":payload}
+    exec(compile(payload,"site/install.sh","exec"),ns)
+    ns["install_manager"](manager)
+    for name in (".flight-deck-manager.py","Manage Flight Deck.sh"):
+        deck[name]=manager/name
     deck.update({"Steering/"+f: ROOT/"Build"/"PortableSteering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
     deck["Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
     archive("Steam-Deck", "SC-Deck", deck, DECK_VERSION)

@@ -128,7 +128,7 @@ internal sealed partial class StudioServer : IDisposable {
    mime="application/json";
    lock(reports){reports.TryGetValue(file.Substring(7),out data);}
   }else if(file=="media.json"){
-   mime="application/json";data=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(new{encoder=Encoder()!=null}));
+   mime="application/json";data=MediaStatus(false);
   }else if(file=="synth.json"){
    mime="application/json";data=Encoding.UTF8.GetBytes(Roland.Info());
   }else if(file.StartsWith("synth/")){

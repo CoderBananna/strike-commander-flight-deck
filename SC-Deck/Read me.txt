@@ -1,5 +1,8 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.1.1   •   Steam Deck
+Portable 2.1.2 Preview 9   •   Steam Deck
+
+See START HERE.txt for the optional MP3 and MP4 download. In Desktop
+Mode, Manage Flight Deck.sh also lets you uninstall with a backup.
 
 Use the D-pad or joystick hat to move the highlight. A or button 1
 selects. B or button 2 goes back. With no hat, try buttons 3 and 4.

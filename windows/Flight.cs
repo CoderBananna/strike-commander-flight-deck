@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.2.8")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.2.9")]
 
 partial class Flight{
  Window win;
@@ -400,6 +400,8 @@ partial class Flight{
    bool granted;
    using(var guard=new Mutex(true,qa?"Local\\SCFlightTest"+Guid.NewGuid().ToString("N"):"Local\\SCFlightDeck_v1",out granted)){
     if(!granted){MessageBox.Show("Flight Deck is already open. Choose Control mappings there to switch modes.","Strike Commander");return 1;}
+    if(args.Length==1&&(args[0]=="--setup-steam"||args[0]=="--remove-steam"))
+     return SetupShortcut(args[0]=="--remove-steam");
     if(!qa)Analogue.Restore();
     var app=new Application();var f=new Flight(qa,args.Length==1&&(args[0]=="--analogue"||args[0]=="--digital"||args[0]=="--steam")?args[0]:null);
     if(qa)f.Test(dest,args[0]=="--verify");

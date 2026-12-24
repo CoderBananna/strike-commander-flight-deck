@@ -70,6 +70,33 @@ internal sealed class SteamIntegration {
   Root=Path.Combine(Engine.Root,"Steam integration",User);
   Record=Path.Combine(Root,"installed.json");
  }
+ // Setup and removal share the launcher's existing transactional writer.
+ // Only a record that actually points at this installation belongs to it.
+ internal bool OwnsLauncher(){
+  if(!Installed)return false;
+  var state=Json.Deserialize<State>(Utf8.GetString(Read(Record)));
+  return state!=null&&state.entries.Count==1&&
+   String.Equals(state.entries[0].exe,App,StringComparison.OrdinalIgnoreCase);
+ }
+ internal string ConfigureSetup(bool remove,string preferences){
+  if(remove){
+   if(OwnsLauncher())Apply(true,null);
+   return "";
+  }
+  // Match an existing controller choice. For a new pilot use Joystick
+  // and initialise only the first line. The launcher supplies the defaults.
+  bool fresh=!File.Exists(preferences);
+  bool analog=fresh||File.ReadLines(preferences).FirstOrDefault()=="analogue";
+  Apply(false,SteamArt.Prepare(Steam,""),analog);
+  if(fresh){
+   Directory.CreateDirectory(Path.GetDirectoryName(preferences));
+   using(var file=File.Open(preferences,FileMode.CreateNew,FileAccess.Write))
+   using(var writer=new StreamWriter(file))writer.WriteLine("analogue");
+  }
+  uint id;
+  if(CheckProfile(analog,out id,true)!=null)return null;
+  return Transfer.GameUri(id);
+ }
  internal bool Installed {get{return File.Exists(Record);}}
  static byte[] Read(string file){return File.Exists(file)?File.ReadAllBytes(file):null;}
  static bool Match(byte[] a,byte[] b){return a==null?b==null:b!=null&&a.SequenceEqual(b);}
@@ -313,7 +340,7 @@ internal sealed class SteamIntegration {
   if(remove&&saved==null&&neoData==null)return "No managed Steam integration for this account.";
   var state=saved==null?new State{created=raw==null}:Json.Deserialize<State>(Utf8.GetString(saved));
   var known=new[]{SteamShortcuts.Title,SteamShortcuts.Other,SteamShortcuts.Legacy,SteamShortcuts.LegacyAnalog};
-  if(Engine.Preview)known=known.Concat(new[]{SteamShortcuts.Stable+" Preview 2",SteamShortcuts.Stable+" Preview 3",SteamShortcuts.Stable+" Preview 4",SteamShortcuts.Stable+" Preview 5",SteamShortcuts.Stable+" Preview 6",SteamShortcuts.Stable+" Preview 7"}).ToArray();
+  if(Engine.Preview)known=known.Concat(new[]{SteamShortcuts.Stable+" Preview 2",SteamShortcuts.Stable+" Preview 3",SteamShortcuts.Stable+" Preview 4",SteamShortcuts.Stable+" Preview 5",SteamShortcuts.Stable+" Preview 6",SteamShortcuts.Stable+" Preview 7",SteamShortcuts.Stable+" Preview 8"}).ToArray();
   if(state==null||state.entries.Any(x=>!known.Contains(x.title)||x.id==0)||
      state.entries.Select(e=>e.id).Distinct().Count()!=state.entries.Count)
    throw new InvalidDataException("Unrecognised integration record.");

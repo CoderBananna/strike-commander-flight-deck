@@ -81,7 +81,7 @@ partial class Flight {
   Get<TextBlock>("AccountStatus").Text=old?"Integrated   â€¢   Changes can be removed":selected?"Ready to add or update Flight Deck":accounts!=null&&accounts.Length>0?"Select your Steam account":"No local Steam account found";
   Get<TextBlock>("SteamEntryName").Text=SteamShortcuts.Legacy;
   Get<TextBlock>("PresetHelp").Text=Engine.Preview
-   ?"Apply the "+ControlMode+" layout to Preview 8 only. Your usual Flight Deck shortcut and pilot stay separate. Close Steam before changing layouts."
+   ?"Apply the "+ControlMode+" layout to Preview 9 only. Your usual Flight Deck shortcut and pilot stay separate. Close Steam before changing layouts."
    :"Apply the "+ControlMode+" layout to one shortcut. This replaces older managed entries. To switch, choose a mode in Controls and refresh here with Steam closed. Personal layouts are kept.";
  }
  static BitmapImage ImageFromBytes(byte[] data){
@@ -134,6 +134,56 @@ partial class Flight {
  }
  void OpenWeb(string url){
   try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception ex){Error(ex);}
+ }
+ // Called only by the per-user wizard. Steam owns shortcuts.vdf while
+ // it's open. Ask before a normal shutdown, never kill or edit a live client.
+ static int SetupShortcut(bool remove){
+  string root=SteamIntegration.Find(),steam=Path.Combine(root,"steam.exe");
+  var users=SteamIntegration.Users(root);
+  if(!File.Exists(steam)||users.Length==0)return remove?0:3;
+  string exe=Assembly.GetExecutingAssembly().Location;
+  var targets=users.Select(u=>new SteamIntegration(root,u,exe)).ToArray();
+  if(remove)targets=targets.Where(x=>x.OwnsLauncher()).ToArray();
+  else if(users.Length>1){
+   var selected=SteamIntegration.PreferredUser(root);
+   targets=targets.Where(x=>x.User==selected).ToArray();
+   if(targets.Length!=1)return 4;
+  }
+  if(targets.Length==0)return 0;
+  bool restart=SteamIntegration.Running();
+  if(restart){
+   // A running Steam title may have unsaved progress. Don't send a shutdown
+   // request while Steam reports a game, or to a different running client.
+   var game=Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam","RunningAppID",0);
+   if(Convert.ToInt64(game)!=0)return 5;
+   foreach(var p in Process.GetProcessesByName("steam"))using(p){
+    if(!String.Equals(p.MainModule.FileName,steam,StringComparison.OrdinalIgnoreCase))return 5;
+   }
+  }
+  if(restart||users.Length>1||remove){
+   string text=remove?"Remove this installation’s managed Steam shortcut and layouts?":
+    "Add "+SteamShortcuts.Legacy+" and its controller layouts to Steam?";
+   if(users.Length>1)text+="\nSteam account "+String.Join(", ",targets.Select(t=>t.User));
+   if(restart)text+="\n\nSteam needs to close briefly. Finish any games first. Setup will reopen Steam afterwards.";
+   text+=remove?"\n\nChoose No to cancel removal.":"\n\nChoose No to skip this step. You can add it later in Flight Deck.";
+   if(MessageBox.Show(text,"Flight Deck  /  Steam",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return 6;
+  }
+  if(restart){
+   using(var p=Process.Start(new ProcessStartInfo(steam,"-shutdown"){UseShellExecute=false,WorkingDirectory=root})){}
+   for(int i=0;i<180&&SteamIntegration.Running();i++)System.Threading.Thread.Sleep(250);
+   if(SteamIntegration.Running())return 5;
+  }
+  try{
+   foreach(var target in targets){
+    string uri=target.ConfigureSetup(remove,Path.Combine(Engine.Root,"flight-controls.txt"));
+    if(uri==null)return 7;
+    if(!remove)Console.WriteLine(uri);
+   }
+   return 0;
+  }finally{
+   if(restart&&!SteamIntegration.Running())
+    using(var p=Process.Start(new ProcessStartInfo(steam){UseShellExecute=false,WorkingDirectory=root})){}
+  }
  }
  void InitPanel(){
   Get<Button>("Integration").Click+=(o,e)=>ShowSteam();

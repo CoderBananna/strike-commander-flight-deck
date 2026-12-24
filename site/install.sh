@@ -7,6 +7,7 @@
 #
 #   Update       Ask GitHub for the latest stable kit and check the download.
 #   Repair       Re-run setup with the files already on disk. No internet needed.
+#   Exports      Optionally download verified FFmpeg into a compatible kit.
 #   Check        Inspect the local game, Proton, controller files and shortcut.
 #   Remove       Disconnect the managed Steam shortcut. Keep the kit and saves.
 #   Uninstall    Disconnect it and move the whole kit to a dated backup folder.
@@ -17,7 +18,8 @@
 # kit to edit the selected account's shortcuts, controller settings and artwork.
 # The original Strike Commander game and shared controller templates stay put
 # when you remove the shortcut. No game files, saves or account IDs get uploaded.
-# The only network requests here are for release information and the release ZIP.
+# The optional media download is separate. Only choosing it contacts GitHub
+# for FFmpeg. Playing, watching films and saving WAV files need none of it.
 #
 # On a Deck, leave Steam open for the controls and finish any games first.
 # Choose a layout, then press "Close Steam and continue" when you're ready.
@@ -747,7 +749,7 @@ def installed_version(dest):
     return ""
 
 
-def action_for(version):
+def action_for(version, dest=None):
     options = [("update","Update from GitHub (latest release)"),
                ("repair","Repair this version (offline)"),
                ("check","Check local files and Steam setup"),
@@ -755,6 +757,8 @@ def action_for(version):
                ("uninstall","Uninstall and keep a backup"),
                ("exit","Exit without changes")]
     try:
+        if dest and (dest/"exports.py").is_file():
+            options.insert(3,("exports","Enable MP3 and MP4 exports"))
         return choose("Manage Flight Deck\nInstalled on this device   Flight Deck"+version, options)
     except Cancelled:
         # Closing the main menu is a normal exit. A cancelled Steam shutdown
@@ -763,6 +767,45 @@ def action_for(version):
 
 
 # ------- Prepare, verify and connect a private copy -------
+def offer_exports(dest, manual=False):
+    # Older releases have no exporter. Let them keep using the same menu.
+    # Run only this kit's helper. It checks for MP3, H.264 and AAC locally
+    # before offering a download, and never changes system packages.
+    tool = dest/"exports.py"
+    if not tool.is_file() or tool.is_symlink():
+        return
+    cmd = [sys.executable, "-I", str(tool)]
+    try:
+        state = subprocess.run(cmd+["--check"], cwd=dest, timeout=25).returncode
+        if state == 0:
+            log("MEDIA", "MP3 and MP4 exports are ready. No download needed.", 32)
+            if manual:
+                message("MP3 and MP4 exports are ready. No download needed.")
+            return
+        if state != 1:
+            if manual:
+                message("Install FFmpeg for this system to enable exports.")
+            return
+        try:
+            choice = choose("Save music as MP3 and films as MP4?\n"
+                            "FFmpeg is an optional 65 MB download.\n"
+                            "You can also add it from Asset Studio.",
+                            [("skip","Skip for now"),("enable","Download FFmpeg into Flight Deck")])
+        except Cancelled:
+            return
+        if choice != "enable":
+            return
+        with activity("Downloading and checking FFmpeg"):
+            result = subprocess.run(cmd+["--install"], cwd=dest, timeout=420)
+        if result.returncode:
+            raise ValueError("Media setup did not finish.")
+        if manual:
+            message("MP3 and MP4 exports are ready. Reopen Asset Studio if it was running.")
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        log("MEDIA", str(exc), 33)
+        message("Flight Deck is still installed. Try Enable media exports in Asset Studio later.")
+
+
 def nothing_running():
     require(not steam_running(), "Steam is running. Exit it completely before changing your shortcut.")
 
@@ -881,13 +924,13 @@ def install_manager(staged):
         return
     script = staged/"Manage Flight Deck.sh"
     source = staged/".flight-deck-manager.py"
-    source.write_text(INSTALLER_SOURCE,encoding="utf-8")
-    script.write_text('''#!/usr/bin/env bash
+    source.write_bytes(INSTALLER_SOURCE.encode("utf-8"))
+    script.write_bytes('''#!/usr/bin/env bash
 # Flight Deck maintenance, saved by the web installer. Works offline.
 set -eu
 cd -- "$(dirname -- "$0")"
 exec python3 -I .flight-deck-manager.py --folder "$PWD" "$@"
-''',encoding="utf-8")
+'''.encode("utf-8"))
     script.chmod(0o755)
 
 
@@ -1027,7 +1070,7 @@ def prepare(home, dest, client, user, action, mode, game):
             except (ValueError,OSError) as exc:
                 raise ValueError("The game files are ready. Steam setup needs attention.\n"+str(exc)+
                                  "\nRun Manage Flight Deck.sh and choose Repair.\n"+str(dest)) from exc
-    return "Offline menu\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
+    return "Offline menu and uninstall\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
 
 
 def launch_instructions(mode):
@@ -1074,9 +1117,12 @@ def install(home, argv=()):
     if version is not None:
         log("LOCAL", "Installed on this device   Flight Deck"+version+"  /  "+str(dest), 32)
     while True:
-        action = action_for(version) if version is not None else "install"
+        action = action_for(version,dest) if version is not None else "install"
         if action=="exit":
             log("EXIT", "Closed the menu. No changes made.")
+            return
+        if action=="exports":
+            offer_exports(dest, manual=True)
             return
         if action=="update":
             log("TASK", "Update Flight Deck"+version+" to the latest release from GitHub.", 33)
@@ -1138,6 +1184,10 @@ def install(home, argv=()):
         elif action=="repair":
             ready = "Repaired Flight Deck"+current+"."
         log("READY", ready, 32)
+        # Choose after Steam restarts, so the Deck controls work. Repair
+        # stays offline. The optional extra cannot undo a successful setup.
+        if action!="repair":
+            offer_exports(dest)
         guide = launch_instructions(mode)
         message(result+"\n\n"+ink(guide, 33), False, ready+"\n\n"+guide)
         return

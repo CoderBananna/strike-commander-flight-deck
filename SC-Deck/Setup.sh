@@ -31,7 +31,11 @@ $result
 See Read me.txt for manual installation."
 fi
 printf '%s\n' "$result"
-chmod +x 'Flight Deck.sh'
+chmod +x 'Flight Deck.sh' 'Manage Flight Deck.sh' 'Asset Studio.sh'
+# Optional and separate from game setup. Skip if both encoders work or
+# the user declines. The same offer is available in Asset Studio later.
+python3 -I exports.py --offer || printf '%s\n' 'You can retry media setup in Asset Studio.'
+printf '%s\n' 'To uninstall later, run Manage Flight Deck.sh and choose Uninstall and keep a backup.'
 printf '%s\n' 'Flight Deck uses its own non-Steam shortcut. Leave compatibility overrides off on that shortcut.'
 if command -v kdialog >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
     if ! kdialog --title 'Flight Deck' --yesno 'Add Strike Commander - Flight Deck to your Non-Steam library? This also restores the original game if an earlier setup connected it. Choose No for manual setup.'; then

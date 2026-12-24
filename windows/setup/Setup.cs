@@ -9,10 +9,13 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 
+[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 internal class Setup {
  readonly Window window;
  readonly Button next,cancel;
- readonly CheckBox option;
+ readonly CheckBox option,exports,steam;
+ string steamUri,steamNote="";
+ string mediaResult="";
  readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(120)};
  int tick,percent;
  bool working,done;
@@ -30,18 +33,25 @@ internal class Setup {
   var logo=Find<TextBlock>("Logo");
   var lines=Kit.Read("logo").Split('\n');
   for(int i=0;i<lines.Length;i++)logo.Inlines.Add(new Run(lines[i]+(i==lines.Length-1?"":"\n")){Foreground=i<6?new SolidColorBrush(Color.FromRgb(255,199,86)):Brushes.White});
-  Text("Edition","v"+Kit.Version);
+  Text("Edition","v"+Kit.DisplayVersion);
   Text("Step","01   /   WINDOWS SETUP");
   bool upgrade=Kit.Managed(Kit.Root);
   Text("Title",upgrade?"Update Flight Deck":"Install Flight Deck");
-  Text("Lead","You’ll need your own copy of Strike Commander on Steam, GOG or CD. Setup adds Flight Deck to your Start menu.");
+  Text("Lead","You’ll need your own copy of Strike Commander. We’ll add Flight Deck to your Start menu.");
   Text("PathLabel","INSTALL FOLDER   /   THIS ACCOUNT");
   Text("Folder",Kit.Root);
   Find<TextBlock>("Folder").ToolTip=Kit.Root;
-  Text("Note",upgrade?"Setup keeps a dated copy of the previous folder. Your saves stay in place.":"The original game and your saves stay where they are. You can add Flight Deck to Steam from the launcher.");
+  Text("Note",upgrade?"Setup backs up the previous folder. Your saves stay put.":"Setup asks before restarting Steam. Your game and saves stay put.");
   Text("Phase","[ READY ]  "+Kit.Inventory().Count+" files ready to install");
-  Text("Current","Setup runs offline. No administrator rights needed.");
+  Text("Current","Offline setup unless you choose exports. No admin rights needed.");
   next=Find<Button>("Next");cancel=Find<Button>("Cancel");option=Find<CheckBox>("Option");
+  steam=Find<CheckBox>("Steam");
+  exports=Find<CheckBox>("Exports");
+  bool ready=ExportTools.Find(Kit.Root).Ready;
+  exports.IsEnabled=!ready&&Environment.Is64BitOperatingSystem;
+  exports.IsChecked=ready;
+  Text("MediaNote",ready?"FFmpeg is ready. No download needed.":exports.IsEnabled?
+    "Optional 120 MB FFmpeg download for Asset Studio. You can add it later.":"The optional download needs 64-bit Windows.");
   next.Content=upgrade?"_Update":"_Install";
   next.Click+=Clicked;
   cancel.Click+=(o,e)=>window.Close();
@@ -53,12 +63,20 @@ internal class Setup {
  async void Clicked(object sender,RoutedEventArgs e){
   if(done){
    try{
-    if(option.IsChecked==true)Process.Start(new ProcessStartInfo(Path.Combine(Kit.Root,Kit.Exe)){WorkingDirectory=Kit.Root});
+    if(option.IsChecked==true){
+     if(steamUri!=null)Process.Start(new ProcessStartInfo(steamUri){UseShellExecute=true});
+     else Process.Start(new ProcessStartInfo(Path.Combine(Kit.Root,Kit.Exe)){WorkingDirectory=Kit.Root});
+    }
     window.Close();
    }catch(Exception ex){MessageBox.Show(window,ex.Message,Kit.Name);}
    return;
   }
+  bool addSteam=steam.IsChecked==true;
+  steam.Visibility=Visibility.Collapsed;
   bool desktop=option.IsChecked==true;
+  bool getTools=exports.IsEnabled&&exports.IsChecked==true;
+  exports.Visibility=Visibility.Collapsed;
+  Text("MediaNote","");
   working=true;
   next.IsEnabled=cancel.IsEnabled=false;
   option.Visibility=Visibility.Collapsed;
@@ -70,6 +88,34 @@ internal class Setup {
    string backup=await Task.Run(()=>Kit.Install(Kit.Root,desktop,(n,file)=>window.Dispatcher.Invoke(new Action(()=>{
     percent=n;Text("Current",file);Meter();
    })),Kit.Register));
+   if(getTools){
+    Text("Phase","[ MEDIA ]  Checking FFmpeg");
+    Text("Step","03   /   OPTIONAL DOWNLOAD");
+    Text("Note","If the download fails, you can try again in Asset Studio.");
+    try{
+     await Task.Run(()=>ExportTools.Install(Kit.Root,n=>window.Dispatcher.Invoke(new Action(()=>{
+      Text("Current",n==100?"Verifying FFmpeg and checking encoders":"Downloading FFmpeg   "+n+"%");
+     }))));
+     mediaResult="MP3 and MP4 exports are ready.";
+    }catch(Exception){
+     mediaResult="FFmpeg couldn’t be installed. Try Enable media exports in Asset Studio later.";
+    }
+   }
+   if(addSteam){
+    Text("Phase","[ STEAM ]  Connecting your library");
+    Text("Step","STEAM   /   CONTROLLER SETUP");
+    Text("Current","Looking for Steam and your controller layout.");
+    Text("Note","If Steam is running, choose whether to restart it or skip this step.");
+    try{
+     int code=await Task.Run(()=>Kit.SteamStep(false,out steamUri));
+     steamNote=code==0?"Open the Flight Deck shortcut in Steam to use your controller layouts.":
+      code==3?"Steam wasn’t found. Sign in once, then use Steam setup in Flight Deck.":
+      code==4?"Several accounts found. Pick yours in Flight Deck’s Steam setup.":
+      code==5?"Steam is busy. Finish your game, then use Steam setup in Flight Deck.":
+      code==6?"Steam setup skipped. You can add the shortcut later in Flight Deck.":
+      "Check your shortcut and controller layout in Flight Deck’s Steam setup.";
+    }catch(Exception){steamNote="Open Steam setup in Flight Deck to add your shortcut later.";}
+   }
    Complete(backup);
   }catch(Exception ex){
    Text("Phase","[ STOP ]  Setup could not finish");
@@ -77,20 +123,27 @@ internal class Setup {
    Text("Lead","Close Flight Deck if it’s still open. You can try again or cancel setup.");
    Text("Note",ex.Message.Length>145?ex.Message.Substring(0,142)+"…":ex.Message);
    Text("Current","Your game files and pilot saves were left alone.");
+   steam.Visibility=Visibility.Visible;
+   exports.Visibility=Visibility.Visible;
+   Text("MediaNote",exports.IsEnabled?"Optional 120 MB download.":"No download needed.");
    next.Content="_Retry";option.Visibility=Visibility.Visible;
   }finally{working=false;next.IsEnabled=cancel.IsEnabled=true;}
  }
  internal void Complete(string backup){
+  steam.Visibility=Visibility.Collapsed;
   done=true;percent=100;timer.Stop();Meter();
   Text("Phase","[  OK  ]  All package files verified");
-  Text("Current","Flight Deck "+Kit.Version+" is ready.");
+  Text("Current","Flight Deck "+Kit.DisplayVersion+" is ready.");
+  exports.Visibility=Visibility.Collapsed;
+  Text("MediaNote",mediaResult);
   Text("Title","Ready to fly");
-  Text("Step","03   /   INSTALLED");
+  Text("Step","DONE   /   INSTALLED");
   Text("Lead","Run Strike Commander once if you’ve just installed the game. Then open Flight Deck and check your game folder in Settings.");
   Text("PathLabel","START MENU");
-  Text("Folder",Kit.Name);
-  option.Visibility=Visibility.Visible;option.Content="Open Flight Deck now";option.IsChecked=true;
+  Text("Folder",Kit.Name);Find<TextBlock>("Folder").ToolTip=Kit.Name;
+  option.Visibility=Visibility.Visible;option.Content=steamUri!=null?"Open Flight Deck through Steam":"Open Flight Deck now";option.IsChecked=true;
   Text("Note",backup==null?"For Steam Input, close Steam and choose Steam setup in Flight Deck.":"Your previous folder is backed up beside the new installation. Refresh Steam setup if your shortcut points elsewhere.");
+  if(steamNote!="")Text("Note",steamNote);
   cancel.Visibility=Visibility.Collapsed;next.Content="_Finish";
  }
  internal Window View {get{return window;}}

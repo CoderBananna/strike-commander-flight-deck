@@ -159,6 +159,7 @@ MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
 TEST5 = {"DECK.COM":"ce30231a0ee9863103d574cf964eb2ad8eb50a0035157280924c036118a77c90"}
 TEST6 = {"DECK.COM":"5d15c22935e0b54749e4d94dbf19b49c3f243dca7a43ef31eaa409e56ba79edd"}
+TEST8 = {"DECK.COM":"c308371e85daa3ebfd8939c3f921b0fd481de52e800c1398cd6ece9bad978bd6"}
 TEST8_EARLY = {"DECK.COM":"cabca4c481edb388742bb6888ee89a52299b0fd414f5d6e0835272374d1b06fe"}
 TEST7 = {"DECK.COM":"e9a72c589caaf32f336eb3bed251322547a16475d5ea3226bbb596cfe7381322"}
 TEST4 = {"DECK.COM":"90b66d91609c9bf7a293516e67d2fac2fcd84b8a9e971013d44ef96b74ae1df3"}
@@ -364,7 +365,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8_EARLY,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -490,7 +491,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.2"  # Preview 8
+VERSION = "2.1.2"  # Preview 9
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -811,7 +812,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8_EARLY["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"

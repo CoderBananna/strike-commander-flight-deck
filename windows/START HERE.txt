@@ -1,9 +1,18 @@
-FLIGHT DECK 2.1.2 TEST 8   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2 TEST 9   /   WINDOWS PREVIEW
 
-Extract the whole folder and run Flight Deck.exe. Use Steam setup to add
-the Preview 8 shortcut or update your earlier test shortcut. Open the preview
-through Steam for the matching layout. The previews share a pilot profile
-and preferences. Your usual Flight Deck shortcut and pilot stay separate.
+Run Windows Setup. Add Flight Deck to Steam is ticked by default.
+Finish any games before agreeing to restart Steam. Open Strike
+Commander - Flight Deck Preview 9 in your Steam library. Your usual
+Flight Deck shortcut and pilot stay separate. Earlier previews share
+the test profile. If you skip Steam, you can add it in Steam setup.
+
+To uninstall, close Flight Deck and choose Strike Commander - Flight
+Deck Preview under Windows Settings > Apps > Installed apps. Setup
+can remove its Steam shortcut too. Your saves stay put.
+
+Prefer the ZIP? Extract the whole folder and open Flight Deck.exe.
+For controller layouts, exit Steam and use Steam setup in Flight Deck.
+Use the same menu to remove a portable shortcut before deleting the kit.
 
 Choose Launch game or Jump to mission. Open Controller feedback & HUD
 to pick the effects you want. Both wheel settings start on. You'll
@@ -25,8 +34,10 @@ your place. This choice only affects Studio.
 Choose Cinema, pick a film and press Play. The CD game prepares it
 locally. Open Inspect below the player to see the individual drawings.
 Drop both .ROM files or one ZIP onto Music or Cinema. Use Which files?
-for the exact names. MP3 and MP4 export use FFmpeg on your PATH.
-See Asset Studio.txt for the details.
+for the exact names. Want to save MP3s and MP4s? If you skipped the
+optional FFmpeg download in Setup, choose Enable media exports in
+Music or Cinema. If it's already available, just use Save MP3 or Save
+MP4. Playback and WAV work without it.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. These options use the 64-bit game

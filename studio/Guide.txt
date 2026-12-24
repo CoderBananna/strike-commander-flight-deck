@@ -1,5 +1,5 @@
 STRIKE COMMANDER   /   FLIGHT DECK
-ASSET STUDIO   •   Flight Deck 2.1.2 Preview 8
+ASSET STUDIO   •   Flight Deck 2.1.2 Preview 9
 
 MUSIC   /   LISTEN TO THE ORIGINAL SCORE
 
@@ -21,9 +21,19 @@ keeps any working pair and stores the files under the names above. Use
 one ZIP up to 32 MB or drop both files together. No ROMs are included.
 
 Play a track, then choose Save WAV or Save MP3 for your own collection.
-Save MP3 and Save MP4 use a local FFmpeg installation with libmp3lame,
-libx264 and AAC. Put ffmpeg on your PATH and restart Flight Deck. You
-can play the music, watch the films and save WAV files without FFmpeg.
+If Save MP3 or Save MP4 needs FFmpeg, choose Enable media exports in
+Music or Cinema. You can do this from a portable copy too. Leave Studio
+open while the download finishes. The new buttons work straight away.
+
+Flight Deck checks for an existing copy with libmp3lame, libx264 and
+AAC. If needed, it can download a verified 64-bit build from GitHub
+into the Media tools folder beside the launcher. Allow 120 MB for the
+Windows download or 65 MB on Linux, plus room to unpack it. It leaves
+system settings alone. No game files or recordings are uploaded.
+
+If the download fails, check your connection and free space. Make sure
+you can write to your Flight Deck folder, then press Try again. You can
+still play the music, watch the films and save WAV files offline.
 
 Select Cinematics, Gameflow or Combat, or search by filename or title.
 Try Selim's Bar or FILE28.XMI for Training. Repeat plays one entry again.

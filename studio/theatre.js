@@ -194,6 +194,6 @@ export async function mount(root,api){
   }catch(e){status.textContent=e.message}finally{exporting=false;controls()}
  };
  cards();select(1);
- encoder(save,$('.export-help')).then(ok=>{canSave=ok;controls()});
+ encoder('mp4',$('.export-help'),ok=>{canSave=ok;controls()});
  return ()=>{ended=true;clear();generation++;cleanup?.()};
 }

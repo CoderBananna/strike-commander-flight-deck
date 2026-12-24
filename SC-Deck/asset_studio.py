@@ -1,4 +1,4 @@
-"""Read-only Desktop Mode companion. Uses the local profile created by Setup.sh."""
+"""Desktop Mode companion. Uses the local profile created by Setup.sh."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse
@@ -46,7 +46,7 @@ def assets():
 
 
 
-# Only this Studio session can submit the four media operations. No user
+# Only this Studio session can request exports, FFmpeg or a ROM import. No user
 # filenames, destination paths, shell commands or codec flags cross the API.
 import os, shutil, subprocess, struct, tempfile, threading, re
 FILMS = {str(n) for n in (1,2,3,5,12,14,15,16,17,20,33,34,36,101,102,103)}
@@ -125,13 +125,16 @@ def render_movie(srv,work,scene,card,cmd,env):
     return data
 
 def media(srv,name,work,body):
+    if name=="enable-exports" and not body:
+        srv.exports.install()
+        return "application/json",json.dumps(srv.exports.status()).encode()
     if name=='roms':
         return drop_roms(srv,work,body)
     if name=='mp3':
         check_media(len(body)>44 and len(body)%4==0 and body[:4]==b'RIFF' and body[8:16]==b'WAVEfmt ' and
                     struct.unpack_from('<HHI',body,20)==(1,2,32000) and struct.unpack_from('<H',body,34)==(16,) and
                     struct.unpack_from('<I',body,40)[0]==len(body)-44)
-        subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-f','s16le','-ar','32000','-ac','2','-i','pipe:0',
+        subprocess.run([srv.exports.find()[name.split('/')[0]],'-nostdin','-loglevel','error','-f','s16le','-ar','32000','-ac','2','-i','pipe:0',
                         '-c:a','libmp3lame','-q:a','2','track.mp3'],cwd=work,input=body[44:],check=True,timeout=90)
         return 'audio/mpeg',(work/'track.mp3').read_bytes()
     kind,scene,card=name.split('/')
@@ -146,7 +149,7 @@ def media(srv,name,work,body):
     offset=16+struct.unpack_from('<I',data,4)[0]
     with subprocess.Popen(cmd+['--frames'],cwd=work,env=env,stdout=subprocess.PIPE) as source:
         try:
-            subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-f','rawvideo','-pixel_format','bgra','-video_size','320x200',
+            subprocess.run([srv.exports.find()[name.split('/')[0]],'-nostdin','-loglevel','error','-f','rawvideo','-pixel_format','bgra','-video_size','320x200',
                             '-framerate','35','-i','pipe:0','-f','s16le','-ar','44100','-ac','2','-skip_initial_bytes',str(offset),
                             '-i','film.fd','-vf','scale=960:720:flags=neighbor,setsar=1','-c:v','libx264','-threads','3','-preset','veryfast',
                             '-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','film.mp4'],
@@ -203,7 +206,7 @@ class Local(BaseHTTPRequestHandler):
         if name == 'info.json':
             mime, data = 'application/json', b'{"canFly":false}'
         elif name=="media.json":
-            mime,data='application/json',json.dumps({'encoder':bool(shutil.which('ffmpeg'))}).encode()
+            mime,data='application/json',json.dumps(srv.exports.status()).encode()
         elif name=="synth.json":
             devices={"selected":srv.flight.sound_choice(srv.profile)}
             for family in ("mt32","cm32l"):
@@ -267,6 +270,9 @@ def main():
         spec=importlib.util.spec_from_file_location("flight",ROOT/"flight.py")
         server.flight=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(server.flight)
+        spec=importlib.util.spec_from_file_location("fd_exports",ROOT/"exports.py")
+        server.exports=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server.exports)
         server.profile=args.profile
         server.media_lock=threading.Lock()
         server.last_film=None

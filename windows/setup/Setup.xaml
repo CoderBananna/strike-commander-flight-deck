@@ -46,18 +46,21 @@
           </StackPanel>
         </StackPanel>
       </Border>
-      <Grid Grid.Column="1" Margin="30,32,30,26">
+      <Grid Grid.Column="1" Margin="28,21,28,22">
         <StackPanel>
           <TextBlock Name="Step" Foreground="#FFBD47" FontFamily="Consolas" FontSize="14" Margin="0,0,0,10"/>
           <TextBlock Name="Title" FontWeight="Bold" FontSize="29" Foreground="White" Margin="0,0,0,12"/>
           <TextBlock Name="Lead" LineHeight="23"/>
-          <Border Margin="0,20,0,16" Background="#0B1725" BorderBrush="#304C62" BorderThickness="1" CornerRadius="4" Padding="14,11">
+          <Border Margin="0,12,0,12" Background="#0B1725" BorderBrush="#304C62" BorderThickness="1" CornerRadius="4" Padding="14,11">
             <StackPanel>
               <TextBlock Name="PathLabel" FontSize="12" Foreground="#82E4DF" FontFamily="Consolas" Margin="0,0,0,5"/>
               <TextBlock Name="Folder" FontFamily="Consolas" FontSize="14" LineHeight="18" TextTrimming="CharacterEllipsis" MaxHeight="56"/>
             </StackPanel>
           </Border>
+          <CheckBox Name="Steam" IsChecked="True" Content="Add Flight Deck to Steam" ToolTip="Add or refresh the shortcut and matching controller layouts. Setup asks before restarting Steam." Foreground="White" FontSize="16" Margin="0,1,0,10"/>
           <CheckBox Name="Option" Content="Add a desktop shortcut" Foreground="White" FontSize="16" Margin="0,1,0,12"/>
+          <CheckBox Name="Exports" Content="Enable MP3 and MP4 exports" Foreground="#82E4DF" FontSize="16" Margin="0,0,0,4" ToolTip="Only Asset Studio exports need FFmpeg. You can also add it later from Music or Cinema."/>
+          <TextBlock Name="MediaNote" FontSize="14" LineHeight="18" Foreground="#C5D2E0" Margin="0,0,0,9"/>
           <TextBlock Name="Note" Foreground="#AFC6D8" FontSize="15" LineHeight="20"/>
         </StackPanel>
         <StackPanel VerticalAlignment="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">

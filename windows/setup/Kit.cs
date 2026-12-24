@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
@@ -8,15 +9,22 @@ using System.Security.Cryptography;
 using Microsoft.Win32;
 
 // The only install target is a per-user program directory. No elevation,
-// executable patches, Steam changes, downloads or game detection during setup.
+// executable patches, Steam changes or game detection. Media tools are optional.
 internal static class Kit {
+#if PREVIEW
+ internal const string Name="Strike Commander - Flight Deck Preview";
+ const string Channel="Preview";
+#else
  internal const string Name="Strike Commander - Flight Deck";
+ const string Channel="";
+#endif
  internal const string Exe="Flight Deck.exe", RemoveExe="Uninstall Flight Deck.exe";
- const string Uninstall=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\StrikeCommanderFlightDeck";
+ const string Uninstall=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\StrikeCommanderFlightDeck"+Channel;
  internal static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs",Name);
  internal static readonly string Desktop=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
  internal static readonly string Programs=Environment.GetFolderPath(Environment.SpecialFolder.Programs);
  internal static readonly string Version=Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+ internal static readonly string DisplayVersion=Version+(Channel==""?"":" Preview "+Assembly.GetExecutingAssembly().GetName().Version.Revision);
  internal static Stream Resource(string name){return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);}
  internal static string Read(string name){using(var r=new StreamReader(Resource(name)))return r.ReadToEnd();}
  internal static string Digest(Stream s){
@@ -56,13 +64,7 @@ internal static class Kit {
    Require(OwnLink(Programs,root,true),"A Start menu shortcut already points to another copy. Rename it and try again.");
    if(desktop)Require(OwnLink(Desktop,root,true),"Another desktop shortcut has that name. Untick the desktop option or rename it.");
    using(var key=Registry.CurrentUser.CreateSubKey(Uninstall)){
-    key.SetValue("DisplayName",Name);
-    key.SetValue("DisplayVersion",Version);
-    key.SetValue("Publisher","Flight Deck community");
-    key.SetValue("InstallLocation",root);
-    key.SetValue("DisplayIcon",Path.Combine(root,Exe));
-    key.SetValue("NoModify",1);key.SetValue("NoRepair",1);
-    key.SetValue("UninstallString","\""+Path.Combine(root,RemoveExe)+"\"");
+    WriteEntry(key,root);
    }
   }catch{
    if(startNew&&OwnLink(Programs,root,false))File.Delete(Link(Programs));
@@ -70,13 +72,38 @@ internal static class Kit {
    throw;
   }
  }
+ internal static void WriteEntry(RegistryKey key,string root){
+    key.SetValue("DisplayName",Name);
+    key.SetValue("DisplayVersion",DisplayVersion);
+    key.SetValue("Publisher","Flight Deck community");
+    key.SetValue("InstallLocation",root);
+    key.SetValue("DisplayIcon",Path.Combine(root,Exe));
+    key.SetValue("NoModify",1);key.SetValue("NoRepair",1);
+    key.SetValue("UninstallString","\""+Path.Combine(root,RemoveExe)+"\"");
+ }
  internal static bool Managed(string root){
   return File.Exists(Path.Combine(root,RemoveExe)) && File.Exists(Path.Combine(root,Exe));
+ }
+ // Only run the exact launcher recorded in this installer's inventory.
+ internal static int SteamStep(bool remove,out string uri){
+  uri=null;
+  string launcher=Path.Combine(Root,Exe);
+  if(!File.Exists(launcher))return remove?0:1;
+  using(var input=File.OpenRead(launcher))if(Digest(input)!=Inventory()[Exe])return remove?0:1;
+  var si=new ProcessStartInfo(launcher,remove?"--remove-steam":"--setup-steam"){
+    UseShellExecute=false,RedirectStandardOutput=true,WorkingDirectory=Root};
+  using(var p=Process.Start(si)){
+   string output=p.StandardOutput.ReadToEnd().Trim();
+   p.WaitForExit();
+   if(p.ExitCode==0&&System.Text.RegularExpressions.Regex.IsMatch(output,@"^steam://rungameid/\d+$"))uri=output;
+   return p.ExitCode;
+  }
  }
  // All file names and digests come from the build, never from the destination.
  // Preserve additions and edited files on removal, including saved projects.
  internal static void RemoveFiles(string root){
   Regular(root);
+  ExportTools.Remove(root);
   var dirs=new HashSet<string>();
   foreach(var item in Inventory()){
    string file=FileIn(root,item.Key);
@@ -91,9 +118,13 @@ internal static class Kit {
 #if REMOVE
  [STAThread] static void Main(){
   if(!String.Equals(Assembly.GetExecutingAssembly().Location,Path.Combine(Root,RemoveExe),StringComparison.OrdinalIgnoreCase))return;
-  if(System.Windows.MessageBox.Show("Remove Flight Deck "+Version+" from this account?\n\nYour game, pilot saves and projects stay on this PC. If you added Flight Deck to Steam, first remove the shortcut from Flight Deck’s Steam setup.","Remove Flight Deck",System.Windows.MessageBoxButton.OKCancel,System.Windows.MessageBoxImage.Question)!=System.Windows.MessageBoxResult.OK)return;
+  if(System.Windows.MessageBox.Show("Remove Flight Deck "+DisplayVersion+" from this account?\n\nYour game, pilot saves and projects stay on this PC. If you added this copy to Steam, you’ll be asked about its shortcut next.","Remove Flight Deck",System.Windows.MessageBoxButton.OKCancel,System.Windows.MessageBoxImage.Question)!=System.Windows.MessageBoxResult.OK)return;
   try{
    CheckClosed(Root);
+   string ignored;
+   int steam=SteamStep(true,out ignored);
+   if(steam==6)return;
+   if(steam!=0)throw new IOException("Close Flight Deck and any Steam games, then try again. You can also remove the shortcut from Steam setup first.");
    RemoveFiles(Root);
    foreach(string dir in new[]{Desktop,Programs})if(OwnLink(dir,Root,false))File.Delete(Link(dir));
    Registry.CurrentUser.DeleteSubKey(Uninstall,false);
@@ -133,7 +164,7 @@ internal static class Kit {
     using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)){
      int i=0,total=files.Count;
      foreach(var entry in zip.Entries){
-      const string prefix="Flight Deck/";
+      string prefix=Read("prefix");
       Require(entry.FullName.StartsWith(prefix,StringComparison.Ordinal),"Unexpected ZIP folder.");
       string name=entry.FullName.Substring(prefix.Length).Replace('/','\\');
       Require(files.ContainsKey(name),"Unexpected ZIP entry.");
@@ -150,6 +181,7 @@ internal static class Kit {
    Require(files.Count==0,"Missing files in package.");
    using(var output=new FileStream(Path.Combine(work,RemoveExe),FileMode.CreateNew,FileAccess.Write))
    using(var input=Resource("uninstall"))input.CopyTo(output);
+   if(updating)ExportTools.Preserve(root,work);
    progress(96,"Creating shortcuts for this Windows account");
    if(updating)Directory.Move(root,backup);
    try{

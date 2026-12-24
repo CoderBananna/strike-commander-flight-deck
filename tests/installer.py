@@ -469,4 +469,13 @@ fi''')]:
         launch_installer(dest/'Manage Flight Deck.sh')
         wait_start(['confirm','confirm','close','start','confirm','close','start'])
         assert not installer['integration_found'](home,dest,client,'12') and dest.exists()
-        print("Verified repair, direct confirmation, Steam restart, offline manager and real Steam shortcut writer on Linux.")
+        env["ACTION"]="repair"
+        launch_installer(dest/"Manage Flight Deck.sh")
+        assert installer["integration_found"](home,dest,client,"12")
+        (dest/"profile").mkdir(exist_ok=True)
+        (dest/"profile/PILOT.SAV").write_bytes(b"preserve")
+        env["ACTION"]="uninstall"
+        launch_installer(dest/"Manage Flight Deck.sh")
+        assert not dest.exists() and not installer["integration_found"](home,dest,client,"12")
+        assert next(home.glob("SC-Deck-removed-*/profile/PILOT.SAV")).read_bytes()==b"preserve"
+        print("Verified repair, confirmation, Steam restart, offline manager, shortcut removal and uninstall with pilot backup on Linux.")

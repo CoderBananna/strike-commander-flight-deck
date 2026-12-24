@@ -1,4 +1,12 @@
-FLIGHT DECK 2.1.2 TEST 8   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 9   /   STEAM DECK   /   DESKTOP STUDIO
+
+New installation? In Desktop Mode extract SC-Deck, exit Steam and run
+Setup.sh. For an existing kit, use the Preview 9 command on GitHub.
+
+Run Manage Flight Deck.sh in Desktop Mode to enable exports or choose
+Uninstall and keep a backup. This removes the managed Steam shortcut
+and moves your kit and pilot into a dated folder. It keeps the original
+game and uses the same disk space. The menu works offline.
 
 Open Strike Commander - Flight Deck through Steam. Wheel feedback is
 on by default. You'll feel a tick at lift-off and a bump on landing.
@@ -20,8 +28,10 @@ or filename. Try switching sound cards while listening to the same track.
 Choose Cinema, pick a film and press Play. The CD game prepares it
 locally. Open Inspect below the player to see the individual drawings.
 Drop both .ROM files or one ZIP onto Music or Cinema. Use Which files?
-for the exact names. MP3 and MP4 export use FFmpeg on your PATH.
-See Asset Studio.txt for the details.
+for the exact names. Want to save MP3s and MP4s? If you skipped the
+optional FFmpeg download in Setup, choose Enable media exports in
+Music or Cinema. If it's already available, just use Save MP3 or Save
+MP4. Playback and WAV work without it.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. All start off on a fresh installation.

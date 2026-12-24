@@ -59,7 +59,7 @@ export async function mount(root,api){
   $('#mp3').disabled=!blob||!canEncode||exporting;$('#wav').disabled=!blob;
   $('#export-tip').textContent=exporting?'Saving MP3…':blob?'For personal use · '+devices[model]:'Play a track first to prepare your copy.';
  }
- encoder($('#mp3'),$('.export-help')).then(ok=>{canEncode=ok;exportState()});
+ encoder('mp3',$('.export-help'),ok=>{canEncode=ok;exportState()});
  async function save(mp3){
   if(!blob)return;
   const file='Strike Commander - '+track.title+' - '+devices[model]+' - '+track.file;

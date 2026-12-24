@@ -62,6 +62,9 @@ a{color:var(--aqua)}code{font:500 13px var(--mono)}
 .rom-panel th,.rom-panel strong{color:var(--ink)}
 .rom-notice,.export-help{color:var(--aqua);margin-top:10px}
 .rom-notice.warn,.export-help{color:var(--gold)}
+.export-help:not(:empty){display:flex;gap:12px;align-items:center;flex-wrap:wrap;line-height:1.5}
+.export-help span{flex:1 1 200px;color:var(--muted)}
+.export-help .btn{color:var(--aqua);border-color:var(--aqua)}
 .media-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .media-actions small{color:var(--muted)}
 

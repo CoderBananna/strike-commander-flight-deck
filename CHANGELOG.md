@@ -2,6 +2,45 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.2 Preview 9 · Steam shortcuts, optional media exports and uninstall
+
+**Windows Setup now adds Flight Deck to Steam by default.** If you just want to fly, leave the optional FFmpeg download unticked. You can add it later from Asset Studio, even if you’re running the ZIP.
+
+### Steam Deck and Linux
+
+Already running 2.1.1 or one of the first eight 2.1.2 previews? Finish your flight, close Flight Deck and leave Steam running. In **Desktop Mode**, paste this into **Konsole**.
+
+```bash
+curl -fsSL --connect-timeout 15 --retry 2 https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-Preview-9.sh | bash
+```
+
+Choose **Install Preview 9**. The installer backs up your kit and restarts Steam. In your Steam library, open **Strike Commander - Flight Deck**. Look for **PORTABLE 2.1.2 TEST 9** on the blue menu. The regular Strike Commander entry still launches the original game.
+
+- **First install** — Extract the [Steam Deck ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-2.1.2-preview.9-Steam-Deck.zip), exit Steam and run **Setup.sh** in Desktop Mode.
+- **Return to 2.1.1** — Run the command again and choose **Return to stable 2.1.1**.
+- **Uninstall** — Run the command again or open **Manage Flight Deck.sh** in your SC-Deck folder. Choose **Uninstall and keep a backup**. This removes the managed shortcut and moves your kit and saves to a dated folder. It keeps the original game and uses the same amount of disk space.
+
+### Windows
+
+Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-2.1.2-preview.9-Windows-Setup.exe). Leave **Add Flight Deck to Steam** ticked for the shortcut and matching controller layouts. Setup asks before restarting Steam. If you’re in the middle of a game, skip that step and use **Steam setup** in Flight Deck later.
+
+Open **Strike Commander - Flight Deck Preview 9** in Steam. The wizard refreshes your earlier preview shortcut and keeps the stable installation separate. For a new pilot it starts with Joystick. If you’ve already chosen Keyboard, it remembers.
+
+- **Uninstall** — Close Flight Deck. In Windows **Settings → Apps → Installed apps**, find **Strike Commander - Flight Deck Preview**. The uninstaller also offers to remove its managed Steam shortcut. Your pilot saves stay put.
+- **Portable** — Extract the [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2-preview.9/Flight-Deck-2.1.2-preview.9-Windows.zip) and run **Flight Deck.exe**. Use **Steam setup** to add or remove its shortcut. The ZIP doesn’t register itself in Installed apps.
+
+### Saving music and films
+
+Open **Asset Studio → Music** or **Cinema**. If **Save MP3** or **Save MP4** needs FFmpeg, choose **Enable media exports**. Leave Studio open while it checks the download. You can save straight away.
+
+Both installers check for a compatible FFmpeg first. If you need a copy, the optional download is about 120 MB on 64-bit Windows or 65 MB on x86-64 Linux. Flight Deck verifies the archive and keeps the tool in its own folder. There’s no system-wide install. If you skip the download or your connection drops, you can still play, watch the films, listen to the music and save WAV files.
+
+We checked all nine Deck upgrade and rollback paths with test pilots, ran the maintenance menu on Linux and tested Windows Setup with and without FFmpeg. Steam shortcut changes were tested with temporary libraries. We’d love to hear how it goes on a physical Deck.
+
+This is a **prerelease**. [2.1.1 remains the stable download](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). You’ll need your own copy of Strike Commander. Game files, ROMs, recordings and FFmpeg aren’t bundled.
+
+[Previous preview and Cinema notes](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.2-preview.8) · [FFmpeg builds](https://github.com/CoderBananna/strike-commander-flight-deck/blob/v2.1.2-preview.9/docs/engine/media-exports.md) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
+
 ## 2.1.2 Preview 8 · Cinema, wheel feedback and radio calls through the grips
 
 **Wheel feedback is on by default.** Give mission 1B a crack. You’ll feel a little tick as you lift off, a click when the gear locks up, a firmer clunk when it locks down and a bump on touchdown.
