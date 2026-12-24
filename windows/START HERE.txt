@@ -1,7 +1,7 @@
-FLIGHT DECK 2.1.2 TEST 6   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2 TEST 7   /   WINDOWS PREVIEW
 
 Extract the whole folder and run Flight Deck.exe. Use Steam setup to add
-the Preview 6 shortcut or update your earlier test shortcut. Open the preview
+the Preview 7 shortcut or update your earlier test shortcut. Open the preview
 through Steam for the matching layout. The previews share a pilot profile
 and preferences. Your usual Flight Deck shortcut and pilot stay separate.
 
@@ -17,6 +17,9 @@ Flight Deck keeps a private copy of each pair. No ROMs are supplied.
 Open Asset Studio and choose Music player. Search by title or filename
 and try changing sound cards while the track plays. The player keeps
 your place. This choice only affects Studio.
+
+If you tried Preview 6, give Main menu (FILE23.XMI) another go. We've
+fixed the missing notes on both Rolands. Reopen Studio from this build.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. These options use the 64-bit game

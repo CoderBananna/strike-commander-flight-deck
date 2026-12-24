@@ -31,7 +31,21 @@ for(const fm of [false,true]){
   const config=fm?{patch}:{patch,ctrl:rom('CONTROL'),pcm:rom('PCM')};
   const chosen=tracks.filter(t=>process.env.FD_ALL_MUSIC==='1'||['0-23','1-97','1-101','2-1'].includes(t.id));
   for(const t of chosen){
-   const wav=render(await engine(mod),{bytes:t.bytes,...config});
+   const w=await engine(mod);
+   const wav=render(w,{bytes:t.bytes,...config});
+   if(!fm&&t.id==='0-23'){
+    // FILE23 used to sound plausible but only 434 of 716 notes started.
+    const notes=parse(t.bytes).events.filter(e=>e[1]>>4===9&&e[3]>0);
+    assert.equal(notes.length,716);
+    assert.equal(w.starts(),notes.length,model+' main menu repeats');
+    const intro=await engine(mod);
+    render(intro,{bytes:t.bytes,...config},undefined,3);
+    assert.equal(intro.starts(),notes.filter(e=>e[0]<360).length,model+' first three seconds');
+    for(const method of ['msg','sysex']){
+     const full=await engine(mod);
+     assert.throws(()=>render({...full,[method]:()=>0},{bytes:t.bytes,...config}),/queue filled/);
+    }
+   }
    const header=new DataView(wav);
    assert.equal(header.getUint32(24,true),32000);
    assert.equal(header.getUint32(40,true)+44,wav.byteLength);

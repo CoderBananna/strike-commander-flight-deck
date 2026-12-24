@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 6',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 7',0x17)
     line(2,4,'─'*72,0x19)
     line(24 if mode<2 else 4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(3 if mode<2 else 5,7,' '*66,0x30)
@@ -91,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 6','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 7','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',

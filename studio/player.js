@@ -15,11 +15,18 @@ function roland(w,pool,ctrl,pcm){
  copy(0,ctrl);copy(1,pcm);
  if(!w.start(ctrl.length,pcm.length))throw Error('Munt could not open this pair of ROMs.');
  const channelsById=channels(),slots=new Map(),patches=new Map();
+ function queued(ok){
+  if(!ok)throw Error('The Roland MIDI queue filled up. Playback stopped to avoid missing notes.');
+ }
+ function sendPacket(packet){
+  if(packet.length>65536)throw Error('Roland configuration message too large.');
+  copy(2,packet);queued(w.sysex(packet.length));
+ }
  function write(area,addr,data){
   const hi=(addr>>7)&127,lo=addr&127;
   const sum=area+hi+lo+data.reduce((n,b)=>n+b,0);
   const packet=Uint8Array.of(240,65,16,22,18,area,hi,lo,...data,(-sum)&127,247);
-  copy(2,packet);w.sysex(packet.length);
+  sendPacket(packet);
  }
  function install(program,bank){
   const key=bank*128+program;
@@ -55,7 +62,7 @@ function roland(w,pool,ctrl,pcm){
  write(3,144+(30-24)*4,[70,100,11,1]);write(3,144+(32-24)*4,[70,100,3,1]);
  return (s,x,y)=>{
   const id=s&15,c=channelsById[id],type=s>>4;
-  if(s===240){copy(2,Uint8Array.of(240,...x));w.sysex(x.length+1);return}
+  if(s===240){sendPacket(Uint8Array.of(240,...x));return}
   if(type===11){
    if(x===114){c.bank=y;return}
    if(x>=61&&x<=63){write(16,x-60,[y]);return}
@@ -67,7 +74,7 @@ function roland(w,pool,ctrl,pcm){
    if(x>=110&&x<120)return;
   }
   if(type===12&&id!==9){select(x,c.bank);c.program=x}
-  w.msg(s|(x<<8)|(y<<16));
+  queued(w.msg(s|(x<<8)|(y<<16)));
  };
 }
 function adlib(w,pool){

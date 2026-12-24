@@ -1,4 +1,4 @@
-FLIGHT DECK 2.1.2 TEST 6   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 7   /   STEAM DECK   /   DESKTOP STUDIO
 
 Open Strike Commander - Flight Deck through Steam. On the blue menu,
 highlight Afterburner rumble or Touchdown rumble and press A. Confirm
@@ -13,6 +13,9 @@ when starting a flight with a missing pair. No ROMs are supplied.
 
 In Desktop Mode, run Asset Studio.sh and choose Music. Search by title
 or filename. Try switching sound cards while listening to the same track.
+
+If you tried Preview 6, give Main menu (FILE23.XMI) another go. We've
+fixed the missing notes on both Rolands. Reopen Studio from this build.
 
 You can also switch on damage rumble, weapon rumble, flare and chaff
 rumble and the remaining count. All start off on a fresh installation.

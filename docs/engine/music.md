@@ -1,4 +1,4 @@
-# Strike Commander music in Preview 6
+# Strike Commander music in Asset Studio
 
 Open **Asset Studio → Music** and give **Main menu** a go. Let it play for a few seconds, then switch between the sound cards. The browser prepares the same section for the new card and picks up where you left off. You can change the sound for your next flight separately under **Launch options**.
 
@@ -25,6 +25,16 @@ In Studio a browser worker reads the current track, loads Munt and opens the cho
 The MT instrument table starts with six-byte records containing a patch number, bank and offset. Each custom instrument contains 14 bytes of common data and four 58-byte partials. The player handles bank selection on controller 114, patch changes, the game's rhythm assignments, reverb and bend settings. This explains one way a standalone player can get instruments wrong even if the patches loaded. We have no record of exactly what Pekka changed in XPLAY. His mention of the Origin FX demo concerns his investigation. Flight Deck needs no demo files.
 
 For AdLib, Studio reads the game's STRIKE.AD patches and runs Nuked OPL3 in compatibility mode. This preview uses simplified nine-voice assignment. The player doesn't run the complete game audio driver. Voice stealing, effect patches, mix levels, loop points and transitions can differ. Pekka used a physical MT-32 and mastered his recordings afterwards.
+
+## Where the missing notes went in Preview 6
+
+Give the first second of Main menu (`RMUSIC.PAK / FILE23.XMI`) a listen. Seven notes were missing there alone. We checked the timing first. The same 84 events on one channel spanned 13.72 seconds in Studio and 13.75 seconds in a capture from the CD game.
+
+We then counted how many notes actually started in Munt. Studio sent all 716 note-ons. Only 434 started on each Roland. When the same key plays again, Munt sometimes needs a few samples to free the previous voice. Calling `playMsgNow` once lost the new note in that gap.
+
+From Preview 7, Studio uses Munt's `playMsg` and `playSysex` queue. Munt retries the waiting note, and instrument changes stay in order. If that queue fills up, Studio reports it. We left the XMI timing and the in-game driver alone.
+
+The regression test uses Munt's voice callbacks to count starts in the opening three seconds and across the whole track. Both the MT-32 and CM-32L now start all 716. That checks this particular fault. It doesn't establish that every cue sounds identical to the original hardware.
 
 ## Checks
 

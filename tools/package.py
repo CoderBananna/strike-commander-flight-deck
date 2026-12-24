@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.2-preview.6"
-DECK_VERSION = "2.1.2-preview.6"
+WINDOWS_VERSION = "2.1.2-preview.7"
+DECK_VERSION = "2.1.2-preview.7"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -95,7 +95,7 @@ def windows_archive():
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})
     windows.update({"Steering/"+f: ROOT/"Build"/"Steering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
     windows["Guides/Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
-    return archive("Windows", "Flight Deck Preview 6" if "-" in WINDOWS_VERSION else "Flight Deck", windows, WINDOWS_VERSION)
+    return archive("Windows", "Flight Deck Preview 7" if "-" in WINDOWS_VERSION else "Flight Deck", windows, WINDOWS_VERSION)
 
 
 def main():

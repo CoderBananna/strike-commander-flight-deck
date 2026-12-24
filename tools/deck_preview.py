@@ -1,12 +1,12 @@
-"""Build the Test 6 offline updater for stable and the five earlier tests.
-Run tools/package.py --zip-only first. Put the 2.1.1, Test 2, Test 3, Test 4 and Test 5 Deck ZIPs in dist.
+"""Build the Test 7 offline updater for stable and the six earlier tests.
+Run tools/package.py --zip-only first. Put the 2.1.1, Test 2, Test 3, Test 4, Test 5 and Test 6 Deck ZIPs in dist.
 The two payloads only contain changed files, source and Setup.sh.
 """
 from pathlib import Path
 import zipfile, io, hashlib, base64, sys, subprocess
 source=Path('site/install.sh').read_text('utf8')
 stable=Path('dist/Flight-Deck-2.1.1-Steam-Deck.zip')
-preview=Path('dist/Flight-Deck-2.1.2-preview.6-Steam-Deck.zip')
+preview=Path('dist/Flight-Deck-2.1.2-preview.7-Steam-Deck.zip')
 def sha(b):return hashlib.sha256(b).hexdigest()
 assert sha(stable.read_bytes())=='c52d27a5df560026f667dd9da98157c44585340b1c055687fd0e67472a6fef83'
 with zipfile.ZipFile(stable) as base, zipfile.ZipFile(preview) as trial:
@@ -38,6 +38,10 @@ previous5=Path('dist/Flight-Deck-2.1.2-preview.5-Steam-Deck.zip')
 assert sha(previous5.read_bytes())=='f30999ff0f6c5696bdc780b82ada0a49fd59f000bc78a866a6462ca512befdb6'
 with zipfile.ZipFile(previous5) as prior:
  fifth={k:prior.read('SC-Deck/'+k) for k in parts if 'SC-Deck/'+k in prior.namelist()}
+previous6=Path('dist/Flight-Deck-2.1.2-preview.6-Steam-Deck.zip')
+assert sha(previous6.read_bytes())=='bc848fa8f2c0ff03a385341ef0edff5251334042e83ac22386266355ab56a028'
+with zipfile.ZipFile(previous6) as prior:
+ sixth={k:prior.read('SC-Deck/'+k) for k in parts if 'SC-Deck/'+k in prior.namelist()}
 def hashes(files):
  return {k:sha(files[k]) if k in files else None for k in parts}
 def pack(items):
@@ -52,7 +56,7 @@ def pack(items):
 # Re-use the stable installer's staged copy, Steam pause, integration, save
 # verification and backup. Restrict the menu to installing or reversing this trial.
 source='''#!/usr/bin/env bash
-# Flight Deck 2.1.2 TEST 6. Reversible update for 2.1.1 and all five previous tests.
+# Flight Deck 2.1.2 TEST 7. Reversible update for 2.1.1 and all six previous tests.
 # Finish your flight and leave Steam running. Run again to return to 2.1.1.
 # Two ZIPs below contain just the changed kit files, source and Setup.sh.
 # The normal SteamOS maintenance script remains in your SC-Deck folder.
@@ -63,7 +67,7 @@ a=source.index('def action_for(version):')
 b=source.index('\ndef nothing_running():',a+10)
 source=source[:a]+'''def action_for(version,dest):
     name=preview_version(dest)
-    label="Return to stable 2.1.1" if name=="2.1.2 TEST 6" else "Try the music player (Preview 6)"
+    label="Return to stable 2.1.1" if name=="2.1.2 TEST 7" else "Try the Roland fix (Preview 7)"
     return choose("Flight Deck   /   Music player\\nInstalled "+name+"   /   Your current folder will be backed up.",
                   [("update", label), ("exit","Exit without changes")])
 '''+source[b:]
@@ -76,7 +80,7 @@ source=source.replace('                unpack(archive,staged)','''              
                     for relative,stable_hash in known_files["2.1.1"].items():
                         if stable_hash is not None:continue
                         extra=staged/relative
-                        require(hashlib.sha256(extra.read_bytes()).hexdigest()==known_files["2.1.2 TEST 6"][relative], "Source changed.")
+                        require(hashlib.sha256(extra.read_bytes()).hexdigest()==known_files["2.1.2 TEST 7"][relative], "Source changed.")
                         extra.unlink()
                 # Replace only verified support files in the staged profile.
                 # This allows the original 2.1.1 verifier to check a downgrade.
@@ -95,7 +99,7 @@ def preview_version(dest):
 def prepare_preview(dest,archive):
     previous=preview_version(dest)
     known=known_files[previous]
-    rollback=previous=="2.1.2 TEST 6"
+    rollback=previous=="2.1.2 TEST 7"
     digest,data=payloads[rollback]
     for name,expected in known.items():
         path=dest/name
@@ -113,14 +117,14 @@ def prepare_preview(dest,archive):
     with archive.open("xb") as f:f.write(buf)
     return rollback
 '''
-section+='known_files='+repr({'2.1.1':hashes(old),'2.1.2 TEST 1':hashes(first),'2.1.2 TEST 2':hashes(second),'2.1.2 TEST 3':hashes(third),'2.1.2 TEST 4':hashes(fourth),'2.1.2 TEST 5':hashes(fifth),'2.1.2 TEST 6':hashes(parts)})+'\npayloads={\n'
+section+='known_files='+repr({'2.1.1':hashes(old),'2.1.2 TEST 1':hashes(first),'2.1.2 TEST 2':hashes(second),'2.1.2 TEST 3':hashes(third),'2.1.2 TEST 4':hashes(fourth),'2.1.2 TEST 5':hashes(fifth),'2.1.2 TEST 6':hashes(sixth),'2.1.2 TEST 7':hashes(parts)})+'\npayloads={\n'
 for rollback,dst in [(False,parts),(True,old)]:
  blob=pack(dst)
  section+=repr(rollback)+': ('+repr(sha(blob))+',b"""\n'+base64.encodebytes(blob).decode()+'"""),\n'
 section+='}\n'
 source=source.replace('if __name__ == "__main__":',section+'\nif __name__ == "__main__":')
 # The preview builds on the system installer, not a custom profile copier.
-output=Path(sys.argv[1]) if len(sys.argv)>1 else Path('dist/Flight-Deck-Preview-6.sh')
+output=Path(sys.argv[1]) if len(sys.argv)>1 else Path('dist/Flight-Deck-Preview-7.sh')
 compile(source.split("<<'FLIGHT_DECK_PYTHON'\n",1)[1].split('\nFLIGHT_DECK_PYTHON')[0],'preview','exec')
 assert 'def action_for(version,dest)' in source and 'def preview_version' in source
 output.write_text(source,encoding='utf8',newline='\n')

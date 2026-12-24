@@ -1,11 +1,14 @@
 STRIKE COMMANDER   /   FLIGHT DECK
-ASSET STUDIO   •   Flight Deck 2.1.2 Preview 6
+ASSET STUDIO   •   Flight Deck 2.1.2 Preview 7
 
 MUSIC   /   LISTEN TO THE ORIGINAL SCORE
 
 Try the main menu first. Press Play, let it get going and swap between
 AdLib, MT-32 and CM-32L. It takes a moment to prepare each version.
 You'll pick up where you left off. Your choice here won't change the game.
+
+If you tried Preview 6, give Main menu (FILE23.XMI) another go. We've
+fixed the missing notes on both Rolands. Reopen Studio from this build.
 
 AdLib works straight away. For the Rolands, add your own control and PCM
 ROMs in the launcher first. See START HERE for the Windows and Deck steps.
