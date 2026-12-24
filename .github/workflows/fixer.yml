@@ -15,5 +15,7 @@ jobs:
           python-version: '3.13'
       - name: Test the exact trial installer and Linux pulse packets
         run: python tests/fixer.py
+      - name: Check that QR compression and decoding preserve every report
+        run: python tests/report_codec.py
       - name: Exercise stable installer fixtures
         run: python tests/installer.py

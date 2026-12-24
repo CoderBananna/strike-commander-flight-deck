@@ -47,6 +47,16 @@ Reports contain a UTC timestamp, version, stage, selected failure codes, platfor
 
 Review the text before sharing. No terminal transcript, account IDs, personal paths, USB serials, raw stick motion, ROMs or pilot saves go into the QR. The QR generator runs locally using [Kazuhiko Arase’s qrcode-generator 1.4.4](https://github.com/kazuhikoarase/qrcode-generator) under its [MIT licence](../../support/vendor/LICENSE.txt). The browser lab listens only on this computer with a random session address. It stops on Finish or after 20 minutes idle. The GitHub button opens [a new public issue](https://github.com/CoderBananna/strike-commander-flight-deck/issues/new). You decide what to attach and submit.
 
+## Sending a long report
+
+If your report fits in one QR code, your phone can read it as plain text. When compression saves you a photo, Flight Deck does it automatically. A phone scanner may show a string starting with **FDZ1**. Just send the photo. If you’d rather read it on the phone, choose **Show plain QR codes**. **Read report** and **Copy report** always give you the original text.
+
+For several squares, include every numbered photo. If a code is missing we can tell you which one to send again. Older browsers without compression support show the plain codes.
+
+To read compressed reports locally, run `python tools/read_report.py first.jpg second.jpg` with the photos in any order. For photos, install Pillow and zxing-cpp in your Python environment. You can also put the text from each scan on a separate line in a .txt file and pass that file to the same command using just Python. Keep the spaces inside each code.
+
+The [viewer](../../support/qr-report.js) compresses the whole report with zlib, then uses Base45 in QR alphanumeric mode. Each part carries a version, the report’s Adler-32 checksum and its position in the set. The [reader](../../tools/read_report.py) checks for missing, conflicting or damaged parts and limits the expanded report to 64 KiB. Everything runs locally.
+
 ## Reproducing the trial
 
 Run `python tools/fixer.py` from the trial branch to build the standalone Linux script and optional ZIP. The script embeds a SHA-256 check for the exact ZIP and each member. Only the report HTML is compressed inside the script. The [diagnostics](../../support/diagnostics.py), [menu](../../support/menu.py), [lab](../../support/lab.py) and [builder](../../tools/fixer.py) are here for inspection. Run `python tests/fixer.py` on x86-64 Linux with a C compiler to check the pulse layout, removal safeguards and installer error handling. For the Windows trial use Build.ps1 with the normal Flight Deck runtime dependencies, then `py -3 tools/fixer.py --windows`. The wizard tests run against a disposable folder. Run `./Build.ps1 -TestRumble` for the two virtual SDL controllers. This tests controller selection, one-channel output, stopping, replay, disconnects and an input-only stick without needing physical pads.

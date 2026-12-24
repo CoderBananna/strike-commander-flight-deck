@@ -157,7 +157,7 @@ async function share(read){
  stopLive();
  try{
   const r=await api('report',{hold:$('hold').value,rumble:$('rumble').value});
-  $('lab').hidden=true;$('back').hidden=false;openReport(r.text);view(read);
+  $('lab').hidden=true;$('back').hidden=false;await openReport(r.text,read);
   if(!r.saved)$('notice').textContent='Couldn’t save to disk. Copy your report before closing.';
  }catch(e){error(e)}
 }

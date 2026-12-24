@@ -14,6 +14,7 @@ button:disabled{opacity:.46;cursor:default}.gold{background:#ffbe50;color:#08162
 .on,button[aria-pressed=true]{color:#06141c;background:#82e3d2;border-color:#82e3d2}
 .panel{background:#0d1d2df0;border:1px solid #33526a;border-radius:14px;padding:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 10px}
+#packing{margin-bottom:12px}
 #photo{text-align:center}canvas{background:white;image-rendering:pixelated;width:min(100%,64vh);max-width:520px;height:auto}
 textarea{display:block;width:100%;height:min(55vh,490px);background:#081523;color:#d8f7ff;border:1px solid #436279;border-radius:8px;padding:12px;font:16px/1.5 monospace;overflow-wrap:anywhere}
 [hidden]{display:none!important}#paging{margin:6px auto;max-width:410px}
@@ -29,6 +30,7 @@ textarea{display:block;width:100%;height:min(55vh,490px);background:#081523;colo
 <p>Have a read before you share it. Nothing gets sent automatically.</p>
 <div class="row"><button id="read">Read report</button><button id="show">Show QR</button></div>
 <p class="small" id="tip"></p>
+<div id="packing" hidden><p id="saving" class="small"></p><button id="switchQR">Show plain QR codes</button></div>
 <div class="row"><button class="gold" id="copy">Copy report</button><a href="https://github.com/CoderBananna/strike-commander-flight-deck/issues/new" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open GitHub issue ↗</a></div>
 <p id="notice" role="status"></p>
 <p>Paste the text or attach the QR photo to a GitHub issue. Tell us what you tried and what went wrong. Issues are public.</p>
@@ -46,11 +48,12 @@ textarea{display:block;width:100%;height:min(55vh,490px);background:#081523;colo
 </script>
 <script>
 'use strict';
+/*REPORT_CODEC*/
 const $=id=>document.getElementById(id);
-let pages=[],index=0;
+let pages=[],index=0,rawPages=[],packedPages=null,revision=0;
 function draw(){
  const code=qrcode(0,'M');
- code.addData((pages.length>1?'FD '+(index+1)+'/'+pages.length+'\n':'')+pages[index],'Byte');
+ code.addData(pages[index],pages===packedPages?'Alphanumeric':'Byte');
  code.make();
  const n=code.getModuleCount(),c=$('qr'),ctx=c.getContext('2d');
  c.width=c.height=(n+8)*8;
@@ -63,21 +66,31 @@ function draw(){
 function view(text){
  $('reading').hidden=!text;$('photo').hidden=text;
  $('read').setAttribute('aria-pressed',text);$('show').setAttribute('aria-pressed',!text);
- $('tip').textContent=text?'Copy the whole report in one go.':(pages.length>1?'Photograph each of the '+pages.length+' codes in order.':'Photograph the square and its white border.');
- if(!text)draw();
+ $('tip').textContent=text?'Copy the whole report in one go.':!pages.length?'Preparing your QR code…':pages.length>1?'Photograph all '+pages.length+' numbered codes, including the white borders.':'Photograph the square and its white border.';
+ $('packing').hidden=text||!packedPages;
+ if(packedPages){
+  const compact=pages===packedPages;
+  $('saving').textContent=compact?'Compressed to '+pages.length+' photo'+(pages.length===1?'':'s')+' instead of '+rawPages.length+'. Send the photo directly.':'Plain text for your phone’s QR reader.';
+  $('switchQR').textContent=compact?'Show plain QR codes':'Use compressed QR';
+ }
+ $('qr').hidden=!pages.length;
+ if(!pages.length)$('paging').hidden=true;
+ else if(!text)draw();
 }
-function openReport(s){
+async function openReport(s,readFirst=false){
+ const current=++revision;
  $('report').hidden=false;
  $('content').value=s;$('notice').textContent='';
- pages=[];index=0;
- let current='';
- for(const line of s.split('\n')){
-  if(current && current.length+line.length>530){pages.push(current.trimEnd());current=''}
-  current+=line+'\n';
- }
- if(current.trim())pages.push(current.trimEnd());
- view(false);window.scrollTo(0,0);
+ pages=[];index=0;packedPages=null;rawPages=FlightQR.plain(s);
+ view(readFirst);window.scrollTo(0,0);
+ const packed=await FlightQR.pack(s,rawPages);
+ if(current!==revision)return;
+ packedPages=packed;pages=packed||rawPages;
+ view(!$('reading').hidden);
 }
+$('switchQR').onclick=()=>{
+ pages=pages===packedPages?rawPages:packedPages;index=0;view(false);
+};
 $('read').onclick=()=>view(true);$('show').onclick=()=>view(false);
 $('prev').onclick=()=>{if(index>0){index--;draw()}};
 $('next').onclick=()=>{if(index+1<pages.length){index++;draw()}};

@@ -28,6 +28,7 @@ def report():
     license=text("vendor/LICENSE.txt")
     library="/*\n"+license+"*/\n"+text("vendor/qrcode.js")
     doc=swap(text("report.html"),"/*QR_LIBRARY*/",library)
+    doc=swap(doc,"/*REPORT_CODEC*/",text("qr-report.js"))
     BUILD.mkdir(parents=True,exist_ok=True)
     (BUILD/"report.html").write_bytes(doc.encode("utf8"))
     return doc
