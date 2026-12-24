@@ -386,7 +386,7 @@ partial class Flight{
    if(args.Length==1&&args[0]=="--neosc")return Neo.Direct();
    // Keep the preview's preferences and editable game profile outside stable.
    if(qa){Directory.CreateDirectory(dest);Engine.Root=dest;}
-   else Engine.Root=Path.Combine(Engine.Root,"Preview 2.1.2");
+   else Engine.UsePreview();
    bool granted;
    using(var guard=new Mutex(true,qa?"Local\\SCFlightTest"+Guid.NewGuid().ToString("N"):"Local\\SCFlightDeck_v1",out granted)){
     if(!granted){MessageBox.Show("Flight Deck is already open. Choose Control mappings there to switch modes.","Strike Commander");return 1;}

@@ -200,6 +200,25 @@ class IntegrationTests {
   Check(test.Has(SteamShortcuts.Legacy)&&!test.Has(SteamShortcuts.Title)&&!test.Has(SteamShortcuts.Other),"One shortcut");
   uint digital,analog;
   Check(manager.CheckProfile(false,out digital)==null&&digital!=0,"Digital profile");
+  var withoutPreview=Files(steam);
+  var rootBeforePreview=Engine.Root;
+  try{
+   Engine.UsePreview();
+   var pilot=Path.Combine(root,"Preview","Flight Deck.exe");
+   Directory.CreateDirectory(Path.GetDirectoryName(pilot));File.WriteAllText(pilot,"preview");
+   var preview=new SteamIntegration(steam,user,pilot,()=>false);
+   Check(!preview.Installed,"Preview shares stable record");
+   preview.Apply(false,null,true);
+   uint previewId;
+   Check(preview.CheckProfile(true,out previewId,true)==null&&previewId!=digital,"Separate joystick preview");
+   var both=new SteamShortcuts(File.ReadAllBytes(shortFile));
+   Check(both.Has(SteamShortcuts.Stable)&&both.Has(SteamShortcuts.Legacy),"Lost one of the Steam shortcuts");
+   preview.Apply(false,null,true);
+   preview.Apply(true,null);
+  }finally{Engine.Root=rootBeforePreview;Engine.Preview=false;}
+  Equal(withoutPreview,Files(steam));
+  Check(manager.CheckProfile(false,out digital)==null,"Stable profile changed by preview");
+  Console.WriteLine("OK  Stable and Preview 2 coexist with separate mappings, refresh and removal");
   manager.Apply(false,null);
   string rel="{\"tag_name\":\"december_081_fixes\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"NeoSC-0.8.1-win64.zip\",\"size\":1024,\"id\":321,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Neo.Project+"/releases/download/december_081_fixes/NeoSC-0.8.1-win64.zip\"}]}";
   Check(Neo.Parse(rel).version=="0.8.1","NeoSC release detection");

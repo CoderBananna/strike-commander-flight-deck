@@ -10,6 +10,14 @@ using Microsoft.Win32;
 
 static class Engine {
  public static string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Strike Commander Missile Fix");
+ // Preview and stable must never claim each other's non-Steam shortcut.
+ // The executable opts in once, before the first SteamIntegration is created.
+ internal static bool Preview;
+ internal static void UsePreview(){
+  if(Preview)return;
+  Root=Path.Combine(Root,"Preview 2.1.2");
+  Preview=true;
+ }
  public static bool Studio;
  public static string Profile {get{return Path.Combine(Root,Studio?"Studio flights":"Flight Deck 1");}}
  public static string Here=AppDomain.CurrentDomain.BaseDirectory;
