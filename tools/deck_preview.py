@@ -4,7 +4,9 @@ The two payloads only contain changed files, source and Setup.sh.
 """
 from pathlib import Path
 import zipfile, io, hashlib, base64, sys, subprocess
-source=Path('site/install.sh').read_text('utf8')
+# Reproduce the archived Preview 11 installer with its original manager.
+# Stable releases use site/install.sh and tools/package.py directly.
+source=subprocess.check_output(['git','show','c7e73bee1f274cc2b7411a50492c2577bffcad35:site/install.sh']).decode('utf8')
 # Both ZIP installs and web installs get the same offline manager. Previous
 # one-line installs already have these files outside the stable ZIP, so
 # regenerate them with install_manager rather than treating them as extras.

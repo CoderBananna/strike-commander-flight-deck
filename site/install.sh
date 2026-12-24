@@ -14,6 +14,8 @@
 #   Exit         Close the maintenance menu without changing anything.
 #
 # Install, Repair and Update use the game's own files to build a private copy.
+# Updates and repairs need room for a temporary working copy. Choose whether
+# to keep the old folder afterwards. Setup never prunes previous backups.
 # They can install templates under Steam/controller_base/templates, then ask the
 # kit to edit the selected account's shortcuts, controller settings and artwork.
 # The original Strike Commander game and shared controller templates stay put
@@ -1053,13 +1055,43 @@ def removable_kit(dest, home, client):
             dest not in [home/n for n in ("Desktop","Downloads","Documents","Music","Videos","Pictures","Games")] and
             not dest.is_mount() and not any(p.is_dir() and p.is_mount() for p in dest.rglob("*")),
             "Can't safely delete this folder. Choose the backup option instead.")
+    check_mounts(dest)
+    return dest.stat()
+
+
+def check_mounts(dest):
     # Linux bind mounts may have the same device number as their parent.
     mounts=Path("/proc/self/mountinfo")
     if mounts.exists():
         for line in mounts.read_text("utf-8",errors="surrogateescape").splitlines():
             point=Path(re.sub(r"\\([0-7]{3})",lambda m:chr(int(m[1],8)),line.split()[4]))
             require(point!=dest and dest not in point.parents, "Unmount drives inside the kit before deleting it.")
-    return dest.stat()
+
+
+def kit_inventory(root):
+    # Reading the CD images twice would slow down an SD card. Record the
+    # original file identities and timestamps instead. Renaming the parent
+    # folder leaves its contents alone. A new or edited file changes this list.
+    files = {}
+    for path in root.rglob("*"):
+        info = path.lstat()
+        require(stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
+                "Unexpected link or special file. Check "+str(path))
+        files[path.relative_to(root)] = (info.st_dev, info.st_ino, info.st_mode,
+                                         info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return files
+
+
+def check_pilot_files(old, new, inventory):
+    # The game verifier checks the engine and discs. Also compare the pilot's
+    # actual saves and imported ROMs before retiring the earlier installation.
+    for name in inventory:
+        if name.suffix.lower() in (".sav",".to1",".rom") or name.name.upper() in (
+                "GENSAVE.TMP","TMPSAV.TMP","MISN2OP.IFF","OP2MISN.IFF"):
+            if (old/name).is_file():
+                require((new/name).is_file() and not (new/name).is_symlink()
+                        and (old/name).read_bytes() == (new/name).read_bytes(),
+                        "Couldn't verify "+str(name)+". Your old installation is still in place.")
 
 
 def disconnect(home, dest, client, user, uninstall):
@@ -1144,6 +1176,17 @@ def prepare(home, dest, client, user, action, mode, game):
         archive = temp/"flight.zip"
         if not offline:
             download(archive)
+        # Ask before closing Steam so the Deck controls still work. An update
+        # always uses a staging folder, even when the player wants just one copy.
+        single = False
+        if upgrading:
+            choice = choose("Keep a spare copy of Flight Deck?\nYour saves carry over either way.",
+                            [("single","Keep one installation (save space)"),
+                             ("backup","Keep a dated backup as well"),
+                             ("cancel","Cancel")])
+            if choice == "cancel":
+                raise Cancelled()
+            single = choice == "single"
         with pause_steam(home,client):
             nothing_running()
             # A sibling directory makes the final rename stay on one filesystem.
@@ -1151,6 +1194,9 @@ def prepare(home, dest, client, user, action, mode, game):
             staged = temp/"SC-Deck"
             if upgrading:
                 check_folder(dest,home,client)
+                if single:
+                    original = removable_kit(dest,home,client)
+                    inventory = kit_inventory(dest)
                 with activity("Copy the current installation and saves to a working folder"):
                     shutil.copytree(dest,staged,symlinks=True)
                 require(not any(p.is_symlink() for p in staged.rglob("*")), "The kit changed during setup.")
@@ -1175,6 +1221,10 @@ def prepare(home, dest, client, user, action, mode, game):
                                                              "user":user},indent=2)+"\n","utf-8")
             nothing_running()
             backup = spare(dest,"backup") if upgrading else None
+            if single:
+                check_pilot_files(dest,staged,inventory)
+                require(os.path.samestat(original, dest.stat()) and kit_inventory(dest)==inventory,
+                        "Your installation changed during setup. Close the game and try again.")
             # A downgrade to an older kit cannot manage the Studio shortcut.
             # Let the installed writer retire its own two records first.
             if upgrading and (dest/"Library/studio-icon.png").is_file() and not (staged/"Library/studio-icon.png").is_file():
@@ -1183,8 +1233,12 @@ def prepare(home, dest, client, user, action, mode, game):
                 if user in users:
                     integrate(home,dest,client,user,"remove")
             if backup:
+                # Manage Flight Deck.sh starts inside the old kit. A client
+                # started later must not inherit a deleted working directory.
+                if Path.cwd()==dest or dest in Path.cwd().parents:
+                    os.chdir(dest.parent)
                 dest.rename(backup)
-                log("BACKUP", backup, 32)
+                log("ROLLBACK" if single else "BACKUP", backup, 32)
             try:
                 require(not os.path.lexists(dest),"The target appeared during setup. Try again.")
                 staged.rename(dest)
@@ -1202,7 +1256,23 @@ def prepare(home, dest, client, user, action, mode, game):
                     log("OK", "Verified the Flight Deck shortcut in Steam.", 32)
             except (ValueError,OSError) as exc:
                 raise ValueError("The game files are ready. Steam setup needs attention.\n"+str(exc)+
-                                 "\nRun Manage Flight Deck.sh and choose Repair.\n"+str(dest)) from exc
+                                 "\nRun Manage Flight Deck.sh and choose Repair.\n"+str(dest)+
+                                 ("\nPrevious copy saved in "+str(backup) if backup else "")) from exc
+            if single:
+                # This path belongs to this transaction. Never scan for, reuse
+                # or delete older backups. On a failed Steam check we never
+                # reach this point, so the old folder stays available.
+                try:
+                    require(not backup.is_symlink() and os.path.samestat(original,backup.stat()),
+                            "The previous folder changed.")
+                    check_mounts(backup)
+                    require(kit_inventory(backup)==inventory, "Files changed during setup.")
+                    shutil.rmtree(backup)
+                except (ValueError,OSError) as exc:
+                    log("CHECK", str(exc)+" Check remaining files in "+str(backup), 33)
+                    return "Flight Deck is ready. Check the previous folder at\n"+str(backup)
+                backup = None
+                log("SPACE", "Keeping one installation. Earlier backups were left alone.", 32)
     return "Offline menu and uninstall\n"+str(dest/"Manage Flight Deck.sh")+("\n\nPrevious copy\n"+str(backup) if backup else "")
 
 

@@ -2,6 +2,38 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.2 · Controller feedback, Roland music and Asset Studio
+
+I had to put my ear against the Deck to tell if the rumble was working. You can now try a landing pulse in Asset Studio without having to land the bloody aeroplane first. :)
+
+### Windows
+
+Run [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe) or extract the whole [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip). Leave **Add Flight Deck to Steam** ticked for the controller layouts. The Windows release uses your regular Flight Deck profile. If you played a preview, keep any pilots you created there before removing it. The two profiles are separate.
+
+### Steam Deck and Linux
+
+Run your Steam copy once. Close the game and Asset Studio and leave Steam open. In Desktop Mode paste this into Konsole.
+
+```bash
+curl -fsSL --connect-timeout 15 --retry 2 https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
+```
+
+Already installed, including Preview 11? Choose **Update from GitHub → Joystick** (or **Keyboard**) **→ Keep one installation**. Setup needs temporary space to verify the new copy. Once it’s happy, it removes the spare it just made. You can still choose a dated backup. Earlier backups stay put. Use the command above to get the new installer. The old preview command switches between test builds and 2.1.1.
+
+Open **Strike Commander - Flight Deck** in Steam to fly. The regular Strike Commander shortcut runs the original game. **Strike Commander - Asset Studio** opens the browser tools. Leave forced compatibility off for both. Prefer the [SteamOS and Linux ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)? Extract SC-Deck, exit Steam and run Setup.sh.
+
+### Give these a crack
+
+- **Music and cinema.** Try the main menu theme in Asset Studio. Switch between AdLib, MT-32 and CM-32L while the track plays. Your own Roland ROMs work in the game and Studio. On Linux, open **Flight Deck - Roland setup** on the desktop and select a ZIP, a pair of ROMs or a folder. AdLib works straight away.
+- **Controller feedback.** Feel the cannon, weapons, hits, afterburner, lift-off, landing gear and touchdown. You can switch effects off individually. The HUD can show the flares and chaff you have left. On Windows a supported 2026 Steam Controller can also play radio calls through the grips.
+- **Steam Deck.** Rest your thumbs on the trackpads and choose **Test Deck pads** in Asset Studio. To try that in flight, highlight **Rumble strength**, press **A** until you see **Deck pads** and confirm a flight. It’s experimental. The strength still needs a hands-on check.
+- **Steam artwork and controls.** Flight Deck has its own library covers, banner, logo and icon. The Deck menu has smoother navigation and the Windows launcher recognises more Steam Input layouts.
+- **Optional exports.** Enable FFmpeg in Setup or Asset Studio for personal MP3 and MP4 exports. Playback and WAV work without it. Uninstall through Windows Installed apps or Manage Flight Deck.sh on Linux.
+
+You’ll need your own game. No game files, recordings or Roland ROMs are supplied. Thanks to Pekka Leppaluoto for the soundtrack research and to everyone who tried the previews.
+
+[Project website](https://coderbananna.github.io/strike-commander-flight-deck/) · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Report a problem](https://github.com/CoderBananna/strike-commander-flight-deck/issues)
+
 ## 2.1.2 Preview 11 · Steam artwork, Asset Studio shortcuts and Deck haptics
 
 I had to turn the volume down and put my ear against the Deck to tell if the rumble was working. That rather defeats the purpose, so I’ve added a way to try a landing pulse without having to land the bloody aeroplane first. :)

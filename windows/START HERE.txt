@@ -1,4 +1,4 @@
-FLIGHT DECK 2.1.2 TEST 11   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2   /   WINDOWS
 
 Flight Deck includes Steam covers, a banner, logo and icon. Use Steam
 setup to apply them. You don't need a SteamGridDB key. Your custom
@@ -6,12 +6,16 @@ artwork stays put. Keep the Library folder with the launcher.
 
 Run Windows Setup. Add Flight Deck to Steam is ticked by default.
 Finish any games before agreeing to restart Steam. Open Strike
-Commander - Flight Deck Preview 11 in your Steam library. Your usual
-Flight Deck shortcut and pilot stay separate. Earlier previews share
-the test profile. If you skip Steam, you can add it in Steam setup.
+Commander - Flight Deck in your Steam library. Setup updates your
+regular Flight Deck shortcut. If you skipped Steam, open Steam setup.
+
+Coming from a test build? Windows previews kept a separate profile.
+Use Open saves in the preview to keep any new pilots before removing
+it. Copy those slots into a free slot in your regular profile. Leave
+your existing saves alone. Add your own Roland files again if needed.
 
 To uninstall, close Flight Deck and choose Strike Commander - Flight
-Deck Preview under Windows Settings > Apps > Installed apps. Setup
+Deck under Windows Settings > Apps > Installed apps. Setup
 can remove its Steam shortcut too. Your saves stay put.
 
 Prefer the ZIP? Extract the whole folder and open Flight Deck.exe.

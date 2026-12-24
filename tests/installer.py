@@ -51,7 +51,7 @@ def archive(extra=None):
     return buf.getvalue()
 
 
-def simulate(home, data, digest=None, blocked=False, running=False, fail=False, events=None, desktop='kdialog', answer=0):
+def simulate(home, data, digest=None, blocked=False, running=False, fail=False, events=None, desktop='kdialog', answer=0, retention="single"):
     steam(home)
     asset = dict(name='Flight-Deck-1.8.0-Steam-Deck.zip', size=len(data), state='uploaded',
                  digest='sha256:' + (digest or hashlib.sha256(data).hexdigest()))
@@ -92,14 +92,21 @@ def simulate(home, data, digest=None, blocked=False, running=False, fail=False, 
                 # Real confirmation buttons return a status, no selected row.
                 return subprocess.CompletedProcess(args,answer,"","")
             assert "Close Steam and continue" not in args, "Shutdown must not use an OK/Cancel list"
+            if any("Keep a spare copy" in s for s in args):
+                assert args[-4:] == ["single","Keep one installation (save space)","backup","Keep a dated backup as well"]
+                if retention=="cancel":
+                    return subprocess.CompletedProcess(args,1,"","")
+                return subprocess.CompletedProcess(args,0,retention+"\n","")
             key="update" if any("Manage Flight Deck" in s for s in args) else "manual"
             return subprocess.CompletedProcess(args,0,key+"\n","")
         assert args[:2] == [sys.executable, '-I'] and args[2]=='flight.py'
         assert not active[0]
         if args[3]=='setup':
             events.append("setup")
-            if fail:return subprocess.CompletedProcess(args,1,'','Setup fixture failed')
+            if fail is True:return subprocess.CompletedProcess(args,1,'','Setup fixture failed')
             (kwargs['cwd']/'ran').write_text('called')
+        if args[3]=='templates' and fail=='templates':
+            return subprocess.CompletedProcess(args,1,'','Template fixture failed')
         return subprocess.CompletedProcess(args,0,'','')
 
     with patch.dict(installer, get=reply,gui=lambda:desktop,message=lambda *args:None), patch.object(subprocess, 'run', command):
@@ -132,7 +139,7 @@ with TemporaryDirectory() as tmp:
     (deck/'DECK.COM').write_bytes(b'old menu')
     rejected(home, good, digest='b'*64)
     assert pilot.read_bytes() == b'test save' and (deck/'DECK.COM').read_bytes() == b'old menu'
-    simulate(home, good)
+    simulate(home, good, retention='backup')
     backup, = home.glob('SC-Deck-backup-*')
     assert (backup/'DECK.COM').read_bytes() == b'old menu'
     assert (deck/'DECK.COM').read_bytes() == b'menu'
@@ -144,6 +151,44 @@ with TemporaryDirectory() as tmp:
     (home/'SC-Deck').mkdir()
     rejected(home, good)
 print('Checked setup, backup, saves, Steam guard, unfamiliar folder, hashes and archive paths.')
+
+# Running another update should not need another permanent copy of the discs.
+with TemporaryDirectory() as tmp:
+    home=Path(tmp)
+    simulate(home,good)
+    deck=home/'SC-Deck'
+    old=home/'SC-Deck-backup-previous'
+    old.mkdir()
+    (old/'important').write_bytes(b'keep me')
+    files=['profile/PILOT.SAV','profile/MISSION.TO1','Roland/MT32_PCM.ROM','Projects/My mission.json']
+    for name in files:
+        (deck/name).parent.mkdir(exist_ok=True)
+        (deck/name).write_bytes(name.encode())
+    for desktop in ('kdialog','zenity'):
+        events=[]
+        try:
+            simulate(home,good,running=True,events=events,desktop=desktop,retention='cancel')
+        except installer['Cancelled']:
+            assert not events
+        else:raise AssertionError("Backup menu didn't cancel")
+        simulate(home,good,running=True,desktop=desktop)
+        assert list(home.glob('SC-Deck-backup-*'))==[old]
+        assert all((deck/n).read_bytes()==n.encode() for n in files)
+        assert (old/'important').read_bytes()==b'keep me'
+    (deck/'DECK.COM').write_bytes(b'old menu')
+    rejected(home,good,fail='templates')
+    rollback,=set(home.glob('SC-Deck-backup-*'))-{old}
+    assert (rollback/'DECK.COM').read_bytes()==b'old menu'
+    assert all((rollback/n).read_bytes()==n.encode() for n in files)
+    real_manager=installer['install_manager']
+    def damaged(staged):
+        real_manager(staged)
+        (staged/'profile/PILOT.SAV').write_bytes(b'changed')
+    with patch.dict(installer,install_manager=damaged):
+        rejected(home,good)
+    assert (deck/files[0]).read_bytes()==files[0].encode()
+    assert set(home.glob('SC-Deck-backup-*'))=={old,rollback}
+print("Verified single-copy updates, previous backup retention, cancellation and failure recovery.")
 
 # A click on the positive button must work even when stdout is empty.
 # The Cancel button and closing the window must leave the client untouched.
@@ -213,7 +258,7 @@ with TemporaryDirectory() as tmp:
     assert (dest/'Manage Flight Deck.sh').is_file()
     assert (dest/'.flight-deck-manager.py').read_text('utf8')==payload
     events=[]
-    choices=iter(["repair","manual"])
+    choices=iter(["repair","manual","backup"])
     with patch.dict(installer,get=dns,choose=lambda *a:next(choices),message=lambda *a:None,
                     steam_running=lambda:False,run_kit=lambda *args:events.append(args[2])):
         for name in ('STRIKE.EXE','CD.ISO','FLOPPY.ISO','BUILD.TXT','DOSBOX/dosbox.conf','SCCD.EXE',
@@ -225,6 +270,11 @@ with TemporaryDirectory() as tmp:
     assert len(calls)==3 and events==['setup','verify','templates']
     assert (dest/'profile/DECK.COM').read_bytes()==b'menu' and pilot.read_bytes()==b'keep'
     assert next(home.glob("SC-Deck-backup-*/profile/PILOT.SAV")).read_bytes()==b'keep'
+    choices=iter(["repair","manual","single"])
+    with patch.dict(installer,get=dns,choose=lambda *a:next(choices),message=lambda *a:None,
+                    steam_running=lambda:False,run_kit=lambda *args:None):
+        install(home)
+    assert len(list(home.glob('SC-Deck-backup-*')))==1 and pilot.read_bytes()==b'keep'
     choices=iter(["uninstall","cancel"])
     with patch.dict(installer,gui=lambda:None,choose=lambda *a:next(choices)):
         try:install(home)
@@ -460,6 +510,7 @@ case "$*" in
     *"--menu Uninstall"*) echo backup ;;
     *"--menu Manage"*) echo "$ACTION" ;;
     *"--menu Repair"*) echo analogue ;;
+    *"--menu Keep a spare copy"*) echo single ;;
     *"--yesno "*) echo confirm >> "$HOME/log"; exit "$DECISION" ;;
     *"--warningyesno "*) exit 0 ;;
     *"--msgbox "*) echo "$*" > "$HOME/message"; exit 0 ;;
@@ -496,6 +547,7 @@ fi''')]:
         assert installer['integration_found'](home,dest,client,'12'),result
         assert 'Offline repair' in result.stdout and 'No download' in result.stdout
         assert 'Restarting Steam' in result.stdout and '[READY' in result.stdout
+        assert not list(home.glob('SC-Deck-backup-*'))
         for output in (result.stdout.split('[READY')[-1], (home/'message').read_text()):
             assert "Steam, open Library → Non-Steam" in output
             assert "Strike Commander - Flight Deck" in output

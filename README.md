@@ -4,9 +4,15 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.1/Flight-Deck-2.1.1-Windows-Setup.exe)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.1/Flight-Deck-2.1.1-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.1/Flight-Deck-2.1.1-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
+
+## New in 2.1.2
+
+Give the main menu theme a crack in **Asset Studio → Music**. If you’ve got the ROMs from an MT-32 or CM-32L, you can switch sound cards while the track plays. On Windows drop your ZIP onto the launcher. On Linux open **Flight Deck - Roland setup** on the desktop. AdLib works out of the box. Thanks to [Pekka Leppaluoto](https://www.youtube.com/watch?v=1Rn_uXZdNOA) for his work on the music.
+
+You can feel the gear lock, the cannon fire and the wheels leave the ground. Try **Test Deck pads** in Studio on a Steam Deck, or radio calls through the grips of a supported 2026 Steam Controller on Windows. [Music, rumble and the HUD](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#sound)
 
 ## Still got your original CD?
 
@@ -26,9 +32,9 @@ Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be fly
 
 - **[Make a mission](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#designer)**. Place aircraft, buildings and fly-through zones. Trigger reinforcements, record a radio warning and write the briefing and both debriefs.
 - **[Link a campaign](https://coderbananna.github.io/strike-commander-flight-deck/manual.html#campaigns)**. Pick the next mission for each outcome. Try the [two-flight example](studio/Lights%20Out.campaign.json) in the Examples folder. Save and resume the squadron’s progress or share a fresh start.
-- **Asset Studio** opens models, cinematics, terrain and a workshop for existing missions. Keep the launcher open and save your projects as JSON before closing the browser tab.
+- **Asset Studio** plays the CD films and soundtrack and opens models, terrain and a workshop for existing missions. Keep the launcher open and save your projects as JSON before closing the browser tab.
 - **Windows** flies custom missions in a separate profile. Southwind carries cash, pilots, jets and remaining stores forward, with automatic inspection of 24 systems. The full-screen launcher handles Steam and GOG detection, one Steam shortcut and optional access to Rémi’s separate NeoSC rebuild.
-- **Steam Deck** keeps its gamepad menu and original campaigns. Run **Asset Studio.sh** in Desktop Mode after setup to view, create, preview and export. Play custom flights on Windows. Physical Deck testing is pending.
+- **Steam Deck** keeps its gamepad menu and original campaigns. Open **Strike Commander - Asset Studio** from Steam or the desktop to view, create, preview and export. Play custom flights on Windows. The new trackpad pulses still need a hands-on check.
 
 | Mission designer | Campaign routes |
 | --- | --- |
@@ -108,10 +114,12 @@ Run the command again or open **Manage Flight Deck.sh** in the SC-Deck folder af
 
 The version shown when the menu opens is the one you have installed.
 
-- **Update from GitHub** downloads the latest stable kit, checks its SHA-256 digest and keeps a dated backup of your old installation.
-- **Repair** keeps your current version and uses local files and your original game. It also keeps a dated backup.
+- **Update from GitHub** downloads the latest stable kit and checks its SHA-256 digest.
+- **Repair** keeps your current version and uses local files and your original game.
 - **Check** looks for the original game, Proton, the shortcut and controller layouts, then verifies your private game files. Choose **Exit without changes** when you’re done.
-- **Remove from Steam** disconnects the managed shortcut and bindings. **Uninstall** also moves the whole kit to a dated backup beside it. You keep your saves. Shared templates and Proton files stay put.
+- **Remove from Steam** disconnects the managed shortcut and bindings. **Uninstall** asks whether to keep a dated backup or delete the kit and its saves. Shared templates and Proton files stay put.
+
+Short on space? For updates and repairs, choose **Keep one installation**. Setup needs room for a temporary copy while it checks your game and saves. Once setup succeeds it removes the spare copy it just made. Choose **Keep a dated backup as well** if you want to keep the previous version. Earlier backups stay put. Older installers, including Preview 11, keep a dated copy automatically.
 
 If you see **temporary failure in name resolution** before the menu appears, check Wi-Fi and try opening the project website in your browser. You can open the local manager offline. On older installations, quit Steam and run **Setup.sh** from the existing SC-Deck folder. If the kit itself is incomplete, choose **Update** once you’re back online.
 

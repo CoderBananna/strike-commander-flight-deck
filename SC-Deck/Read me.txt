@@ -1,5 +1,5 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.1.2 Preview 11   •   Steam Deck
+Portable 2.1.2   •   Steam Deck
 
 In Steam, choose Strike Commander - Flight Deck to fly. Open
 Strike Commander - Asset Studio for the browser tools. Leave forced
@@ -42,7 +42,7 @@ Custom flights require Windows. See Manual.html for the walkthroughs.
 
 Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
-far buildings. Preview 11 starts with both enhancements on. Confirm
+far buildings. Flight Deck starts with both enhancements on. Confirm
 a flight to remember your choice.
 Direct DOSBox shortcuts only support original graphics.
 The experimental view renders the world at 1280 x 800 with longer
@@ -185,7 +185,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.1.1.
+The portable menu and installer are version 2.1.2.
 
 CHECK FOR UPDATES
 

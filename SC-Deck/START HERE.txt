@@ -1,4 +1,4 @@
-FLIGHT DECK 2.1.2 TEST 11   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2   /   STEAM DECK   /   DESKTOP STUDIO
 
 In Steam, choose Strike Commander - Flight Deck to fly. Open
 Strike Commander - Asset Studio for the browser tools. Leave forced
@@ -15,9 +15,11 @@ touchdown and the landing gear. Flares and chaff still use Steam Input.
 Use Strong or Standard for a separate controller.
 
 New installation? In Desktop Mode extract SC-Deck, exit Steam and run
-Setup.sh. For an existing kit, use the Preview 11 command on GitHub.
+Setup.sh. For an existing kit, use the Konsole command on the project
+website and choose Update from GitHub. Keep one installation saves
+space. Your saves carry over. Pick a dated backup if you'd like one.
 
-Open Strike Commander - Flight Deck in Steam. Look for TEST 11.
+Open Strike Commander - Flight Deck in Steam. Look for 2.1.2.
 Enhanced scenery, distant buildings, the flare and chaff count and
 all the controller effects start on. Select Rumble strength to compare
 Strong, Standard and Deck pads. The flare and chaff pulses
@@ -81,7 +83,7 @@ Open Manual.html for illustrated walkthroughs. Physical Deck testing is pending.
 
 Use the Flight Deck shortcut and 64-bit Proton. At the main
 menu press L1 or comma to cycle Original, Enhanced or Enhanced with
-far buildings. Preview 11 starts with both enhancements on. Confirm
+far buildings. Flight Deck starts with both enhancements on. Confirm
 a flight to remember your choice.
 Direct DOSBox shortcuts only support original graphics.
 The experimental view renders the world at 1280 x 800 with longer
@@ -137,7 +139,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.1.1.
+The portable menu and installer are version 2.1.2.
 
 CHECK FOR UPDATES
 

@@ -298,7 +298,7 @@ partial class Flight {
 
 
 // Identify complete ROM images by content. The archive never controls an output path.
-// Both the imported pair and the selected music setting stay in the private preview.
+// Both the imported pair and the selected music setting stay in the local Flight Deck profile.
 internal static class Roland {
  internal static readonly string[] Names={"_CONTROL.ROM","_PCM.ROM"};
  internal static string Dir { get {return Path.Combine(Engine.Root,"Roland");} }

@@ -158,7 +158,7 @@ def build(out):
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',
          section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,
-                 '<div class="links"><a href="CD.html">Original CD setup @arrow</a><a href="#designer">Make a mission @arrow</a><a href="#campaigns">Write a campaign @arrow</a><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
+                 '<div class="links"><a href="CD.html">Original CD setup @arrow</a><a href="#sound">Music and rumble @arrow</a><a href="#designer">Make a mission @arrow</a><a href="#campaigns">Write a campaign @arrow</a><a href="controls.html">Control cards @arrow</a><a href="missions.html">Mission index @arrow</a><a href="history.html">Project history @arrow</a><a href="campaign.html">Shot results @arrow</a></div>') +
          article(manual_body), 'Set up Strike Commander Flight Deck, get into a practice flight, control your aircraft and protect your campaign saves.')
 
     # Use the offline controller viewer, including its diagrams, keyboard bindings and print CSS.
@@ -241,13 +241,15 @@ def build(out):
               'Textures & buildings', 'Map selection', 'Camera performance', 'Shot repeatability']
     names += ['asset-studio','mission-scripting','briefings','campaign-progression','in-flight-inspection','neosc-companion','librealspace-feasibility']
     labels += ['Asset Studio','Mission scripts','Briefings','Campaign branches','Damage inspection','NeoSC integration','Feasibility study']
+    names += ['countermeasures','grip-radio','music','cinema','media-exports']
+    labels += ['HUD and rumble','Grip radio','Soundtrack','CD cinema','Media exports']
     links = [(engine_page(Path(name)), label) for name, label in zip(names, labels)]
     for name, (target, label) in zip(names, links):
         doc = render_md(engine / (name + '.md'))
         h1 = re.search('<h1[^>]*>(.*?)</h1>', doc)[1]
         page(target, 'archive', label, section('Project archive &nbsp; / &nbsp; Engine field notes', h1) +
              article(doc.split('</h1>')[1], links))
-    for data in ['inspection-results', 'shots', 'mission-starts', 'foreground', 'terrain-r3', 'rendering-r4']:
+    for data in ['inspection-results', 'shots', 'mission-starts', 'foreground', 'terrain-r3', 'rendering-r4', 'damage-rumble-results']:
         copy(engine / (data + '.csv'))
     rows = list(csv.DictReader(read(engine / 'rendering-r4.csv').splitlines()))
     assert len(rows) == 147 and all(r['all_fields'] == 'True' for r in rows)

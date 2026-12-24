@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.2.11")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.2.0")]
 [assembly: System.Reflection.AssemblyTitle("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyProduct("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyDescription("Community launcher for Strike Commander with enhanced scenery, missile fixes, modern controls and Asset Studio.")]
@@ -359,8 +359,19 @@ partial class Flight{
    Render(Path.Combine(folder,hard?"Floppy.png":"Deck.png"));
   }
   Get<RadioButton>("Analog").IsChecked=true;
-  foreach(var sheet in sheets.Keys){
-   OpenSheet(sheet);Render(Path.Combine(folder,sheet+".png"));CloseSheet();
+  // A nested panel has no button on the home screen. Exercise the same
+  // forward/back route the player uses, including the three ROM help links.
+  foreach(var sheet in openers.Keys){
+   OpenSheet(sheet);Render(Path.Combine(folder,sheet+".png"));
+   foreach(var link in new[]{"FeedbackOpen","FlightRomHelp","ConfigRomHelp","StudioRomHelp"}){
+    if(!sheets[sheet].SelectMany(row=>row).Contains(link))continue;
+    Get<Button>(link).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    string child=link=="FeedbackOpen"?"FeedbackPane":"RomPane";
+    if(sheetName!=child||parentSheet!=sheet)throw new Exception("Panel did not open: "+link);
+    Render(Path.Combine(folder,child+".png"));CloseSheet();
+    if(sheetName!=sheet||parentSheet!=null)throw new Exception("Panel did not return: "+link);
+   }
+   CloseSheet();
   }
   Render(Path.Combine(folder,"Analogue.png"));
   if(Scenery.Available){
@@ -397,9 +408,7 @@ partial class Flight{
   string dest=qa?Path.GetFullPath(args[1]):"";
   try{
    if(args.Length==1&&args[0]=="--neosc")return Neo.Direct();
-   // Keep the preview's preferences and editable game profile outside stable.
    if(qa){Directory.CreateDirectory(dest);Engine.Root=dest;}
-   else Engine.UsePreview();
    bool granted;
    using(var guard=new Mutex(true,qa?"Local\\SCFlightTest"+Guid.NewGuid().ToString("N"):"Local\\SCFlightDeck_v1",out granted)){
     if(!granted){MessageBox.Show("Flight Deck is already open. Choose Control mappings there to switch modes.","Strike Commander");return 1;}
