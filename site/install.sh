@@ -17,6 +17,8 @@
 # Install, Repair and Update use the game's own files to build a private copy.
 # Updates and repairs need room for a temporary working copy. Choose whether
 # to keep the old folder afterwards. Cleanup is a separate, optional action.
+# After an interrupted flight the working copy can also restore the joystick
+# settings saved by STICK.COM. It keeps the small originals in Recovered controls.
 # They can install templates under Steam/controller_base/templates, then ask the
 # kit to edit the selected account's shortcuts, controller settings and artwork.
 # The original Strike Commander game and shared controller templates stay put
@@ -833,6 +835,87 @@ def nothing_running():
     require(not steam_running(), "Steam is running. Exit it completely before changing your shortcut.")
 
 
+def check_flight(dest, proc=Path("/proc")):
+    # Steam can be closed while Proton is still running. FDJOY.BAK exists
+    # throughout a flight, but also survives a forced exit. Never use the file
+    # alone to decide it's safe to recover. Check the two game hosts, including
+    # Proton starting them, without stopping anything or looking at other users.
+    require((proc/"self/comm").is_file(), "Couldn't check for a running flight. Close the game and try again from Desktop Mode.")
+    hosts = {(dest/file).as_posix().lower() for file in ("profile/DOSBOX/DOSBox.exe","Scenery/Engine/Air.exe")}
+    hosts.update({"z:"+path for path in hosts})
+    for task in proc.glob("[0-9]*"):
+        try:
+            if task.stat().st_uid != os.getuid() or task.name == str(os.getpid()):
+                continue
+            name = (task/"comm").read_text(errors="replace").strip().lower()
+            # Wine may present a Windows path, or just the process name.
+            # If we can't distinguish two DOSBox sessions, leave both alone.
+            if name in ("dosbox.exe", "air.exe"):
+                raise ValueError("Close "+name+" before updating Flight Deck.\n"
+                                 "Finish any flights and close the game menu, then try again.")
+            if name.startswith(("proton","python","wine")):
+                args = (task/"cmdline").read_bytes().split(b"\0")
+                require(not any(os.fsdecode(a).replace("\\","/").lower() in hosts for a in args),
+                        "Flight Deck is still running under Proton. Close the game and try again.")
+        except (FileNotFoundError, ProcessLookupError):
+            continue  # A process finished between listing it and reading it.
+
+
+def saved_controls(profile):
+    # STICK.COM makes this 75-byte record before borrowing the joystick ports.
+    # See SC-Deck/Source/stick.py. A bad record needs attention, not a guess
+    # at the player's settings. Check the size before reading any file.
+    path = profile/"FDJOY.BAK"
+    if not os.path.lexists(path):
+        return None
+    def read(file, size):
+        require(file.is_file() and not file.is_symlink() and file.stat().st_size == size,
+                "Can't restore the joystick settings. Check "+file.name+
+                ".\nKeep FDJOY.BAK. Your installation and saves haven't changed.")
+        return file.read_bytes()
+    data = read(path,75)
+    require(data[:4] == b"FD14" and data[4] <= 3 and data[5] <= 1 and data[40] <= 1,
+            "I couldn't read the joystick backup. Keep FDJOY.BAK and your current installation. No settings were changed.")
+    options = bytearray(read(profile/"OPTIONS.CFG",50))
+    options[15] = data[4]  # Only the input mode. Keep other changes made in flight.
+    restored = {"OPTIONS.CFG":bytes(options)}
+    for name,offset in (("JOYA.DAT",5),("JOYB.DAT",40)):
+        if os.path.lexists(profile/name):
+            read(profile/name,34)
+        # One presence byte followed by the 34 original calibration bytes.
+        # A missing port should go back to having no calibration file.
+        restored[name] = data[offset+1:offset+35] if data[offset] else None
+    return restored
+
+
+def recover_controls(staged):
+    # This is the private working copy, never the live profile. Keep the
+    # pre-recovery files outside the game even for a single-copy update.
+    profile = staged/"profile"
+    restored = saved_controls(profile)
+    if restored is None:
+        return
+    folder = staged/"Recovered controls"
+    folder.mkdir(exist_ok=True)
+    saved = Path(tempfile.mkdtemp(prefix="flight-",dir=folder))
+    for name in ("FDJOY.BAK", *restored):
+        if (profile/name).exists():
+            shutil.copy2(profile/name,saved/name)
+    for name,value in restored.items():
+        if value is None:
+            (profile/name).unlink(missing_ok=True)
+        else:
+            (profile/name).write_bytes(value)
+    # The kit's menu updater rightly refuses an outstanding backup. Retire
+    # it only after checking the restore. Any failure discards this staging tree.
+    for name,value in restored.items():
+        path = profile/name
+        require((not path.exists()) if value is None else path.read_bytes()==value,
+                "Couldn't verify the restored joystick settings. Your previous installation is intact.")
+    (profile/"FDJOY.BAK").unlink()
+    log("REPAIR","Restored your joystick settings. Kept the originals in Recovered controls.")
+
+
 def run_kit(folder, program, *args):
     # Keep paths with spaces as ONE argument. No user input goes through a shell.
     # -I ignores user site packages and PYTHONPATH, including modules in downloads.
@@ -868,6 +951,8 @@ def health(home, client, dest, user, summary=None):
                if p.is_file() and os.access(p,os.X_OK) and "hotfix" not in p.parent.name.lower()]
     lines.append(mark(protons, "Proton", "" if protons else "   Install Proton Experimental in Steam → Library → Tools"))
     lines.append(mark(integration_found(home,dest,client,user),"Flight Deck shortcut"))
+    if (dest/"profile/FDJOY.BAK").exists():
+        lines.append(mark(False, "Joystick settings", "   Close the game, then choose Repair or Update to restore them. Keep FDJOY.BAK."))
     layouts = list((dest/"Layouts").glob("SC_Flight_*.vdf"))
     target = client/"controller_base/templates"
     lines.append(mark(layouts and all((target/f.name).is_file() and
@@ -1339,6 +1424,12 @@ def prepare(home, dest, client, user, action, mode, game):
     # the checksum fails, we haven't closed Steam or changed the player's kit.
     upgrading = dest.exists()
     offline = action=="repair"
+    if upgrading and (dest/"profile/FDJOY.BAK").exists():
+        # Catch a live flight or an unreadable backup before downloading a kit
+        # or asking to shut Steam down. Repeat on the copy after Steam exits.
+        check_flight(dest)
+        saved_controls(dest/"profile")
+        log("FOUND", "Joystick settings from a previous flight. Setup will restore them in the working copy.")
     if offline:
         require(upgrading,"No previous installation to repair.")
         log("LOCAL", "Offline repair. Using your local files. No download or version check.")
@@ -1378,10 +1469,13 @@ def prepare(home, dest, client, user, action, mode, game):
                 check_folder(dest,home,client)
                 if single:
                     original = removable_kit(dest,home,client)
-                    inventory = kit_inventory(dest)
+                inventory = kit_inventory(dest)
                 with activity("Copy the current installation and saves to a working folder"):
                     shutil.copytree(dest,staged,symlinks=True)
                 require(not any(p.is_symlink() for p in staged.rglob("*")), "The kit changed during setup.")
+                if (staged/"profile/FDJOY.BAK").exists():
+                    check_flight(dest)
+                    recover_controls(staged)
             else:
                 staged.mkdir()
             if offline:
@@ -1403,9 +1497,11 @@ def prepare(home, dest, client, user, action, mode, game):
                                                              "user":user},indent=2)+"\n","utf-8")
             nothing_running()
             backup = spare(dest,"backup") if upgrading else None
-            if single:
+            if upgrading:
+                if (dest/"profile/FDJOY.BAK").exists():
+                    check_flight(dest)
                 check_pilot_files(dest,staged,inventory)
-                require(os.path.samestat(original, dest.stat()) and kit_inventory(dest)==inventory,
+                require((not single or os.path.samestat(original, dest.stat())) and kit_inventory(dest)==inventory,
                         "Your installation changed during setup. Close the game and try again.")
             # A downgrade to an older kit cannot manage the Studio shortcut.
             # Let the installed writer retire its own two records first.

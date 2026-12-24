@@ -2,7 +2,9 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
-## SteamOS and Linux web installer · Backup cleanup
+## SteamOS and Linux web installer · Joystick recovery and backup cleanup
+
+If Setup says “Exit the game normally before updating the menu” and you’ve already quit, leave `FDJOY.BAK` where it is. [Run the latest installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) and choose **Update from GitHub**. It restores the joystick settings from your last flight and keeps the original files in **Recovered controls**. Choose **Repair** to stay on your current version.
 
 [Run the installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) and choose **Clean up old backups**. Review the dates and space you’ll get back. Older pilots and ROMs are kept separately. Your current install and saves stay put.
 

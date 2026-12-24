@@ -190,6 +190,91 @@ with TemporaryDirectory() as tmp:
     assert set(home.glob('SC-Deck-backup-*'))=={old,rollback}
 print("Verified single-copy updates, previous backup retention, cancellation and failure recovery.")
 
+# An interrupted flight can leave a valid STICK.COM backup in Preview 10.
+# A is an existing calibration, B was absent before the temporary controls.
+options=bytes(range(15))+b'\x02'+bytes(range(16,50))
+original_a=bytes(range(34))
+controls=b'FD14\x03\x01'+original_a+b'\0'+bytes(34)
+def interrupted(deck):
+    profile=deck/'profile'
+    profile.mkdir(exist_ok=True)
+    for name,value in [('FDJOY.BAK',controls),('OPTIONS.CFG',options),
+                       ('JOYA.DAT',bytes(34)),('JOYB.DAT',bytes(34)),
+                       ('PILOT.SAV',b'campaign'),('PILOT.TO1',b'tactical')]:
+        (profile/name).write_bytes(value)
+    return profile
+
+def restored(deck):
+    p=deck/'profile'
+    assert not (p/'FDJOY.BAK').exists()
+    assert (p/'OPTIONS.CFG').read_bytes()==options[:15]+b'\x03'+options[16:]
+    assert (p/'JOYA.DAT').read_bytes()==original_a and not (p/'JOYB.DAT').exists()
+    assert (p/'PILOT.SAV').read_bytes()==b'campaign' and (p/'PILOT.TO1').read_bytes()==b'tactical'
+    saved=next((deck/'Recovered controls').iterdir())
+    assert (saved/'FDJOY.BAK').read_bytes()==controls and (saved/'OPTIONS.CFG').read_bytes()==options
+    assert (saved/'JOYA.DAT').read_bytes()==(saved/'JOYB.DAT').read_bytes()==bytes(34)
+
+for keep in ("single","backup"):
+    with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+        home=Path(tmp)
+        simulate(home,good)
+        deck=home/'SC-Deck'
+        profile=interrupted(deck)
+        (deck/'flight.py').write_text('VERSION = "2.1.2"  # Preview 10\n')
+        before=installer['kit_inventory'](deck)
+        with patch.dict(installer,check_flight=lambda dest:None):
+            # Even after restoration in the working folder, a failed kit check
+            # must leave the current profile (including FDJOY.BAK) untouched.
+            rejected(home,good,fail=True,retention=keep)
+            assert installer['kit_inventory'](deck)==before
+            events=[]
+            simulate(home,good,running=True,retention=keep,events=events)
+            assert events==['close','setup','start']
+            restored(deck)
+            assert len(list(home.glob('SC-Deck-backup-*')))==int(keep=='backup')
+            if keep=='backup':
+                assert next(home.glob('SC-Deck-backup-*/profile/FDJOY.BAK')).read_bytes()==controls
+
+with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+    home=Path(tmp)
+    simulate(home,good)
+    deck=home/'SC-Deck'
+    p=interrupted(deck)
+    proc=home/'proc'
+    (proc/'self').mkdir(parents=True)
+    (proc/'self/comm').touch()
+    task=proc/str(os.getpid()+1)
+    task.mkdir()
+    real_check=installer['check_flight']
+    def check(dest):
+        with patch.object(os,'getuid',return_value=task.stat().st_uid,create=True):
+            real_check(dest,proc)
+    with patch.dict(installer,check_flight=check):
+        for name,argv in [('DOSBox.exe',b''),('Air.exe',b''),('python3',os.fsencode(deck/'Scenery/Engine/Air.exe'))]:
+            (task/'comm').write_text(name)
+            (task/'cmdline').write_bytes(b'proton\0'+argv+b'\0')
+            events=[]
+            rejected(home,good,running=True,events=events)
+            assert not events and (p/'FDJOY.BAK').read_bytes()==controls
+        (task/'comm').write_text('konsole')
+        for bad in [controls[:-1],controls+b'!',b'fake'+controls[4:],
+                    controls[:4]+b'\x04'+controls[5:],controls[:5]+b'\x02'+controls[6:],
+                    controls[:40]+b'\x02'+controls[41:]]:
+            (p/'FDJOY.BAK').write_bytes(bad)
+            rejected(home,good,running=True,events=events)
+            assert not events and (p/'FDJOY.BAK').read_bytes()==bad
+        (p/'FDJOY.BAK').write_bytes(controls)
+        (p/'OPTIONS.CFG').write_bytes(options[:-1])
+        rejected(home,good,running=True,events=events)
+        assert not events and (p/'FDJOY.BAK').read_bytes()==controls
+        (p/'OPTIONS.CFG').write_bytes(options)
+        def flight_started(staged):
+            (task/'comm').write_text('Air.exe')
+        with patch.dict(installer,install_manager=flight_started):
+            rejected(home,good,retention='backup')
+        assert (p/'FDJOY.BAK').read_bytes()==controls and (p/'JOYA.DAT').read_bytes()==bytes(34)
+print("Verified interrupted flights, live game guards, malformed controls, rollback and both backup choices.")
+
 # Real directory trees under a disposable Home. Never run any backed-up code.
 # Cleanup must work with Steam open and no connection or extra staging space.
 def cleanup_fixture(home, name='SC-Deck'):
@@ -369,7 +454,11 @@ with TemporaryDirectory() as tmp:
                      'SCTO1.CFG','DOSBOX/DOSBox.exe','DOSBOX/SDL_net.dll','OPTIONS.CFG'):
             (dest/'profile'/name).parent.mkdir(exist_ok=True)
             (dest/'profile'/name).touch()
-        install(home)
+        interrupted(dest)
+        (dest/'profile/PILOT.SAV').write_bytes(b'keep')
+        with patch.dict(installer,check_flight=lambda dest:None):
+            install(home)
+        assert not (dest/'profile/FDJOY.BAK').exists() and (dest/'profile/JOYA.DAT').read_bytes()==original_a
     assert len(calls)==3 and events==['setup','verify','templates']
     assert (dest/'profile/DECK.COM').read_bytes()==b'menu' and pilot.read_bytes()==b'keep'
     assert next(home.glob("SC-Deck-backup-*/profile/PILOT.SAV")).read_bytes()==b'keep'
@@ -589,6 +678,20 @@ if sys.platform.startswith("linux") and os.geteuid()!=0:
         home=Path(tmp)
         client=steam(home)
         dest=home/'SC-Deck'
+        # Use the real Linux process list. This child only waits for EOF on
+        # stdin. Its final argument is the path Proton would be launching.
+        with subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()",
+                               str(dest/"profile/DOSBOX/DOSBox.exe")],stdin=subprocess.PIPE) as game:
+            try:
+                installer['check_flight'](dest)
+            except ValueError as exc:
+                assert 'still running under Proton' in str(exc)
+            else:
+                raise AssertionError("Missed a live game command")
+            finally:
+                game.stdin.close()
+        installer['check_flight'](dest)
+        print("Verified the live flight guard on Linux before and after process exit.")
         dest.mkdir()
         shutil.copytree(repo/'SC-Deck/Library',dest/'Library')
         for name in ['steam_setup.py','shortcuts.py','Flight Deck.sh','Setup.sh','Asset Studio.sh',
