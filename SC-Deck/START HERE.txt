@@ -1,12 +1,14 @@
-FLIGHT DECK 2.1.2 TEST 2   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.2 TEST 3   /   STEAM DECK   /   DESKTOP STUDIO
 
 Open Strike Commander - Flight Deck through Steam. On the blue menu,
-highlight Flares / chaff on HUD or Controller vibration and press A.
-Both start off. Confirm your flight to remember the settings.
+highlight Weapon rumble and press A. Confirm your flight to remember it.
+Try a burst on the cannon, fire a missile and drop a pair of bombs.
+You can turn the flare and chaff count and rumble on separately.
+All three options start off on a fresh installation.
 The Steam Deck layout uses L4 for a flare and R4 for chaff. Look in the
 top left for the remaining count. A flare gives a short tick and chaff
 a longer pulse if your controller and Steam Input support vibration.
-Both options use the 64-bit host with either graphics setting.
+All three options use the 64-bit host with either graphics setting.
 
 Use the D-pad or joystick hat to move the highlight. A or button 1
 selects. B or button 2 goes back. With no hat, try buttons 3 and 4.

@@ -1,14 +1,16 @@
-FLIGHT DECK 2.1.2 TEST 2   /   WINDOWS PREVIEW
+FLIGHT DECK 2.1.2 TEST 3   /   WINDOWS PREVIEW
 
-Extract the whole folder and run Flight Deck.exe. This preview has its own
-pilot profile and preferences. Leave the regular Steam entry pointing at
-stable if you want to keep playing your usual campaign there.
+Extract the whole folder and run Flight Deck.exe. Use Steam setup to add
+the Preview 3 shortcut or update your Preview 2 shortcut. Open the preview
+through Steam for the matching layout. Both tests share a pilot profile
+and preferences. Your usual Flight Deck shortcut and pilot stay separate.
 
-Choose Launch game or Jump to mission. Under Flares & chaff you can turn
-on the HUD count, controller vibration, both or neither. Try a practice
-flight. Tap the apostrophe key for a flare or the semicolon key for chaff.
-A short tick means a flare. Chaff gets a slightly longer pulse.
-Both options use the 64-bit game window, even with original graphics.
+Choose Launch game or Jump to mission. Under Flight feedback tick Weapon
+rumble. Try a burst on the cannon, fire a missile and drop a pair of bombs.
+You'll feel the difference as they leave the aircraft. An empty gun stays
+quiet. For flares and chaff you can switch on the count and rumble separately.
+Tap the apostrophe key for a flare or the semicolon key for chaff.
+All three options use the 64-bit game window, even with original graphics.
 Vibration depends on your controller and Steam Input settings.
 
 One controller? Just play. In Joystick mode with several connected, pick

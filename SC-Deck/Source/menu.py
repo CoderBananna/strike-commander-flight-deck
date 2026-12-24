@@ -17,9 +17,9 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 2',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 3',0x17)
     line(2,4,'─'*72,0x19)
-    line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
+    line(4,7,'Stick only? Hold up/down to move, right to select, left to go back.' if mode<2 else 'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
     line(7,7,'ROLL',0x1b)
     line(7,43,'PITCH',0x1b)
@@ -29,11 +29,10 @@ def panel(mode):
         line(9,7, '   Launch options               Prideaux   '+('CD / Standard' if not mode else 'Floppy / Harder'),0x1f)
         line(10,7,'   Jump to mission              L3 / keyboard B',0x1f)
         line(12,7,'   Flight input                 Switch joystick / keyboard',0x1f)
-        line(16,7,'   Controller cards             R2 / Space',0x1f)
-        line(17,7,'   Test controller              L2 / T',0x1f)
-        line(18,7,'   Pilot handbook               R5 / K',0x1f)
-        line(19,7,'   Check for updates            R1 / U',0x1f)
-        line(21,7,'Stick only? Hold up/down to move, right to select, left to go back.',0x1b)
+        line(17,7,'   Controller cards             R2 / Space',0x1f)
+        line(18,7,'   Test controller              L2 / T',0x1f)
+        line(19,7,'   Pilot handbook               R5 / K',0x1f)
+        line(20,7,'   Check for updates            R1 / U',0x1f)
         line(23,4,'D-pad / Hat   Move      A / 1 / Enter   Select      B / 2 / Esc   Exit',0x1b)
     else:
         line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
@@ -92,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 2','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 3','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -317,7 +316,7 @@ cmslot=buf(bytes(4))
 cmready=buf(bytes(1))
 cmflags=buf(bytes(1))
 cmtext=buf(b''.join(('   '+name.ljust(29)+state).ljust(66).encode('ascii')
- for name in ['Flares / chaff on HUD','Controller vibration']
+ for name in ['Flares / chaff on HUD','Flare / chaff rumble','Weapon rumble']
  for state in ['Off','On','Use Flight Deck.sh']))
 viewtips=buf(b''.join(x.ljust(66).encode() for x in [
  '   Graphics                     Original                 L1 / ,',
@@ -332,7 +331,7 @@ armed=buf(bytes(1))
 candidate=buf(bytes(1))
 started=buf(bytes(2))
 # Home row order. Existing single-key shortcuts still reach the same handlers.
-commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0x39,0x14,0x25,0x16]))
+commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0xe7,0x39,0x14,0x25,0x16]))
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
  '   Roll response                Joystick only',
  '   Roll response                Steady                   Y / G',
@@ -369,9 +368,9 @@ asm=f"""
  cmp byte ptr [{cmslot+2}],0x4d
  jne cmclose
  mov al,[{cmslot+3}]
- cmp al,7
+ cmp al,15
  ja cmclose
- and al,3
+ and al,11
  mov [{cmflags}],al
  mov byte ptr [{cmready}],1
 cmclose:
@@ -664,7 +663,7 @@ show12:
 normalpage:
  cmp byte ptr [{sel}],2
  je regular
- mov di,3214
+ mov di,3374
  call status12
 regular:
  mov byte ptr [{latch}],0
@@ -785,6 +784,10 @@ cmletter:
  add dx,198
  shl bl,1
  cmp bl,4
+ jne cmnext
+ mov bl,8
+cmnext:
+ cmp bl,16
  jb cmrow
  mov al,[{focus}]
  mov ah,160
@@ -897,13 +900,13 @@ other:
  jmp poll
 previtem:
  dec byte ptr [{focus}]
- cmp byte ptr [{focus}],11
+ cmp byte ptr [{focus}],12
  jb start
- mov byte ptr [{focus}],10
+ mov byte ptr [{focus}],11
  jmp start
 nextitem:
  inc byte ptr [{focus}]
- cmp byte ptr [{focus}],11
+ cmp byte ptr [{focus}],12
  jb start
  mov byte ptr [{focus}],0
  jmp start

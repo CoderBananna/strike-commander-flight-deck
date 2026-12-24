@@ -43,6 +43,50 @@ int main(){
  assert(!f.sample(nullptr,0,1));
  set(rack+58,58);check(4500,0,0);
  std::puts("OK: F-16, F-22, timing, simultaneous releases, empty, refill, owner and bounds");
+ // Mirror the observed CD rack layout. Exercise baseline, burst, dry fire,
+ // paired bombs, rockets including the last salvo, and the smaller F-22 rack.
+ auto station=rack+0x1000, projectile=ds+0x9100, label=station+0x1000+43;
+ set(rack+52,0x3000);set(rack+56,5);set(rack+17,0x9100);
+ set(projectile+14,0x4000);set(projectile+0x57,0xa500);
+ for(int j=0;j<9;j++)station[35*j]=Byte(j);
+ auto identify=[&](unsigned id,const char *name){
+  set(projectile,id);std::memset(label,0,8);
+  std::memcpy(label,name,std::strlen(name));
+ };
+ Ordnance w;
+ auto fire=[&](){return w.sample(ram.data(),ram.size());};
+ identify(0x3032,"20MM");set(station+19,480);
+ assert(!fire().duration);
+ set(station+19,475);auto burst=fire();
+ assert(burst.weapon==Weapon::Cannon && burst.units==5 && !fire().duration);
+ set(station+19,470);assert(fire().duration==66);
+ set(station+19,0);assert(!fire().duration);
+ std::memcpy(model+43,"F-16DES",8);set(rack+56,9);
+ identify(0x27b6,"MK82");
+ for(unsigned j:{1,8}){
+  set(station+35*j+19,2);std::memcpy(station+35*j+26,label,8);
+ }
+ assert(!fire().duration);
+ set(station+35+19,1);const auto single=fire();
+ set(station+35+19,0);set(station+280+19,1);
+ copy=ram;const auto pair=fire();assert(copy==ram);
+ assert(single.weapon==Weapon::Mk82 && pair.units==2 && pair.low>single.low && !fire().duration);
+ set(projectile+0x57,0xa501);set(station+280+19,0);assert(!fire().duration);
+ set(projectile+0x57,0xa500);
+ identify(0x2842,"M261");set(rack+30,4);set(station+35+19,1);
+ assert(!fire().duration);set(rack+30,2);assert(fire().weapon==Weapon::Rocket);
+ set(rack+30,0);set(station+35+19,0);assert(fire().units==2 && !fire().duration);
+ set(station+35+19,2);assert(!fire().duration);
+ identify(0x2842,"SWINDERJ");set(station+35+19,1);assert(!fire().duration);
+ std::memcpy(station+35+26,label,8);
+ set(station+35+19,0);const auto missile=fire();assert(missile.weapon==Weapon::SidewinderJ);
+ set(station+35+19,1);assert(!fire().duration);
+ assert(!w.sample(nullptr,0).duration);set(station+35+19,0);assert(!fire().duration);
+ assert(!w.sample(ram.data(),0x10b000+35*9-1).duration);
+ set(rack+56,10);assert(!fire().duration);
+ set(rack+56,9);set(station+35+19,1);assert(!fire().duration);
+ set(rack+17,0xfffe);set(station+35+19,0);assert(!fire().duration);
+ std::puts("OK: bursts, dry fire, refills, paired bombs, pod depletion, shooter, invalid records and reacquisition");
  SDL_SetMainReady();
  assert(SDL_Init(SDL_INIT_GAMECONTROLLER|SDL_INIT_TIMER)==0);
  SDL_VirtualJoystickDesc spec{};
@@ -58,8 +102,12 @@ int main(){
  SDL_Delay(130);SDL_GameControllerUpdate();assert(!low&&!high);
  assert(pulse(pad,2)&&low==18500&&high==6000);
  SDL_Delay(200);SDL_GameControllerUpdate();assert(!low&&!high);
- SDL_JoystickDetachVirtual(v);assert(!pulse(pad,1));
+ for(const auto &kick:{burst,missile,pair}){
+  assert(!kick.play(nullptr) && kick.play(pad) && low==kick.low && high==kick.high);
+  SDL_Delay(kick.duration+60);SDL_GameControllerUpdate();assert(!low&&!high);
+ }
+ SDL_JoystickDetachVirtual(v);assert(!burst.play(pad));assert(!pulse(pad,1));
  SDL_GameControllerClose(pad);
  SDL_Quit();
- std::puts("OK: virtual gamepad, two distinct pulses, automatic stop, disconnect");
+ std::puts("OK: virtual gamepad, weapon and countermeasure pulses, automatic stop, disconnect");
 }

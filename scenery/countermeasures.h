@@ -26,6 +26,99 @@ struct Stores {
   return count[0]<=99 && count[1]<=99;
  }
 };
+
+// Match the player's projectile with a real ammunition change. A weapon
+// selection, a dry trigger, or stores disappearing on death is not a shot.
+enum class Weapon { None,Cannon,SidewinderJ,SidewinderM,Amraam,Maverick,Rocket,Mk82,Mk20,Durandal,Gbu };
+struct Kick {
+ Weapon weapon=Weapon::None;
+ unsigned units=0;
+ Uint16 low=0,high=0;
+ Uint32 duration=0;
+ bool play(SDL_GameController *pad)const{
+  return duration && pad && SDL_GameControllerGetAttached(pad) &&
+         SDL_GameControllerRumble(pad,low,high,duration)==0;
+ }
+};
+struct WeaponType {
+ const char name[9];unsigned object;
+ Uint16 low,high;Uint32 duration;
+};
+// The cannon fires in five-round bursts. Keep those pulses short so the
+// vibration follows a held trigger and stops promptly after the last burst.
+static constexpr WeaponType table[]={
+ {"",0,0,0,0},{"20MM",0x3032,10500,22000,66},
+ {"SWINDERJ",0x2842,23000,30000,155},{"SWINDERM",0x2842,23000,30000,155},
+ {"AMRAAM",0x2842,30000,27000,195},{"AGM-65D",0x2842,34200,24600,215},
+ {"M261",0x2842,16500,28000,95},{"MK82",0x27b6,29400,7900,155},
+ {"MK20",0x27b6,25100,11000,135},{"DURANDAL",0x269e,27800,13600,180},
+ {"GBU-15G",0x27b6,38200,8200,225}
+};
+struct Ordnance {
+ using B=Byte;
+ struct Load {
+  Stores owner{};
+  unsigned base=0,slots=0,rockets=0;
+  unsigned ammo[9]={};
+  bool read(const B* mem,size_t bytes){
+   if(!owner.read(mem,bytes))return false;
+   const auto r=mem+owner.rack;
+   base=Stores::address(r+52);slots=Stores::word(r+56);
+   if((slots!=5 && slots!=9) || base+slots*35>bytes)return false;
+   rockets=Stores::word(r+30);
+   for(unsigned j=0;j<slots;++j){
+    const B *station=mem+base+35*j;
+    if(*station!=j)return false;
+    ammo[j]=Stores::word(station+19);
+   }
+   return true;
+  }
+ } last;
+ Kick sample(const B *mem,size_t bytes){
+  Load current;
+  if(!current.read(mem,bytes)){last={};return {};}
+  const Load prev=last;last=current;
+  if(current.base!=prev.base || current.slots!=prev.slots ||
+     current.owner.aircraft!=prev.owner.aircraft || current.owner.model!=prev.owner.model ||
+     current.owner.rack!=prev.owner.rack)return {};
+  unsigned used=0;
+  for(unsigned j=0;j<current.slots;++j){
+   if(prev.ammo[j]<current.ammo[j])return {};
+   used+=prev.ammo[j]-current.ammo[j];
+  }
+  if(!used && prev.rockets<=current.rockets)return {};
+  const unsigned obj=Stores::word(mem+current.owner.rack+17);
+  if(!obj || obj>65536-89)return {};
+  const B *shot=mem+0x6fc10+obj;
+  const unsigned type=Stores::word(shot),model=Stores::address(shot+14);
+  if(model+51>bytes)return {};
+  for(unsigned i=1;i<sizeof(table)/sizeof(*table);++i){
+   const WeaponType &data=table[i];
+   if(type!=data.object || std::memcmp(mem+model+43,data.name,8))continue;
+   const Weapon weapon=Weapon(i);
+   if(weapon==Weapon::Cannon){
+    // Cannon tracers lack the launcher's near pointer. Station zero is
+    // the player's gun and must account for the whole decrement.
+    if(!used || used>5 || prev.ammo[0]-current.ammo[0]!=used)return {};
+   }else{
+    if(Stores::word(shot+0x57)!=current.owner.aircraft)return {};
+    if(weapon==Weapon::Rocket){
+     // The last salvo also removes the empty pods. Count the rockets once.
+     if(prev.rockets<=current.rockets)return {};
+     used=prev.rockets-current.rockets;
+    }else{
+     for(unsigned j=0;j<current.slots;++j)
+      if(prev.ammo[j]!=current.ammo[j] &&
+         std::memcmp(mem+current.base+j*35+26,data.name,8))return {};
+    }
+    if(!used || used>8)return {};
+   }
+   const bool pair=used>1 && weapon!=Weapon::Cannon && weapon!=Weapon::Rocket;
+   return {weapon,used,Uint16(data.low+(pair?6800:0)),data.high,data.duration+(pair?25u:0u)};
+  }
+  return {};
+ }
+};
 struct Feedback {
  Stores last{};
  unsigned visible=0;

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 // Steam's binary KeyValues. Keep foreign fields and the order of each record.
 internal sealed class SteamShortcuts {
  internal const string Stable="Strike Commander - Flight Deck";
- internal static string Legacy {get{return Engine.Preview?Stable+" Preview 2":Stable;}}
+ internal static string Legacy {get{return Engine.Preview?Stable+" Preview 3":Stable;}}
  internal static string LegacyAnalog {get{return Legacy+" Analogue";}}
  internal static string Title {get{return Legacy+" (Keyboard)";}}
  internal static string Other {get{return Legacy+" (Joystick)";}}

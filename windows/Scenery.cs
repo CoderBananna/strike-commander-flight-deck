@@ -12,7 +12,7 @@ internal static class Scenery {
  internal static readonly string Folder=Path.Combine(Engine.Here,"Scenery","Engine");
  internal static bool Available { get {return Environment.Is64BitOperatingSystem && File.Exists(Path.Combine(Folder,"Air.exe")) && System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("scenery.sha256");} }
  internal static string FeedbackOptions(int flags,bool enhanced){
-  return (enhanced?"":" --original")+((flags&1)!=0?" --cm-hud":"")+((flags&2)!=0?" --cm-rumble":"");
+  return (enhanced?"":" --original")+((flags&1)!=0?" --cm-hud":"")+((flags&2)!=0?" --cm-rumble":"")+((flags&4)!=0?" --weapon-rumble":"");
  }
  internal static void Check(){
   if(!Available)throw new IOException("Extract the complete 64-bit Windows release to use enhanced scenery. Original graphics are always available.");
@@ -48,27 +48,29 @@ internal static class Scenery {
 partial class Flight {
  bool Enhanced {get{return Get<CheckBox>("Enhanced").IsChecked==true;}}
  bool Distant {get{return Enhanced && Get<CheckBox>("Distant").IsChecked==true;}}
- int Countermeasures { get {
-  return (Get<CheckBox>("CMHud").IsChecked==true?1:0)|(Get<CheckBox>("CMRumble").IsChecked==true?2:0);
+ int FeedbackFlags { get {
+  return (Get<CheckBox>("CMHud").IsChecked==true?1:0)|(Get<CheckBox>("CMRumble").IsChecked==true?2:0)|(Get<CheckBox>("WeaponRumble").IsChecked==true?4:0);
  }}
  void WireFeedback(){
   var hud=Get<CheckBox>("CMHud");var rumble=Get<CheckBox>("CMRumble");
-  hud.IsEnabled=rumble.IsEnabled=Scenery.Available;
+  var weapons=Get<CheckBox>("WeaponRumble");
+  hud.IsEnabled=rumble.IsEnabled=weapons.IsEnabled=Scenery.Available;
   if(!hud.IsEnabled||test)return;
   var path=Path.Combine(Engine.Root,"countermeasures.txt");
   int value=0;
   try{
    if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)==0)Int32.TryParse(File.ReadAllText(path),out value);
   }catch{}
-  if(value>=0&&value<=3){hud.IsChecked=(value&1)!=0;rumble.IsChecked=(value&2)!=0;}
+  if(value>=0&&value<=7){hud.IsChecked=(value&1)!=0;rumble.IsChecked=(value&2)!=0;weapons.IsChecked=(value&4)!=0;}
   RoutedEventHandler save=(s,e)=>{
    try{
     Directory.CreateDirectory(Engine.Root);
     if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unexpected feedback preference link.");
-    File.WriteAllText(path,Countermeasures.ToString());
-   }catch(Exception ex){Status("Could not save countermeasure settings. "+ex.Message,false);}
+    File.WriteAllText(path,FeedbackFlags.ToString());
+   }catch(Exception ex){Status("Could not save feedback settings. "+ex.Message,false);}
   };
   hud.Checked+=save;hud.Unchecked+=save;rumble.Checked+=save;rumble.Unchecked+=save;
+  weapons.Checked+=save;weapons.Unchecked+=save;
  }
  void WireGraphics(){
   WireFeedback();

@@ -218,7 +218,7 @@ class IntegrationTests {
   }finally{Engine.Root=rootBeforePreview;Engine.Preview=false;}
   Equal(withoutPreview,Files(steam));
   Check(manager.CheckProfile(false,out digital)==null,"Stable profile changed by preview");
-  Console.WriteLine("OK  Stable and Preview 2 coexist with separate mappings, refresh and removal");
+  Console.WriteLine("OK  Stable and Preview 3 coexist with separate mappings, refresh and removal");
   manager.Apply(false,null);
   string rel="{\"tag_name\":\"december_081_fixes\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"NeoSC-0.8.1-win64.zip\",\"size\":1024,\"id\":321,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Neo.Project+"/releases/download/december_081_fixes/NeoSC-0.8.1-win64.zip\"}]}";
   Check(Neo.Parse(rel).version=="0.8.1","NeoSC release detection");
@@ -531,16 +531,17 @@ partial class Flight {
      f.OpenSheet("Preflight");f.win.UpdateLayout();
      var count=f.Get<System.Windows.Controls.CheckBox>("CMHud");
      var buzz=f.Get<System.Windows.Controls.CheckBox>("CMRumble");
-     if(!count.IsVisible||!buzz.IsVisible||count.IsChecked!=false||buzz.IsChecked!=false)throw new Exception("Feedback defaults");
-     for(int mode=1;mode<4;mode++){
-      count.IsChecked=(mode&1)!=0;buzz.IsChecked=(mode&2)!=0;
+     var weapon=f.Get<System.Windows.Controls.CheckBox>("WeaponRumble");
+     if(!weapon.IsVisible||weapon.IsChecked!=false||!count.IsVisible||!buzz.IsVisible||count.IsChecked!=false||buzz.IsChecked!=false)throw new Exception("Feedback defaults");
+     for(int mode=1;mode<8;mode++){
+      count.IsChecked=(mode&1)!=0;buzz.IsChecked=(mode&2)!=0;weapon.IsChecked=(mode&4)!=0;
       if(File.ReadAllText(Path.Combine(Engine.Root,"countermeasures.txt"))!=mode.ToString())throw new Exception("Feedback setting");
       foreach(bool enhanced in new[]{true,false}){
        string cmargs=Scenery.FeedbackOptions(mode,enhanced);
-       if(cmargs.Contains("--original")==enhanced || cmargs.Contains("--cm-hud")!=((mode&1)!=0) || cmargs.Contains("--cm-rumble")!=((mode&2)!=0))throw new Exception("Feedback flags");
+       if(cmargs.Contains("--original")==enhanced || cmargs.Contains("--cm-hud")!=((mode&1)!=0) || cmargs.Contains("--cm-rumble")!=((mode&2)!=0) || cmargs.Contains("--weapon-rumble")!=((mode&4)!=0))throw new Exception("Feedback flags");
       }
      }
-     f.CloseSheet();Console.WriteLine("OK  Independent pre-flight countermeasures, persistence and both graphics routes");
+     f.CloseSheet();Console.WriteLine("OK  Independent pre-flight feedback, persistence and both graphics routes");
     }
     Console.WriteLine("OK  Launcher focus, calibration, both campaigns, generator, Steam settings and Back");
     poll.Stop();
