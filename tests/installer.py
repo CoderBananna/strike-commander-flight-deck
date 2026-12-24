@@ -190,6 +190,109 @@ with TemporaryDirectory() as tmp:
     assert set(home.glob('SC-Deck-backup-*'))=={old,rollback}
 print("Verified single-copy updates, previous backup retention, cancellation and failure recovery.")
 
+# Real directory trees under a disposable Home. Never run any backed-up code.
+# Cleanup must work with Steam open and no connection or extra staging space.
+def cleanup_fixture(home, name='SC-Deck'):
+    simulate(home,good)
+    current=home/'SC-Deck'
+    if current.name!=name:
+        current.rename(home/name)
+        current=home/name
+    (current/'profile').mkdir()
+    (current/'profile/PILOT.SAV').write_bytes(b'current')
+    (current/'profile/CD.ISO').write_bytes(b'stand-in'*1024)
+    (current/'profile/EXTRA.TO1').write_bytes(b'tactical')
+    return current
+
+def cleanup_copy(dest, serial, kind='backup'):
+    folder=dest.with_name(dest.name+'-'+kind+'-20261224-172300-%06d'%serial)
+    shutil.copytree(dest,folder)
+    (folder/'profile/PILOT.SAV').write_text('older %d'%serial)
+    (folder/'profile/PILOT.fdname').write_text('Earlier pilot')
+    (folder/'profile/TMPSAV.TM1').write_bytes(b'session')
+    (folder/'profile/MISN2OP.IFF').write_bytes(b'state')
+    (folder/'profile/Roland').mkdir()
+    (folder/'profile/Roland/test.ROM').write_bytes(b'dummy')
+    (folder/'my mission.json').write_text('{}')
+    return folder
+
+def cleanup_run(home, dest, *replies, confirm_hook=None):
+    answers=iter(replies)
+    def never(*a, **kw):raise AssertionError("Cleanup shouldn't download, launch a kit or change Steam")
+    def pick(question,options):
+        key=next(answers)
+        assert key in dict(options), (key,question,options)
+        if question.startswith('Old backups'):
+            assert options[0][0]=='back' and 'KiB' in options[1][1]
+        if question.startswith('Remove permanently?') and confirm_hook:
+            confirm_hook()
+        return key
+    with patch.dict(installer,choose=pick,gui=lambda:None,integrate=never,download=never,
+                    pause_steam=never,run_kit=never,steam_running=lambda:True):
+        install(home,["--folder",str(dest)])
+    assert next(answers,None) is None
+
+with TemporaryDirectory() as tmp,redirect_stdout(io.StringIO()):
+    home=Path(tmp).resolve()
+    dest=cleanup_fixture(home)
+    old=cleanup_copy(dest,1)
+    other=cleanup_copy(dest,2,'removed')
+    before=installer['kit_inventory'](dest)
+    cleanup_run(home,dest,'backups','back','exit')
+    cleanup_run(home,dest,'backups','all','cancel','exit')
+    assert old.exists() and other.exists() and not list(home.glob('*-saved-files-*'))
+    cleanup_run(home,dest,'backups','0','yes')
+    assert not old.exists() and other.exists() and installer['kit_inventory'](dest)==before
+    recovery,=home.glob('SC-Deck-saved-files-*')
+    rescued=recovery/old.name/'profile'
+    assert (rescued/'PILOT.SAV').read_text()=='older 1'
+    assert (rescued/'PILOT.fdname').read_text()=='Earlier pilot'
+    assert (rescued/'EXTRA.TO1').read_bytes()==b'tactical'
+    assert (rescued/'TMPSAV.TM1').read_bytes()==b'session'
+    assert (rescued/'MISN2OP.IFF').read_bytes()==b'state'
+    assert (rescued/'Roland/test.ROM').read_bytes()==b'dummy'
+    assert (rescued.parent/'my mission.json').is_file() and not (rescued/'CD.ISO').exists()
+    newer=cleanup_copy(dest,3)
+    cleanup_run(home,dest,'backups','all','yes',confirm_hook=lambda:cleanup_copy(dest,4))
+    assert not other.exists() and not newer.exists()
+    assert len(list(home.glob('SC-Deck-backup-*')))==1
+    assert len(list(home.glob('*-saved-files-*/*/profile/PILOT.SAV')))==3
+    assert installer['kit_inventory'](dest)==before
+
+with TemporaryDirectory() as tmp,redirect_stdout(io.StringIO()):
+    home=Path(tmp).resolve()
+    dest=cleanup_fixture(home,'My [SD] kit')
+    old=cleanup_copy(dest,1)
+    marker=installer['records'](home)/'12/installed.json'
+    marker.parent.mkdir(parents=True,exist_ok=True)
+    marker.write_text(json.dumps({'shortcut':{'exe':'"'+str(old/'Flight Deck.sh')+'"'}}))
+    bad=cleanup_copy(dest,2)
+    (bad/'STRIKE.EXE').touch()
+    invalid=cleanup_copy(dest,3).rename(home/'My [SD] kit-backup-20260230-172300-000003')
+    unrelated=home/'My [SD] kit-backup-20261224-172300-000005'
+    unrelated.mkdir()
+    if os.name=='posix':
+        (home/'My [SD] kit-backup-20261224-172300-000006').symlink_to(dest)
+        linked=cleanup_copy(dest,7)
+        (linked/'link').symlink_to(dest/'profile')
+    eligible=cleanup_copy(dest,8)
+    before=installer['kit_inventory'](dest)
+    try:
+        cleanup_run(home,dest,'backups','0','yes',confirm_hook=lambda:(eligible/'extra').touch())
+    except ValueError as err:assert 'changed' in str(err)
+    else:raise AssertionError("A changed backup was removed")
+    with patch('shutil.copyfileobj',side_effect=OSError('no space')):
+        try:cleanup_run(home,dest,'backups','0','yes')
+        except OSError as err:assert 'no space' in str(err)
+        else:raise AssertionError("Backup lost after save copy failed")
+    assert (eligible/'profile/PILOT.SAV').read_text()=='older 8'
+    assert not list(home.glob('*-saved-files-*')) and not list(home.glob('.flight-deck-recovery-*'))
+    cleanup_run(home,dest,'backups','0','yes')
+    assert not eligible.exists() and all(p.exists() for p in (old,bad,invalid,unrelated))
+    if os.name=='posix':assert (linked/'link').is_symlink()
+    assert installer['kit_inventory'](dest)==before
+print("Verified backup selection, cancellation, both campaigns, older saves, custom folders and failure safety.")
+
 # A click on the positive button must work even when stdout is empty.
 # The Cancel button and closing the window must leave the client untouched.
 for desktop in ("kdialog","zenity"):
@@ -509,6 +612,7 @@ if sys.platform.startswith("linux") and os.geteuid()!=0:
 case "$*" in
     *"--menu Uninstall"*) echo backup ;;
     *"--menu Manage"*) echo "$ACTION" ;;
+    *"--menu Old backups"*) echo 0 ;;
     *"--menu Repair"*) echo analogue ;;
     *"--menu Keep a spare copy"*) echo single ;;
     *"--yesno "*) echo confirm >> "$HOME/log"; exit "$DECISION" ;;
@@ -572,6 +676,13 @@ fi''')]:
         assert installer["integration_found"](home,dest,client,"12")
         (dest/"profile").mkdir(exist_ok=True)
         (dest/"profile/PILOT.SAV").write_bytes(b"preserve")
+        old=cleanup_copy(dest,1)
+        env["ACTION"]="backups"
+        log_before=(home/'log').read_bytes()
+        launch_installer(dest/"Manage Flight Deck.sh")
+        assert (home/'log').read_bytes()==log_before and (home/'running').exists()
+        assert not old.exists() and (dest/'profile/PILOT.SAV').read_bytes()==b'preserve'
+        assert next(home.glob('SC-Deck-saved-files-*/*/profile/PILOT.SAV')).read_text()=='older 1'
         env["ACTION"]="uninstall"
         launch_installer(dest/"Manage Flight Deck.sh")
         assert not dest.exists() and not installer["integration_found"](home,dest,client,"12")

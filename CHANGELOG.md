@@ -2,6 +2,10 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## SteamOS and Linux web installer · Backup cleanup
+
+Run the [Konsole command](https://coderbananna.github.io/strike-commander-flight-deck/#download) and choose **Clean up old backups**. You can remove one dated copy or all the listed copies. Setup saves older pilots and Roland files separately before removing anything. Your current game and saves stay put. Steam can stay open, and you can keep using 2.1.2.
+
 ## 2.1.2 · Controller feedback, Roland music and Asset Studio
 
 I had to put my ear against the Deck to tell if the rumble was working. You can now try a landing pulse in Asset Studio without having to land the bloody aeroplane first. :)

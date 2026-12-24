@@ -121,6 +121,10 @@ The version shown when the menu opens is the one you have installed.
 
 Short on space? For updates and repairs, choose **Keep one installation**. Setup needs room for a temporary copy while it checks your game and saves. Once setup succeeds it removes the spare copy it just made. Choose **Keep a dated backup as well** if you want to keep the previous version. Earlier backups stay put. Older installers, including Preview 11, keep a dated copy automatically.
 
+**Already got a few spare copies?** Run the Konsole command above and choose **Clean up old backups**. Pick a dated copy or all the listed copies, check the estimated space and confirm. Steam can stay open. Your current installation and pilots stay put. Setup saves the old pilots and Roland files separately beside the kit in a folder starting with **SC-Deck-saved-files-**. Check the paths in Konsole before confirming if you’ve stored anything else in a backup.
+
+The option appears when setup finds dated backups beside your installation. You can use it straight away with 2.1.2. To refresh the offline menu as well, run **Repair** from the web installer and choose **Keep one installation**.
+
 If you see **temporary failure in name resolution** before the menu appears, check Wi-Fi and try opening the project website in your browser. You can open the local manager offline. On older installations, quit Steam and run **Setup.sh** from the existing SC-Deck folder. If the kit itself is incomplete, choose **Update** once you’re back online.
 
 ### Other Linux desktops

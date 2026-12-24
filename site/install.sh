@@ -9,13 +9,14 @@
 #   Repair       Re-run setup with the files already on disk. No internet needed.
 #   Exports      Optionally download verified FFmpeg into a compatible kit.
 #   Check        Inspect the local game, Proton, controller files and shortcut.
+#   Backups      Review old copies beside this kit. Save pilots before removal.
 #   Remove       Disconnect the managed Steam shortcut. Keep the kit and saves.
 #   Uninstall    Choose a dated backup or confirm deletion of the entire kit.
 #   Exit         Close the maintenance menu without changing anything.
 #
 # Install, Repair and Update use the game's own files to build a private copy.
 # Updates and repairs need room for a temporary working copy. Choose whether
-# to keep the old folder afterwards. Setup never prunes previous backups.
+# to keep the old folder afterwards. Cleanup is a separate, optional action.
 # They can install templates under Steam/controller_base/templates, then ask the
 # kit to edit the selected account's shortcuts, controller settings and artwork.
 # The original Strike Commander game and shared controller templates stay put
@@ -45,6 +46,7 @@ install_flight_deck() (
 import argparse
 from contextlib import contextmanager
 import datetime
+import filecmp
 import time
 import threading
 import textwrap
@@ -461,9 +463,9 @@ def choose(question, options):
             rows = [(key, "%d. %s" % (i, label if len(label)<=44 else label[:14]+"..."+label[-27:]))
                     for i, (key, label) in enumerate(rows, 1)]
             question += "\nFull paths are in the terminal."
-        # The maintenance menu has six rows. Leave room for larger
+        # The maintenance menu can have eight rows. Leave room for larger
         # fonts and the panel on a 1280 x 800 Deck, even at desktop scaling.
-        height = str(min(410, 210 + 34*len(rows)))
+        height = str(min(480, 206 + 34*len(rows)))
         args = ([app, "--title", "Flight Deck", "--geometry", "600x"+height,
                  "--menu", question] if app == "kdialog" else
                 [app, "--list", "--title=Flight Deck", "--text", html.escape(question),
@@ -773,6 +775,11 @@ def action_for(version, dest=None):
                ("uninstall","Uninstall Flight Deck..."),
                ("exit","Exit without changes")]
     try:
+        if dest:
+            count = sum(1 for _ in backup_candidates(dest))
+            if count:
+                log("FOUND", "Dated copies beside Flight Deck: "+str(count)+". Choose Clean up old backups to review them.", 33)
+                options.insert(3, ("backups","Clean up old backups…"))
         if dest and (dest/"exports.py").is_file():
             options.insert(3,("exports","Enable MP3 and MP4 exports"))
         return choose("Manage Flight Deck\nInstalled on this device   Flight Deck"+version, options)
@@ -900,6 +907,29 @@ def spare(dest, purpose):
     return path
 
 
+# Every installer since 1.7.3 has put the date, time and six digits of
+# microseconds after the original folder name. Only look at its siblings.
+# Never crawl all of Home, run a backup's Python, or trust a name on its own.
+def backup_stamp(dest, folder):
+    match = re.fullmatch(re.escape(dest.name)+r"-(backup|removed)-([0-9]{8}-[0-9]{6}-[0-9]{6})",
+                         folder.name)
+    if match and recognised(folder) and all((folder/f).is_file() for f in ("flight.py","Setup.sh","DECK.COM")):
+        return datetime.datetime.strptime(match[2],"%Y%m%d-%H%M%S-%f"), match[1]
+
+
+def backup_candidates(dest):
+    try:
+        for folder in dest.parent.iterdir():
+            try:
+                stamp = backup_stamp(dest,folder)
+                if stamp:
+                    yield (folder, *stamp)
+            except (ValueError, OSError):
+                continue
+    except OSError:
+        return  # A non-readable parent must not block an ordinary update.
+
+
 def repair_missing(staged, game):
     # The original setup deliberately refuses to overwrite unfamiliar data.
     # Replace missing stock files only. An altered file needs the owner's attention.
@@ -935,12 +965,18 @@ def install_manager(staged):
     # The first download comes from the project site. Keep that same readable
     # Python source beside the kit, so next time the menu works with Wi-Fi off.
     # There is no scheduled job, background service or automatic update check.
-    if "INSTALLER_SOURCE" not in globals():
-        # Running from the saved copy. The staged folder already includes it.
-        return
     script = staged/"Manage Flight Deck.sh"
     source = staged/".flight-deck-manager.py"
-    source.write_bytes(INSTALLER_SOURCE.encode("utf-8"))
+    if "INSTALLER_SOURCE" in globals():
+        source.write_bytes(INSTALLER_SOURCE.encode("utf-8"))
+    else:
+        # Updating from the offline menu unpacks a ZIP on top of our working
+        # copy. Don't let the original 2.1.2 ZIP put its older menu back.
+        # Any other release supplies its own manager, which takes precedence.
+        if (source.is_file() and hashlib.sha256(source.read_bytes()).hexdigest()
+                == "c503674d3d72b43c05f349559efef77fcc6187ac45cabbb76b6d4b17564913fa"):
+            source.write_bytes(Path(__file__).read_bytes())
+        return
     script.write_bytes('''#!/usr/bin/env bash
 # Flight Deck maintenance, saved by the web installer. Works offline.
 set -eu
@@ -1073,25 +1109,171 @@ def kit_inventory(root):
     # original file identities and timestamps instead. Renaming the parent
     # folder leaves its contents alone. A new or edited file changes this list.
     files = {}
-    for path in root.rglob("*"):
-        info = path.lstat()
-        require(stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
-                "Unexpected link or special file. Check "+str(path))
-        files[path.relative_to(root)] = (info.st_dev, info.st_ino, info.st_mode,
-                                         info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    def unreadable(error):
+        raise error  # Never silently skip an unreadable directory of saves.
+    for folder, dirs, names in os.walk(root, onerror=unreadable):
+        for leaf in dirs+names:
+            path = Path(folder)/leaf
+            info = path.lstat()
+            require(stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
+                    "Unexpected link or special file. Check "+str(path))
+            files[path.relative_to(root)] = (info.st_dev, info.st_ino, info.st_mode,
+                                             info.st_size, info.st_mtime_ns, info.st_ctime_ns)
     return files
+
+
+def is_pilot_file(name):
+    # .fdname is the long name shown by the save generator. The two campaigns
+    # use separate slots and also have temporary files for the current mission.
+    return name.suffix.lower() in (".sav",".to1",".fdname",".rom") or name.name.upper() in (
+        "GENSAVE.TMP","GENSAVE.TM1","TMPSAV.TMP","TMPSAV.TM1","MISN2OP.IFF","OP2MISN.IFF")
 
 
 def check_pilot_files(old, new, inventory):
     # The game verifier checks the engine and discs. Also compare the pilot's
     # actual saves and imported ROMs before retiring the earlier installation.
     for name in inventory:
-        if name.suffix.lower() in (".sav",".to1",".rom") or name.name.upper() in (
-                "GENSAVE.TMP","TMPSAV.TMP","MISN2OP.IFF","OP2MISN.IFF"):
+        if is_pilot_file(name):
             if (old/name).is_file():
                 require((new/name).is_file() and not (new/name).is_symlink()
                         and (old/name).read_bytes() == (new/name).read_bytes(),
                         "Couldn't verify "+str(name)+". Your old installation is still in place.")
+
+
+def inspect_backup(home, dest, folder, clients):
+    # This runs again after confirmation. A symlink, mount or active Steam
+    # entry makes the whole folder ineligible, including nested links.
+    require(dest.resolve()==dest and recognised(dest) and folder.parent==dest.parent
+            and folder.resolve()==folder and not folder.samefile(dest)
+            and backup_stamp(dest,folder),
+            "The installation or backup changed.")
+    protected = [home, records(home), Path.cwd(), dest, *installs(home)]
+    for client in clients:
+        protected.extend(library_paths(client))
+        game = installed_game(client)
+        if game:
+            protected.append(game)
+        # Also catch a shortcut that someone added by hand in Steam.
+        for db in (client/"userdata").glob("*/config/shortcuts.vdf"):
+            require(os.fsencode(str(folder)+os.sep) not in db.read_bytes(), "Steam uses this folder.")
+    require(not any(p==folder or folder in p.parents for p in protected)
+            and not any(managed_by(home,folder)) and not (folder/"STRIKE.EXE").exists()
+            and not folder.is_mount(), "This folder is in use or contains another installation.")
+    check_mounts(folder)
+    info = folder.lstat()
+    require(stat.S_ISDIR(info.st_mode), "The backup folder changed.")
+    files = kit_inventory(folder)
+    require(all(item[0]==info.st_dev for item in files.values()), "Another drive is mounted here.")
+    return info.st_dev, info.st_ino, files
+
+
+def keep_from_backup(name):
+    # Keep every pilot, even if today's copy has a slot with the same name.
+    # Also rescue imported ROMs and personal projects and recordings. Never
+    # merge these into the live profile or decide which pilot is newer.
+    return is_pilot_file(name) or name.suffix.lower() in (".wav",".mp3",".mp4") or (
+        name.suffix.lower()==".json" and name.as_posix() not in (
+            ".flight-deck.json","Missions.json","Studio/stats.json"))
+
+
+def space_label(size):
+    if size >= 1024**3:
+        return "%.2f GiB" % (size/1024**3)
+    return "%.1f MiB" % (size/1024**2) if size>=1024**2 else "%d KiB" % ((size+1023)//1024)
+
+
+def recover_files(dest, selected):
+    # Use a fresh folder per run, with one subfolder per backup. A full
+    # drive or interrupted copy mustn't leave partial files labelled as saves.
+    with tempfile.TemporaryDirectory(prefix=".flight-deck-recovery-",dir=dest.parent) as work:
+        stage = Path(work)/"saved"
+        for folder,snap,_,_ in selected:
+            for name,item in snap[2].items():
+                if not stat.S_ISREG(item[2]) or not keep_from_backup(name):
+                    continue
+                if not stage.exists():
+                    stage.mkdir(mode=0o700)
+                target = stage/folder.name/name
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with (folder/name).open("rb") as src, target.open("xb") as out:
+                    shutil.copyfileobj(src,out)
+                    out.flush()
+                    os.fsync(out.fileno())
+                require(filecmp.cmp(folder/name,target,shallow=False), "Save check failed. Backups kept.")
+        if stage.exists():
+            saved = spare(dest,"saved-files")
+            stage.rename(saved)
+            log("SAVES", saved, 32)
+            return saved
+
+
+def clean_backups(home, dest, specified=None):
+    # No network, Steam shutdown, template writes or update required. This
+    # should still work when there isn't room to stage another installation.
+    clients = set(linux_clients(home))
+    if specified:
+        clients.add(specified.expanduser().resolve())
+    rows = []
+    for folder,date,kind in sorted(backup_candidates(dest), key=lambda item:item[1]):
+        try:
+            snap = inspect_backup(home,dest,folder,clients)
+            size = sum(item[3] for name,item in snap[2].items()
+                       if stat.S_ISREG(item[2]) and not keep_from_backup(name))
+            label = date.strftime("%d %b %Y %H:%M:%S")+"   "+(
+                "Uninstall" if kind=="removed" else "Backup")+"   "+space_label(size)
+            log("FOUND", label+"   "+str(folder))
+            rows.append((folder,snap,size,label))
+        except (OSError,ValueError,RuntimeError) as exc:
+            log("SKIP", str(folder)+"  /  "+str(exc),33)
+    if not rows:
+        message("No old copies were safe to remove. See the terminal for details.")
+        return
+    options = [("back","Go back without removing anything")]
+    options += [(str(i),r[3]) for i,r in enumerate(rows)]
+    if len(rows)>1:
+        options.append(("all","All listed copies   ·   "+space_label(sum(r[2] for r in rows))))
+    try:
+        picked = choose("Old backups   /   Estimated space to recover\n"
+                        "Pick one copy or all. Your current game stays put.", options)
+        if picked in ("cancel","back"):
+            return
+        selected = rows if picked=="all" else [rows[int(picked)]]
+        count = len(selected)
+        total = space_label(sum(r[2] for r in selected))
+        which = selected[0][3] if count==1 else "All "+str(count)+" listed copies   ·   "+total
+        confirm("Remove permanently?\n"+which+"\n\n"
+                "We’ll keep the old saves and ROMs separately.\n"
+                "Other files in these backups will be removed.\n"
+                "Your current game and saves stay put.", "Remove selected backups")
+    except Cancelled:
+        return
+
+    # Verify all selections before touching anything. A new directory created
+    # after the list was displayed is never part of an 'all' selection.
+    def recheck(folder, snap):
+        require(inspect_backup(home,dest,folder,clients)==snap,
+                "A backup changed. Review the list again before removing it.")
+    for folder,snap,_,_ in selected:
+        recheck(folder,snap)
+    saved = recover_files(dest,selected)
+    # Leave the originals in place on a copy or verification failure. Remove
+    # only inspected files, then empty directories. Don't sweep up new files.
+    for folder,snap,_,_ in selected:
+        recheck(folder,snap)
+        for name,item in reversed(list(snap[2].items())):
+            if stat.S_ISDIR(item[2]):
+                (folder/name).rmdir()
+            else:
+                (folder/name).unlink()
+        folder.rmdir()
+        log("REMOVED", folder, 32)
+    result = "Removed %d old %s. About %s freed." % (
+        count, "copy" if count==1 else "copies", total)
+    result += "\nYour current installation and saves are unchanged."
+    if saved:
+        result += "\nFiles kept from the old backups are in\n"+str(saved)
+    message(result)
+    return True
 
 
 def disconnect(home, dest, client, user, uninstall):
@@ -1342,6 +1524,10 @@ def install(home, argv=()):
         if action=="exit":
             log("EXIT", "Closed the menu. No changes made.")
             return
+        if action=="backups":
+            if clean_backups(home,dest,args.steam):
+                return
+            continue
         if action=="exports":
             offer_exports(dest, manual=True)
             return
