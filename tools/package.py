@@ -1,12 +1,12 @@
 """Build the public archives from an explicit list. Never walk the game or player profile."""
 from pathlib import Path
-import hashlib
+import hashlib, argparse, sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.0"
-DECK_VERSION = "2.1.0"
+WINDOWS_VERSION = "2.1.1"
+DECK_VERSION = "2.1.1"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -59,6 +59,7 @@ def archive(name, folder, assets, version):
             if check.read(f"{folder}/{relative}") != file.read_bytes():
                 raise ValueError(f"Contents changed for {file}")
     print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
+    return path
 
 def studio_assets(portable=False):
     files = {"Examples/Intercept.json": ROOT/"studio"/"Intercept.json",
@@ -93,11 +94,19 @@ def windows_archive():
     windows.update({"Guides/" + name: DECK / name for name in GUIDES})
     windows.update({"Steering/"+f: ROOT/"Build"/"Steering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})
     windows["Guides/Flight-Deck-Controls.pdf"] = ROOT/"docs/Flight-Deck-Controls.pdf"
-    archive("Windows", "Flight Deck", windows, WINDOWS_VERSION)
+    return archive("Windows", "Flight Deck", windows, WINDOWS_VERSION)
 
 
 def main():
-    windows_archive()
+    parser=argparse.ArgumentParser(description="Package the Windows installer and both portable downloads.")
+    parser.add_argument("--zip-only",action="store_true",help="Skip Windows Setup for a local ZIP-only build")
+    opts=parser.parse_args()
+    windows=windows_archive()
+    if not opts.zip_only:
+        # Build Setup from the verified archive, not a second list of files.
+        sys.path.insert(0,str(ROOT/"tools"))
+        import windows_setup
+        windows_setup.build(windows,WINDOWS_VERSION,tests=True)
     deck = {name: DECK / name for name in KIT + LAYOUTS + GUIDES}
     deck.update(studio_assets(True))
     deck.update({"Steering/"+f: ROOT/"Build"/"PortableSteering"/f for f in ["SDL.dll","COPYING","SDL-source.zip"]})

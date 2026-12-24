@@ -2,6 +2,14 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.1 · Pick a flight from the couch
+
+- Use the D-pad or joystick hat to move the highlight in the SteamOS launcher. A or button 1 selects. B or button 2 goes back. Try buttons 3 and 4 on a stick without a hat.
+- Select a mission, graphics, flight input, roll response, controller cards, input test, handbook or updates. The old shortcuts still work. Choose Launch options to fly.
+- The SteamOS launcher reads the selected controller directly when Proton exposes the buttons. The extra menu mapping stops when you confirm a flight. Steam Input still supplies the in-flight gamepad layout.
+- Windows Setup installs the same files as the ZIP for your account, adds a Start menu entry and offers a desktop shortcut. It runs offline and keeps the previous installation on upgrade.
+- We tested the installer against temporary folders and replayed 60 DOS menu sequences. Physical testing on Steam Deck, Steam Machine and individual controllers is still needed.
+
 ## 2.1.0 · Choose your flight controller
 
 I reckon you should be able to leave the joystick plugged in when you sit down on the couch with a controller. If you’ve got one connected, just play. If you’ve got a couple, choose which one flies the aircraft.

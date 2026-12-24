@@ -4,7 +4,7 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Download for Windows](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.0/Flight-Deck-2.1.0-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.1/Flight-Deck-2.1.1-Windows-Setup.exe)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.1/Flight-Deck-2.1.1-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.1/Flight-Deck-2.1.1-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
@@ -12,7 +12,7 @@ Community project by **GraveGambit**. Thanks to Harr-Nuta, the GOG community, Fa
 
 Someone on the forums asked how to use theirs. I got as far as explaining why you had to rename SCCD.DAT to SCCD.EXE and thought, hang on, we can do that for you.
 
-In **2.1.0 for Windows**, extract the whole ZIP and open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
+On Windows, run Setup or extract the ZIP. Open **Settings → Import original CD**. Choose **Read CD** or **Choose image**. Flight Deck checks the data track, saves an ISO and sets up DOSBox. Once it’s finished you can put the disc away.
 
 We’ve tested a compatible ISO and a raw image. We still need to test a physical drive. Other pressings may differ. The [CD setup manual](https://coderbananna.github.io/strike-commander-flight-deck/CD.html) covers the supported formats and the old-fashioned way of doing it by hand.
 
@@ -68,17 +68,17 @@ On Windows, import a compatible original CD or use the CD edition from [Steam](h
 
 ## Windows
 
-1. Extract the Windows ZIP to a permanent folder outside the game installation.
+1. Run **Windows Setup** for a Start menu entry and optional desktop shortcut. Alternatively, extract the Windows ZIP to a permanent folder outside the game installation.
 2. Open **Flight Deck.exe**. Under **Settings**, choose **Import original CD**, **Find Steam**, **Find GOG** or **Browse**.
 3. Open **Control mappings**. Choose **Keyboard** for keyboard controls or **Joystick** for a proportional stick. Choose **Launch game → Start flight**. Both modes share your Flight Deck pilot and saves.
 
-One Windows app handles both control modes and remembers your choice when opened directly. The launcher is unsigned and requires .NET Framework 4.8. No Python or administrator access is required.
+One Windows app handles both control modes and remembers your choice when opened directly. The launcher and installer are unsigned. Flight Deck requires .NET Framework 4.8. No Python or administrator access is required.
 
 ### Add Flight Deck to Steam
 
 Exit Steam fully. Open **Flight Deck.exe** directly and select **Control mappings**. Choose **Joystick** for a proportional stick or **Keyboard** for arrow keys. Open **Steam setup**, check the account and choose **Apply integration**. Restart Steam and play **Strike Commander - Flight Deck**. GOG owners can use Steam Input this way too.
 
-**Upgrading?** Close the game and launcher. Back up your profile and extract the full Windows ZIP over the existing launcher. With Steam closed, use **Steam setup → Refresh integration** to combine the old managed Keyboard, Joystick and NeoSC shortcuts. The original Steam game stays in your library. Keep Steering and Scenery beside the launcher.
+**Upgrading?** Close the game and launcher. Back up your profile. Run Setup again for a wizard install or extract the new ZIP over your portable copy. If you’ve switched folders, refresh Steam setup to point to the new launcher. With Steam closed, use **Steam setup → Refresh integration** to combine the old managed Keyboard, Joystick and NeoSC shortcuts. The original Steam game stays in your library. Keep Steering and Scenery beside the launcher.
 
 Steam loads one layout at a time. To change modes, exit Steam, open Flight Deck directly, choose the mode and refresh integration. The original two-grip Steam Controller uses Keyboard. For personal layouts, untick **Use matching Steam Input profile** in Launch options. **Remove integration** restores previous managed settings with Steam closed.
 
@@ -100,7 +100,7 @@ curl -fsSL --connect-timeout 15 --retry 2 https://coderbananna.github.io/strike-
 
 In Steam, open **Library → Non-Steam** and launch **Strike Commander - Flight Deck**. The regular **Strike Commander** entry runs the original game without the Flight Deck fixes.
 
-Leave forced compatibility off. The shortcut starts Proton itself. Move the stick past halfway, let it centre and press **A** to fly. **L3** picks a mission, **R2** shows the controls and **R5** opens help.
+Leave forced compatibility off. The shortcut starts Proton itself. Use the **D-pad or hat** to move, **A or button 1** to select and **B or button 2** to go back. Without a hat, try buttons 3 and 4. Check the stick or choose **Flight input**, then **Launch options** and press **A** to fly. **L3** still picks a mission, **R2** shows the controls and **R5** opens help.
 
 ### Already installed?
 
@@ -127,7 +127,7 @@ The desktop menu uses KDialog, Zenity or the terminal. We’ve tested the folder
 
 1. In Desktop Mode, exit Steam fully. Extract the Steam Deck ZIP into Home. When upgrading, keep your existing `SC-Deck/profile` folder.
 2. Open **SC-Deck** and run **Setup.sh**. If it opens in an editor, run `bash "$HOME/SC-Deck/Setup.sh"` in Konsole.
-3. Choose automatic integration, then **Joystick** or **Keyboard**. Restart Steam and select **Strike Commander - Flight Deck** under **Non-Steam**. Move the stick past halfway, release it and press **A**.
+3. Choose automatic integration, then **Joystick** or **Keyboard**. Restart Steam and select **Strike Commander - Flight Deck** under **Non-Steam**. Use the D-pad and **A** to open **Launch options**.
 4. To change modes or restore previous settings, exit Steam and run **Integrate.sh** again.
 
 If you have custom launch options or prefer manual setup, see [the Deck instructions](SC-Deck/START%20HERE.txt). The installer preserves custom controller settings. Select **Strike Commander - Controller to Joystick - Steam Deck** or **Controller to Keyboard** in Steam if needed.

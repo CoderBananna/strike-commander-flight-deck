@@ -47,9 +47,12 @@
 <h2 id="get-title">Download Flight Deck</h2>
 <section class="choices" aria-labelledby="windows-install-title">
 <div><h3 id="windows-install-title">@windows Windows</h3>
-<p>Right-click the ZIP, choose <strong>Extract All</strong>, then run <strong>Flight Deck.exe</strong> from the extracted folder.</p>
+<p>Run <strong>Windows Setup</strong> to add Flight Deck to your Start menu. Prefer the ZIP? Choose <strong>Extract All</strong> and run <strong>Flight Deck.exe</strong>.</p>
 <p>Use your Steam or GOG copy, or a compatible <a href="CD.html">original CD or image</a>.</p></div>
-<a class="btn" data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">@download Windows ZIP</a>
+<div class="windows-options">
+<a class="btn" data-setup href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows-Setup.exe">@download Windows Setup</a>
+<a data-os="Windows" href="@@repo@@/releases/download/v@@version@@/Flight-Deck-@@version@@-Windows.zip">Portable Windows ZIP @download</a>
+</div>
 </section>
 <section class="quick-deck" aria-labelledby="deck-install-title">
 <div class="deck-steps">
@@ -77,15 +80,15 @@
 <div><b>[TASK  ]</b> Install Flight Deck</div>
 <div class="lookup"><b class="ok">[OK    ]</b> Check GitHub for the latest release</div>
 <div class="transfer">
-<div><em>[LATEST]</em> Flight Deck v2.1.0<span>  /  SteamOS + Linux</span></div>
-<div><b>[ZIP   ]</b> Flight-Deck-2.1.0-Steam-Deck.zip</div>
+<div><em>[LATEST]</em> Flight Deck v@@version@@<span>  /  SteamOS + Linux</span></div>
+<div><b>[ZIP   ]</b> Flight-Deck-@@version@@-Steam-Deck.zip</div>
 <div><b>[BUSY  ]</b> Download the kit</div>
 <em class="meter"><span class="spin">|</span> [<span class="blocks"></span>] <span class="count"></span></em>
 </div>
-<div class="verified"><b class="ok">[OK    ]</b> Verified file size and SHA-256<span> for v2.1.0</span></div>
+<div class="verified"><b class="ok">[OK    ]</b> Verified file size and SHA-256<span> for v@@version@@</span></div>
 </div>
 </div>
-<div class="konsole-note">Recorded with v2.1.0 at a simulated download speed.</div>
+<div class="konsole-note">Installer preview with simulated download speed.</div>
 </figure>
 <div class="deck-options">
 <p>For <a href="manual.html#linux-repair">offline repairs</a>, open <strong>Manage Flight Deck.sh</strong> in SC-Deck.</p>

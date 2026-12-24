@@ -85,7 +85,8 @@ def check(keys, expected, code=1, analog=False, updates=None):
 
 check([B], None, 7)
 for analog in (False, True):
-    first = [] if analog else [0x48]
+    # Arrow keys now move focus too. Return to Launch after detecting them.
+    first = [] if analog else [0x50,0x48]
     code = 3 if analog else 1
     for moves, mission in [([down],1), ([up],76), ([right],7), ([left],70),
                            ([down,right,up,left],0), ([0x50,0x4d],8), ([X,Y],78)]:
@@ -100,4 +101,15 @@ for analog in (False, True):
     for cycles in (1,2,3):
         check(first+[0x33]*cycles+[A],0,code+16*(cycles%3),analog)
         check(first+[0x33]*cycles+[X,L3,right,A,A],7,code+1+16*(cycles%3),analog)
-print("Verified 41 DOS menu sequences, including controller and keyboard updates, offline fallback and retaining a mission.")
+    # Walk the home screen without any face-button shortcuts.
+    check(first+[down,A,down,right,A,A],8,code,analog)
+    check(first+[down,A,down,B,up,A],0,code,analog)
+    check(first+[right,right,A,left,left,A],0,code+16,analog)
+    check(first+[down]*3+[A]+[up]*3+[A],0,1 if analog else 3,analog)
+    check(first+[up,A,B,down,A],0,code,analog,True)
+    check(first+[up,up,A,left,right,B,down,down,A],0,code,analog)
+    check(first+[up]*3+[A,down,B]+[down]*3+[A],0,code,analog)
+    check(first+[up]*4+[A,right,left,B]+[down]*4+[A],0,code,analog)
+    check(first+[A,right],0,code+1,analog)
+check([down,A,down,A,A],1,3) # centred raw pad, no stick deflection
+print("Verified 60 DOS menu sequences, including D-pad-only menus, A/B, hotkeys, graphics and mission retention.")

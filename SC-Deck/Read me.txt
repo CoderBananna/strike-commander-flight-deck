@@ -1,5 +1,11 @@
 FLIGHT DECK   /   STRIKE COMMANDER
-Portable 2.1.0   •   Steam Deck
+Portable 2.1.1   •   Steam Deck
+
+Use the D-pad or joystick hat to move the highlight. A or button 1
+selects. B or button 2 goes back. With no hat, try buttons 3 and 4.
+Select Flight input to switch between joystick and keyboard. Choose
+Launch options and press A again to fly. Keep the Steam Input layout
+for your in-flight buttons. Direct menu input needs the Proton shortcut.
 
 With one controller, just play. If Proton sees several, press a button on
 the one you want, or use the D-pad, then A or Enter. Left and right change
@@ -53,7 +59,8 @@ AT EVERY LAUNCH
 2. L2 opens Input Test. Check the two bars in analogue mode or look for the
    arrow keys in digital mode. B goes back.
    If neither input registers, check the template on the exact Steam entry
-   being launched. Use the built-in Deck controls as the first active pad.
+   being launched. With several controllers, choose the one you want
+   at startup. Check that Steam Input is using the same controller.
 
 3. In Joystick mode, Y switches between Steady roll and Full roll.
    Both keep full pitch travel. Input Test shows filtered gameport input.
@@ -158,7 +165,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.1.0.
+The portable menu and installer are version 2.1.1.
 
 CHECK FOR UPDATES
 

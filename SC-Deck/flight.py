@@ -30,7 +30,7 @@ TEMPLATE_FILES = ["SC_Flight_Keyboard_controller_"+m+".vdf" for m in TEMPLATES] 
     "SC_Flight_Joystick_controller_"+m+".vdf" for m in TEMPLATES[:-1]]
 SUPPORT = ("DECK.COM","STICK.COM","ROUTE.COM","FLIGHT.BAT")
 OLD = {
-    "DECK.COM":"edfa41f77999f13f214f301a9eb0f54b03540677f9ac4298c28b9139e25a490f",
+    "DECK.COM":"b4d89679cf5ee45490818cda06944c511c896b1989b765ea783d95aaa28a999d",
     "FLIGHT.BAT":"05403e9f01efd94d1de206b214b12c7d0b69fa5f630839ea64cefd323c3dcc50",
     "DOSBOX/dosbox.conf":"8b5799d7f7bc817a837fac6507798488c5e92acd4e23f9819c5c5ea06e807e5f"
 }
@@ -157,6 +157,8 @@ def saves(src, stage):
 # A practice launch uses its own working directory and only the game's inventory interface.
 MISSIONS = json.loads((ROOT/'Missions.json').read_text('ascii'))
 SORTIES = tuple(m['code'] for m in MISSIONS)
+PREV210 = {"DECK.COM":"62539f84312e45298985da4078dc586f728fb14b86f9128832ae9cb2caef8586",
+           "DOSBOX/SDL.dll":"ff8805dab372b7cb053970c016c60129122879bdf49bb613d8b5a7e38c9c1f53"}
 PREV205 = {'DECK.COM': '53f57c8f43890e1bf1251f244c8ed2d729c64d5e9f0263cf40e430830b141e95', 'DOSBOX/SDL.dll': 'e5fcfbb787c4c4750d6e8cb8d034a4943f61d0664eb000c15235d1c8fc7b07dc'}
 PREV204 = {"DECK.COM":"5f4ff418cef63a7fa65888412ff11eb086c9046727c8866badd2c24c002c1084"}
 PREV203 = {"DECK.COM":"61ab5043215077b2ffe2bb3b4e70c32eb8d5ea0de8f26883cedb3ebffa266a88"}
@@ -275,7 +277,7 @@ def portable_driver():
         base=ROOT.parent/"Build/PortableSteering"
     driver=base/"SDL.dll"
     require(driver.is_file() and not driver.is_symlink() and
-            digest(driver)=="ff8805dab372b7cb053970c016c60129122879bdf49bb613d8b5a7e38c9c1f53",
+            digest(driver)=="90c3151c62e8d241837effc02f6671911ca51f19bfa739d4c29e25d81a1381a6",
             "Missing or changed portable joystick driver. Extract the complete Steam Deck release.")
     return driver
 
@@ -352,7 +354,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -419,7 +421,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.1.0.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.1.1.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -478,7 +480,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -645,13 +647,25 @@ def enhanced_command(cmd,profile,request):
     return cmd[:-4]+[str(engine/"Air.exe"),"--deck","--profile",winpath(profile)]+(["--floppy"] if route[1]=="f" else [])+(["--stick"] if analog else [])+(["--full-roll"] if route[0]=="f" else [])+(["--buildings"] if far else [])
 
 
+def menu_input(profile, env):
+    # DECK.COM writes one route byte on the final confirmation, before
+    # launching either game. The portable driver stops translating menu
+    # buttons then. Clear only a valid previous request, never a save.
+    route = profile / "FD12.SEL"
+    if route.exists() or route.is_symlink():
+        require(not route.is_symlink() and route.is_file() and route.stat().st_size==1
+                and route.read_bytes()[0]<154, "Unexpected FD12.SEL in profile.")
+        route.unlink()
+    env["FD_MENU_PATH"] = winpath(route)
+
+
 def play(argv):
     require(os.name=="posix","Use Play on Windows.cmd on Windows.")
     cmd = rewritten(argv, PROFILE)
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -675,7 +689,9 @@ def play(argv):
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         result_path=Path(temp)/"controller.txt"
         env["FD_REPORT"]=winpath(result_path)
+        menu_input(PROFILE,env)
         result=run_menu(cmd,PROFILE,env)
+        env.pop("FD_MENU_PATH",None)
         if result_path.is_file() and not result_path.is_symlink() and result_path.stat().st_size<80:
             port=result_path.read_text("ascii")
             require(re.fullmatch(r"(?:[0-9]{1,5}:){3}[0-4]:-?[0-9]{1,5}:-?[0-9]{1,5}",port),"Unexpected controller response.")
@@ -756,7 +772,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.1.0, CD and Floppy.")
+        print("Verified Flight Deck 2.1.1, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

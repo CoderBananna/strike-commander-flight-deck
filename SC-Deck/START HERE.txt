@@ -1,4 +1,10 @@
-FLIGHT DECK 2.1.0   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.1   /   STEAM DECK   /   DESKTOP STUDIO
+
+Use the D-pad or joystick hat to move the highlight. A or button 1
+selects. B or button 2 goes back. With no hat, try buttons 3 and 4.
+Select Flight input to switch between joystick and keyboard. Choose
+Launch options and press A again to fly. Keep the Steam Input layout
+for your in-flight buttons. Direct menu input needs the Proton shortcut.
 
 With one controller, just play. If Proton sees several, press a button on
 the one you want, or use the D-pad, then A or Enter. Left and right change
@@ -32,12 +38,12 @@ move seven. Use X to change the duel difficulty on the main screen.
 
 QUICK INSTALL   /   KONSOLE
 
-Run Strike Commander once, then exit the game and Steam. In Desktop
+Run Strike Commander once, then exit the game. Leave Steam open. In Desktop
 Mode, paste this line in Konsole and follow the setup prompts.
 
 curl -fsSL https://coderbananna.github.io/strike-commander-flight-deck/install.sh | bash
 
-The command installs the latest stable kit in ~/SC-Deck and runs Setup.sh.
+Choose Update from GitHub for the latest kit. Repair keeps your version.
 On upgrade, back up your profile first. A recognised kit is kept in a
 dated backup in Home. If you prefer to use the ZIP, follow the steps below.
 
@@ -72,7 +78,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.1.0.
+The portable menu and installer are version 2.1.1.
 
 CHECK FOR UPDATES
 

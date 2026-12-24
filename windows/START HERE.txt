@@ -1,4 +1,4 @@
-FLIGHT DECK 2.1.0   /   WINDOWS
+FLIGHT DECK 2.1.1   /   WINDOWS
 
 One controller? Just play. In Joystick mode with several connected, pick
 the stick you want in Control mappings or use Press to identify. Calibration

@@ -26,6 +26,24 @@ for tag in (None, 0, "v1.2", "1.10.0-rc1", "v1.2.3/other", "https://invalid.exam
 
 with TemporaryDirectory() as tmp, patch("urllib.request.build_opener") as http:
     directory = Path(tmp)
+    # A previous flight's choice must not disable controller navigation.
+    # Never clear an unknown file, even if it has the same name.
+    route = directory / "FD12.SEL"
+    menu_env = {}
+    flight.menu_input(directory, menu_env)
+    assert menu_env["FD_MENU_PATH"] == flight.winpath(route)
+    for value in (0, 76, 77, 153):
+        route.write_bytes(bytes([value]))
+        flight.menu_input(directory, menu_env)
+        assert not route.exists()
+    for data in (b"", b"\x9a", b"pilot"):
+        route.write_bytes(data)
+        try:
+            flight.menu_input(directory, {})
+        except flight.Issue:
+            assert route.read_bytes() == data
+        else:
+            raise AssertionError("Unexpected file accepted as a route")
     inbox = directory / "FDUPD.DAT"
     request = http.return_value.open
     response = request.return_value.__enter__.return_value

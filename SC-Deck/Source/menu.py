@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,62,'PORTABLE 2.1.0',0x17)
+    line(1,62,'PORTABLE 2.1.1',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -26,16 +26,15 @@ def panel(mode):
     line(7,14,'[                     ]',0x17)
     line(7,50,'[                     ]',0x17)
     if mode<2:
-        line(9,7,'Move the stick to detect keyboard or joystick control.',0x17)
-        line(10,7,'FLIGHT OPERATIONS    /    A OR ENTER TO REVIEW AND FLY',0x1e)
-        line(11,7,'  L3 / B     Jump to mission       R2 / Space   Control maps'.ljust(66),0x30)
-        line(12,7,'  L2 / T     Test controller       L1 / ,       Graphics',0x1f)
-        line(13,7,'  R5 / K     Pilot handbook        R1 / U       Updates',0x1f)
-        line(14,7,'  X  / W     Prideaux   '+('CD  /  Standard' if not mode else 'Floppy  /  Harder duel'),0x1b)
-        line(15,7,'SELECTED FLIGHT',0x1e)
-        line(18,7,'DESKTOP MODE    /    ASSET STUDIO AND SAVE GENERATOR',0x1b)
-        line(19,7,'Mission designer, campaigns, aircraft, maps and cinematics',0x17)
-        line(23,6,'A / Enter   Launch options                          B / Esc   Exit',0x1b)
+        line(9,7, '   Launch options               Prideaux   '+('CD / Standard' if not mode else 'Floppy / Harder'),0x1f)
+        line(10,7,'   Jump to mission              L3 / keyboard B',0x1f)
+        line(12,7,'   Flight input                 Switch joystick / keyboard',0x1f)
+        line(14,7,'   Controller cards             R2 / Space',0x1f)
+        line(15,7,'   Test controller              L2 / T',0x1f)
+        line(16,7,'   Pilot handbook               R5 / K',0x1f)
+        line(17,7,'   Check for updates            R1 / U',0x1f)
+        line(19,7,'SELECTED FLIGHT',0x1e)
+        line(23,4,'D-pad / Hat   Move      A / 1 / Enter   Select      B / 2 / Esc   Exit',0x1b)
     else:
         line(10,7,'INPUT TEST    /    LAST KEY RECEIVED',0x1e)
         line(11,7,'    Waiting for input ...'.ljust(66),0x30)
@@ -92,7 +91,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.0','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.1','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -159,14 +158,14 @@ page('JUMP TO MISSION',[
 # Each page lives in the DOS menu and works offline, including direct shortcuts.
 book=[
 ("FIRST FLIGHT", """> GET AIRBORNE
-Move the stick past halfway, release and check the input type.
+D-pad or hat moves. A / 1 selects. B / 2 goes back.
 Joystick uses the DOS gameport. Keyboard sends arrow keys.
 Use L2 / T to test input and B / Esc to return.
 Y changes roll sensitivity. Pitch keeps full travel.
 Steady roll filters drift. Full roll needs a clean centre.
 
 > CHOOSE YOUR FLIGHT
-A / Enter opens Launch options. X switches the final duel.
+Choose Launch options. X switches the final duel.
 L3 click or keyboard B opens all 76 missions. A selects.
 Choose Launch options, then A to fly. Menu / Alt+O
 and End Game. Practice uses a separate pilot and preset weapons.
@@ -255,7 +254,7 @@ to restore your control settings on the next start.
 For a missing game folder, rerun Setup.sh with --game and the
 folder containing STRIKE.EXE. Only matching CD files work.
 Open Manual.html in Desktop Mode for more help and printing."""),
-("GRAPHICS AND CHANGES", """> 2.1.0   /   ENHANCED SCENERY
+("GRAPHICS AND CHANGES", """> 2.1.1   /   ENHANCED SCENERY
 Press L1 or comma on the launch screen before choosing a
 mission. Cycle Original, Enhanced or Enhanced + far buildings.
 Use the Flight Deck shortcut and 64-bit Proton. Start full screen.
@@ -311,21 +310,25 @@ last=buf(b'\x00')
 screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
 graphics=buf(b'\0')
 viewtips=buf(b''.join(x.ljust(66).encode() for x in [
- 'L1 / comma   Original graphics          Change before launch',
- 'L1 / comma   Enhanced scenery           Experimental / Proton',
- 'L1 / comma   Enhanced + far buildings   Static preview / Proton']))
+ '   Graphics                     Original                 L1 / ,',
+ '   Graphics                     Enhanced scenery         L1 / ,',
+ '   Graphics                     Enhanced + buildings     L1 / ,']))
 response=buf(b'\x00')
+focus=buf(b'\x00')
+locked=buf(b'\x00')
+# Home row order. Existing single-key shortcuts still reach the same handlers.
+commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0x39,0x14,0x25,0x16]))
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
- 'Desktop tools   /   Briefings.sh and Save Game Generator.sh',
- 'Y / G    Steady roll     Roll 28/32    Pitch 32/32',
- 'Y / G    Full roll       Roll 32/32    Pitch 32/32']))
+ '   Roll response                Joystick only',
+ '   Roll response                Steady                   Y / G',
+ '   Roll response                Full                     Y / G']))
 choice=buf(b'\x00')
 style=buf(b'\x00')
 latch=buf(b'\x00')
 xraw=buf(b'\x40')
 yraw=buf(b'\x40')
 info=buf(b''.join(('   '+txt).ljust(66).encode('ascii') for txt in [
- 'MOVE STICK    Waiting for axes or arrow keys',
+ 'AUTO   Move stick to detect input or select Flight input',
  'KEYBOARD      Controller to arrow keys',
  'JOYSTICK      Controller to proportional pitch and roll',
  'MOVE STICK    Move past halfway or press an arrow key first']))
@@ -396,11 +399,19 @@ bookkeys:
  je back
  cmp ah,0x10
  je bookprev
+ cmp ah,0x06
+ je bookprev
+ cmp ah,0x4b
+ je bookprev
  cmp ah,0x48
  je bookprev
  cmp ah,0x0d
  je bookprev
  cmp ah,0x11
+ je booknext
+ cmp ah,0x0b
+ je booknext
+ cmp ah,0x4d
  je booknext
  cmp ah,0x50
  je booknext
@@ -536,7 +547,7 @@ waitkey:
  cmp ah,1
  je cancel12
  cmp ah,0x1c
- je back
+ je selected12
  cmp ah,0x22
  je toggleai
  cmp ah,0x4b
@@ -587,6 +598,9 @@ prev12:
 toggleai:
  xor byte ptr [{variant}],1
  jmp chooseflight
+selected12:
+ mov byte ptr [{focus}],0
+ jmp back
 cancel12:
  mov al,[{savepick}]
  mov [{pick}],al
@@ -613,7 +627,7 @@ show12:
 normalpage:
  cmp byte ptr [{sel}],2
  je regular
- mov di,2574
+ mov di,3214
  call status12
 regular:
  mov byte ptr [{latch}],0
@@ -668,6 +682,8 @@ invalid:
  mov byte ptr [{yraw}],64
  jmp status
 excursion:
+ cmp byte ptr [{locked}],0
+ jne status
  cmp byte ptr [{latch}],1
  jne status
  mov byte ptr [{style}],2
@@ -701,8 +717,8 @@ wordloop:
  mul ah
  add ax,{viewtips}
  mov si,ax
- mov di,1454
- mov ah,0x1e
+ mov di,1774
+ mov ah,0x1f
  mov cx,66
 viewtext:
  lodsb
@@ -716,13 +732,25 @@ viewtext:
  je tipline
  add si,66
 tipline:
- mov di,3214
- mov ah,0x17
+ mov di,2094
+ mov ah,0x1f
  mov cx,66
 tiploop:
  lodsb
  stosw
  loop tiploop
+ mov al,[{focus}]
+ mov ah,160
+ mul ah
+ mov di,ax
+ add di,1454
+ mov byte ptr es:[di],0x3e
+ inc di
+ mov cx,66
+focusline:
+ mov byte ptr es:[di],0x30
+ add di,2
+ loop focusline
 bars:
  mov si,{xraw}
  mov di,1150
@@ -779,10 +807,60 @@ getkey:
  cmp ah,0x4d
  jne other
 arrow:
+ cmp byte ptr [{locked}],0
+ jne other
+ cmp byte ptr [{style}],2
+ je other
  mov byte ptr [{style}],1
 other:
  cmp byte ptr [{sel}],2
  je intest
+ cmp ah,0x48
+ je previtem
+ cmp ah,0x0d
+ je previtem
+ cmp ah,0x4b
+ je previtem
+ cmp ah,0x06
+ je previtem
+ cmp ah,0x50
+ je nextitem
+ cmp ah,0x0c
+ je nextitem
+ cmp ah,0x4d
+ je nextitem
+ cmp ah,0x0b
+ je nextitem
+ cmp ah,0x1c
+ jne dispatch
+ xor bx,bx
+ mov bl,[{focus}]
+ mov ah,[bx+{commands}]
+ jmp dispatch
+previtem:
+ dec byte ptr [{focus}]
+ cmp byte ptr [{focus}],9
+ jb start
+ mov byte ptr [{focus}],8
+ jmp start
+nextitem:
+ inc byte ptr [{focus}]
+ cmp byte ptr [{focus}],9
+ jb start
+ mov byte ptr [{focus}],0
+ jmp start
+dispatch:
+ cmp ah,0x17
+ jne notinput
+ mov byte ptr [{locked}],1
+ cmp byte ptr [{style}],2
+ je forcekeyboard
+ mov byte ptr [{style}],2
+ jmp poll
+forcekeyboard:
+ mov byte ptr [{style}],1
+ jmp poll
+notinput:
  cmp ah,0x33
  jne notgraphics
  inc byte ptr [{graphics}]
@@ -811,12 +889,13 @@ notgraphics:
  je testpage
  cmp ah,0x1c
  jne poll
- cmp byte ptr [{style}],1
- je optionscreen
- cmp byte ptr [{style}],2
- je optionscreen
- mov byte ptr [{style}],3
- jmp poll
+ cmp byte ptr [{style}],0
+ jne optionscreen
+ mov byte ptr [{style}],1
+ cmp byte ptr [{latch}],1
+ jne optionscreen
+ mov byte ptr [{style}],2
+ jmp optionscreen
 tryupdate:
  mov byte ptr [{sel}],255
  jmp start
@@ -977,6 +1056,10 @@ reviewkey:
  cmp ah,0x1c
  je approve
  cmp ah,0x11
+ je difficulty
+ cmp ah,0x4b
+ je difficulty
+ cmp ah,0x4d
  je difficulty
  cmp ah,0x48
  je difficulty

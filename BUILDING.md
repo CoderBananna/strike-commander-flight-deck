@@ -1,6 +1,6 @@
 # Building Flight Deck
 
-For normal play, use the [release ZIPs](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). The source checkout contains no game installation.
+For normal play, use the [release downloads](https://github.com/CoderBananna/strike-commander-flight-deck/releases/latest). The source checkout contains no game installation.
 
 ## Test the Windows joystick driver
 
@@ -16,7 +16,7 @@ The first test checks the filter maths. The second compiles the generated WinMM 
 
 After both tests pass, put `SDL.dll` and `SDL-source.zip` from Build/WinMM alongside the shipped `COPYING` file from Build/WinMM/source in Build/Steering. Rebuild the launcher so the embedded fingerprint matches the new driver. For a live check, compare both main axes during straight holds, diagonal inputs and returns to centre through the Steam Joystick shortcut.
 
-## Create both downloads
+## Build Windows Setup and both ZIPs
 
 Use Windows with 64-bit .NET Framework 4.8, PowerShell and Python 3.8 or later. Before packaging, prepare the enhanced renderer as described below. For a launcher-only build the native host is optional. Run these commands from the repository root.
 
@@ -26,7 +26,9 @@ py -3 -I tests/check_results.py
 py -3 -I tools/package.py
 ```
 
-Build.ps1 compiles a single WPF launcher into Build. It embeds the Steam layouts, the manual, results, logo, patch data and mission presets. The packaging script writes two ZIPs under dist using explicit file lists and prints the SHA-256 digest of each archive. It checks the extracted bytes against the build inputs.
+Build.ps1 compiles a single WPF launcher into Build. It embeds the Steam layouts, the manual, results, logo, patch data and mission presets. The packaging script writes both ZIPs and Windows Setup under dist and prints their SHA-256 hashes. It checks the extracted files against the build inputs, then embeds the same Windows ZIP in a per-user, offline wizard. The wizard takes its F-16 and lettering from site/install.sh. The build tests installation, backup, rollback and removal in temporary folders. You can inspect the wizard screenshots under Build/Setup.
+
+Use the default command for releases. Publish all three files with the matching tag. For a local archive-only build, add `--zip-only`.
 
 The standard patch is distributed as a prebuilt delta in SC-Deck/changes.bin. The portable Python and Windows C# implementations adjust relocations, apply XOR records and verify the resulting executable. SC-Deck/moves.bin contains the optional selector changes. The local game data track supplies both disc variants during setup. Installation fingerprints are in [Checks.txt](SC-Deck/Checks.txt).
 
@@ -103,7 +105,7 @@ Use the same compiler, include paths and libraries as the Air.exe command in [th
 
 ## Flight Deck 2.0 and Studio
 
-Run the Windows build after editing Studio or the handbook. Build.ps1 embeds the local browser assets and manual illustrations. The portable kit copies them from the same sources. Run tools/package.py to verify the engine manifest and build both ZIPs.
+Run the Windows build after editing Studio or the handbook. Build.ps1 embeds the local browser assets and manual illustrations. The portable kit copies them from the same sources. Run tools/package.py to verify the engine manifest and build Windows Setup and both ZIPs.
 
 The campaign and squadron checks need only Node.js. The two disc tests read a locally supplied supported SC.DAT or CD.ISO. They export no game files.
 

@@ -109,6 +109,8 @@ for page in ('index.html', 'manual.html', 'controls.html'):
     dialog = (out/page).read_text('utf-8').split('<dialog id="get"',1)[1].split('</dialog>',1)[0]
     assert dialog.index('windows-install-title') < dialog.index('deck-install-title') < dialog.index('id="konsole"')
     assert 'Extract All' in dialog and 'Flight Deck.exe' in dialog
+    version = re.search(r'Flight-Deck-([0-9.]+)-Windows\.zip', dialog).group(1)
+    assert 'data-setup' in dialog and f'/v{version}/Flight-Deck-{version}-Windows-Setup.exe' in dialog
     assert 'SteamOS and Linux' in dialog and 'Update from GitHub' in dialog
     assert 'Strike Commander - Flight Deck' in dialog and 'without the Flight Deck fixes' in dialog
     assert command in dialog and 'data-os="Windows"' in dialog and 'data-os="Steam-Deck"' in dialog

@@ -345,6 +345,10 @@ dialog{padding:34px 20px}.bottom .wrap{font-size:15px}
 #get .choices p{margin:6px 0 0}
 #get .choices p:last-child{color:var(--soft);font-size:16px}
 #get .choices .btn{justify-content:center;min-height:46px}
+.windows-options{display:grid;gap:6px;text-align:center}
+.windows-options [data-os]{font-size:16px;font-weight:600;color:var(--gold)}
+.windows-options [data-os]:hover{text-decoration:underline}
+.windows-options [hidden]{display:none}
 #get .choices p a,.deck-options p:first-child a{text-decoration:underline;text-underline-offset:3px}
 #get .choices h3,.quick-deck h3{display:flex;align-items:center;gap:9px;font:700 20px/1.1 Barlow,sans-serif}
 .choices h3 .windows,.quick-deck h3 .deck{color:var(--gold)}

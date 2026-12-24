@@ -1,6 +1,9 @@
-Flight Deck Portable 2.1.0   /   Verification notes
+Flight Deck Portable 2.1.1   /   Verification notes
 
-2.1.0 controller checks
+2.1.1 controller checks
+
+* Replayed 60 DOS menu sequences, including navigation without shortcuts.
+* Simulated POV hats, no-hat sticks, held buttons and the handover to flight.
 
 * Verified 15 layouts, the guide commands and Windows and portable menu input.
 * Simulated multiple ports, device changes, joystick presets and button releases.

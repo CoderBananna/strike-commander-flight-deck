@@ -20,7 +20,7 @@ for name in ('src','include'):
 shutil.copy2(base/'include/SDL_config.h.default',base/'include/SDL_config.h')
 for name in ('COPYING','README','CREDITS'):
     if (src/name).exists():shutil.copy2(src/name,base/name)
-for name in ('steering.h','replay.c','build_input.py','picker.h'):
+for name in ('steering.h','replay.c','build_input.py','picker.h','menu_nav.h'):
     shutil.copy2(HERE/name,base/name)
 shutil.copy2(HERE/'ports.h' if (HERE/'ports.h').exists() else HERE.parents[1]/'scenery/ports.h',base/'ports.h')
 def patch(f,a,b):
@@ -45,6 +45,11 @@ patch(f,'joyinfo.dwSize = sizeof(joyinfo);\n\t\tjoyinfo.dwFlags = JOY_RETURNALL;
         joyinfo.dwFlags = JOY_RETURNALL;''')
 patch(f,'result = joyGetPosEx(joystick->hwdata->id, &joyinfo);','''result = joyGetPosEx(joystick->hwdata->id, &joyinfo);
     if(fd_active && result==JOYERR_NOERROR && !fd_identity(&fd_port))result=JOYERR_UNPLUGGED;
+#ifdef FD_PORTABLE
+    if(fd_active && fd_menu_poll(result==JOYERR_NOERROR?&joyinfo:NULL)){
+        joyinfo.dwButtons=0;joyinfo.dwPOV=JOY_POVCENTERED;
+    }else
+#endif
     if(fd_active && fd_port.profile){
         fd_buttons(result==JOYERR_NOERROR?&joyinfo:NULL);
         joyinfo.dwButtons=0;joyinfo.dwPOV=JOY_POVCENTERED;
@@ -115,6 +120,11 @@ patch(f,'SetMMerror("joyGetPosEx", result);','''if (joystick->index == 0 && joys
         }
         SetMMerror("joyGetPosEx", result);''')
 patch('include/SDL_config_win32.h','#define SDL_ASSEMBLY_ROUTINES\t1','/* Flight Deck, 2026-12-22: portable C blitters for clang. */')
+if args.portable:
+    patch('src/video/windib/SDL_dibevents.c','case WM_KEYDOWN: {\n\t\t\tSDL_keysym keysym;',
+          'case WM_KEYDOWN: {\n\t\t\tSDL_keysym keysym;\n'
+          '            extern int fd_menu_key(unsigned,LPARAM);\n'
+          '            if (!(lParam & REPEATED_KEYMASK) && !fd_menu_key((unsigned)wParam,lParam)) return 0;')
 zig=args.zig.resolve()
 os.environ['ZIG_GLOBAL_CACHE_DIR']=str(out/'zig-cache')
 os.environ['ZIG_LOCAL_CACHE_DIR']=str(out/'zig-local')

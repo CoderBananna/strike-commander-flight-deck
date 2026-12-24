@@ -45,6 +45,12 @@ async function latest() {
       return [a, 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name];
     });
     links.forEach(([a, href]) => a.href = href);
+    const setup = $('[data-setup]');
+    if (setup) {
+      const name = 'Flight-Deck-' + tag.slice(1) + '-Windows-Setup.exe';
+      setup.hidden = !release.assets.some(file => file.name === name && file.state === 'uploaded');
+      if (!setup.hidden) setup.href = 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name;
+    }
     all('[data-version]').forEach(node => node.textContent = tag);
   } catch { /* Use the links built into this site. */ }
 }
@@ -94,8 +100,8 @@ for (const code of all('#deck-command, .install-command')) {
   panel.append(code, copy, review);
 }
 
-// A small replay of the local 2.1.0 installer capture. Keep the recorded
-// numbers separate from the live release links. No shell or ZIP is requested.
+// Reuse the timings from the 2.1.0 capture for the current build's preview.
+// No shell or ZIP is requested.
 function setupKonsole(preview) {
   const button = preview.querySelector('button');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
