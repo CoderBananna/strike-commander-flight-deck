@@ -18,6 +18,11 @@
 # when you remove the shortcut. No game files, saves or account IDs get uploaded.
 # The only network requests here are for release information and the release ZIP.
 #
+# On a Deck, leave Steam open for the controls and finish any games first.
+# Choose a layout, then press "Close Steam and continue" when you're ready.
+# Setup handles the restart. With multiple clients it asks you to exit manually.
+# All the animation is local to the terminal. Set NO_COLOR=1 for plain colours.
+#
 # For a non-standard install, download this file and use one or more options:
 #   bash install.sh --steam "/path/to/Steam" --game "/path/to/Strike Commander"
 #   bash install.sh --folder "/path/to/SC-Deck" --user 12345678
@@ -36,6 +41,8 @@ import argparse
 from contextlib import contextmanager
 import datetime
 import time
+import threading
+import textwrap
 import hashlib
 import html
 import http.client
@@ -60,6 +67,134 @@ REPO = "CoderBananna/strike-commander-flight-deck"
 API = "https://api.github.com/repos/" + REPO + "/releases/latest"
 DOWNLOADS = "https://github.com/" + REPO + "/releases/download/"
 LIMIT = 128 * 1024 * 1024
+
+
+# ------- The bit we would have put on a 1990s shareware disk -------
+# Only animate an interactive terminal. Logs, pipes and simple terminals get
+# plain text, with one line per completed step. Never clear the player's history,
+# hide the cursor or change the terminal size. NO_COLOR turns off ANSI styling.
+def interactive():
+    return sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
+
+
+def width():
+    return max(1, shutil.get_terminal_size((80, 24)).columns - 1)
+
+
+def ink(text, colour):
+    if interactive() and not os.environ.get("NO_COLOR"):
+        return "\033[1;"+str(colour)+"m"+text+"\033[0m"
+    return text
+
+
+def log(label, detail, colour=36):
+    print(ink("  [%-6s] " % label, colour)+str(detail), flush=True)
+
+
+def intro():
+    if not interactive():
+        print("Strike Commander  /  Flight Deck  /  Steam Deck + Linux", flush=True)
+        return
+    # F-16 in plan view. A narrow Konsole still gets the title, without
+    # wrapping a wingtip around onto the next line.
+    jet = r"""
+              /\
+             /  \
+             |()|
+           / |()| \
+       | _/  |  |  \_ |
+   |___/   __|  |__   \___|
+   |____---. |  | .---____|
+           /_|  |_\
+          /__|==|__\
+             '~~'""".splitlines()[1:]
+    title = r"""
+   S T R I K E   C O M M A N D E R
+
+   ____ _    ___ ___ _  _ _____
+  |  __| |  |_ _/ __| || |_   _|
+  |  _|| |__ | | (_ | __ | | |
+  |_|  |____|___\___|_||_| |_|
+   ___  ___ ___ _  __
+  |   \| __/ __| |/ /
+  | |) | _| (__|   <
+  |___/|___\___|_|\_\ """.rstrip().splitlines()[1:]
+    cols = min(78, width())
+    rule = ink("="*cols, 36)
+    print("\n"+rule)
+    if cols >= 68:
+        for i, (wing, letters) in enumerate(zip(jet, title)):
+            print(ink("  "+wing.ljust(32), 36)+ink(letters, 33 if i < 6 else 37))
+    else:
+        if cols >= 28:
+            for line in jet:
+                print(ink(line, 36))
+        print(ink("STRIKE COMMANDER"[:cols], 33))
+        print(ink("FLIGHT DECK"[:cols], 37))
+    print(rule, flush=True)
+
+
+@contextmanager
+def activity(task, total=0):
+    # Most of the time we're waiting for disk, Steam or a network reply.
+    # A small helper redraws ONE line while we wait. It never touches the
+    # files or Steam. The caller supplies real bytes written for a download.
+    # For work of unknown duration we show a spinner and seconds, no fake %.
+    live = interactive()
+    if not live or total:
+        log("BUSY", task)
+    start = time.monotonic()
+    count = 0
+
+    def progress(received):
+        nonlocal count
+        count = received
+
+    def frame(tick):
+        cols = min(76, width())
+        spinner = "|/-\\"[tick % 4]
+        if total:
+            received = count
+            percent = 100 * received // total
+            stats = "%3d%%  %.1f / %.1f MiB" % (percent, received/1048576, total/1048576)
+            if cols < 38:
+                stats = "%3d%%" % percent
+            size = max(0, cols - len(stats) - 10)
+            filled = received * size // total
+            line = "  "+spinner+" ["+"#"*filled+"."*(size-filled)+"] "+stats
+        else:
+            line = "  %s  %ds  %s" % (spinner, int(time.monotonic()-start), task)
+        print("\r"+ink(line[:cols].ljust(cols), 33), end="", flush=True)
+
+    def animate():
+        tick = 1
+        while not stopped.wait(0.12):
+            frame(tick)
+            tick += 1
+
+    worker = None
+    if live:
+        stopped = threading.Event()
+        worker = threading.Thread(target=animate, daemon=True)
+        frame(0)
+        worker.start()
+    try:
+        yield progress
+    finally:
+        # Finish the redraw before the next log line, including on Ctrl+C,
+        # transfer errors and timeouts. Failures never get a green OK.
+        if worker:
+            stopped.set()
+            worker.join()
+            print("\r"+" "*min(76, width())+"\r", end="", flush=True)
+    if total:
+        if live:
+            frame(0)
+            print(flush=True)
+        else:
+            log("FILE", "%d%%  %.1f MiB received" % (100 * count // total, count/1048576), 36)
+    else:
+        log("OK", "%s  (%.1fs)" % (task, time.monotonic()-start), 32)
 
 
 def require(ok, message):
@@ -101,7 +236,7 @@ def download(path):
             else:
                 problem = "GitHub couldn't be reached. Check your connection and try again. "+str(cause)
         if attempt < 2:
-            print(problem,"Retrying…",flush=True)
+            log("RETRY", problem+" Retrying in %d s." % (2**attempt), 33)
             # This path is inside this run's private temporary directory.
             path.unlink(missing_ok=True)
             time.sleep(2**attempt)
@@ -112,7 +247,7 @@ def transfer(path):
     # Ask GitHub which release is marked latest. Ignore drafts and previews.
     # Check the name, byte count and SHA-256 supplied for that release asset.
     # This detects corruption, not a compromise of the GitHub account itself.
-    with get(API) as reply:
+    with activity("Ask GitHub for the latest stable release"), get(API) as reply:
         release = json.loads(reply.read(1048576))
     tag = release.get("tag_name", "")
     require(release.get("draft") is False and release.get("prerelease") is False
@@ -125,11 +260,13 @@ def transfer(path):
     require(0 < size <= LIMIT, "Unexpected download size.")
     digest = asset.get("digest") or ""
     require(re.fullmatch(r"sha256:[a-f0-9]{64}", digest), "No SHA-256 digest published.")
-    print("Downloading", name, flush=True)
+    log("LATEST", "Flight Deck "+tag+"  /  Steam Deck + Linux", 33)
+    log("ZIP", "%s  (%.1f MiB)" % (name, size/1048576))
     # Stream at most 256 KiB at a time so the whole ZIP needn't sit in RAM.
     # Exclusive creation (xb) refuses to overwrite anything already there.
     checksum = hashlib.sha256()
-    with get(DOWNLOADS + tag + "/" + name) as source, path.open("xb") as stream:
+    with activity("Download the kit", size) as progress, \
+            get(DOWNLOADS + tag + "/" + name) as source, path.open("xb") as stream:
         while True:
             block = source.read(262144)
             if not block:
@@ -137,9 +274,10 @@ def transfer(path):
             require(stream.tell() + len(block) <= size, "Oversized download.")
             checksum.update(block)
             stream.write(block)
+            progress(stream.tell())
     require(path.stat().st_size == size and digest == "sha256:" + checksum.hexdigest(),
             "Incomplete download or SHA-256 mismatch. Nothing installed.")
-    print("Verified SHA-256 for", tag, flush=True)
+    log("OK", "Verified file size and SHA-256 for "+tag, 32)
 
 
 def unpack(archive, folder):
@@ -287,8 +425,17 @@ def gui():
     return None
 
 
-def message(body, error=False):
-    print(body, file=sys.stderr if error else sys.stdout, flush=True)
+def message(body, error=False, summary=None):
+    # Keep full paths and diagnostics in the scrollback. One long filename
+    # should never push the buttons off a handheld screen.
+    if error:
+        print(ink("  [ERROR] ", 31)+body, file=sys.stderr, flush=True)
+    else:
+        print(body, flush=True)
+    body = summary or body
+    if len(body.splitlines()) > 8 or any(len(line)>60 for line in body.splitlines()):
+        lines = [part for line in body.splitlines() for part in textwrap.wrap(line, 54)]
+        body = "\n".join(lines[:6])+("\n\nFull details in the terminal." if len(lines)>6 else "")
     app = gui()
     if app == "kdialog":
         subprocess.run([app, "--title", "Flight Deck", "--error" if error else "--msgbox", body])
@@ -300,16 +447,32 @@ def message(body, error=False):
 def choose(question, options):
     app = gui()
     if app:
-        args = ([app, "--title", "Flight Deck", "--menu", question] if app == "kdialog" else
+        # Both window managers already provide a Cancel button. Keep the
+        # rows for actual choices, and put long folder names in the terminal.
+        rows = [(key, label) for key, label in options if key!="cancel"]
+        if any(len(label)>48 for _, label in rows):
+            for i, (_, label) in enumerate(rows, 1):
+                log(str(i), label)
+            rows = [(key, "%d. %s" % (i, label if len(label)<=44 else label[:14]+"..."+label[-27:]))
+                    for i, (key, label) in enumerate(rows, 1)]
+            question += "\nFull paths are in the terminal."
+        # The standard maintenance menu has five rows. Leave room for larger
+        # fonts and the panel on a 1280 x 800 Deck, even at desktop scaling.
+        height = str(min(410, 210 + 34*len(rows)))
+        args = ([app, "--title", "Flight Deck", "--geometry", "600x"+height,
+                 "--menu", question] if app == "kdialog" else
                 [app, "--list", "--title=Flight Deck", "--text", html.escape(question),
-                 "--width=640", "--height=400", "--column=ID", "--column=Choose an option",
+                 "--width=600", "--height="+height, "--column=ID", "--column=Choose an option",
                  "--hide-column=1", "--print-column=1"])
-        answer = subprocess.run(args + [s for pair in options for s in pair],
+        log("SELECT", question.splitlines()[0], 33)
+        answer = subprocess.run(args + [s for pair in rows for s in pair],
                                 capture_output=True, text=True)
-        if answer.returncode == 0 and answer.stdout.strip() in dict(options):
+        if answer.returncode == 0 and answer.stdout.strip() in dict(rows):
             return answer.stdout.strip()
-        if answer.returncode in (0, 1, 5):
+        if answer.returncode in (1, 2, 5):
             raise Cancelled()
+        if answer.returncode == 0:
+            raise ValueError("No option selected. Select a row before pressing OK.")
     # With curl | bash and the embedded Python, stdin isn't the user's terminal.
     try:
         with open("/dev/tty","w",encoding="utf-8") as tty, open("/dev/tty","r",encoding="utf-8") as keyboard:
@@ -326,9 +489,34 @@ def choose(question, options):
     raise Cancelled()
 
 
-def confirm(question, label):
-    if choose(question, [("cancel", "Cancel"), ("yes", label)]) != "yes":
+def confirm(question, label, *, closing_steam=False):
+    # A menu is a poor fit here. Its OK button accepts the highlighted row,
+    # which used to be Cancel. Give each action its own button instead.
+    # KDialog and Zenity report a button press through the exit code. They
+    # don't print a menu selection. Only a successful exit permits the action.
+    app = gui()
+    if app == "kdialog":
+        command = [app, "--title", "Flight Deck", "--yes-label", label,
+                   "--no-label", "Cancel", "--yesno" if closing_steam else "--warningyesno", question]
+    elif app == "zenity":
+        command = [app, "--question", "--title=Flight Deck", "--no-markup",
+                   "--width=460", "--ok-label="+label, "--cancel-label=Cancel",
+                   "--text", question]
+        if not closing_steam:
+            command.append("--default-cancel")
+    else:
+        # Without a desktop, print the choices on the controlling terminal.
+        # This still requires an explicit number. Empty input cancels setup.
+        if choose(question, [("yes", label), ("cancel", "Cancel")])=="yes":
+            return
         raise Cancelled()
+
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode == 0:
+        return
+    if result.returncode in (1, 2, 5):
+        raise Cancelled()
+    raise ValueError("Couldn’t show the confirmation. No action taken. "+result.stderr.strip()[:300])
 
 
 # ------- Find local installations before trying the network -------
@@ -496,6 +684,7 @@ def steam_command(client):
 @contextmanager
 def pause_steam(home, client):
     if not steam_running():
+        log("STEAM", "Already closed. Open Steam when setup finishes.")
         yield
         return
     # Steam writes its settings when it exits. Editing them first risks losing
@@ -503,24 +692,42 @@ def pause_steam(home, client):
     command = steam_command(client)
     require(command and list(linux_clients(home)) == [client],
             "Please quit Steam completely, then try again. I couldn't safely choose which client to restart.")
-    confirm("Close any games first. Setup will ask Steam to exit and reopen it afterwards.", "Close Steam and continue")
+    # This is the last question. The Deck needs Steam for desktop controls,
+    # so the player must be able to finish every choice before Steam exits.
+    try:
+        log("STEAM", "Finish any games. Leave Steam open and confirm in the window.", 33)
+        confirm("Finish any games and leave Steam open.\n\n"
+                "Flight Deck will close Steam and reopen it for you.\n"
+                "Your controls may pause. No further input needed.",
+                "Close Steam and continue", closing_steam=True)
+    except Cancelled:
+        raise Cancelled("Cancelled before closing Steam. No shutdown request was sent.") from None
     # Send the same graceful shutdown request as the Steam menu, then wait up
     # to one minute. If it stays open, leave all profile and Steam files alone.
-    request = subprocess.Popen(command+["-shutdown"],stdin=subprocess.DEVNULL)
+    # If the player closed Steam while the question was visible, there is
+    # no need to send another shutdown request to a client that has exited.
     try:
-        for _ in range(60):
-            if not steam_running():
-                break
-            time.sleep(1)
-        else:
-            raise ValueError("Steam is still running. Close any games or Steam prompts, then try again.")
-        request.poll()
+        with activity("Wait for Steam to close"):
+            request = None
+            if steam_running():
+                request = subprocess.Popen(command+["-shutdown"], stdin=subprocess.DEVNULL,
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for _ in range(60):
+                if not steam_running():
+                    break
+                time.sleep(1)
+            else:
+                raise ValueError("Steam is still running. Close any games or Steam prompts, then try again.")
+            if request:
+                request.poll()
+        log("STEAM", "Steam is closed. No input needed.", 32)
         yield
     finally:
         # This branch runs on both success and failure. Steam stays closed
         # if it was already closed when the installer started.
         if not steam_running():
             try:
+                log("STEAM", "Restarting Steam. Give your controls a moment to reconnect.", 33)
                 subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except OSError:
@@ -535,14 +742,15 @@ def action_for(dest):
     if file.is_file() and not file.is_symlink():
         match = re.search(r'^VERSION\s*=\s*"([0-9.]+)"',file.read_text("utf-8",errors="replace"),re.M)
         if match:
-            version = " "+match[1]
-    options = [("check","Check installation and Steam shortcut"),
-               ("repair","Repair local files and Steam setup (offline)"),
+            version = " v"+match[1]
+    log("FOUND", "Flight Deck"+version+"  /  "+str(dest), 32)
+    options = [("check","Check game files and Steam setup"),
+               ("repair","Repair files and Steam setup (offline)"),
                ("update","Update from GitHub"),
-               ("remove","Remove from Steam and keep Flight Deck"),
-               ("uninstall","Uninstall Flight Deck and keep a dated backup"),
+               ("remove","Remove shortcut and keep Flight Deck"),
+               ("uninstall","Uninstall and keep a backup"),
                ("cancel","Cancel")]
-    return choose("Found Flight Deck"+version+"\n"+str(dest), options)
+    return choose("Found Flight Deck"+version, options)
 
 
 # ------- Prepare, verify and connect a private copy -------
@@ -555,31 +763,44 @@ def run_kit(folder, program, *args):
     # -I ignores user site packages and PYTHONPATH, including modules in downloads.
     nothing_running()
     cmd = [sys.executable,"-I",program]+[str(a) for a in args]
-    result = subprocess.run(cmd,cwd=folder,text=True,capture_output=True)
-    if result.returncode:
-        raise ValueError((result.stdout+"\n"+result.stderr).strip()[-1400:] or program+" failed.")
-    print(result.stdout.strip(),flush=True)
+    step = {"setup":"Prepare your private game files", "verify":"Verify the game files",
+            "templates":"Install Steam Input layouts", "remove":"Remove the Steam shortcut and bindings"}
+    with activity(step.get(args[0], "Add the Flight Deck shortcut and controls to Steam")):
+        result = subprocess.run(cmd,cwd=folder,text=True,capture_output=True)
+        if result.returncode:
+            raise ValueError((result.stdout+"\n"+result.stderr).strip()[-1400:] or program+" failed.")
+    # The standalone template helper tells players to restart Steam by
+    # hand. This installer is already taking care of that, so keep its
+    # directory report and skip the conflicting instruction.
+    for line in result.stdout.strip().splitlines():
+        if args[0]=="templates" and line.startswith("Restart Steam."):
+            continue
+        print(line,flush=True)
 
 
-def health(home, client, dest, user):
-    # Read only. Verifying the two disc images may take a moment on an SD card.
-    def mark(ok, label):
-        return ("OK   " if ok else "Check   ")+label
+def health(home, client, dest, user, summary=None):
+    # Read only. Keep a short set of results for the window while the full
+    # report goes to the terminal. No folder names need to fit in the window.
+    def mark(ok, label, detail=""):
+        status = "OK   " if ok else "Check   "
+        if summary is not None:
+            summary.append(status+label)
+        return status+label+detail
     lines = [str(dest), client_kind(client)+"   "+str(client), "Account "+user]
     game = installed_game(client)
-    lines.append(mark(game, "Original game"+("   "+str(game) if game else " not found in Steam libraries")))
+    lines.append(mark(game, "Original game", "   "+str(game) if game else " not found in Steam libraries"))
     protons = [p for lib in library_paths(client) for p in (lib/"steamapps/common").glob("Proton */proton")
                if p.is_file() and os.access(p,os.X_OK) and "hotfix" not in p.parent.name.lower()]
-    lines.append(mark(protons, "Proton" if protons else "Install Proton Experimental in Steam → Library → Tools"))
+    lines.append(mark(protons, "Proton", "" if protons else "   Install Proton Experimental in Steam → Library → Tools"))
     lines.append(mark(integration_found(home,dest,client,user),"Flight Deck shortcut"))
     layouts = list((dest/"Layouts").glob("SC_Flight_*.vdf"))
     target = client/"controller_base/templates"
     lines.append(mark(layouts and all((target/f.name).is_file() and
                  (target/f.name).read_bytes().replace(b"\r\n",b"\n")==f.read_bytes().replace(b"\r\n",b"\n")
-                 for f in layouts),"Steam Input layouts (custom layouts may differ)"))
+                 for f in layouts),"Steam Input layouts", " (custom layouts may differ)"))
     result = subprocess.run([sys.executable,"-I","flight.py","verify"],cwd=dest,capture_output=True,text=True)
-    lines.append(mark(result.returncode==0, "Private game files" if not result.returncode else
-                      "Private game files\n"+(result.stdout+result.stderr).strip()[-420:]))
+    lines.append(mark(result.returncode==0, "Private game files", "" if not result.returncode else
+                      "\n"+(result.stdout+result.stderr).strip()[-420:]))
     return "\n".join(lines)
 
 
@@ -630,6 +851,7 @@ def repair_missing(staged, game):
               "SC.CFG","SCTO1.CFG","DOSBOX/DOSBox.exe","DOSBOX/SDL_net.dll","OPTIONS.CFG")
     missing = [name for name in needed if not (profile/name).is_file()]
     if missing:
+        log("REPAIR", "Restoring missing files from your game. "+", ".join(missing))
         require(game,"To restore "+missing[0]+", locate your original Strike Commander folder with --game.")
         old = staged.parent/"pilot"
         profile.rename(old)
@@ -702,12 +924,14 @@ def disconnect(home, dest, client, user, uninstall):
     require(user or uninstall,"There is no recorded Flight Deck shortcut here. Nothing changed.")
     backup = spare(dest,"removed") if uninstall else None
     if uninstall:
-        confirm("Remove Flight Deck from Steam and move the whole kit, including your profile and saves, to\n"+
-                str(backup)+"?\nThe original game stays in place. This keeps a backup and won't free that space.",
-                "Uninstall and keep the backup")
+        log("BACKUP", "Proposed backup folder  /  "+str(backup), 33)
+        confirm("Remove Flight Deck from Steam?\n\n"
+                "The kit and saves move to a dated backup.\n"
+                "This keeps the original game and uses the same space.\n"
+                "The backup path is in the terminal.", "Uninstall and keep backup")
     else:
-        confirm("Remove the managed shortcut, controller bindings and artwork for account "+user+
-                "?\nYour game, Flight Deck folder, saves and shared templates stay in place.", "Remove from Steam")
+        confirm("Remove the shortcut, bindings and artwork\nfor Steam account "+user+
+                "?\n\nYour game, saves and Flight Deck folder stay put.", "Remove from Steam")
     with pause_steam(home,client):
         if user:
             integrate(home,dest,client,user,"remove")
@@ -725,6 +949,7 @@ def prepare(home, dest, client, user, action, mode, game):
     offline = action=="repair"
     if offline:
         require(upgrading,"No previous installation to repair.")
+        log("LOCAL", "Offline repair. Using your local files. No download or version check.")
     require(game or (dest/"profile").is_dir(),
             "Couldn't find Strike Commander. Run it once in Steam, mount its library, or use --game with the game folder.")
     require((client/"controller_base/templates").is_dir(),
@@ -748,14 +973,17 @@ def prepare(home, dest, client, user, action, mode, game):
             staged = temp/"SC-Deck"
             if upgrading:
                 check_folder(dest,home,client)
-                shutil.copytree(dest,staged,symlinks=True)
+                with activity("Copy the current installation and saves to a working folder"):
+                    shutil.copytree(dest,staged,symlinks=True)
                 require(not any(p.is_symlink() for p in staged.rglob("*")), "The kit changed during setup.")
             else:
                 staged.mkdir()
             if offline:
+                log("REPAIR", "Checking for missing game files and drivers.")
                 repair_missing(staged,game)
             else:
-                unpack(archive,staged)
+                with activity("Check and unpack the downloaded files"):
+                    unpack(archive,staged)
             for f in ("flight.py","steam_setup.py","shortcuts.py","Flight Deck.sh","Setup.sh","DECK.COM"):
                 require((staged/f).is_file(),"Missing "+f+". Use Update to restore the kit from GitHub.")
             # Invoke the same steps as Setup.sh with explicit paths. The original
@@ -764,13 +992,14 @@ def prepare(home, dest, client, user, action, mode, game):
             run_kit(staged,"flight.py","verify")
             bind_client(staged,client)
             install_manager(staged)
+            log("LOCAL", "Saving the offline manager and your Steam settings.")
             (staged/".flight-deck.json").write_text(json.dumps({"steam":str(client),"mode":mode,
                                                              "user":user},indent=2)+"\n","utf-8")
             nothing_running()
             backup = spare(dest,"backup") if upgrading else None
             if backup:
                 dest.rename(backup)
-                print("Previous installation preserved at",backup,flush=True)
+                log("BACKUP", backup, 32)
             try:
                 require(not os.path.lexists(dest),"The target appeared during setup. Try again.")
                 staged.rename(dest)
@@ -785,6 +1014,7 @@ def prepare(home, dest, client, user, action, mode, game):
                 if mode!="manual":
                     integrate(home,dest,client,user,mode)
                     require(integration_found(home,dest,client,user),"Steam shortcut could not be verified.")
+                    log("OK", "Verified the Flight Deck shortcut in Steam.", 32)
             except (ValueError,OSError) as exc:
                 raise ValueError("The game files are ready. Steam setup needs attention.\n"+str(exc)+
                                  "\nRun Manage Flight Deck.sh and choose Repair.\n"+str(dest)) from exc
@@ -801,6 +1031,8 @@ def install(home, argv=()):
     parser.add_argument("--game",type=Path,help="Folder containing the original STRIKE.EXE")
     parser.add_argument("--user",help="Steam userdata account number")
     args = parser.parse_args(argv)
+    intro()
+    log("SCAN", "Looking for Flight Deck on this computer.")
     # No web requests until the user actually picks Install or Update.
     found = installs(home) if not args.folder else []
     dest = args.folder.expanduser().absolute() if args.folder else (
@@ -812,6 +1044,7 @@ def install(home, argv=()):
     # should never leave someone wondering whether an earlier install exists.
     client = None
     if not dest:
+        log("SCAN", "Looking for Steam and your game libraries.")
         client = select_client(home,None,args.steam)
         dest = default_folder(home,client)
     if dest.exists():
@@ -820,18 +1053,27 @@ def install(home, argv=()):
         action = action_for(dest if dest.exists() else None)
         if action=="cancel":
             raise Cancelled()
+        log("TASK", action.capitalize()+" Flight Deck", 33)
         if client is None:
             client = select_client(home,dest,args.steam)
+        log("STEAM", client_kind(client)+"  /  "+str(client))
+        log("FOLDER", dest)
         check_folder(dest,home,client)
         removing = action in ("remove","uninstall")
         user = select_user(home,client,dest,args.user,removing)
+        if user:
+            log("USER", "Steam account "+user)
         if action=="check":
-            message(health(home,client,dest,user))
+            summary = []
+            with activity("Inspect the game, Proton, controls and Steam shortcut"):
+                report = health(home,client,dest,user,summary)
+            message(report, False, "\n".join(summary)+"\n\nFull report in the terminal.")
             continue
         if removing:
             message(disconnect(home,dest,client,user,action=="uninstall"))
             return
         game = args.game.expanduser().resolve() if args.game else installed_game(client)
+        log("GAME", game or "Original folder not found. Checking for a private game copy.")
         saved = record(records(home)/user/"installed.json")
         old = record(dest/".flight-deck.json")
         # Two different Steam clients can use the same account number. Never
@@ -847,12 +1089,13 @@ def install(home, argv=()):
         order = [mode]+[k for k in layouts if k!=mode]
         options = [(k,layouts[k]) for k in order]
         if not saved:
-            options.append(("manual","Prepare files only, without adding a shortcut"))
+            options.append(("manual","Files only   ·   no Steam shortcut"))
         options.append(("cancel","Cancel"))
-        mode = choose(action.capitalize()+" Flight Deck\n"+str(dest)+"\n"+client_kind(client)+
-                      "   "+str(client)+"\nAccount "+user+"\nChoose your controls.",options)
+        mode = choose(action.capitalize()+" Flight Deck   /   Choose controls\n"+
+                      client_kind(client)+"   ·   Account "+user,options)
         if mode=="cancel":
             raise Cancelled()
+        log("INPUT", dict(options)[mode])
         try:
             result = prepare(home,dest,client,user,action,mode,game)
         except DownloadError as exc:
@@ -860,7 +1103,9 @@ def install(home, argv=()):
                 raise
             message(str(exc)+"\nYour old installation is still in place. Choose Repair for offline setup.",True)
             continue
-        message(result)
+        log("READY", "Flight Deck is ready.", 32)
+        message(result, False, "Flight Deck is ready.\n\n"+result.split("\n")[0].replace(". Leave", ".\nLeave")+
+                "\n\nSetup details are in the terminal.")
         return
 
 
@@ -869,8 +1114,8 @@ if __name__ == "__main__":
         require(sys.version_info >= (3,8),"Flight Deck needs Python 3.8 or newer.")
         require(os.geteuid()!=0,"Run in a terminal as your regular user, without sudo.")
         install(Path.home(),sys.argv[1:])
-    except Cancelled:
-        print("Cancelled.")
+    except Cancelled as reason:
+        log("CANCEL", str(reason) or "Cancelled.", 33)
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,zipfile.BadZipFile) as error:
         message("Flight Deck setup stopped.\n"+str(error), True)
         sys.exit(1)

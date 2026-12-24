@@ -1,4 +1,7 @@
 """Exercise the one-line installer's exact Python payload against local release fixtures."""
+from contextlib import redirect_stdout
+import re
+import threading
 import hashlib
 import io
 import json
@@ -48,7 +51,7 @@ def archive(extra=None):
     return buf.getvalue()
 
 
-def simulate(home, data, digest=None, blocked=False, running=False, fail=False, events=None):
+def simulate(home, data, digest=None, blocked=False, running=False, fail=False, events=None, desktop='kdialog', answer=0):
     steam(home)
     asset = dict(name='Flight-Deck-1.8.0-Steam-Deck.zip', size=len(data), state='uploaded',
                  digest='sha256:' + (digest or hashlib.sha256(data).hexdigest()))
@@ -77,6 +80,20 @@ def simulate(home, data, digest=None, blocked=False, running=False, fail=False, 
     def command(args, **kwargs):
         if args[0] == 'pgrep':
             return subprocess.CompletedProcess(args, 0 if active[0] else 1)
+        if args[0]==desktop:
+            assert active[0] or not running, "A prompt was shown while Steam was closed"
+            if "--yesno" in args or "--question" in args:
+                if desktop=="kdialog":
+                    assert args[args.index("--yes-label")+1]=="Close Steam and continue"
+                    assert args[args.index("--no-label")+1]=="Cancel"
+                else:
+                    assert "--ok-label=Close Steam and continue" in args
+                    assert "--cancel-label=Cancel" in args
+                # Real confirmation buttons return a status, no selected row.
+                return subprocess.CompletedProcess(args,answer,"","")
+            assert "Close Steam and continue" not in args, "Shutdown must not use an OK/Cancel list"
+            key="update" if any("Found Flight Deck" in s for s in args) else "manual"
+            return subprocess.CompletedProcess(args,0,key+"\n","")
         assert args[:2] == [sys.executable, '-I'] and args[2]=='flight.py'
         assert not active[0]
         if args[3]=='setup':
@@ -85,11 +102,7 @@ def simulate(home, data, digest=None, blocked=False, running=False, fail=False, 
             (kwargs['cwd']/'ran').write_text('called')
         return subprocess.CompletedProcess(args,0,'','')
 
-    def pick(question,options):
-        if "Found Flight Deck" in question:return "update"
-        if "Close any games" in question:return "yes"
-        return "manual"
-    with patch.dict(installer, get=reply,choose=pick,message=lambda *args:None), patch.object(subprocess, 'run', command):
+    with patch.dict(installer, get=reply,gui=lambda:desktop,message=lambda *args:None), patch.object(subprocess, 'run', command):
         with patch.object(os, "getuid",return_value=1000,create=True),patch.object(subprocess,"Popen",pop),patch("shutil.which",return_value="/mock/steam"),patch("time.sleep"):
             install(home)
 
@@ -131,6 +144,25 @@ with TemporaryDirectory() as tmp:
     (home/'SC-Deck').mkdir()
     rejected(home, good)
 print('Checked setup, backup, saves, Steam guard, unfamiliar folder, hashes and archive paths.')
+
+# A click on the positive button must work even when stdout is empty.
+# The Cancel button and closing the window must leave the client untouched.
+for desktop in ("kdialog","zenity"):
+    with TemporaryDirectory() as tmp:
+        events=[]
+        simulate(Path(tmp), good, running=True, desktop=desktop, events=events)
+        assert events==["close","setup","start"]
+    for status in (1,2,5):
+        with TemporaryDirectory() as tmp:
+            events=[]
+            try:
+                simulate(Path(tmp),good,running=True,desktop=desktop,answer=status,events=events)
+            except installer["Cancelled"] as e:
+                assert "No shutdown request" in str(e)
+            else:
+                raise AssertionError("Cancellation ignored")
+            assert not events and not (Path(tmp)/"SC-Deck").exists()
+print("Verified direct Steam confirmation with empty output, cancel and window close on both desktops.")
 
 for running, fail, expected in [(True, False, ["close","setup","start"]),
                                 (True, True, ["close","setup","start"]),
@@ -196,13 +228,13 @@ with TemporaryDirectory() as tmp:
     assert (dest/'profile/DECK.COM').read_bytes()==b'menu' and pilot.read_bytes()==b'keep'
     assert next(home.glob("SC-Deck-backup-*/profile/PILOT.SAV")).read_bytes()==b'keep'
     choices=iter(["uninstall","cancel"])
-    with patch.dict(installer,choose=lambda *a:next(choices)):
+    with patch.dict(installer,gui=lambda:None,choose=lambda *a:next(choices)):
         try:install(home)
         except installer['Cancelled']:pass
         else:raise AssertionError("Cancellation ignored")
     assert pilot.exists()
     choices=iter(["uninstall","yes"])
-    with patch.dict(installer,choose=lambda *a:next(choices),message=lambda *a:None,steam_running=lambda:False):
+    with patch.dict(installer,gui=lambda:None,choose=lambda *a:next(choices),message=lambda *a:None,steam_running=lambda:False):
         install(home)
     assert not dest.exists() and next(home.glob("SC-Deck-removed-*/profile/PILOT.SAV")).read_bytes()==b'keep'
 print("Verified DNS retries, offline repair, cancellation and uninstall with backup.")
@@ -261,6 +293,71 @@ with patch.dict(installer,gui=lambda:None),patch("builtins.open",side_effect=[io
     assert installer["choose"]("Choose",[("cancel","Back"),("check","Check")])=="check"
 print("Verified KDialog, Zenity and terminal selection and cancellation.")
 
+# Konsole normally has 80 columns, but a split terminal may have far fewer.
+# Capture the actual escape sequences. Do not depend on the CI runner's TTY.
+class Konsole(io.StringIO):
+    def isatty(self):
+        return True
+
+    def write(self, text):
+        if " 50%" in text:
+            half.set()
+        return super().write(text)
+
+half = threading.Event()
+ansi = re.compile(r"\x1b\[[0-9;]*m")
+for columns in (38, 67, 69, 80, 120):
+    out = Konsole()
+    with patch.dict(os.environ, TERM="xterm-256color", COLUMNS=str(columns), NO_COLOR=""), redirect_stdout(out):
+        installer["intro"]()
+        banner = ansi.sub("",out.getvalue())
+        assert max(map(len,banner.splitlines())) < columns
+        assert "/\\" in banner and "STRIKECOMMANDER" in banner.replace(" ","")
+        if columns==80:
+            with installer["activity"]("Download the kit", 1024) as progress:
+                progress(512)
+                assert half.wait(4), "No redraw during transfer"
+                progress(1024)
+        with installer["activity"]("Size test", 1024) as progress:
+            progress(1024)
+        with installer["activity"]("An operation with a long name "*6):
+            pass
+    text = out.getvalue()
+    assert "\033[" in text and "100%" in text
+    assert all(len(frame)<columns for frame in ansi.sub("", text).splitlines() if frame.startswith("  ") and "[OK" not in frame)
+with patch.dict(os.environ, TERM="xterm", NO_COLOR="1"),redirect_stdout(Konsole()) as out:
+    installer["intro"]()
+    assert "\033" not in out.getvalue()
+with redirect_stdout(io.StringIO()) as out, TemporaryDirectory() as tmp:
+    simulate(Path(tmp),good)
+    lines=out.getvalue()
+    assert "\r" not in lines and "\033" not in lines
+    assert "Flight Deck v1.8.0" in lines and "100%" in lines and "Verified file size" in lines
+with redirect_stdout(io.StringIO()) as out, TemporaryDirectory() as tmp:
+    rejected(Path(tmp), good, digest="0"*64)
+    assert "Verified file size" not in out.getvalue() and "[READY" not in out.getvalue()
+print("Verified ASCII art, live byte counts, colour opt-out, plain logs, and failed checksums.")
+
+# Keep the actual labels short enough for a Deck. The maintenance window must
+# not grow with the length of a home folder. The full path is still logged.
+for app in ("kdialog","zenity"):
+    with TemporaryDirectory() as tmp:
+        dest=Path(tmp)/("a"*72)
+        dest.mkdir()
+        (dest/"flight.py").write_text('VERSION = "2.1.0"\n')
+        with patch.dict(installer, gui=lambda:app),redirect_stdout(io.StringIO()) as out:
+            with patch.object(subprocess,"run",return_value=subprocess.CompletedProcess([],0,"repair\n","")) as ui:
+                assert installer["action_for"](dest)=="repair"
+                args=ui.call_args.args[0]
+                assert str(dest) in out.getvalue() and str(dest) not in " ".join(args)
+                assert "Found Flight Deck v2.1.0" in args
+                assert "Cancel" not in args and max(map(len,args))<=42
+                if app=="kdialog":
+                    assert args[args.index("--geometry")+1]=="600x380"
+                else:
+                    assert "--width=600" in args and "--height=380" in args
+print("Verified compact Deck menus, version detection and full paths in the terminal.")
+
 # Exercise the actual shell, Python -I, local manager, menu and Steam writer
 # on Linux. The placeholder game cannot fly. No Steam login or internet needed.
 if sys.platform.startswith("linux") and os.geteuid()!=0:
@@ -283,13 +380,58 @@ if sys.platform.startswith("linux") and os.geteuid()!=0:
         bindir=home/'bin'
         bindir.mkdir()
         mock=bindir/'kdialog'
-        mock.write_text('#!/bin/bash\ncase "$*" in *"--menu Found"*) echo "$ACTION";; '
-            '*"--menu Repair"*) echo analogue;; *"--menu Remove"*) echo yes;; esac\n')
+        # Simulate the desktop tools at their executable boundary. In particular
+        # no shell confirmation program should have to print the word "yes".
+        mock.write_text("""#!/bin/bash
+case "$*" in
+    *"--menu Found"*) echo "$ACTION" ;;
+    *"--menu Repair"*) echo analogue ;;
+    *"--yesno "*) echo confirm >> "$HOME/log"; exit "$DECISION" ;;
+    *"--warningyesno "*) exit 0 ;;
+    *"--msgbox "*) exit 0 ;;
+    *) exit 42 ;;
+esac
+""")
         mock.chmod(0o755)
-        env=dict(os.environ,HOME=str(home),PATH=str(bindir)+':'+os.environ["PATH"],DISPLAY=':99',ACTION='repair')
-        subprocess.run(['bash',str(repo/'site/install.sh')],env=env,check=True,timeout=30)
-        assert installer['integration_found'](home,dest,client,'12')
+        for name,script in [("pgrep",'test -f "$HOME/running"'),
+                            ("steam",'''if [[ "$1" == "-shutdown" ]]; then
+    echo close >> "$HOME/log"
+    mv "$HOME/running" "$HOME/stopped"
+else
+    mv "$HOME/stopped" "$HOME/running"
+    echo start >> "$HOME/log"
+fi''')]:
+            path=bindir/name
+            path.write_text("#!/bin/bash\n"+script+"\n")
+            path.chmod(0o755)
+        env=dict(os.environ,HOME=str(home),PATH=str(bindir)+':'+os.environ["PATH"],DISPLAY=':99',
+                 ACTION='repair',DECISION='1')
+        for key in ("STEAM_COMPAT_CLIENT_INSTALL_PATH","STEAM_ROOT","STEAM_DIR","XDG_DATA_HOME"):
+            env.pop(key,None)
+        (home/'running').touch()
+        def launch_installer(script):
+            result=subprocess.run(['bash',str(script)],env=env,timeout=30,capture_output=True,text=True)
+            assert result.returncode==0,(result.stdout,result.stderr)
+            return result
+        result=launch_installer(repo/'site/install.sh')
+        assert 'No shutdown request' in result.stdout and (home/'running').exists()
+        assert (home/'log').read_text().splitlines()==['confirm']
+        assert not installer['integration_found'](home,dest,client,'12')
+        env['DECISION']='0'
+        result=launch_installer(repo/'site/install.sh')
+        assert installer['integration_found'](home,dest,client,'12'),result
+        assert 'Offline repair' in result.stdout and 'No download' in result.stdout
+        assert 'Restarting Steam' in result.stdout and '[READY' in result.stdout
+        import time
+        def wait_start(expected):
+            for _ in range(150):
+                if (home/'log').read_text().splitlines()==expected:break
+                time.sleep(0.02)
+            assert (home/'log').read_text().splitlines()==expected
+            assert (home/'running').is_file()
+        wait_start(['confirm','confirm','close','start'])
         env['ACTION']='remove'
-        subprocess.run(['bash',str(dest/'Manage Flight Deck.sh')],env=env,check=True,timeout=30)
+        launch_installer(dest/'Manage Flight Deck.sh')
+        wait_start(['confirm','confirm','close','start','confirm','close','start'])
         assert not installer['integration_found'](home,dest,client,'12') and dest.exists()
-        print("Verified Bash, simulated KDE menu, offline manager and real Steam shortcut writer on Linux.")
+        print("Verified repair, direct confirmation, Steam restart, offline manager and real Steam shortcut writer on Linux.")
