@@ -6,10 +6,11 @@ using System.Linq;
 using System.Reflection;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
 using Microsoft.Win32;
 
 // The only install target is a per-user program directory. No elevation,
-// executable patches, Steam changes or game detection. Media tools are optional.
+// executable patches or game detection. Steam and media tools are optional.
 internal static class Kit {
 #if PREVIEW
  internal const string Name="Strike Commander - Flight Deck Preview";
@@ -90,12 +91,29 @@ internal static class Kit {
   string launcher=Path.Combine(Root,Exe);
   if(!File.Exists(launcher))return remove?0:1;
   using(var input=File.OpenRead(launcher))if(Digest(input)!=Inventory()[Exe])return remove?0:1;
-  var si=new ProcessStartInfo(launcher,remove?"--remove-steam":"--setup-steam"){
-    UseShellExecute=false,RedirectStandardOutput=true,WorkingDirectory=Root};
+  var si=new ProcessStartInfo(launcher,remove?"--remove-steam":"--setup-steam"){WorkingDirectory=Root};
+  return RunSteamHelper(si,remove,out uri);
+ }
+ internal static int RunSteamHelper(ProcessStartInfo si,bool remove,out string uri){
+  uri=null;
+  si.UseShellExecute=false;
+  si.RedirectStandardOutput=!remove;
   using(var p=Process.Start(si)){
-   string output=p.StandardOutput.ReadToEnd().Trim();
-   p.WaitForExit();
-   if(p.ExitCode==0&&System.Text.RegularExpressions.Regex.IsMatch(output,@"^steam://rungameid/\d+$"))uri=output;
+   // Removal reports only an exit code. Don't give Steam a pipe to inherit.
+   if(remove){p.WaitForExit();return p.ExitCode;}
+   var reply=new TaskCompletionSource<string>();
+   p.OutputDataReceived+=(sender,e)=>{
+    if(e.Data==null)reply.TrySetResult(null);
+    else if(System.Text.RegularExpressions.Regex.IsMatch(e.Data,@"\Asteam://rungameid/[0-9]{1,20}\z"))
+     reply.TrySetResult(e.Data);
+   };
+   p.BeginOutputReadLine();
+   // A restarted Steam can keep the write end open for hours. On .NET
+   // Framework parameterless WaitForExit also waits for async output EOF.
+   // Wait only for the helper (including its user prompt), then give its
+   // one-line reply a bounded chance to reach the callback.
+   while(!p.WaitForExit(60000)){}
+   if(p.ExitCode==0&&reply.Task.Wait(1000))uri=reply.Task.Result;
    return p.ExitCode;
   }
  }

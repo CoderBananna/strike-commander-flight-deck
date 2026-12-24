@@ -8,11 +8,13 @@
 
 ## 2.1.2 · Controller feedback, Roland music and Asset Studio
 
-[Watch the 2.1.2 trailer](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html) · [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe) · [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip) · [SteamOS and Linux ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)
+[Watch the 2.1.2 trailer](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html) · [Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows-Setup.exe?download=1) · [Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Windows.zip) · [SteamOS and Linux ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.2/Flight-Deck-2.1.2-Steam-Deck.zip)
 
 - **Controller feedback.** Feel the cannon fire, the gear lock and the wheels touch down. Switch effects on or off and see how many flares and chaff you’ve got left on the HUD. Deck trackpad feedback is experimental.
 - **Radio calls.** On Windows, you can hear Billy through the grips of a 2026 Steam Controller. Your speakers still work as usual.
 - **Asset Studio.** Replay the CD films and soundtrack. Try switching from AdLib to MT-32 or CM-32L halfway through the main menu theme. Bring your own Roland ROMs. MP3 and MP4 exports use optional FFmpeg.
+
+**Windows Setup fix.** Setup and uninstall now finish when Steam reopens. If the old installer stalls at 96%, exit Steam once, click **Finish**, then reopen Steam. Both ZIPs are unchanged.
 
 **Windows** · Leave **Add Flight Deck to Steam** ticked in Setup. Save any pilots you want from the separate preview profile before removing it.
 

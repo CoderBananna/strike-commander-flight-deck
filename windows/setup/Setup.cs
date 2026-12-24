@@ -15,6 +15,7 @@ internal class Setup {
  readonly Button next,cancel;
  readonly CheckBox option,exports,steam;
  string steamUri,steamNote="";
+ bool steamAdded;
  string mediaResult="";
  readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(120)};
  int tick,percent;
@@ -104,16 +105,13 @@ internal class Setup {
    if(addSteam){
     Text("Phase","[ STEAM ]  Connecting your library");
     Text("Step","STEAM   /   CONTROLLER SETUP");
-    Text("Current","Looking for Steam and your controller layout.");
+    Text("Current","Files installed. Setting up your Steam shortcut.");
+    Text("Lead","Flight Deck is installed. Open it from your Steam library to use the controller layouts.");
     Text("Note","If Steam is running, choose whether to restart it or skip this step.");
     try{
-     int code=await Task.Run(()=>Kit.SteamStep(false,out steamUri));
-     steamNote=code==0?"Open the Flight Deck shortcut in Steam to use your controller layouts.":
-      code==3?"Steam wasn’t found. Sign in once, then use Steam setup in Flight Deck.":
-      code==4?"Several accounts found. Pick yours in Flight Deck’s Steam setup.":
-      code==5?"Steam is busy. Finish your game, then use Steam setup in Flight Deck.":
-      code==6?"Steam setup skipped. You can add the shortcut later in Flight Deck.":
-      "Check your shortcut and controller layout in Flight Deck’s Steam setup.";
+     string uri=null;
+     int code=await Task.Run(()=>Kit.SteamStep(false,out uri));
+     SteamResult(code,uri);
     }catch(Exception){steamNote="Open Steam setup in Flight Deck to add your shortcut later.";}
    }
    Complete(backup);
@@ -129,6 +127,16 @@ internal class Setup {
    next.Content="_Retry";option.Visibility=Visibility.Visible;
   }finally{working=false;next.IsEnabled=cancel.IsEnabled=true;}
  }
+ internal void SteamResult(int code,string uri){
+  steamAdded=code==0;
+  steamUri=steamAdded?uri:null;
+  steamNote=steamAdded?"For controller layouts, open Strike Commander - Flight Deck in your Steam library.":
+   code==3?"Steam wasn’t found. Sign in once, then use Steam setup in Flight Deck.":
+   code==4?"Several accounts found. Pick yours in Flight Deck’s Steam setup.":
+   code==5?"Steam is busy. Finish your game, then use Steam setup in Flight Deck.":
+   code==6?"Steam setup skipped. You can add the shortcut later in Flight Deck.":
+   "Check your shortcut and controller layout in Flight Deck’s Steam setup.";
+ }
  internal void Complete(string backup){
   steam.Visibility=Visibility.Collapsed;
   done=true;percent=100;timer.Stop();Meter();
@@ -141,7 +149,9 @@ internal class Setup {
   Text("Lead","Run Strike Commander once if you’ve just installed the game. Then open Flight Deck and check your game folder in Settings.");
   Text("PathLabel","START MENU");
   Text("Folder",Kit.Name);Find<TextBlock>("Folder").ToolTip=Kit.Name;
-  option.Visibility=Visibility.Visible;option.Content=steamUri!=null?"Open Flight Deck through Steam":"Open Flight Deck now";option.IsChecked=true;
+  option.Visibility=Visibility.Visible;
+  option.Content=steamUri!=null?"Open Flight Deck through Steam":steamAdded?"Open Flight Deck without Steam":"Open Flight Deck now";
+  option.IsChecked=steamUri!=null||!steamAdded;
   Text("Note",backup==null?"For Steam Input, close Steam and choose Steam setup in Flight Deck.":"Your previous folder is backed up beside the new installation. Refresh Steam setup if your shortcut points elsewhere.");
   if(steamNote!="")Text("Note",steamNote);
   cancel.Visibility=Visibility.Collapsed;next.Content="_Finish";

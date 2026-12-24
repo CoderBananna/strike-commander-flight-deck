@@ -49,7 +49,7 @@ async function latest() {
     if (setup) {
       const name = 'Flight-Deck-' + tag.slice(1) + '-Windows-Setup.exe';
       setup.hidden = !release.assets.some(file => file.name === name && file.state === 'uploaded');
-      if (!setup.hidden) setup.href = 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name;
+      if (!setup.hidden) setup.href = 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name + '?download=1';
     }
     all('[data-version]').forEach(node => node.textContent = tag);
   } catch { /* Use the links built into this site. */ }
