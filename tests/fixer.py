@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as tmp:
             check=subprocess.run(["bash"],input=script,env=env,cwd=home,capture_output=True,timeout=10)
             assert check.returncode==rc,(check.stdout,check.stderr)
             assert next(home.rglob(name)).is_file()
-    offline=(fixer.DIST/"Flight-Deck-Rumble-Lab-2.1.3.sh").read_text("utf8")
+    offline=(fixer.DIST/f"Flight-Deck-Rumble-Lab-{fixer.VERSION}.sh").read_text("utf8")
     assert "with get(LAB_URL)" not in offline
     local={"__name__":"local"}
     exec(compile(offline.split("<<'FLIGHT_DECK_PYTHON'\n")[1].split("\nFLIGHT_DECK_PYTHON")[0],

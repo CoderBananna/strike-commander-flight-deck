@@ -14,7 +14,7 @@ We kept the pulse timing within each cycle and increased the repeat count and ga
 
 On Windows, open **Settings → Rumble Lab** in Flight Deck. If you use a Steam Input layout, open Flight Deck through Steam. A portable copy can also run `"Flight Deck.exe" --rumble-lab` from its own folder.
 
-On Steam Deck or Linux, run the [installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) in Desktop Mode. If you already have Flight Deck, select **Rumble Lab and diagnostic reports**. Choose **Download and try Rumble Lab**. You can open it again from the **Flight Deck - Rumble Lab 2.1.3** desktop shortcut. On a Deck, select **Other controllers** to test an external pad.
+On Steam Deck or Linux, run the [installer](https://coderbananna.github.io/strike-commander-flight-deck/#download) in Desktop Mode. If you already have Flight Deck, select **Rumble Lab and diagnostic reports**. Choose **Download and try Rumble Lab**. You can open it again from the **Flight Deck - Rumble Lab 2.1.4** desktop shortcut. On a Deck, select **Other controllers** to test an external pad.
 
 1. Plug in your controller. With one device the lab selects it for you. With several, pick one from the list. Press **Rescan** if you reconnect it.
 2. Move a stick and press a button. On Linux, choose **Check buttons & axes** first. The display shows what the driver sends. A D-pad may appear as buttons or a hat. The numbers are the driver’s control numbers and can differ between Windows and Linux.

@@ -162,7 +162,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 
 def fetch(url, limit, key=None):
-    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.1.3"}
+    headers = {"User-Agent": "StrikeCommanderFlightDeck/2.1.4"}
     if key:
         headers["Authorization"] = "Bearer "+key
     with request.build_opener(NoRedirect).open(request.Request(url, headers=headers), timeout=7) as r:

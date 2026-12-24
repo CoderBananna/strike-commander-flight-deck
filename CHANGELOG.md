@@ -2,6 +2,14 @@
 
 [Before 1.0](#before-10) · [Shot 11 and the AdLib driver](#shot-11-and-the-adlib-driver)
 
+## 2.1.4 · Roland music
+
+- Fixed notes getting cut short or missed when several instruments play together on the MT-32 and CM-32L. The game, Cinema and Asset Studio’s music player now have 96 sound generators to share, up from 32.
+- Checked all 197 music entries on both modules. AdLib, the original score and the game’s timing are unchanged.
+- SteamOS users can update straight from 2.1.3 or the Roland preview.
+
+[Download 2.1.4](https://github.com/CoderBananna/strike-commander-flight-deck/releases/tag/v2.1.4) · [Music tests](docs/engine/music.md#why-the-music-could-drop-out-at-the-base)
+
 ## 2.1.3 · The Fixer Upper
 
 - Gave the cannon, lift-off and gear coming up a longer pulse on Steam Deck. The other five trackpad effects, flares and chaff stay as they were.

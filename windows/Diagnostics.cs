@@ -95,7 +95,7 @@ internal static class Fixer {
  }
  internal static string Collect(string kind,Exception e){
   var lines=new StringBuilder();
-  lines.AppendLine("The Fixer Upper 2.1.3 / "+kind);
+  lines.AppendLine("The Fixer Upper 2.1.4 / "+kind);
   lines.AppendLine(DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm")+" UTC / "+Stage);
   if(e!=null)lines.AppendLine("Error "+Kind(e));
   if(Settings.Length>0)lines.AppendLine(Settings);

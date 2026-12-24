@@ -4,11 +4,17 @@ Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with moder
 
 **[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
-**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.3/Flight-Deck-2.1.3-Windows-Setup.exe?download=1)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.3/Flight-Deck-2.1.3-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.3/Flight-Deck-2.1.3-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows-Setup.exe?download=1)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 Community project by **GraveGambit**. Thanks to [the GOG community and everyone who helped](https://coderbananna.github.io/strike-commander-flight-deck/history.html#credits), Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
-## 2.1.3 · The Fixer Upper
+## 2.1.4 · Give the MT-32 another listen
+
+I was choosing weapons on the Steam Deck and reckoned the MT-32 was missing notes. We ran the same trip from the base to the weapons screen twice. Five sounds got cut short the first time. Once we gave the Roland emulator a bit more room, the whole lot played through. :)
+
+The fix works with the **MT-32 and CM-32L** in the game, Cinema and Asset Studio’s music player on Windows and SteamOS. If you’ve already set up your ROMs, just update and fly. [Here’s what we found across all 197 tracks.](docs/engine/music.md#why-the-music-could-drop-out-at-the-base)
+
+## Controller feedback
 
 I had to turn the sound down and put my ear up to the Steam Deck to work out whether the bloody thing was rumbling. :) We tried all eight effects on an LCD Deck and gave the cannon, take-off and gear going up a longer kick.
 

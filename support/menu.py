@@ -1,7 +1,7 @@
 # The controller lab is a separate, optional download. Opening this
 # menu never contacts GitHub, closes Steam or changes a pilot profile.
 LAB_NAME = "Flight-Deck-Rumble-Lab.zip"
-LAB_URL = DOWNLOADS + "v2.1.3/" + LAB_NAME
+LAB_URL = DOWNLOADS + "v2.1.4/" + LAB_NAME
 LAB_HASH = "__LAB_HASH__"
 LAB_FILES = __LAB_FILES__
 
@@ -19,9 +19,9 @@ def lab_link(home,folder,remove):
         return
     arg="".join("\\"+c if c in '\\"$' or ord(c)==96 else c for c in path)
     arg=arg.replace("\\","\\\\").replace("%","%%")
-    body=('[Desktop Entry]\nType=Application\nName=Flight Deck - Rumble Lab 2.1.3\n'
+    body=('[Desktop Entry]\nType=Application\nName=Flight Deck - Rumble Lab 2.1.4\n'
           'Icon=input-gaming\nTerminal=true\nExec=python3 -I -B "'+arg+'"\n').encode("utf8")
-    link=desktop/"Flight Deck - Rumble Lab 2.1.3.desktop"
+    link=desktop/"Flight Deck - Rumble Lab 2.1.4.desktop"
     if os.path.lexists(link):
         if not link.is_symlink() and link.is_file() and link.stat().st_size==len(body) and link.read_bytes()==body and remove:
             link.unlink()
@@ -32,7 +32,7 @@ def lab_link(home,folder,remove):
 
 
 def tools_menu(home, first=True):
-    folder=home/".local/share/strike-commander-flight-deck/rumble-lab-2.1.3"
+    folder=home/".local/share/strike-commander-flight-deck/rumble-lab-2.1.4"
     require(not folder.is_symlink(),"Please check your Rumble Lab folder.")
     installed=folder.is_dir()
     options=[("lab","Open Rumble Lab" if installed else "Download and try Rumble Lab"),

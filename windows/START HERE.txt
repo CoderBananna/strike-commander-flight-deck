@@ -1,4 +1,4 @@
-FLIGHT DECK 2.1.3   /   WINDOWS
+FLIGHT DECK 2.1.4   /   WINDOWS
 
 Open Settings > Rumble Lab to check your controller and try a pulse.
 Use Report & QR in Setup or Settings to read and copy a local report.
