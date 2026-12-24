@@ -275,7 +275,8 @@ int main(int argc,char**argv){
  if(test){SDL_setenv("SDL_VIDEODRIVER","dummy",1);SDL_setenv("SDL_AUDIODRIVER","dummy",1);}
  const auto flag=[&](const char*arg){for(int i=1;i<argc;i++)if(std::string(argv[i])==arg)return true;return false;};
  const bool hud=flag("--cm-hud"),vibrate=flag("--cm-rumble");
- const bool weapons=flag("--weapon-rumble");
+ const bool weapons=flag("--weapon-rumble"),impacts=flag("--damage-rumble");
+ countermeasures::Impact impact;
  countermeasures::Feedback feedback;
  countermeasures::Ordnance ordnance;
  deck=flag("--deck");usingStick=flag("--stick");assist=!flag("--raw");
@@ -312,7 +313,7 @@ int main(int argc,char**argv){
   }
   if(!controller&&!fd_active)return error("No controller was detected. Choose keyboard input or connect a compatible controller.");
  }
- if((vibrate||weapons)&&!test&&!controller&&SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
+ if((vibrate||weapons||impacts)&&!test&&!controller&&SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
   // Proton's WinMM and SDL may give the same virtual gamepad different
   // identifiers. Only relax matching if both see a single device.
   unsigned devices=0;
@@ -365,26 +366,36 @@ int main(int argc,char**argv){
   getstick(frame);retro_run();frame++;
   if(stop)break; // RETRO_ENVIRONMENT_SHUTDOWN may already have freed guest RAM.
   if(!ticket.empty())damage.sample(static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
-  if(hud||vibrate||weapons){
+  if(hud||vibrate||weapons||impacts){
    const unsigned previous=feedback.visible;
    const bool flight=focus&&fw==320&&fh==200;
    const auto ram=flight?static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)):nullptr;
    const auto size=flight?retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM):0;
-   const auto bits=(hud||vibrate)?feedback.sample(ram,size,SDL_GetTicks()):0;
+   const Uint32 now=SDL_GetTicks();
+   const auto bits=(hud||vibrate)?feedback.sample(ram,size,now):0;
+   if(impacts){
+    const auto hit=impact.sample(ram,size,frame,now);
+    if(hit.duration){
+     hit.play(controller);
+     if(test)std::printf("Impact %u points=%u duration=%u\n",frame,hit.units,unsigned(hit.duration));
+    }
+   }
+   // SDL has one motor pair. Preserve a hit while firing or dispensing.
+   const bool busy=impacts && impact.active(now);
    if(weapons){
     const auto kick=ordnance.sample(ram,size);
     // One rumble channel per controller. Give a simultaneous defensive
     // release priority over a burst of cannon fire.
-    if(kick.duration && !(vibrate && bits)){
+    if(kick.duration && !busy && !(vibrate && bits)){
      kick.play(controller);
      if(test)std::printf("Weapon %u %s units=%u duration=%u\n",frame,
          countermeasures::table[unsigned(kick.weapon)].name,kick.units,unsigned(kick.duration));
     }
    }
    if(hud && (previous!=feedback.visible || bits))dirty=true;
-   if(vibrate && bits)countermeasures::pulse(controller,bits);
+   if(vibrate && bits && !busy)countermeasures::pulse(controller,bits);
    if(test && bits)std::printf("Release %u mask=%u F=%u C=%u HUD=%u pulse=%u\n",frame,bits,
-      feedback.last.count[0],feedback.last.count[1],hud?feedback.visible:0,vibrate?bits:0);
+      feedback.last.count[0],feedback.last.count[1],hud?feedback.visible:0,vibrate&&!busy?bits:0);
   }
   if(!startOriginal||enhanced)updateView(frame,fw,fh,test,pixels.data());
   bool use=enhanced&&live;

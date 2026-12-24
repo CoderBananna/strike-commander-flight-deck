@@ -1,6 +1,7 @@
 // Flight Deck / GPL-2.0-or-later. Read only between two DOSBox steps.
 #pragma once
 #include <SDL2/SDL.h>
+#include "inspection.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -117,6 +118,71 @@ struct Ordnance {
    return {weapon,used,Uint16(data.low+(pair?6800:0)),data.high,data.duration+(pair?25u:0u)};
   }
   return {};
+ }
+};
+// Track nearby missiles between frames. A projectile can disappear in the
+// step before damage appears on the F-22. Proximity alone never triggers vibration.
+struct Impact {
+ struct Threats {
+  unsigned shooters[8]={},count=0;
+  bool from(unsigned shooter)const{
+   for(unsigned i=0;i<count;i++)if(shooters[i]==shooter)return true;
+   return false;
+  }
+  void scan(const Byte* seg,unsigned player){
+   using inspection::word;
+   // Bound both levels of the simulator's near-pointer lists, even on a
+   // corrupt cycle. Coordinates are signed 24.8 fixed point.
+   unsigned budget=512;
+   for(unsigned group=word(seg+0x5713);group && group<=65536-13 && budget;group=word(seg+group+9)){
+    --budget;
+    for(unsigned p=word(seg+group+11);p && p<=65536-4 && budget;p=word(seg+p+2)){
+     --budget;
+     if(p>65536-89 || word(seg+p)!=0x2842)continue;
+     const unsigned owner=word(seg+p+0x57);
+     if(!owner || owner==player || from(owner))continue;
+     bool close=true;
+     for(unsigned j=18;j<30;j+=4){
+      std::int32_t a,b;
+      std::memcpy(&a,seg+p+j,4);std::memcpy(&b,seg+player+j,4);
+      auto delta=std::int64_t(a)-b;
+      if(delta< -96*256 || delta>96*256){close=false;break;}
+     }
+     if(close){shooters[count++]=owner;if(count==8)return;}
+    }
+   }
+  }
+ } nearby,prior;
+ inspection::Reading last{};
+ unsigned missileOwner=0,lastMissile=0;
+ Uint32 started=0,length=0;
+ bool active(Uint32 now)const{return now-started<length;}
+ Kick sample(const Byte* mem,size_t size,unsigned frame,Uint32 now){
+  inspection::Reading jet;
+  if(!jet.read(mem,size)){*this={};return {};}
+  const auto seg=mem+inspection::ds;
+  const auto shooter=inspection::word(seg+jet.player+111);
+  const auto prev=last;
+  const bool incoming=nearby.from(shooter)||prior.from(shooter);
+  last=jet;prior=nearby;nearby={};nearby.scan(seg,jet.player);
+  if(prev.player!=jet.player || prev.model!=jet.model || prev.body!=jet.body || prev.cap!=jet.cap){
+   prior={};missileOwner=length=0;return {};
+  }
+  unsigned points=0;
+  for(unsigned k=0;k<jet.damage.size();++k){
+   if(jet.damage[k]<prev.damage[k]){prior={};missileOwner=length=0;return {};}
+   points+=jet.damage[k]-prev.damage[k];
+  }
+  if(!points || !shooter || shooter==jet.player || shooter>65536-81 || seg[shooter+80]!=255)return {};
+  // A Sidewinder can apply a second batch of damage 6-8 frames later.
+  // Group that follow-up only for the same attacker. Individual cannon
+  // impacts remain distinct, including multiple hits in one burst.
+  if(shooter==missileOwner && frame-lastMissile<=10)return {};
+  bool missile=incoming||nearby.from(shooter);
+  if(missile){lastMissile=frame;missileOwner=shooter;}
+  started=now;
+  length=missile?320u:95u;
+  return {Weapon::None,points,Uint16(missile?54500:33000),Uint16(missile?33000:42000),length};
  }
 };
 struct Feedback {

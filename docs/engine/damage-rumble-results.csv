@@ -1,0 +1,23 @@
+Player,Attacker,Rear offset,Height offset,Lateral offset,Enemy speed,Host,Short jolt frames,Long thump frames,Inspection matches original test,Matched rumble off run
+F-16,F-15,1200,0,0,157,Enhanced,,,,
+F-16,F-15,1550,20,0,180,Original,,904,,Yes
+F-16,F-15,1780,40,0,205,Enhanced,,946,,
+F-16,F-15,1950,0,0,172,Original,,1856,,
+F-16,F-15,2500,0,0,180,"Deck mode, enhanced",,1919,,Yes
+F-16,F-15,2600,32,0,210,Original,,1001,,
+F-16,F-15,3600,10,0,172,"Deck mode, enhanced",,1116 2015,,
+F-16,MiG-21,125,0,0,152,Enhanced,647 661,,Yes,Yes
+F-16,MiG-21,200,0,0,152,"Deck mode, enhanced",629 643 655 668,,Yes,
+F-16,MiG-21,200,40,0,165,Enhanced,,,Yes,
+F-16,MiG-21,280,40,5,163,Original,,,Yes,
+F-16,MiG-21,320,0,0,149,"Deck mode, enhanced",663 677,,Yes,
+F-16,MiG-21,325,15,0,150,Enhanced,,,Yes,
+F-16,MiG-21,430,0,0,175,Original,663 674,,Yes,
+F-16,MiG-21,460,0,20,150,"Deck mode, enhanced",,,Yes,
+F-16,MiG-21,500,35,0,153,Enhanced,,,Yes,
+F-16,MiG-21,600,0,0,165,Original,708,,Yes,
+F-16,MiG-21,700,0,0,165,"Deck mode, enhanced",,,Yes,
+F-16,MiG-21,820,30,0,169,Enhanced,,,Yes,
+F-22,F-15,1550,20,0,180,Original,,898,,Yes
+F-22,F-15,2500,0,0,180,"Deck mode, enhanced",,996,,Yes
+F-22,MiG-21,125,0,0,152,Enhanced,614 628 643 658,,,Yes

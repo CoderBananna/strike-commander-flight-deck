@@ -122,8 +122,9 @@ for analog in (False, True):
     check(first+[up]*3+[A,down,B]+[down]*3+[A],0,code,analog)
     check(first+[up]*4+[A,right,left,B]+[down]*4+[A],0,code,analog)
     check(first+[A,right],0,code+1,analog)
-    for mask in (0,1,2,3,8,9,10,11):
-        changes=[down]*5+([A] if mask&1 else [])+[down]+([A] if mask&2 else [])+[down]+([A] if mask&8 else [])+[up]*7
+    for mask in range(32):
+        if mask&4:continue
+        changes=[down]*5+([A] if mask&1 else [])+[down]+([A] if mask&2 else [])+[down]+([A] if mask&8 else [])+[down]+([A] if mask&16 else [])+[up]*8
         check(first+changes+[A],0,code+(16 if mask else 0),analog,stored=(mask|4 if mask else 0))
         check(first+[0x33,0x33,L3,down,A,A],1,code+32,analog,prefs=(mask|4 if mask else 0),stored=mask)
         check(first+changes+[A],0,code,analog,prefs=mask,stored=0)

@@ -313,7 +313,7 @@ internal sealed class SteamIntegration {
   if(remove&&saved==null&&neoData==null)return "No managed Steam integration for this account.";
   var state=saved==null?new State{created=raw==null}:Json.Deserialize<State>(Utf8.GetString(saved));
   var known=new[]{SteamShortcuts.Title,SteamShortcuts.Other,SteamShortcuts.Legacy,SteamShortcuts.LegacyAnalog};
-  if(Engine.Preview)known=known.Concat(new[]{SteamShortcuts.Stable+" Preview 2"}).ToArray();
+  if(Engine.Preview)known=known.Concat(new[]{SteamShortcuts.Stable+" Preview 2",SteamShortcuts.Stable+" Preview 3"}).ToArray();
   if(state==null||state.entries.Any(x=>!known.Contains(x.title)||x.id==0)||
      state.entries.Select(e=>e.id).Distinct().Count()!=state.entries.Count)
    throw new InvalidDataException("Unrecognised integration record.");

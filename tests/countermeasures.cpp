@@ -87,6 +87,43 @@ int main(){
  set(rack+56,9);set(station+35+19,1);assert(!fire().duration);
  set(rack+17,0xfffe);set(station+35+19,0);assert(!fire().duration);
  std::puts("OK: bursts, dry fire, refills, paired bombs, pod depletion, shooter, invalid records and reacquisition");
+ // Read only accumulated damage to this aircraft. A nearby enemy shot
+ // without damage, a friendly, focus loss, and a restart must stay quiet.
+ Impact impact;
+ auto body=ram.data()+0x10d000;
+ set(player+94,0x5000);set(body+69,0xa500);body[71]=24;
+ for(int k=0;k<24;k++){const int idx=k==23?96:k;body[72+k]=Byte(idx);body[idx]=15;}
+ auto hit=[&](unsigned frame){return impact.sample(ram.data(),ram.size(),frame,frame*14);};
+ set(player+111,0x9600);ds[0x9600+80]=255;
+ assert(!hit(1).duration);
+ body[24]=7;copy=ram;auto gun=hit(2);
+ assert(ram==copy && gun.duration==95 && gun.units==7 && !hit(3).duration);
+ assert(impact.active(122)&&!impact.active(123));
+ body[26]=2;assert(hit(15).duration==95);
+ set(ds+0x5713,0x9900);set(ds+0x9900+11,0x9100);set(projectile+0x57,0x9600);
+ identify(0x2842,"SWINDERJ");
+ assert(!hit(20).duration);
+ set(ds+0x9900+11,0);assert(!hit(21).duration); // projectile gone before damage
+ body[25]=10;auto heavy=hit(22);
+ assert(heavy.duration==320 && heavy.low>gun.low);
+ body[119]=4;assert(!hit(29).duration); // second wave of the same hit
+ ds[0x9600+80]=1;body[27]=2;assert(!hit(43).duration);
+ ds[0x9600+80]=255;body[27]=0;assert(!hit(44).duration);
+ assert(!impact.sample(nullptr,0,45,630).duration);
+ body[27]=5;assert(!hit(46).duration);
+ set(body+69,0x1000);body[27]=6;assert(!hit(47).duration);
+ set(body+69,0xa500);assert(!hit(48).duration);
+ set(player+111,0xfffe);body[27]=7;assert(!hit(49).duration);
+ set(player+111,0x9600);
+ std::memcpy(model+43,"F-22",5);
+ const Byte order[]={7,12,0,9,11,1,15,16,17,18,8,5,4,6,2,3,13,96,14};
+ body[71]=19;std::memcpy(body+72,order,19);
+ assert(!hit(50).duration);body[119]=5;assert(hit(51).duration==95);
+ set(ds+0x9900+9,0x9900);set(ds+0x9900+11,0x9100);set(projectile+2,0x9100);
+ set(projectile+0x57,0xa500);assert(!hit(52).duration);
+ body[119]=6;assert(hit(53).duration==95);
+ body[72]=12;body[119]=7;assert(!hit(54).duration);
+ std::puts("OK: damage, near miss, multi-stage hit, F-22, reset, owner, cycles and focus change");
  SDL_SetMainReady();
  assert(SDL_Init(SDL_INIT_GAMECONTROLLER|SDL_INIT_TIMER)==0);
  SDL_VirtualJoystickDesc spec{};
@@ -102,7 +139,7 @@ int main(){
  SDL_Delay(130);SDL_GameControllerUpdate();assert(!low&&!high);
  assert(pulse(pad,2)&&low==18500&&high==6000);
  SDL_Delay(200);SDL_GameControllerUpdate();assert(!low&&!high);
- for(const auto &kick:{burst,missile,pair}){
+ for(const auto &kick:{burst,missile,pair,gun,heavy}){
   assert(!kick.play(nullptr) && kick.play(pad) && low==kick.low && high==kick.high);
   SDL_Delay(kick.duration+60);SDL_GameControllerUpdate();assert(!low&&!high);
  }
