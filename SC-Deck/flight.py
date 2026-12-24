@@ -169,6 +169,7 @@ TEST4 = {"DECK.COM":"90b66d91609c9bf7a293516e67d2fac2fcd84b8a9e971013d44ef96b74a
 TEST3 = {"DECK.COM":"2bdf74ab0fe04f2ed1740663758097f606780bd7a3f9ff3aba43d1ecdd0dc01e"}
 TEST2 = {"DECK.COM":"7b124a798a7a007ec898426f240b536e6f9d2fae8c2d5870884b6bdd05a431de"}
 TEST1 = {"DECK.COM":"663028009b0ca4f4068079a907c4dd5a1b36894eae859d7a6b245e348e7c6d48"}
+PREV212 = {"DECK.COM":"0f0ee7f8b94bbb7bd51492ede6d0570b7b27268315f9e6c737f3f696ba82badc"}
 PREV211 = {"DECK.COM":"b4d89679cf5ee45490818cda06944c511c896b1989b765ea783d95aaa28a999d",
            "DOSBOX/SDL.dll":"90c3151c62e8d241837effc02f6671911ca51f19bfa739d4c29e25d81a1381a6"}
 PREV210 = {"DECK.COM":"62539f84312e45298985da4078dc586f728fb14b86f9128832ae9cb2caef8586",
@@ -368,7 +369,7 @@ def update(p):
     planned["DOSBOX/dosbox.conf"]=config()
     planned["DOSBOX/SDL.dll"]=portable_driver().read_bytes()
     previous_config = hashlib.sha256(config().replace(b"output=opengl",b"output=overlay")).hexdigest()
-    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,TEST10,TEST11,{"DOSBOX/dosbox.conf":previous_config})
+    prior = (OLD,PREV11,PREVIEW12,PREV13,PREV140,PREV142,PREV144,PREV150,PREV160,PREV161,PREV162,PREV170,PREV171,PREV172,PREV173,PREV200,PREV201,PREV202,PREV203,PREV204,PREV205,PREV210,PREV211,PREV212,TEST1,TEST2,TEST3,TEST4,TEST5,TEST6,TEST7,TEST8,TEST8_EARLY,TEST9,TEST10,TEST11,{"DOSBOX/dosbox.conf":previous_config})
     changes=[]
     for f,data in planned.items():
         file=p/f
@@ -435,7 +436,7 @@ def setup(src=None, steam=None, fresh=False, saves_from=None):
         install_missions(stage)
         verify(stage)
         stage.rename(PROFILE)
-    print("Verified both Prideaux modes and Flight Deck Portable 2.1.2.", PROFILE)
+    print("Verified both Prideaux modes and Flight Deck Portable 2.1.3.", PROFILE)
 
 # Only replace exact stock 1.4.0 mouse layouts. Keep all customised copies.
 PREVIOUS_LAYOUTS = {
@@ -494,7 +495,7 @@ def rewritten(argv, p):
     return argv[:i]+[str(p/"DOSBOX/DOSBox.exe"),"-conf",winpath(p/"DOSBOX/portable.conf"),"-noconsole"]
 
 
-VERSION = "2.1.2"
+VERSION = "2.1.3"
 WEBSITE = "https://coderbananna.github.io/strike-commander-flight-deck/#download"
 RELEASES = "https://github.com/CoderBananna/strike-commander-flight-deck/releases"
 LATEST = "https://api.github.com/repos/CoderBananna/strike-commander-flight-deck/releases/latest"
@@ -616,7 +617,7 @@ def feedback_flags(profile, initialise=False):
     # Older menus wrote zero even when the user hadn't touched a switch.
     # Apply the new defaults once, keeping their choice of music. After
     # that even a saved zero is intentional. FDLOOK holds picture (0..2)
-    # and rumble (0 strong, 4 standard, 8 Deck pads). Older launchers can still read FDHINT.
+    # and rumble (0 Strong, 4 Standard, 8 Deck pads, 12 Auto).
     marker=profile/"FDLOOK.DAT"
     fresh=not path.exists() and not path.is_symlink()
     if fresh:
@@ -636,7 +637,12 @@ def feedback_flags(profile, initialise=False):
                 temp.write(data)
             os.replace(temp.name,path)
         if first:
-            with marker.open("xb") as stream:stream.write(b"FDG\x02")
+            # A previously saved Strong can be a deliberate choice. Keep it.
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0,str(ROOT))
+            import deck_pads
+            strength = 12 if deck_pads.is_deck() else 0
+            with marker.open("xb") as stream:stream.write(b"FDG"+bytes([strength|2]))
     return data[3]
 
 def display_options(profile):
@@ -645,7 +651,7 @@ def display_options(profile):
     require(not path.is_symlink() and path.is_file() and path.stat().st_size==4 and path.stat().st_nlink==1,
             "Unexpected display preference file. Check FDLOOK.DAT.")
     data=path.read_bytes()
-    require(len(data)==4 and data[:3]==b"FDG" and data[3] in (0,1,2,4,5,6,8,9,10),
+    require(len(data)==4 and data[:3]==b"FDG" and data[3] in (0,1,2,4,5,6,8,9,10,12,13,14),
             "Invalid display preferences. Check FDLOOK.DAT.")
     return data[3]
 
@@ -799,7 +805,7 @@ def enhanced_command(cmd,profile,request):
     os.replace(tmp.name,profile/"FDVIEW.conf")
     # rewritten() returns exactly four DOSBox arguments including the exe.
     feedback=[arg for bit,arg in [(1,"--cm-hud"),(2,"--cm-rumble"),(4,"--original"),(8,"--weapon-rumble"),(16,"--damage-rumble"),(32,"--burner-rumble"),(64,"--landing-rumble")] if flags & bit]
-    if display_options(profile)&4:feedback.append("--standard-rumble")
+    if display_options(profile)&12==4:feedback.append("--standard-rumble")
     if flags&64:feedback.append("--gear-rumble")
     if module:feedback+=["--"+module]+(["--sortie"] if slot else [])
     return cmd[:-4]+[str(engine/"Air.exe"),"--deck","--profile",winpath(profile)]+(["--floppy"] if route[1]=="f" else [])+(["--stick"] if analog else [])+(["--full-roll"] if route[0]=="f" else [])+(["--buildings"] if far else [])+feedback
@@ -824,7 +830,7 @@ def play(argv):
     conf = config(winpath(PROFILE)).replace(b"flight.bat\r\n",b"flight.bat HOST\r\n")
     if not PROFILE.exists():
         setup()
-    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"],TEST9["DECK.COM"],TEST10["DECK.COM"],TEST11["DECK.COM"]):
+    if not (PROFILE/"ROUTE.COM").exists() or digest(PROFILE/"DECK.COM") in (PREVIEW12["DECK.COM"],PREV13["DECK.COM"],PREV140["DECK.COM"],PREV142["DECK.COM"],PREV144["DECK.COM"],PREV150["DECK.COM"],PREV160["DECK.COM"],PREV161["DECK.COM"],PREV162["DECK.COM"],PREV170["DECK.COM"],PREV171["DECK.COM"],PREV172["DECK.COM"],PREV173["DECK.COM"],PREV200["DECK.COM"],PREV201["DECK.COM"],PREV202["DECK.COM"],PREV203["DECK.COM"],PREV204["DECK.COM"],PREV205["DECK.COM"],PREV210["DECK.COM"],PREV211["DECK.COM"],PREV212["DECK.COM"],TEST1["DECK.COM"],TEST2["DECK.COM"],TEST3["DECK.COM"],TEST4["DECK.COM"],TEST5["DECK.COM"],TEST6["DECK.COM"],TEST7["DECK.COM"],TEST8["DECK.COM"],TEST8_EARLY["DECK.COM"],TEST9["DECK.COM"],TEST10["DECK.COM"],TEST11["DECK.COM"]):
         update(PROFILE)
     verify(PROFILE, False)
     folder = PROFILE/"DOSBOX"
@@ -863,12 +869,12 @@ def play(argv):
         enhanced=enhanced_command(cmd,PROFILE,request)
         if "--mt32" in enhanced or "--cm32l" in enhanced:env["FD_ROLAND"]=winpath(PROFILE/"Roland")
         env.pop("FD_DECK_TAPS",None)
-        if display_options(PROFILE)&8 and feedback_flags(PROFILE)&(8|16|32|64):
-            # The explicit Deck pads setting addresses the handheld itself.
-            # Keep external controllers on their usual Steam Input route.
+        strength = display_options(PROFILE)&12
+        if str(ROOT) not in sys.path:
             sys.path.insert(0,str(ROOT))
-            import deck_pads
-            with deck_pads.bridge(folder,env,winpath) as ready:
+        import deck_pads
+        if feedback_flags(PROFILE)&(8|16|32|64) and deck_pads.enabled(strength):
+            with deck_pads.bridge(folder,env,winpath,auto=strength==12) as ready:
                 if not ready and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
                     note="Deck pads unavailable. Using Strong instead. Try Test Deck pads in Asset Studio."
                     if shutil.which("kdialog"):subprocess.run(["kdialog","--passivepopup",note,"5"])
@@ -963,7 +969,7 @@ def main(args):
         setup(opts.game,opts.steam,opts.fresh,opts.saves_from)
     elif opts.action=="verify":
         verify(PROFILE)
-        print("Verified Flight Deck 2.1.2, CD and Floppy.")
+        print("Verified Flight Deck 2.1.3, CD and Floppy.")
     elif opts.action=="templates":
         templates(opts.operation,opts.steam)
     elif opts.action=="manuals":

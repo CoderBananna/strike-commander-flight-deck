@@ -11,7 +11,7 @@ import sys
 import tempfile
 import traceback
 
-TRIAL = "The Fixer Upper 2.1.3 trial 2"
+TRIAL = "The Fixer Upper 2.1.3"
 ISSUE = "https://github.com/CoderBananna/strike-commander-flight-deck/issues/new"
 events = []
 context = {}
@@ -124,7 +124,7 @@ def describe(home=None):
             with (profile/name).open("rb") as stream:
                 data = stream.read(5)
             if len(data)==4 and data[:3] in sig:
-                lines.append("%s %02x" % (name,data[3]) + ((" Deck pads" if data[3]&8 else " Standard" if data[3]&4 else " Strong") if name=="FDLOOK.DAT" else ""))
+                lines.append("%s %02x" % (name,data[3]) + (((" Strong"," Standard"," Deck pads"," Auto")[data[3]>>2 & 3]) if name=="FDLOOK.DAT" else ""))
         except OSError:
             pass
     return lines
@@ -148,7 +148,7 @@ def failure(exc):
         kind = type(exc).__name__
         kind = kind if re.fullmatch(r"[A-Za-z]{1,36}",kind) else "Failure"
         code = getattr(exc,"code",None) or getattr(exc,"errno",None)
-        hint = next((tag for keyword,tag in (("resolve","DNS"),("name resolution","DNS"),("certificate","TLS"),
+        hint = next((tag for keyword,tag in (("dns","DNS"),("resolve","DNS"),("name resolution","DNS"),("certificate","TLS"),
             ("checksum","hash"),("sha-256","hash"),("space","disk"),("permission","access"),("controller","input"),
             ("joystick","input"),("game","game"),("steam","steam"),("timeout","timeout"),("timed out","timeout"),
             ("download","download"),("zip","archive"),("shortcut","shortcut")) if keyword in str(exc).lower()),"")

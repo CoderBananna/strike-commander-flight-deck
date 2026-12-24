@@ -14,11 +14,12 @@ import zipfile
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 from tools import fixer
-source=fixer.linux()
+fixer.linux()
+source=(root/"site/install.sh").read_text("utf8").split("<<'FLIGHT_DECK_PYTHON'\n")[1].split("\nFLIGHT_DECK_PYTHON")[0]
 scope={"__name__":"test"}
 exec(compile(source,"Flight Deck setup","exec"),scope)
 if sys.platform=="linux":
-    subprocess.run(["bash","-n",fixer.DIST/"Flight-Deck-Fixer-Upper.sh"],check=True)
+    subprocess.run(["bash","-n",root/"site/install.sh"],check=True)
 data=(fixer.DIST/scope["LAB_NAME"]).read_bytes()
 with tempfile.TemporaryDirectory() as tmp:
     home=Path(tmp)
@@ -32,14 +33,14 @@ with tempfile.TemporaryDirectory() as tmp:
             binary=bindir/name
             binary.write_text("#!/bin/sh\n"+body+"\n")
             binary.chmod(0o755)
-        script=(fixer.DIST/"Flight-Deck-Fixer-Upper.sh").read_bytes()
+        script=(root/"site/install.sh").read_bytes()
         for choice,rc,name in (("report",0,"system.html"),("lab",1,"last-error.html")):
             env=dict(HOME=str(home),PATH=str(bindir)+":"+os.environ["PATH"],
                      DISPLAY=":1",CHOICE=choice,https_proxy="http://127.0.0.1:1")
             check=subprocess.run(["bash"],input=script,env=env,cwd=home,capture_output=True,timeout=10)
             assert check.returncode==rc,(check.stdout,check.stderr)
             assert next(home.rglob(name)).is_file()
-    offline=(fixer.DIST/"Flight-Deck-Rumble-Lab-2.sh").read_text("utf8")
+    offline=(fixer.DIST/"Flight-Deck-Rumble-Lab-2.1.3.sh").read_text("utf8")
     assert "with get(LAB_URL)" not in offline
     local={"__name__":"local"}
     exec(compile(offline.split("<<'FLIGHT_DECK_PYTHON'\n")[1].split("\nFLIGHT_DECK_PYTHON")[0],
@@ -48,14 +49,14 @@ with tempfile.TemporaryDirectory() as tmp:
     with patch.object(shutil,"which",return_value=None),patch.object(subprocess,"run") as process:
         process.return_value.returncode=0
         local["choose"]=lambda *a:"lab"
-        assert not local["trial_menu"](home)
+        assert not local["tools_menu"](home)
         run_path=Path(process.call_args[0][0][-1])
         assert run_path.is_file() and (run_path.parent/"pulses.csv").is_file()
         local["choose"]=lambda *a:"remove"
-        assert not local["trial_menu"](home) and not run_path.exists()
+        assert not local["tools_menu"](home) and not run_path.exists()
     def run(choice):
         scope["choose"]=lambda *a:choice
-        return scope["trial_menu"](home)
+        return scope["tools_menu"](home)
     scope["get"]=lambda url:io.BytesIO(b"bad download")
     assert run("exit")==False and run("manage")==True
     try:
@@ -226,4 +227,4 @@ with tempfile.TemporaryDirectory() as tmp:
                 raise AssertionError("device replacement allowed")
             except OSError:
                 assert write.call_count==1
-print("Passed trial download, optional removal, privacy, recovery, ratings and pulse checks.")
+print("Passed lab download, optional removal, privacy, recovery, ratings and pulse checks.")

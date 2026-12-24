@@ -15,7 +15,7 @@ using Forms=System.Windows.Forms;
 
 // Opt into the .NET 4.8 networking defaults, including Windows TLS negotiation.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.3.2")]
+[assembly: System.Reflection.AssemblyFileVersion("2.1.3.0")]
 [assembly: System.Reflection.AssemblyTitle("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyProduct("Strike Commander - Flight Deck")]
 [assembly: System.Reflection.AssemblyDescription("Community launcher for Strike Commander with enhanced scenery, missile fixes, modern controls and Asset Studio.")]
@@ -422,7 +422,6 @@ partial class Flight{
   File.WriteAllLines(Path.Combine(folder,"verified.txt"),log);
  }
  [STAThread] public static int Main(string[] args){
-  Engine.UsePreview();
   bool qa=args.Length==2 && (args[0]=="--verify"||args[0]=="--render");
   string dest=qa?Path.GetFullPath(args[1]):"";
   try{

@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "SC-Deck"
-WINDOWS_VERSION = "2.1.2"
-DECK_VERSION = "2.1.2"
+WINDOWS_VERSION = "2.1.3"
+DECK_VERSION = "2.1.3"
 GUIDES = ["Designer.jpg", "Routes.jpg", "StrikeCommander.png", "Manual.html", "History.html", "Controls.html", "Campaign comparison.html", "Campaign shots.csv"]
 MODELS = ("neptune", "triton", "xboxone", "xbox360", "ps4", "ps5", "switch_pro", "steamcontroller_gordon")
 LAYOUTS = [f"Layouts/SC_Flight_Keyboard_controller_{name}.vdf" for name in MODELS] + [
@@ -112,6 +112,11 @@ def main():
         sys.path.insert(0,str(ROOT/"tools"))
         import windows_setup
         windows_setup.build(windows,WINDOWS_VERSION,tests=True)
+    sys.path.insert(0,str(ROOT/"tools"))
+    import fixer
+    if fixer.VERSION != DECK_VERSION:
+        raise ValueError("Update the Rumble Lab version before packaging")
+    fixer.linux()
     deck = {name: DECK / name for name in KIT + LAYOUTS + GUIDES}
     deck.update(studio_assets(True))
     for item in ("deck_pads.py","library.js"):

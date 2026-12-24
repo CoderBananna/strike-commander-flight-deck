@@ -547,11 +547,13 @@ with TemporaryDirectory() as tmp:
     def dns(url):
         calls.append(url)
         raise urllib.error.URLError(socket.gaierror(-3,"Temporary failure in name resolution"))
-    keys=iter(["update","digital","exit"])
-    with patch.dict(installer,get=dns,choose=lambda *a:next(keys),message=lambda v,*a:messages.append(v),
+    # Dismiss the local diagnostic before leaving the maintenance menu.
+    keys=iter(["update","digital","exit","exit"])
+    with patch.object(Path,"home",return_value=home),patch.dict(installer,get=dns,choose=lambda *a:next(keys),message=lambda v,*a:messages.append(v),
                     pause_steam=lambda *a: (_ for _ in ()).throw(AssertionError("Premature shutdown"))),patch("time.sleep"):
         install(home)
     assert len(calls)==3 and 'DNS' in messages[0] and pilot.read_bytes()==b'keep'
+    assert "DNS" in (home/".local/state/strike-commander-flight-deck/last-error.txt").read_text("utf8")
     assert not list(home.glob('SC-Deck-backup-*'))
     assert (dest/'Manage Flight Deck.sh').is_file()
     assert (dest/'.flight-deck-manager.py').read_text('utf8')==payload
@@ -739,12 +741,13 @@ for app in ("kdialog","zenity"):
                 assert str(dest) not in " ".join(args)
                 assert any("Installed on this device   Flight Deck v2.1.0" in a for a in args)
                 assert "Cancel" not in args and max(len(line) for a in args for line in a.splitlines())<=48
-                assert args[-12:-10]==["update","Update from GitHub (latest release)"]
+                assert args[-14:-12]==["update","Update from GitHub (latest release)"]
+                assert "Rumble Lab and diagnostic reports" in args
                 assert args[-2:]==["exit","Exit without changes"]
                 if app=="kdialog":
-                    assert args[args.index("--geometry")+1]=="600x410"
+                    assert args[args.index("--geometry")+1]=="600x444"
                 else:
-                    assert "--width=600" in args and "--height=410" in args
+                    assert "--width=600" in args and "--height=444" in args
 # Reopening the menu after Check is not a second discovery or download.
 with TemporaryDirectory() as tmp:
     home=Path(tmp)

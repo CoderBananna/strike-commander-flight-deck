@@ -27,7 +27,7 @@
   <Grid Margin="24,18,24,20">
    <Grid.RowDefinitions><RowDefinition Height="92"/><RowDefinition Height="62"/><RowDefinition/><RowDefinition Height="64"/></Grid.RowDefinitions>
    <StackPanel>
-    <TextBlock FontFamily="Consolas" FontSize="16" Foreground="#83E6D8" FontWeight="Bold" Text="FLIGHT DECK    /    THE FIXER UPPER    /    TRIAL 2"/>
+    <TextBlock FontFamily="Consolas" FontSize="16" Foreground="#83E6D8" FontWeight="Bold" Text="FLIGHT DECK    /    RUMBLE LAB    /    2.1.3"/>
     <TextBlock Text="Rumble Lab" FontSize="36" FontWeight="Bold" Foreground="White"/>
    </StackPanel>
    <Button x:Name="Close" Width="140" Content="Esc   /   Done" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,0,0"/>

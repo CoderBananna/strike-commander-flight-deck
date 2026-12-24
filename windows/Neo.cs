@@ -68,7 +68,7 @@ internal static class Neo {
  }
  static HttpClient Client(int seconds){
   var http=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false});
-  http.DefaultRequestHeaders.UserAgent.ParseAdd("StrikeCommanderFlightDeck/2.1.2");
+  http.DefaultRequestHeaders.UserAgent.ParseAdd("StrikeCommanderFlightDeck/2.1.3");
   http.Timeout=TimeSpan.FromSeconds(seconds);http.MaxResponseContentBufferSize=1048576;return http;
  }
  internal static async Task<Release> Latest(){

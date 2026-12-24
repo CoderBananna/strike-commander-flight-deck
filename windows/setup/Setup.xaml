@@ -57,7 +57,7 @@
               <TextBlock Name="Folder" FontFamily="Consolas" FontSize="14" LineHeight="18" TextTrimming="CharacterEllipsis" MaxHeight="56"/>
             </StackPanel>
           </Border>
-          <CheckBox Name="Steam" IsChecked="False" Content="Add Flight Deck to Steam" ToolTip="Add or refresh the shortcut and matching controller layouts. Setup asks before restarting Steam." Foreground="White" FontSize="16" Margin="0,1,0,10"/>
+          <CheckBox Name="Steam" IsChecked="True" Content="Add Flight Deck to Steam" ToolTip="Add or refresh the shortcut and matching controller layouts. Setup asks before restarting Steam." Foreground="White" FontSize="16" Margin="0,1,0,10"/>
           <CheckBox Name="Option" Content="Add a desktop shortcut" Foreground="White" FontSize="16" Margin="0,1,0,12"/>
           <CheckBox Name="Exports" Content="Enable MP3 and MP4 exports" Foreground="#82E4DF" FontSize="16" Margin="0,0,0,4" ToolTip="Only Asset Studio exports need FFmpeg. You can also add it later from Music or Cinema."/>
           <TextBlock Name="MediaNote" FontSize="14" LineHeight="18" Foreground="#C5D2E0" Margin="0,0,0,9"/>

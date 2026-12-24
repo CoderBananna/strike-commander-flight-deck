@@ -35,7 +35,7 @@ internal class Setup {
   var lines=Kit.Read("logo").Split('\n');
   for(int i=0;i<lines.Length;i++)logo.Inlines.Add(new Run(lines[i]+(i==lines.Length-1?"":"\n")){Foreground=i<6?new SolidColorBrush(Color.FromRgb(255,199,86)):Brushes.White});
   Text("Edition","v"+Kit.DisplayVersion);
-  Text("Step","THE FIXER UPPER   /   TRIAL 2");
+  Text("Step","FLIGHT DECK   /   SETUP");
   Find<Button>("Report").Click+=(o,e)=>Fixer.View("Setup",true);
   bool upgrade=Kit.Managed(Kit.Root);
   Text("Title",upgrade?"Update Flight Deck":"Install Flight Deck");
@@ -139,7 +139,7 @@ internal class Setup {
  internal void SteamResult(int code,string uri){
   steamAdded=code==0;
   steamUri=steamAdded?uri:null;
-  steamNote=steamAdded?"For controller layouts, open The Fixer Upper in your Steam library.":
+  steamNote=steamAdded?"For controller layouts, open Strike Commander - Flight Deck in your Steam library.":
    code==3?"Steam wasn’t found. Sign in once, then use Steam setup in Flight Deck.":
    code==4?"Several accounts found. Pick yours in Flight Deck’s Steam setup.":
    code==5?"Steam is busy. Finish your game, then use Steam setup in Flight Deck.":

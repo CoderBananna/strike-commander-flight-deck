@@ -1,4 +1,4 @@
-FLIGHT DECK 2.1.2   /   STEAM DECK   /   DESKTOP STUDIO
+FLIGHT DECK 2.1.3   /   STEAM DECK   /   DESKTOP STUDIO
 
 In Steam, choose Strike Commander - Flight Deck to fly. Open
 Strike Commander - Asset Studio for the browser tools. Leave forced
@@ -19,7 +19,7 @@ Setup.sh. For an existing kit, use the Konsole command on the project
 website and choose Update from GitHub. Keep one installation saves
 space. Your saves carry over. Pick a dated backup if you'd like one.
 
-Open Strike Commander - Flight Deck in Steam. Look for 2.1.2.
+Open Strike Commander - Flight Deck in Steam. Look for 2.1.3.
 Enhanced scenery, distant buildings, the flare and chaff count and
 all the controller effects start on. Select Rumble strength to compare
 Strong, Standard and Deck pads. The flare and chaff pulses
@@ -139,7 +139,7 @@ art, supply your personal API key in the password field. It is never saved.
 Run Integrate.sh again with Steam closed to change layout or remove the
 integration. This leaves the profile, saves and setup templates in place.
 Backups remain private under ~/.local/state/strike-commander-flight-deck.
-The portable menu and installer are version 2.1.2.
+The portable menu and installer are version 2.1.3.
 
 CHECK FOR UPDATES
 

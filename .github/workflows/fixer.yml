@@ -1,7 +1,7 @@
-name: Fixer Upper trial checks
+name: Controller and diagnostic checks
 on:
   push:
-    branches: [codex/fixer-upper]
+    branches: [codex/fixer-upper, main]
 permissions:
   contents: read
 jobs:
@@ -13,8 +13,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Test the exact trial installer and Linux pulse packets
-        run: python tests/fixer.py
+      - name: Test Linux setup, controller routing and Deck pulse packets
+        run: |
+          python tests/fixer.py
+          python tests/deck_pads.py
+          python tests/scenery.py
+          python tests/steam_setup.py
       - name: Check that QR compression and decoding preserve every report
         run: python tests/report_codec.py
       - name: Exercise stable installer fixtures

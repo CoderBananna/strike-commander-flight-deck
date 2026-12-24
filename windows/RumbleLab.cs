@@ -161,7 +161,7 @@ internal sealed class RumbleLab:IDisposable {
   if(handle==IntPtr.Zero){
    Text("Device",device!=null?"Couldn’t open that controller. Try Rescan.":devices.Items.Count>0?"Select one controller from the list above.":"Connect a controller and choose Rescan.");
    Text("Live","Waiting for a controller…");
-   Text("Log","If you use Steam Input, open the trial through Steam.");
+   Text("Log","If you use Steam Input, open Flight Deck through Steam.");
   }
   Refresh();
  }

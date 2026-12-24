@@ -13,6 +13,47 @@ root = Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location("pads",root/"SC-Deck/deck_pads.py")
 pads=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pads)
+assert pads.PATTERNS == {
+    1:(1600,2400,32,3), 2:(2100,2400,32,3), 3:(2200,2300,46,4),
+    4:(1800,2700,48,3), 5:(2100,2600,32,3), 6:(1500,2200,36,3),
+    7:(1500,2100,40,3), 8:(1900,2400,28,3)}
+for event in (1,6,7):
+    on,off,n,gain = pads.PATTERNS[event]
+    assert 125000 <= (on+off)*n <= 150000 and gain == 3
+with patch.object(sys,"platform","linux"):
+    for model in ("Jupiter","Galileo","other"):
+        with patch.object(Path,"read_text",return_value=model+"\n"):
+            assert pads.is_deck()==(model!="other")
+with tempfile.TemporaryDirectory() as temp, patch.object(pads,"is_deck",return_value=True):
+    inputs=Path(temp)
+    def node(i,vendor,pid,button=0x130):
+        folder=inputs/("event"+str(i))/"device"
+        (folder/"capabilities").mkdir(parents=True,exist_ok=True)
+        (folder/"id").mkdir(exist_ok=True)
+        bits=64 if sys.maxsize>2**32 else 32
+        (folder/"capabilities/key").write_text(hex(1<<(button%bits))+" 0"*(button//bits))
+        (folder/"id/vendor").write_text(vendor)
+        (folder/"id/product").write_text(pid)
+    node(0,"0000","0000",30) # keyboard
+    assert not pads.solo_deck(inputs)
+    node(1,"28de","11ff")
+    assert pads.solo_deck(inputs)
+    node(2,"28de","1205")
+    assert pads.solo_deck(inputs)
+    for vendor,product,button in (("28de","11ff",0x130),("045e","028e",0x134),("046d","c215",0x120)):
+        node(3,vendor,product,button)
+        assert not pads.solo_deck(inputs)
+    (inputs/"event3/device/id/vendor").unlink()
+    assert not pads.solo_deck(inputs)
+for solo in (False,True):
+    with patch.object(pads,"solo_deck",return_value=solo):
+        assert [pads.enabled(s) for s in (0,4,8,12)]==[False,False,True,solo]
+with patch.object(pads,"solo_deck",side_effect=[True,False]), patch.object(pads,"send") as send, \
+     patch.object(time,"monotonic",side_effect=[4,6]):
+    from unittest.mock import Mock
+    with patch.object(struct,"unpack_from",side_effect=[(1,),(2,)]):
+        pads.listen(1,None,Mock(wait=Mock(return_value=False)),[0,False],auto=True)
+    send.assert_called_once_with(1,1)
 for cue in range(1,9):
     calls=[]
     def ioctl(fd, op, data):
