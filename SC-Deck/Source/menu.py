@@ -17,7 +17,7 @@ def panel(mode):
         rows.append(struct.pack('<HBB',y*160+x*2,c,len(txt))+txt.encode('cp437'))
     line(1,4,'FLIGHT DECK',0x1f)
     line(1,18,'/   STRIKE COMMANDER',0x1b)
-    line(1,55,'PORTABLE 2.1.2 TEST 1',0x17)
+    line(1,55,'PORTABLE 2.1.2 TEST 2',0x17)
     line(2,4,'─'*72,0x19)
     line(4,7,'LEFT STICK    /    FLIGHT CONTROL',0x1e)
     line(5,7,' '*66,0x30)
@@ -29,11 +29,10 @@ def panel(mode):
         line(9,7, '   Launch options               Prideaux   '+('CD / Standard' if not mode else 'Floppy / Harder'),0x1f)
         line(10,7,'   Jump to mission              L3 / keyboard B',0x1f)
         line(12,7,'   Flight input                 Switch joystick / keyboard',0x1f)
-        line(14,7,'   Controller cards             R2 / Space',0x1f)
-        line(15,7,'   Test controller              L2 / T',0x1f)
-        line(16,7,'   Pilot handbook               R5 / K',0x1f)
-        line(17,7,'   Check for updates            R1 / U',0x1f)
-        line(19,7,'SELECTED FLIGHT',0x1e)
+        line(16,7,'   Controller cards             R2 / Space',0x1f)
+        line(17,7,'   Test controller              L2 / T',0x1f)
+        line(18,7,'   Pilot handbook               R5 / K',0x1f)
+        line(19,7,'   Check for updates            R1 / U',0x1f)
         line(21,7,'Stick only? Hold up/down to move, right to select, left to go back.',0x1b)
         line(23,4,'D-pad / Hat   Move      A / 1 / Enter   Select      B / 2 / Esc   Exit',0x1b)
     else:
@@ -93,7 +92,7 @@ def uplines(a,b):
 upnone=uplines('Direct DOSBox launch','Use Check for updates.sh from the SC-Deck folder in Desktop Mode.')
 upslow=uplines('The check timed out.','Keep playing offline and try again later.')
 uppage=page('SOFTWARE UPDATES',[
-    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 1','','',
+    '> FLIGHT DECK    /    STEAM DECK','','Installed           2.1.2 TEST 2','','',
     'Checking GitHub...','','','','',
     '> PROJECT WEBSITE','','coderbananna.github.io/strike-commander-flight-deck/','',
     'Check for updates.sh opens the website in Desktop Mode.',
@@ -311,6 +310,15 @@ last=buf(b'\x00')
 
 screenptr=buf(struct.pack('<'+str(len(screens))+'H',*screens))
 graphics=buf(b'\0')
+# The host creates the four-byte FCM + flags slot. Only the DOS menu
+# updates its final byte. Bits 0 and 1 persist, bit 2 asks for native video.
+cmfile=buf(b'FDHINT.DAT\0')
+cmslot=buf(bytes(4))
+cmready=buf(bytes(1))
+cmflags=buf(bytes(1))
+cmtext=buf(b''.join(('   '+name.ljust(29)+state).ljust(66).encode('ascii')
+ for name in ['Flares / chaff on HUD','Controller vibration']
+ for state in ['Off','On','Use Flight Deck.sh']))
 viewtips=buf(b''.join(x.ljust(66).encode() for x in [
  '   Graphics                     Original                 L1 / ,',
  '   Graphics                     Enhanced scenery         L1 / ,',
@@ -324,7 +332,7 @@ armed=buf(bytes(1))
 candidate=buf(bytes(1))
 started=buf(bytes(2))
 # Home row order. Existing single-key shortcuts still reach the same handlers.
-commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0x39,0x14,0x25,0x16]))
+commands=buf(bytes([0x1c,0x30,0x33,0x17,0x22,0xe0,0xe1,0x39,0x14,0x25,0x16]))
 tip=buf(b''.join(v.ljust(66).encode('ascii') for v in [
  '   Roll response                Joystick only',
  '   Roll response                Steady                   Y / G',
@@ -344,6 +352,31 @@ palette = ""
 for index,rr,gg,bb in [(0,3,5,8),(1,3,6,10),(3,63,42,14),(7,38,44,50),(57,15,22,28),(59,19,55,54),(62,63,46,19),(63,58,60,61)]:
     palette+=f"mov ax,0x1010\n mov bx,{index}\n mov dh,{rr}\n mov cx,{gg*256+bb}\n int 0x10\n"
 asm=f"""
+ mov ax,0x3d00
+ mov dx,{cmfile}
+ int 0x21
+ jc start
+ mov bx,ax
+ mov ah,0x3f
+ mov cx,4
+ mov dx,{cmslot}
+ int 0x21
+ jc cmclose
+ cmp ax,4
+ jne cmclose
+ cmp word ptr [{cmslot}],0x4346
+ jne cmclose
+ cmp byte ptr [{cmslot+2}],0x4d
+ jne cmclose
+ mov al,[{cmslot+3}]
+ cmp al,7
+ ja cmclose
+ and al,3
+ mov [{cmflags}],al
+ mov byte ptr [{cmready}],1
+cmclose:
+ mov ah,0x3e
+ int 0x21
 start:
  mov ax,3
  int 0x10
@@ -728,6 +761,31 @@ tiploop:
  lodsb
  stosw
  loop tiploop
+ mov di,2254
+ mov bl,1
+ mov dx,{cmtext}
+cmrow:
+ mov si,dx
+ cmp byte ptr [{cmready}],0
+ je cmoffline
+ test byte ptr [{cmflags}],bl
+ jz cmshow
+ add si,66
+ jmp cmshow
+cmoffline:
+ add si,132
+cmshow:
+ mov ah,0x1f
+ mov cx,66
+cmletter:
+ lodsb
+ stosw
+ loop cmletter
+ add di,28
+ add dx,198
+ shl bl,1
+ cmp bl,4
+ jb cmrow
  mov al,[{focus}]
  mov ah,160
  mul ah
@@ -830,16 +888,22 @@ other:
  xor bx,bx
  mov bl,[{focus}]
  mov ah,[bx+{commands}]
- jmp dispatch
+ cmp ah,0xe0
+ jb dispatch
+ cmp byte ptr [{cmready}],0
+ je poll
+ sub ah,0xdf
+ xor byte ptr [{cmflags}],ah
+ jmp poll
 previtem:
  dec byte ptr [{focus}]
- cmp byte ptr [{focus}],9
+ cmp byte ptr [{focus}],11
  jb start
- mov byte ptr [{focus}],8
+ mov byte ptr [{focus}],10
  jmp start
 nextitem:
  inc byte ptr [{focus}]
- cmp byte ptr [{focus}],9
+ cmp byte ptr [{focus}],11
  jb start
  mov byte ptr [{focus}],0
  jmp start
@@ -1080,6 +1144,32 @@ approve:
  mov al,byte ptr [{pending}]
  mov byte ptr [{choice}],al
 begin:
+ cmp byte ptr [{cmready}],0
+ je saveroute
+ mov al,[{cmflags}]
+ cmp al,0
+ je cmwrite
+ cmp byte ptr [{graphics}],0
+ jne cmwrite
+ or al,4
+cmwrite:
+ mov [{cmslot+3}],al
+ mov ax,0x3d02
+ mov dx,{cmfile}
+ int 0x21
+ jc quit
+ mov bx,ax
+ mov dx,{cmslot}
+ mov cx,4
+ mov ah,0x40
+ int 0x21
+ jc quit
+ cmp ax,4
+ jne quit
+ mov ah,0x3e
+ int 0x21
+ jc quit
+saveroute:
  mov ah,0x3c
  xor cx,cx
  mov dx,{fn}
@@ -1109,6 +1199,12 @@ begin:
 addchoice:
  add al,byte ptr [{choice}]
  mov bl,byte ptr [{graphics}]
+ test byte ptr [{cmslot+3}],4
+ jz routegraphics
+ cmp byte ptr [{cmready}],0
+ je routegraphics
+ mov bl,1
+routegraphics:
  shl bl,4
  add al,bl
  mov ah,0x4c

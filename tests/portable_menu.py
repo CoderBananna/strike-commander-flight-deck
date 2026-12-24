@@ -8,7 +8,7 @@ image = (Path(__file__).resolve().parents[1]/'SC-Deck/DECK.COM').read_bytes()
 B, A, L3, X, Y = 1, 0x1c, 0x30, 0x11, 0x22
 up, down, left, right = 0x0d, 0x0c, 0x06, 0x0b
 
-def check(keys, expected, code=1, analog=False, updates=None):
+def check(keys, expected, code=1, analog=False, updates=None, prefs=0, stored=None):
     if expected is not None:keys=keys+[A]
     cpu = Uc(UC_ARCH_X86, UC_MODE_16)
     cpu.mem_map(0, 0x100000)
@@ -18,8 +18,10 @@ def check(keys, expected, code=1, analog=False, updates=None):
     pending = iter(keys)
     requested = False
     ticks = 0
+    feedback = bytearray(b"FCM"+bytes([prefs]))
+    read_cm = False
     def bios(u, n, ctx):
-        nonlocal requested, ticks
+        nonlocal requested, ticks, read_cm
         ax = u.reg_read(UC_X86_REG_AX)
         ah = ax >> 8
         flags = u.reg_read(UC_X86_REG_EFLAGS)
@@ -43,6 +45,11 @@ def check(keys, expected, code=1, analog=False, updates=None):
                 result.append(ax & 255)
                 u.emu_stop()
             elif ah == 0x3d:
+                if bytes(u.mem_read(u.reg_read(UC_X86_REG_DX),11))==b'FDHINT.DAT\x00':
+                    read_cm=True
+                    u.reg_write(UC_X86_REG_AX,7)
+                    return
+                read_cm=False
                 assert bytes(u.mem_read(u.reg_read(UC_X86_REG_DX),10))==b'FDUPD.DAT\x00'
                 if updates is None:
                     u.reg_write(UC_X86_REG_EFLAGS, flags | 1)
@@ -50,12 +57,15 @@ def check(keys, expected, code=1, analog=False, updates=None):
                     u.reg_write(UC_X86_REG_AX, 6)
             elif ah == 0x3f:
                 size = u.reg_read(UC_X86_REG_CX)
-                data = b"FDCHK162"
+                data = bytes(feedback) if read_cm else b"FDCHK162"
                 if size>8:
                     assert requested and size==141
                     data += b"!" + b"Latest on GitHub    1.10.0".ljust(66) + b"Update available".ljust(66)
                 u.mem_write(u.reg_read(UC_X86_REG_DX),data)
                 u.reg_write(UC_X86_REG_AX,len(data))
+            elif ah == 0x40 and u.reg_read(UC_X86_REG_CX)==4:
+                feedback[:] = u.mem_read(u.reg_read(UC_X86_REG_DX),4)
+                u.reg_write(UC_X86_REG_AX,4)
             elif ah == 0x40 and u.reg_read(UC_X86_REG_DX) and bytes(u.mem_read(u.reg_read(UC_X86_REG_DX),1))==b'?' and updates:
                 assert not requested
                 requested=True
@@ -79,6 +89,7 @@ def check(keys, expected, code=1, analog=False, updates=None):
     cpu.hook_add(UC_HOOK_INTR, bios)
     cpu.hook_add(UC_HOOK_INSN, gameport, None, 1, 0, UC_X86_INS_IN)
     cpu.emu_start(0x100, 0xffff, count=3_000_000)
+    if stored is not None:assert feedback==b"FCM"+bytes([stored]),feedback
     assert requested == bool(updates)
     assert next(pending, None) is None
     assert result == ([] if expected is None else [expected]) + [code], (keys, result, expected, code)
@@ -111,5 +122,10 @@ for analog in (False, True):
     check(first+[up]*3+[A,down,B]+[down]*3+[A],0,code,analog)
     check(first+[up]*4+[A,right,left,B]+[down]*4+[A],0,code,analog)
     check(first+[A,right],0,code+1,analog)
+    for mask in range(4):
+        changes=[down]*5+([A] if mask&1 else [])+[down]+([A] if mask&2 else [])+[up]*6
+        check(first+changes+[A],0,code+(16 if mask else 0),analog,stored=(mask|4 if mask else 0))
+        check(first+[0x33,0x33,L3,down,A,A],1,code+32,analog,prefs=(mask|4 if mask else 0),stored=mask)
+        check(first+changes+[A],0,code,analog,prefs=mask,stored=0)
 check([down,A,down,A,A],1,3) # centred raw pad, no stick deflection
-print("Verified 60 DOS menu sequences, including D-pad-only menus, A/B, hotkeys, graphics and mission retention.")
+print("Verified DOS menu sequences, feedback choices and persistence, including D-pad-only menus, A/B, hotkeys, graphics and mission retention.")

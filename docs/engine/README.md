@@ -6,6 +6,7 @@ We ran and inspected our own copies of the DOS game. These notes cover the parts
 |---|---|
 | [Flight executable and objects](#locating-the-flight-code) | Translate an MZ address and walk the live aircraft and weapon lists |
 | [Saves and mission handoff](saves.md) | Identify campaign records, inventory, funds and mission results |
+| [Flare and chaff counters](countermeasures.md) | Follow F-16 and F-22 stores and observe a confirmed release |
 | [Frame clock, terrain and DRW](graphics.md) | Locate a terrain triangle before sorting, then identify the same command while drawing |
 | [Foreground and cameras](foreground.md) | Follow both drawing pages, read projected triangles and handle the external camera |
 | [Terrain materials and buildings](materials.md) | Identify the terrain diagonal, texture archive, map placements, model faces and UV coordinates |

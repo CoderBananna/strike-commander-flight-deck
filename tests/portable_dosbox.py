@@ -97,7 +97,9 @@ deck.com
 if errorlevel 4 echo harder>HARD.TXT
 exit
 """,encoding='ascii')
-    for keys,want,hard in [('DADRAXAA',8,True),('DADBUAA',0,False),('drdrrr',1,False),('drdlurr',0,False)]:
+    prefs=test/'FDHINT.DAT'
+    prefs.write_bytes(b'FCM\x00')
+    for keys,want,hard in [('DADRAXAA',8,True),('DADBUAA',0,False),('drdrrr',1,False),('drdlurr',0,False),('DDDDDADAUUUUUUAA',0,True),('AA',0,True)]:
         route=test/'FD12.SEL'
         harder=test/'HARD.TXT'
         for file in [route,harder]:
@@ -108,4 +110,6 @@ exit
         # DOS opens a redirected output before IF tests the exit code.
         result=harder.read_bytes().strip() if harder.exists() else b''
         assert route.read_bytes()==bytes([want]) and result==(b'harder' if hard else b''),(keys,route.read_bytes(),result)
+        if keys in ('DDDDDADAUUUUUUAA','AA'):
+            assert prefs.read_bytes()==b'FCM\x07',prefs.read_bytes()
         print('OK',keys,'mission',want,'harder',hard,flush=True)

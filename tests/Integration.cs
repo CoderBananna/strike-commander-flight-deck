@@ -508,6 +508,21 @@ partial class Flight {
     pending.SetResult(ReleaseStatus.Error("Late"));
     if(f.Showing("UpdatePane"))throw new Exception("Late reply");
     Console.WriteLine("OK  Manual update, no startup check, Escape, timeout screen and duplicate suppression");
+    if(Scenery.Available){
+     f.OpenSheet("Preflight");f.win.UpdateLayout();
+     var count=f.Get<System.Windows.Controls.CheckBox>("CMHud");
+     var buzz=f.Get<System.Windows.Controls.CheckBox>("CMRumble");
+     if(!count.IsVisible||!buzz.IsVisible||count.IsChecked!=false||buzz.IsChecked!=false)throw new Exception("Feedback defaults");
+     for(int mode=1;mode<4;mode++){
+      count.IsChecked=(mode&1)!=0;buzz.IsChecked=(mode&2)!=0;
+      if(File.ReadAllText(Path.Combine(Engine.Root,"countermeasures.txt"))!=mode.ToString())throw new Exception("Feedback setting");
+      foreach(bool enhanced in new[]{true,false}){
+       string cmargs=Scenery.FeedbackOptions(mode,enhanced);
+       if(cmargs.Contains("--original")==enhanced || cmargs.Contains("--cm-hud")!=((mode&1)!=0) || cmargs.Contains("--cm-rumble")!=((mode&2)!=0))throw new Exception("Feedback flags");
+      }
+     }
+     f.CloseSheet();Console.WriteLine("OK  Independent pre-flight countermeasures, persistence and both graphics routes");
+    }
     Console.WriteLine("OK  Launcher focus, calibration, both campaigns, generator, Steam settings and Back");
     poll.Stop();
     f.test=true;f.OpenSheet("ConfigPane");f.win.UpdateLayout();

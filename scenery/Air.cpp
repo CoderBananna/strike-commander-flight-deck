@@ -28,6 +28,7 @@ extern "C" int render(const void*,const int16_t*,uint32_t*,unsigned*);
 #undef far
 #undef near
 #include "inspection.h"
+#include "countermeasures.h"
 #include "structures.inc"
 extern "C" int materials(const char*);
 extern "C" void terrain_counts(uint64_t*);
@@ -273,6 +274,8 @@ int main(int argc,char**argv){
  test=argc>=2 && std::string(argv[1])=="--verify";
  if(test){SDL_setenv("SDL_VIDEODRIVER","dummy",1);SDL_setenv("SDL_AUDIODRIVER","dummy",1);}
  const auto flag=[&](const char*arg){for(int i=1;i<argc;i++)if(std::string(argv[i])==arg)return true;return false;};
+ const bool hud=flag("--cm-hud"),vibrate=flag("--cm-rumble");
+ countermeasures::Feedback feedback;
  deck=flag("--deck");usingStick=flag("--stick");assist=!flag("--raw");
  if(deck){
   for(int i=1;i+1<argc;i++)if(std::string(argv[i])=="--profile"){
@@ -306,6 +309,17 @@ int main(int argc,char**argv){
    for(int i=0;i<SDL_NumJoysticks()&&!controller;i++)if(SDL_IsGameController(i))controller=SDL_GameControllerOpen(i);
   }
   if(!controller&&!fd_active)return error("No controller was detected. Choose keyboard input or connect a compatible controller.");
+ }
+ if(vibrate&&!test&&!controller&&SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)==0){
+  // Proton's WinMM and SDL may give the same virtual gamepad different
+  // identifiers. Only relax matching if both see a single device.
+  unsigned devices=0;
+  if(fd_active)for(unsigned i=0;i<16;i++){
+   JOYINFOEX j{};j.dwSize=sizeof(j);j.dwFlags=JOY_RETURNX|JOY_RETURNY;
+   if(joyGetPosEx(i,&j)==JOYERR_NOERROR)++devices;
+  }
+  if(!fd_active || (fd_identity(&fd_port)&&!fd_port.profile&&!fd_profile(fd_port.vid,fd_port.pid)))
+   controller=countermeasures::rumblePad(fd_active && devices!=1,fd_port.vid,fd_port.pid);
  }
  SDL_Window*win=openDisplay();
  if(!win)return error("Window unavailable.");
@@ -349,6 +363,16 @@ int main(int argc,char**argv){
   getstick(frame);retro_run();frame++;
   if(stop)break; // RETRO_ENVIRONMENT_SHUTDOWN may already have freed guest RAM.
   if(!ticket.empty())damage.sample(static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+  if(hud||vibrate){
+   const unsigned previous=feedback.visible;
+   const bool flight=focus&&fw==320&&fh==200;
+   const auto bits=feedback.sample(flight?static_cast<const uint8_t*>(retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)):nullptr,
+                                  flight?retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM):0,SDL_GetTicks());
+   if(hud && (previous!=feedback.visible || bits))dirty=true;
+   if(vibrate && bits)countermeasures::pulse(controller,bits);
+   if(test && bits)std::printf("Release %u mask=%u F=%u C=%u HUD=%u pulse=%u\n",frame,bits,
+      feedback.last.count[0],feedback.last.count[1],hud?feedback.visible:0,vibrate?bits:0);
+  }
   if(!startOriginal||enhanced)updateView(frame,fw,fh,test,pixels.data());
   bool use=enhanced&&live;
 
@@ -360,7 +384,9 @@ int main(int argc,char**argv){
     if(!texture){displayError=stop=true;break;}w=x;h=y;
    }
    if(SDL_UpdateTexture(texture,nullptr,use?picture:pixels.data(),w*4)!=0){displayError=stop=true;break;}
-   SDL_RenderClear(renderer);SDL_RenderCopy(renderer,texture,nullptr,nullptr);SDL_RenderPresent(renderer);
+   SDL_RenderClear(renderer);SDL_RenderCopy(renderer,texture,nullptr,nullptr);
+   if(hud)feedback.draw(renderer);
+   SDL_RenderPresent(renderer);
    if(use){displayed=newest;++presented;}else ++originalFrames;
    dirty=false;
   }
