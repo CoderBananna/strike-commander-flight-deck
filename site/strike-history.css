@@ -42,7 +42,8 @@
 .plate figcaption{margin-top:14px;font-size:15px}
 .plate figcaption a{color:var(--soft);text-decoration:none}
 .scan{display:inline-block;position:relative;max-width:100%;vertical-align:top;cursor:zoom-in;box-shadow:1px 10px 28px #03091359;background:#d5d0c4}
-.scan img{max-height:530px;width:auto}
+.scan{width:min(100%,var(--original),calc(var(--height,530px) * var(--ratio)))}
+.scan img{width:100%;height:auto;aspect-ratio:var(--ratio)}
 .scan span{position:absolute;right:6px;bottom:6px;width:36px;line-height:36px;font-size:26px;background:#061526e6;color:white;border:1px solid #ffffff80;border-radius:50%}
 .scan:is(:hover,:focus-visible) span{background:var(--gold);color:#081728}
 .prose .plate{margin:36px 0}
@@ -52,7 +53,7 @@
 @media(max-width:560px){.offcut .plate{float:none;width:auto;margin:0 0 24px}}
 .poster{padding:10px;text-align:center}
 .poster .scan{transform:rotate(-3deg);margin-bottom:14px;box-shadow:-7px 9px #514031,0 18px 58px #0008}
-.poster .scan img{max-height:625px}
+.poster .scan{--height:625px}
 .sc-tool,.choices-row button,.reader-head button{border:1px solid #52667b;border-radius:3px;min-height:44px;padding:9px 18px;font:600 16px/1.2 Barlow,sans-serif}
 .sc-tool:hover,.choices-row button:hover,.reader-head button:hover{border-color:var(--gold)}
 .view-all{margin-top:20px}
@@ -60,7 +61,7 @@
 .file-pair .plate:last-child{transform:rotate(-2deg)}
 .board .plate:first-child{margin-left:0}
 .board .plate:last-child{width:62%;margin-left:auto}
-.board img{max-height:390px}
+.board .scan{--height:390px}
 .newsprint{background:var(--paper);--body:#25303d;--ink:#132232;--soft:#3b4851;--gold:#97361c;--cyan:#175767;color:var(--ink)}
 .newsprint .prose p:first-of-type{color:var(--ink)}
 .newsprint .scan{box-shadow:0 8px 23px #40353829}
@@ -84,7 +85,7 @@
 .review{grid-template-columns:1.12fr 1fr;margin-top:32px}
 .review h3{font-size:31px}
 .review b{display:block;color:var(--gold);font:italic 800 clamp(62px,6vw,99px)/1 Cond,sans-serif}
-.review img{max-height:290px}
+.review .scan{--height:290px}
 .ladder{display:grid;grid-template-columns:repeat(5,1fr);max-width:810px;margin-inline:auto}
 .ladder a{padding:12px 0 18px;border-block:1px solid #3a5269;text-align:center;font-size:16px}
 .ladder a:hover{background:#152a40}

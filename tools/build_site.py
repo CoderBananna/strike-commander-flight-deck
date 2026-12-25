@@ -125,8 +125,11 @@ def strike_history():
         path = 'strike-history/' + r['Name'] + '.webp'
         credit = html.escape(r['Credit'])
         url = html.escape(r['Link']) if r['Link'] else links[r['ID']]
+        # Reserve space even when a deep link skips past lazy-loaded clippings.
+        ratio = int(r['Width']) / int(r['Height'])
         plates['fig_' + r['Name']] = (
-            f'<figure class="plate"><a class="scan" href="{path}" aria-label="Enlarge {credit}">'
+            f'<figure class="plate"><a class="scan" href="{path}" aria-label="Enlarge {credit}" '
+            f'style="--ratio:{ratio:.7f};--original:{int(r["Width"])}px">'
             f'<img loading="lazy" width="{r["Width"]}" height="{r["Height"]}" src="{path}" '
             f'alt="{html.escape(r["Alt"])}"><span aria-hidden="true">+</span></a>'
             f'<figcaption><a href="{url}">{credit} @external</a></figcaption></figure>')

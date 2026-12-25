@@ -32,6 +32,7 @@
   addEventListener('scroll', schedule, {passive: true});
   addEventListener('resize', schedule);
   markChapter();
+  new ResizeObserver(schedule).observe(one('.sc-story'));
 
   const reviews = many('.review');
   const selectors = many('[data-switcher] button');

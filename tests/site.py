@@ -87,6 +87,7 @@ for clip in clippings:
     assert (clip['Link'] or citations[clip['ID']]) in history.links
     assert clip['Alt'] and clip['Credit']
 article = (out / 'strike-history.html').read_text('utf-8')
+assert article.count('style="--ratio:') == len(clippings)
 assert article.count('<li data-group=') == len(register)
 recordings = json.loads(re.search(r'id="recordings">(.*?)</script>', article, re.S)[1])
 for name, tick in [('NETWORK-attack', 0), ('NETWORK-free', 466), ('MIG-21R-attack', 305), ('MIG-21R-free', 456)]:
