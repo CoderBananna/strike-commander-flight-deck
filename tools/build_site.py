@@ -259,7 +259,7 @@ def build(out):
     for clip in (SITE / 'strike-history').glob('*.webp'):
         copy(clip, 'strike-history/' + clip.name)
     page('strike-history.html', 'archive chronicle', 'The history of Strike Commander', strike_history(),
-         'From a Christmas 1991 advert to the NETWORK pilot inside the game. Open the clippings, compare reviews and follow the flight tests with Flight Deck.')
+         'How Origin built Strike Commander, missed two Christmases and left a place for a network pilot in the game. With original clippings and recorded flight tests.')
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',
          section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,

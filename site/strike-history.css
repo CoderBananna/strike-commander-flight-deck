@@ -68,10 +68,15 @@
 .newsprint .scan:is(:hover,:focus-visible) span{color:white}
 .newsprint .split .scan{transform:rotate(2deg);margin-bottom:8px}
 .newsprint :focus-visible{outline-color:#03586b}
-.paper-trail{list-style:none;padding:0;margin:56px auto;max-width:870px;border-bottom:1px solid #978e80}
-.paper-trail li{border-top:1px solid #aba699;display:grid;grid-template-columns:150px 1fr;padding:22px 0;gap:12px}
-.paper-trail time{font:var(--mono);font-size:14px;text-transform:uppercase;color:var(--gold);padding-top:5px}
-.wanted{padding:32px;background:#e6dcc7;border-left:4px solid var(--gold)}
+.wanted{padding:32px;background:#112538;border-left:4px solid var(--gold)}
+.wanted h3{font-size:clamp(26px,2.7vw,39px)}
+.headline-quote{font:italic 800 clamp(28px,3.3vw,48px)/1.05 Cond,sans-serif;color:var(--gold);text-wrap:balance}
+.prose .headline-quote{margin-block:28px}
+.endnote{margin-top:40px;font-size:17px;border-block:1px solid #465564;padding:18px 0}
+.endnote summary{justify-content:space-between;font-weight:600;color:var(--cyan)}
+.endnote[open] summary{margin-bottom:18px}
+.endnote[open] summary .i{transform:rotate(180deg)}
+.endnote summary:hover{color:var(--gold)}
 .headsets{grid-template-columns:1fr 1fr;gap:26px}
 .headsets .scan img{aspect-ratio:1.4;object-fit:contain;background:white}
 .headsets+.column,.triptych+.column,.ladder+.column,.editions+.column,.test-bay+.column{margin-top:40px}
@@ -110,8 +115,7 @@
 .gauges b{display:block;font-size:23px;margin:5px 0 10px;position:relative}
 .gauges b:after{content:"";position:absolute;left:calc(50% + var(--tilt) - 4px);top:100%;width:8px;height:8px;border-radius:50%;background:var(--cyan)}
 .gauges b:before{content:"";position:absolute;left:0;top:calc(100% + 3px);width:100%;height:2px;background:linear-gradient(90deg,#364e65 49%,white 49%,white 51%,#364e65 51%)}
-.research-note,.scope{font-size:17px;color:var(--soft)}
-.research-note{padding-top:24px;border-top:1px solid #465564}
+.scope{font-size:17px;color:var(--soft)}
 .reading{grid-template-columns:1fr 1fr;align-items:start;margin:30px 0 56px}
 .reading p+p{margin:0}
 .shelf{flex-wrap:wrap;justify-content:space-between;margin:32px 0 12px}
@@ -188,8 +192,6 @@
   .prose .plate{margin:24px 0}
   .file-pair,.headsets{grid-template-columns:1fr;gap:24px}
   .file-pair .plate:first-child{width:82%}
-  .paper-trail li{grid-template-columns:1fr;gap:6px}
-  .paper-trail{margin:35px 0}
   .wanted{padding:21px}
   .triptych{grid-template-columns:1fr 1fr}
   .triptych .plate:first-child{grid-column:1/-1}
