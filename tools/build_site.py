@@ -253,7 +253,7 @@ def build(out):
     copy(SITE / 'hidden-history.css')
     page('hidden-history.html', 'archive discoveries', 'Hidden development history in the code',
          slots(read(SITE / 'hidden-history.html'), landmarks=arena_labels(evidence)),
-         'Who put Bruce Wayne in an F-117? GraveGambit goes through the original Strike Commander floppies and CD, from the pilots over Siberia to two missions left off the CD.')
+         'A cast list leads from the stealth pilots over Siberia to the people who built Strike Commander, two missing missions and a MiG that flew without a pilot.')
     for filename in ['strike-history.css', 'strike-history.js', 'strike-sources.csv']:
         copy(SITE / filename)
     for clip in (SITE / 'strike-history').glob('*.webp'):
