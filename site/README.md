@@ -6,6 +6,7 @@ The [public site](https://coderbananna.github.io/strike-commander-flight-deck/) 
 
 - Edit `SC-Deck/Manual.html` for the pilot’s manual and installation steps. The website uses its articles directly. Keep the Windows and Steam Deck sections in the opening two columns. Give each new article a unique ID.
 - Edit `SC-Deck/History.html` for the story, research and project timeline. Its article IDs also serve as chapter links. The campaign report comes from `SC-Deck/Campaign comparison.html`.
+- Edit `site/hidden-history.html` for the separate feature about Origin’s game files. The homepage links to it just below the hero. Its map uses the 13 paired coordinates in `docs/engine/history/observations.csv`. To check the spreadsheet against the same editions, see `docs/engine/history/check_history.py`. The website build needs only the spreadsheet. Keep disc images and extracted game files out of the repository.
 - The interactive viewer uses `SC-Deck/Controls.html`. Update the printable `docs/Flight-Deck-Controls.pdf` alongside any binding changes.
 - The index takes public briefing fields from `SC-Deck/Missions.json`. Only those fields are included. The game, save data, mission stores and manual scans stay out of the site.
 - The website’s Changelog links go straight to `history.html#history`. Edit the timeline in `SC-Deck/History.html` and keep `site/changelog.html` as a redirect for old bookmarks. The repository keeps detailed release notes in `CHANGELOG.md` and technical notes in `docs/engine/`.

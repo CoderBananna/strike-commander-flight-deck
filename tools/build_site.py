@@ -79,6 +79,33 @@ def engine_page(path):
     return ('engine' if path.stem == 'README' else 'engine-' + path.stem) + '.html'
 
 
+def arena_labels(evidence):
+    """Plot the two AREA lists from the audit, without shipping any game files."""
+    places = {'TEMPLATE': [], 'ARENAMIS': []}
+    for row in csv.DictReader(read(evidence).splitlines()):
+        mission = re.fullmatch(r'MISSIONS\\(TEMPLATE|ARENAMIS)\.IFF', row['Member'])
+        point = re.fullmatch(r'(.+) / X (-?\d+) Y (-?\d+)', row['Observation'])
+        if mission and point and row['Container'] == 'BIGTRE.TRE':
+            places[mission[1]].append((int(point[2]), int(point[3]), point[1]))
+    template, arena = places.values()
+    assert len(template) == len(arena) == 13
+    assert [p[:2] for p in template] == [p[:2] for p in arena]
+    labels = []
+    for (x, y, name), (_, _, other) in zip(template, arena):
+        # Place the text on the side that leaves space for nearby landmarks.
+        left = (x < 0 and name != 'Halverston') or name in ('Savage Falls', 'Steed Zone', 'Strike Base')
+        dx, anchor = (-11, 'end') if left else (11, 'start')
+        offset = -7 if name in ('Isaac Bay', 'Yenawine River') else 6
+        text = html.escape(name)
+        if name != other:
+            text = f'<tspan class="template-label">{text}</tspan><tspan class="arena-label">{html.escape(other)}</tspan>'
+        labels.append(f'<g transform="translate({x / 1000:.1f} {-y / 1000:.1f})"'
+                      + (' class="renamed"' if name != other else '') + '>'
+                      + '<circle r="6"/><circle r="2.5" fill="currentColor"/>'
+                      + f'<text x="{dx}" y="{offset}" text-anchor="{anchor}">{text}</text></g>')
+    return '\n'.join(labels)
+
+
 def build(out):
     if out.exists() and any(out.iterdir()):
         raise SystemExit('Please choose an empty output directory.')
@@ -98,7 +125,9 @@ def build(out):
     def page(name, group, title, body, desc=''):
         full = title + ' · Strike Commander Flight Deck' if title else 'Strike Commander Flight Deck'
         desc = desc or 'The community launcher for Strike Commander. Missile fixes, modern controls, 76 practice missions and optional enhanced scenery on Windows and Steam Deck.'
-        raw = slots(layout, body=body, group=group, title=html.escape(full),
+        story_style = ('<link rel="stylesheet" href="hidden-history.css">'
+                       if name in ('index.html', 'hidden-history.html') else '')
+        raw = slots(layout, body=body, group=group, title=html.escape(full), extra_styles=story_style,
                     url=WEB + ('' if name == 'index.html' else name), description=html.escape(desc))
         html_page = icons(slots(raw, version=version, repo=REPO))
         assert '@@' not in html_page, name
@@ -164,6 +193,13 @@ def build(out):
     # The front page contains only the first two articles of the manual.
     steps = steps.replace('href="#linux-repair"', 'href="manual.html#linux-repair"')
     page('index.html', 'overview', '', slots(read(SITE / 'index.html'), quote=quote, steps=steps, video=video))
+    evidence = DOCS / 'engine/history/observations.csv'
+    copy(evidence, 'strike-commander-history.csv')
+    copy(SITE / 'night-hawk.svg', 'assets/night-hawk.svg')
+    copy(SITE / 'hidden-history.css')
+    page('hidden-history.html', 'archive discoveries', 'Hidden development history in the code',
+         slots(read(SITE / 'hidden-history.html'), landmarks=arena_labels(evidence)),
+         'Who put Bruce Wayne in an F-117? GraveGambit goes through the original Strike Commander floppies and CD, from the pilots over Siberia to two missions left off the CD.')
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',
          section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,
@@ -226,7 +262,8 @@ def build(out):
     save('changelog.html', slots(read(SITE / 'changelog.html'), anchors=json.dumps(anchors)))
 
     page('history.html', 'archive', 'Project story',
-         section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck') +
+         section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck',
+                 actions='<div class="links"><a href="hidden-history.html">What we found in the original Strike Commander files @arrow</a></div>') +
          article(chapters(['journey', 'history', 'early', 'scenery', 'credits'])))
     page('investigation.html', 'archive', 'Missile investigation',
          report('Missiles', 'Why did my Sidewinder miss?', article(chapters(['fixes', 'testing', 'ai']) +

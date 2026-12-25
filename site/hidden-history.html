@@ -1,0 +1,217 @@
+<div class="findings-lead">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Strike Commander &nbsp; / &nbsp; Hidden history</div>
+      <h1>What Origin left behind</h1>
+      <p>A few people have asked me if we found anything odd in the original game while we were working on Flight Deck.</p>
+      <p>Well, I can tell you who’s flying those stealth fighters over Siberia. :)</p>
+      <div class="byline">By GraveGambit &nbsp; / &nbsp; 25 December 2026</div>
+    </div>
+    <figure>
+      <img src="assets/night-hawk.svg" width="392" height="244" alt="Plan view of an F-117 stealth fighter">
+      <figcaption><span>Pilot <b>Bruce Wayne</b></span><span>Callsign <b>Banshee</b></span></figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="wrap article">
+  <aside>
+    <details class="jump-list" open>
+    <summary>Jump to a discovery @down</summary>
+    <nav aria-label="In this story">
+      <a href="#pilots">The stealth pilots</a>
+      <a href="#team">The people at Origin</a>
+      <a href="#map">The training map</a>
+      <a href="#floppies">Two missing missions</a>
+      <a href="#moscow">Raid over Moscow</a>
+      <a href="#outtakes">The programmers’ notes</a>
+      <a href="#network">Multiplayer?</a>
+      <a href="#research">Check the files</a>
+    </nav>
+    </details>
+    <script>if (matchMedia('(max-width: 940px)').matches) document.querySelector('.jump-list').open = false;</script>
+    <button type="button" class="row-button" onclick="window.print()">Print / Save as PDF</button>
+  </aside>
+  <div class="prose">
+    <article id="pilots">
+      <h2>Who gave Batman an F-117?</h2>
+      <p>There’s a raid on an Alaskan base in <em>Tactical Operations</em>, the expansion for Strike Commander. If you’ve flown it, you might remember the two F-117s. I doubt too many of us could have told you the pilots’ names.</p>
+      <p>When we were working out how to make our own missions, we learnt how the game pairs each plane with a pilot. Follow one of those F-117s back to the file the game uses for radio calls and there’s Bruce Wayne, callsign Banshee.</p>
+      <p>So of course we had to check the other one. They’d given it to Barry Allen, better known as the Flash. By the time we’d checked the rest of Siberia we’d found Superman and Spider-Man as well.</p>
+      <table>
+        <caption>The six F-117 pilots we found over Siberia</caption>
+        <thead><tr><th scope="col">Pilot</th><th scope="col">Callsign</th><th scope="col">Mission</th></tr></thead>
+        <tbody>
+          <tr><td>Bruce Wayne</td><td>Banshee</td><td>CY</td></tr>
+          <tr><td>Barry Allen</td><td>Ghost</td><td>CY</td></tr>
+          <tr><td>Clark Kent</td><td>Spectre</td><td>C1, CW</td></tr>
+          <tr><td>Frank Castle</td><td>Ghoul</td><td>C1, CW</td></tr>
+          <tr><td>Peter Parker</td><td>Wraith</td><td>C2</td></tr>
+          <tr><td>John Constantine</td><td>Voodoo</td><td>C2</td></tr>
+        </tbody>
+      </table>
+      <p>If you fancy giving it a crack, look for <a href="missions.html#CY">CY, the alternate base raid</a>, in Flight Deck’s <strong>Jump to Mission</strong> menu. Both planes are in the mission file. Whether you actually see them depends on how the flight plays out.</p>
+      <p>Elsewhere, Beavis has a MiG-29 and Butt-head gets a MiG-21. Norman Bates is flying an F-18 in the original campaign. My favourite is the bloke in the F-16 called Maxwell House. His callsign is Java.</p>
+      <p>And remember typing in your name and callsign at the start of the game? In the first mission the pilot file for your F-16 already has a name in it. <strong>Gomer McMurdo, callsign Airhead.</strong></p>
+      <details><summary>How we matched a pilot to a plane</summary>
+        <p>On the CD, open <code>TOBIGTRE.TRE</code>. In <code>MISN-CY.IFF</code> the F-117 at <code>0xE16</code> points to entry 33 in the cast list, counting from zero. That entry at <code>0x46B</code> says <code>F-117_6</code>. In <code>INTEL\F-117_6.IFF</code> the name and callsign start at <code>0x36</code>. We followed the same trail for the other five. The player’s profile in mission 1A is <code>PLAYER.IFF</code>.</p>
+      </details>
+    </article>
+
+    <article id="team">
+      <h2>They gave the testers planes too</h2>
+      <p>Dee Starns and Charles Angel both tested Strike Commander. If you’ve flown the <a href="missions.html#A2">training intercept over Syria</a> in <em>Tactical Operations</em>, you might have come across the pair of them in Mirages.</p>
+      <p>We went back through the credits to see how many more names we recognised. Tim Ray, Prem Krishnan, Jeff Shelton and Ben Potter all helped put the missions together. They got to fly in them as well.</p>
+      <table>
+        <caption>Names we could match to the credits</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Callsign</th><th scope="col">Plane</th><th scope="col">Mission</th></tr></thead>
+        <tbody>
+          <tr><td>Dee Starns</td><td>Dragon</td><td>Mirage</td><td>A2</td></tr>
+          <tr><td>Charles Angel</td><td>Kool</td><td>Mirage</td><td>A2</td></tr>
+          <tr><td>Bill LaCoste</td><td>Deetchman</td><td>F-18</td><td>E1</td></tr>
+          <tr><td>Tim Ray</td><td>Rag Top</td><td>F-18</td><td>E1</td></tr>
+          <tr><td>Prem Krishnan</td><td>Wipeout</td><td>F-18</td><td>E1</td></tr>
+          <tr><td>Perry Stokes</td><td>Stoker</td><td>F-4</td><td>G1</td></tr>
+          <tr><td>Jeff Shelton</td><td>Primate</td><td>F-16</td><td>G1</td></tr>
+          <tr><td>Ben Potter</td><td>Styg</td><td>F-16</td><td>G1</td></tr>
+        </tbody>
+      </table>
+      <details><summary>Where the names turn up in the credits</summary>
+        <p>Jeff Shelton managed quality assurance on the original and Ben Potter was the project leader in that team. Both are listed under “Missions” in the expansion, along with Tim Ray and Prem Krishnan. See <code>CREDITS.IFF</code> around <code>0x3EA1</code> and <code>TOCREDTS.IFF</code> at <code>0x38A3</code>. Bill’s pilot file spells his surname “Lacoste”. We don’t know who picked the callsigns.</p>
+      </details>
+    </article>
+
+    <article id="map">
+      <h2>Fancy a trip to Savage Falls?</h2>
+      <p>Frank Savage was one of the programmers at Origin. He and Bill Baldwin worked on the tool the team used to build the countryside you fly over. Down the bottom of the training map, just east of Roberts Pass, you’ll find Savage Falls.</p>
+      <p>We plotted the 13 places in two versions of the map. Flick between them and keep an eye on the airfield in the bottom right.</p>
+      <figure class="arena">
+        <fieldset>
+          <legend>Compare the place names</legend>
+          <input type="radio" name="chart" value="template" id="template" checked><label for="template">Mission template</label>
+          <input type="radio" name="chart" value="arena" id="arena"><label for="arena">Training mission</label>
+          <svg viewBox="-312 -194 554 394" role="img" aria-label="Training locations plotted from the game files. The airfield and bay change names. A list of the places follows.">
+            <defs><pattern id="squares" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M25 0H0V25" fill="none" stroke="#234658" stroke-width="1"/>
+            </pattern></defs>
+            <rect x="-312" y="-194" width="554" height="394" fill="url(#squares)"/>
+            <g fill="none" stroke="#395f72">
+              <circle r="75"/><circle r="150"/>
+              <path d="M-312 0H242M0 -194V200" stroke-dasharray="4 6"/>
+            </g>
+            <g class="pins">@@landmarks@@</g>
+          </svg>
+          <div class="chart-note"><span class="template-label">Strike Base &nbsp; / &nbsp; Isaac Bay</span><span class="arena-label">Weeble Field &nbsp; / &nbsp; Isaacs Bay</span></div>
+        </fieldset>
+        <figcaption>Same airfield, same spot. Strike Base becomes Weeble Field. Up near the middle, Isaac Bay picks up an extra “s”.</figcaption>
+      </figure>
+      <p>Now have a look at Steed Zone and the two rivers. Paul Steed, Jason Yenawine and Scott Biggs are all in the credits. So are Jason Templeman and Bruce Lemons. Even the little bay in the middle has a namesake in Paul Isaac, who worked on the tool for making objects in the game.</p>
+      <p>I’d have put money on Roberts Pass being named after Chris Roberts. Then you come across Erin Roberts in the credits as well.</p>
+      <details><summary>All 13 places and how we drew the map</summary>
+        <p>The two files are <code>TEMPLATE.IFF</code> and <code>ARENAMIS.IFF</code>. The other eleven places are Halverston, Roberts Pass, Wipeout Rock, Mayday Canyon, Yenawine River, Biggs River, Templeman’s Cut, Savage Falls, Art’s Reach, Steed Zone and Lemons Crevasse. All 13 pairs of coordinates match. Each square spans 25,000 game units. The circles are distance guides we added. The template also mentions Breadstick Island.</p>
+      </details>
+
+      <h3>What your PC was doing while you swapped floppies</h3>
+      <p>One thing I didn’t realise when I was feeding those eight floppy disks into my PC was that it was busy building the countryside.</p>
+      <p>Frank explained it to <a href="https://www.fabiensanglard.net/sc_podcast/index.html">Fabien Sanglard</a>. Give the computer the same starting number each time and it would generate exactly the same hills. The designers could then flatten a bit for an airstrip or cut a canyon for a river. All they had to keep on the disks was that number and the changes they’d made.</p>
+      <p>While you waited for the game to install, your computer built the hills all over again and put the airstrip and river back where the designers wanted them. With all that room on the CD, Origin could just give you the finished maps.</p>
+      <details><summary>What changed on the CD</summary>
+        <p>The starting number fit into 16 bits. The floppy terrain program, <code>MKTERR.EXE</code>, is 203,744 bytes long and refers to <code>.DIF</code> files and different levels of detail. The CD program is 47,584 bytes, lists map files and includes a copy command. There are 18 terrain packages on the CD. The terrain and object editor credits start at <code>0x33AF</code> in <code>CREDITS.IFF</code>. We didn’t find the editors themselves.</p>
+      </details>
+    </article>
+
+    <article id="floppies">
+      <h2>Two missions the CD missed</h2>
+      <p>I reckon I mowed about thirty lawns to buy my copy of Strike Commander. I’m glad I hung onto those floppies. There are two missions on them that we couldn’t find on the CD.</p>
+      <p>Each mission has a short code. The first one you fly is 1A. The game keeps a list of those codes so it can look up the file it needs when it’s time to send you out again.</p>
+      <h3>3X &nbsp; / &nbsp; The missing intercept</h3>
+      <p>The CD still lists 3X, but the file’s missing. On the floppy you can put it alongside <a href="missions.html#3B">mission 3B in Peru</a>. The messages in both files give you exactly the same orders to intercept the attack and return to base.</p>
+      <p>In 3X you’ve got three fewer MiGs to worry about. Mind you, somebody’s added six tanks.</p>
+      <table class="comparison-list">
+        <caption>What changed between the two mission files</caption>
+        <thead><tr><th scope="col">Type</th><th scope="col">3B</th><th scope="col">3X</th></tr></thead>
+        <tbody>
+          <tr><td>MiG-29 fighters</td><td>5</td><td>3</td></tr>
+          <tr><td>MiG-21 fighters</td><td>4</td><td>3</td></tr>
+          <tr><td>T-72 tanks</td><td>0</td><td>6</td></tr>
+          <tr><td>BMP-2 fighting vehicles</td><td>0</td><td>2</td></tr>
+          <tr><td>Trucks</td><td>0</td><td>2</td></tr>
+        </tbody>
+      </table>
+      <p>And just to confuse the issue, the map in both files is called “Andes Mallorca”. I checked 3B on the CD as well. Still Mallorca.</p>
+      <h3>9X &nbsp; / &nbsp; Germany</h3>
+      <p>This one’s even odder. Neither copy lists a mission called 9X. Yet there it is on the floppy, complete with four A-10s, a dozen 40 mm anti-aircraft guns and a waypoint called Castle. Janet gets three entries in the list of people taking part.</p>
+      <p>Frank Savage told <a href="https://www.fabiensanglard.net/sc_podcast/index.html">Fabien Sanglard</a> that about three months before release, the team played through the campaign and decided to redo most of the missions. The engine had come a long way since they’d designed them.</p>
+      <p>I’d love to know if these two survived that rewrite. We couldn’t find anything to date them, and we haven’t flown either one to see if you can finish it.</p>
+      <details><summary>The mission lists, including the expansion</summary>
+        <p>The floppy campaign lists 47 missions and has 48 numbered files. The CD lists the same 47 but has 46 files. Entry 42, counting from zero, still reads <code>MISN-3x</code>. The lists start at <code>0x99B2</code> in <code>GAMEFLOW.IFF</code>.</p>
+        <p>In the floppy archive <code>MISSIONS.TRE</code>, 3X has 21 objects and 222 bytes of instructions. Its messages match 3B byte for byte. The 3,918-byte 9X file has 39 objects and 398 bytes of instructions.</p>
+        <p><em>Tactical Operations</em> lists 37 codes at <code>0x69A6</code> in <code>GAMEFLO2.IFF</code>. There are 30 matching files. A3, A4, EW, EX, FY, GW and GX have no files. None of the commands we checked selected any of those seven directly. They could simply have been spare slots.</p>
+        <p>For the nuts and bolts, see <a href="https://github.com/remileonard/strike_commander_re/blob/2e10185c5b2a62c7e5ed7d8cad83c8251e44a9d7/analysis/GAMEFLOW_SYSTEM.md">Rémi Léonard’s work on the campaign</a> and <a href="engine-briefings.html">our notes on briefings</a>.</p>
+      </details>
+    </article>
+
+    <article id="moscow">
+      <h2>Raid over Moscow</h2>
+      <p>On the CD there’s a file with the wonderfully imaginative name <code>MISSION.IFF</code>. I reckon you’ll see why I thought we’d found another mission, at least until I read the second line.</p>
+      <blockquote class="file-quote">Raid over Moscow<br>Sample Strike Commander mission...</blockquote>
+      <p>What I like about the sample is that somebody’s written down the things the game ought to keep track of, like whether your wingman died or you blew up the refinery. One of the labels actually says “Enemy Tank crossed bridge”. Whether a tank ever made it across is anybody’s guess.</p>
+      <p>There’s another example that keeps track of how much you’ve earned for knocking out targets and how much extra you get for finishing the job. Both amounts are in thousands.</p>
+      <p>To give you an idea how useful those little notes are, we opened up the first mission you actually fly. In the spot where we’d found the designer’s notes in the sample, we got thirty zeroes.</p>
+      <details><summary>The other examples Origin left on the CD</summary>
+        <p>Look in the <code>MISSIONS</code> directory inside <code>BIGTRE.TRE</code>. The Moscow sample is <code>MISSION.IFF</code> at <code>0x33630</code>. It has 15 bytes of instructions. The payment example is <code>BASIC.IFF</code>.</p>
+        <p><code>LAND.IFF</code> mentions Wild Cat Base. <code>GAME.IFF</code> is a demonstration with Camelot, The Naked City and a naval task force. <code>FLYTEST.IFF</code> contains camera and world data with two tower captions set in the Congo.</p>
+        <p>There’s a clue to how the format changed. All 76 numbered CD missions say <code>0005</code> in the version field. The demonstration says <code>0001</code>. The Moscow example has no version field. We couldn’t find five printable characters in a row in the corresponding flag section of any of those 76 missions.</p>
+      </details>
+    </article>
+
+    <article id="outtakes">
+      <h2>Somebody at Origin was having fun</h2>
+      <p>Having spent a fair bit of time getting joysticks working in Flight Deck, I had to laugh at this one.</p>
+      <blockquote class="file-quote">Couldn't install josytick polling interrupt.</blockquote>
+      <p>I’ve checked the spelling. Four programs on the CD have it that way. Even the program that builds the hills on the floppy version has the same typo.</p>
+      <p>That one also offers the programmer a helpful suggestion if they’ve forgotten to set aside some memory.</p>
+      <blockquote class="file-quote">Stupid, try allocating memory first!</blockquote>
+      <p>Then there’s the opening movie. Between the titles and the first bit of dialogue, somebody put these three lines in the file.</p>
+      <blockquote class="file-quote">THE FEW<br>THE PROUD<br>BITE ME</blockquote>
+      <p>They’re on the floppies, the CD and in the expansion. Whether they ever flashed up on anyone’s screen is another matter.</p>
+      <p><a href="https://remileonard.github.io/librealspace/2025/03/15/strike-commander-remake-intro.html">Rémi Léonard</a> spotted part of a familiar line while he was working on the intro. In the finished scene it reads “Back off! I've almost got tone!” The program still has two copies of what looks for all the world like a rough draft.</p>
+      <blockquote class="file-quote">Back off, almost got tone. Blah blah blah</blockquote>
+      <details><summary>A few more oddities and where to find them</summary>
+        <p>The spelling of “josytick” matches in <code>MENU.EXE</code>, <code>OPTTEST.EXE</code>, <code>STRIKE.EXE</code> and <code>TOPTTST1.EXE</code>. The memory advice is in the floppy <code>MKTERR.EXE</code> at <code>0x2F96D</code> and <code>0x2FA22</code>. The movie player’s help in <code>MENU.EXE</code> ends with “Serve chilled.  Enjoy!” There’s also a “thanks guys!” in <code>OPTTEST.EXE</code>. We don’t know who it was for.</p>
+        <p>The three lines in <code>MIDGAMES.IFF</code> start at <code>0x244</code>, <code>0x256</code> and <code>0x26A</code>. All 8,642 bytes of that file match across the three copies. Both rough lines in the CD <code>OPTTEST.EXE</code> have code that refers to them, at <code>0x74750</code> and <code>0x747EF</code>.</p>
+        <p>In Janet’s scene, “...but this is business, I'm sorry.” seems to match <code>btthzazbznsimsorry</code> in the program. There’s also <code>brakngupizardtodo</code>. They look like shorthand for speech or mouth movements. We haven’t worked out exactly how the game uses them.</p>
+      </details>
+    </article>
+
+    <article id="network">
+      <h2>Were they working on multiplayer?</h2>
+      <p>This is the one I’d love to ask the original programmers about. In the part of Strike Commander that runs the flight itself, the game checks for the word <code>PLAYER</code>. A few instructions later it checks for <code>NETWORK</code>.</p>
+      <p>Depending on which word it finds, it hands a different number to the next bit of the program. So somebody went to the trouble of writing code to tell the two apart.</p>
+      <p>We couldn’t find a mission that uses <code>NETWORK</code>, or a way to connect two PCs and fly together. How far they got with it, or even whether that’s what they had in mind, is still an open question.</p>
+      <details><summary>The two checks in the flight simulator</summary>
+        <p>In the CD <code>STRIKE.EXE</code>, both checks use the same comparison routine at <code>0xB299</code>. The value starts at 1. At <code>0x57304</code> the game checks an eight-byte field for <code>PLAYER</code> and sets the value to 2 on a match. At <code>0x57329</code> it checks for <code>NETWORK</code> and sets it to 3.</p>
+        <p>Neither <code>BIGTRE.TRE</code> nor <code>TOBIGTRE.TRE</code> contains that word as plain text in its files. The warning about network drivers in the DOS loader concerns memory setup.</p>
+        <p>Elsewhere the simulator has messages for measuring frame rate, free memory and time spent drawing the terrain, checking collisions and running the other pilots. See <code>0x77C2A</code> to <code>0x77D82</code>. We haven’t found a switch a player can use to display them. Two error messages also give us the names <code>MAPGRI-I.CPP</code> and <code>DrawTerrainTriangles</code>.</p>
+      </details>
+    </article>
+
+    <article id="research">
+      <h2>Have a look for yourself</h2>
+      <p>We used the English CD that comes with the Steam edition and a copy of the original floppy game, version F1.4. We read the files and took apart small sections of the programs to see what they did. We don’t have Origin’s source code.</p>
+      <p>The spreadsheet lists 195 things we checked and where we found them. If you reckon you know who named Roberts Pass, or what on earth that tank was doing on the bridge, <a href="@@repo@@/issues/new">I’d love to hear from you</a>.</p>
+      <div class="links">
+        <a download href="strike-commander-history.csv">@download Evidence spreadsheet (CSV)</a>
+        <a href="@@repo@@/blob/main/docs/engine/history/check_history.py">Read the verification script @external</a>
+      </div>
+      <details><summary>How to check your own copy</summary>
+        <p>Save the Python script, then open a terminal in its folder. You’ll need Python 3.10 or later. Replace the example path with the location of your Steam copy of <code>SC.dat</code>.</p>
+        <pre><code>python check_history.py "path/to/SC.dat"</code></pre>
+        <p>That checks 162 entries. For all 195, add a second folder containing the unpacked floppy versions of <code>GAMEFLOW.TRE</code>, <code>MISSIONS.TRE</code>, <code>MKTERR.EXE</code> and <code>OPTTEST.EXE</code>.</p>
+        <pre><code>python check_history.py "path/to/SC.dat" "path/to/floppy"</code></pre>
+        <p>The script reads your files locally and prints what it found. It checks for the exact editions we used, so another pressing may fail the check even if it plays perfectly. Locations in the spreadsheet count bytes from the start of each named file, in hexadecimal. The script checks the records. Working out what the programmers meant took a bit more guesswork.</p>
+      </details>
+      <a class="more" href="#top">Back to the top ↑</a>
+    </article>
+  </div>
+</div>

@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+import csv
 import hashlib
 import json
 import re
@@ -32,6 +33,10 @@ class Document(HTMLParser):
 ROOT = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1]).resolve()
 pages = {f.name: Document(f) for f in out.glob('*.html')}
+# The mission index creates its anchors in the browser from the briefing codes.
+briefings = (out / 'missions.html').read_text(encoding='utf-8')
+flights = json.loads(re.search(r'id="briefings">(.*?)</script>', briefings, re.S)[1])
+mission_codes = {m['code'] for m in flights}
 cards = (out / 'cards.html').read_bytes()
 version = hashlib.sha256(cards).hexdigest()[:12]
 # Inject site CSS only into the document, never inside a quoted SVG.
@@ -54,10 +59,30 @@ for source, page in pages.items():
             name = 'index.html'
         if not (out / name).is_file():
             problems.append(f'Missing {link} from {source}')
+        elif name == 'missions.html' and ref.fragment in mission_codes:
+            continue
         elif ref.fragment and unquote(ref.fragment) not in pages[name].ids:
             problems.append(f'Broken {link} from {source}')
 
 assert not problems, '\n'.join(problems)
+front = (out / 'index.html').read_text('utf-8')
+assert front.index('class="hero"') < front.index('class="origin-feature"') < front.index('class="features"')
+assert 'href="hidden-history.html"' in front.split('class="origin-feature"')[1].split('</section>')[0]
+story = pages['hidden-history.html']
+assert {'pilots','team','map','floppies','moscow','outtakes','network','research'} <= story.ids
+assert 'hidden-history.html' in (out / 'sitemap.xml').read_text('utf-8')
+assert all('missions.html#' + code in story.links for code in ('CY','A2','3B'))
+assert 'strike-commander-history.csv' in story.links
+sheet = out / 'strike-commander-history.csv'
+assert sheet.read_bytes() == (ROOT / 'docs/engine/history/observations.csv').read_bytes()
+rows = list(csv.DictReader(sheet.read_text('utf-8').splitlines()))
+assert len(rows) == 195 and '195' in story.words()
+for name in ('Bruce Wayne', 'Barry Allen', 'Clark Kent', 'Frank Castle', 'Peter Parker', 'John Constantine'):
+    assert name in story.words() and any('F-117 / CAST' in r['Observation'] and name in r['Observation'] for r in rows)
+for r in rows:
+    if ' / X ' in r['Observation']:
+        assert r['Observation'].split(' / X ')[0] in story.words()
+assert 'josytick polling interrupt.' in story.words()
 current = 'Flight-Deck-2.1.2-Intercept-Trailer.mp4'
 for page in ['index.html', 'trailer.html']:
     assert current in pages[page].links
@@ -109,8 +134,6 @@ for part in re.findall('<article.*?</article>', manual, re.S):
     parsed.feed(part)
     assert ' '.join(' '.join(chunks).split()) in online, part[:50]
 
-briefings = (out / 'missions.html').read_text(encoding='utf-8')
-flights = json.loads(re.search(r'id="briefings">(.*?)</script>', briefings, re.S)[1])
 assert len(flights) == 76 and sum(bool(f['page']) for f in flights) == 46
 assert all(not {'stores', 'pack', 'offset', 'checkpoint'}.intersection(f) for f in flights)
 assert (out / 'Flight-Deck-Controls.pdf').read_bytes() == (ROOT / 'docs/Flight-Deck-Controls.pdf').read_bytes()

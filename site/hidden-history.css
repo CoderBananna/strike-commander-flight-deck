@@ -1,0 +1,133 @@
+/* The F-117 marks the story on the front page and on the article itself. */
+.origin-feature,.findings-lead{
+  background-color:#0c2432;
+  background-image:linear-gradient(90deg,#09243366,#0b1c2af2 68%),
+    linear-gradient(#4ebfb710 1px,transparent 1px),linear-gradient(90deg,#4ebfb710 1px,transparent 1px),
+    radial-gradient(ellipse at 20% 50%,#164959,transparent 56%);
+  background-size:auto,22px 22px,22px 22px,auto;
+}
+.origin-feature{border-top:1px solid #41727d}
+.origin-feature .wrap{display:grid;grid-template-columns:clamp(144px,13vw,198px) 1fr auto;align-items:center;gap:clamp(15px,2.8vw,50px);padding:20px 0}
+.origin-feature h2{font-size:clamp(28px,2.52vw,42px);color:var(--cyan);line-height:1.08;text-wrap:balance}
+.origin-feature p{max-width:66ch;margin-top:6px;line-height:1.4;font-size:clamp(16px,1.22vw,19px);color:#e0e7f1;text-wrap:pretty}
+.origin-feature .more{border:1px solid #d9ac58aa;border-radius:4px;padding:10px 18px;white-space:nowrap}
+.origin-feature a:is(:hover,:focus-visible) .more{color:var(--ground);background:var(--gold)}
+.origin-feature a:is(:hover,:focus-visible) h2{color:white}
+.origin-feature img,.findings-lead img{filter:drop-shadow(0 2px 8px #45eedd33)}
+.findings-lead{
+  border-bottom:1px solid #295064;
+  background-image:linear-gradient(90deg,#091621 6%,#091b2adb 43%,transparent),
+    linear-gradient(#4ebfb714 1px,transparent 1px),linear-gradient(90deg,#4ebfb714 1px,transparent 1px),
+    radial-gradient(ellipse at 82% 45%,#164959,transparent 57%);
+}
+.discoveries main .wrap{max-width:1136px}
+.findings-lead>.wrap{display:grid;grid-template-columns:1.75fr 1fr;gap:5%;align-items:center;padding:clamp(36px,4vw,72px) 0}
+.findings-lead h1{font-size:clamp(56px,5.6vw,84px);text-wrap:balance}
+.findings-lead p{font-size:clamp(19px,1.55vw,23px);line-height:1.45;margin-top:.75em;max-width:55ch;color:#e2edf7;text-wrap:pretty}
+.findings-lead .byline{font:var(--mono);color:var(--soft);margin-top:24px}
+.findings-lead figure,.discoveries .arena{margin:0}
+.findings-lead img{margin:auto}
+.findings-lead figcaption{display:flex;justify-content:space-evenly;gap:12px;padding:14px 4px 0;border-top:1px solid #47737d;font:var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--cyan)}
+.findings-lead figcaption b{display:block;font:700 clamp(23px,2.15vw,32px)/1.25 Cond,sans-serif;letter-spacing:0;color:white}
+.discoveries .prose{font-size:20px;max-width:775px;line-height:1.58}
+.discoveries .prose>article:first-child:not(.cols article){border:0;padding-top:0;margin-top:0}
+.jump-list summary{font:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:14px;padding:4px 0;gap:12px}
+.jump-list[open] summary .down{transform:rotate(180deg)}
+.discoveries .prose p{text-wrap:pretty}
+.discoveries .prose h2{font-size:clamp(34px,3.35vw,48px);text-wrap:balance;margin-bottom:.5em}
+.discoveries .prose h3{font-size:30px}
+.discoveries .prose .file-quote{margin:1.2em 0;padding:16px 22px;color:#99f2db;background:#0c2430;border-left:3px solid var(--cyan);font:500 .89em/1.65 Plex,monospace;white-space:pre-wrap}
+.discoveries .prose table{font-size:18px}
+.discoveries .prose td,.discoveries .prose th{padding:10px 13px;min-width:0}
+.discoveries .prose td:first-child{color:var(--ink);font-weight:600}
+.discoveries .prose table caption{font:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);text-align:left;padding-bottom:10px}
+.discoveries .prose .comparison-list :is(td,th):not(:first-child){width:19%;text-align:center;font-variant-numeric:tabular-nums}
+.discoveries .prose details{margin:1.35em 0 .5em;border:1px solid #2d4557;background:#0e1f2e;border-radius:5px;padding:0 18px;font-size:17px}
+.discoveries .prose summary{color:var(--cyan);gap:12px;padding:12px 0;line-height:1.3}
+.discoveries .prose summary:before{font:500 20px/1.2 Plex,monospace}
+.discoveries .prose summary:hover{color:var(--gold)}
+.discoveries .prose .links a{color:var(--gold)}
+.discoveries .prose .more{margin-top:20px}
+.discoveries .arena{padding-top:8px}
+.arena fieldset{margin:0;padding:0;min-width:0;border:none;text-align:center}
+.arena legend{margin:0 auto .9em;font:var(--mono);color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+.arena input{position:absolute;opacity:0;width:1px;height:1px}
+.arena label{display:inline-block;padding:10px 16px;border:1px solid #44586a;border-radius:4px;font-size:17px;font-weight:600;cursor:pointer}
+.arena input:focus-visible+label{outline:3px solid var(--gold);outline-offset:3px}
+.arena input:checked+label{color:var(--ground);background:var(--cyan);border-color:var(--cyan)}
+.arena svg{display:block;width:100%;margin-top:16px;background:#092130;border:1px solid #325368;border-radius:5px 5px 0 0}
+.arena .pins{fill:none;color:var(--cyan);stroke:currentColor}
+.arena .pins .renamed{color:var(--gold)}
+.arena .pins text{fill:currentColor;font:600 14px Barlow,sans-serif;stroke:#092130;stroke-width:3px;paint-order:stroke}
+.arena .chart-note{background:#112c3d;color:var(--gold);border:1px solid #325368;border-top:0;padding:.5em;font:var(--mono);font-size:15px}
+.arena figcaption{font-size:17px;margin-top:.65em;color:var(--soft)}
+.arena #template:checked~* .arena-label,.arena #arena:checked~* .template-label{display:none}
+@media(max-width:1000px){
+  .origin-feature .wrap{gap:18px;grid-template-columns:125px 1fr auto}
+  .origin-feature .more{font-size:16px;padding:8px 12px}
+  .findings-lead>.wrap{grid-template-columns:1.55fr 1fr}
+}
+@media(max-width:940px){
+  .discoveries .article{display:block;max-width:775px}
+  .discoveries .article aside{position:static}
+  .jump-list summary{padding:12px 0;margin:0}
+  .jump-list{border-block:1px solid var(--edge)}
+  .discoveries .article aside nav{margin:3px 0 15px}
+  .discoveries .article aside nav{display:flex;flex-wrap:wrap;gap:6px}
+  .discoveries .article aside a{padding:6px 11px;border:1px solid var(--edge);border-radius:4px}
+  .discoveries .article aside button{display:none}
+}
+@media(max-width:760px){
+  .origin-feature .wrap{grid-template-columns:105px auto;gap:9px 18px;padding:18px 0}
+  .origin-feature .more{grid-column:2;justify-self:start;border:0;padding:0}
+  .origin-feature img{grid-row:1/3}
+  .origin-feature a:is(:hover,:focus-visible) .more{background:none;color:white}
+  .findings-lead>.wrap{grid-template-columns:1fr;gap:24px;padding:32px 0}
+  .findings-lead figure{display:flex;align-items:center;gap:7vw;border-top:1px solid #426375;padding-top:14px}
+  .findings-lead img{max-width:49%;width:210px;margin:0}
+  .findings-lead figcaption{display:grid;border:none;padding:0}
+  .findings-lead .byline{margin-top:16px}
+  .discoveries .prose{font-size:18px}
+  .discoveries .prose .file-quote{padding:14px 16px}
+}
+@media(max-width:570px){
+  .origin-feature .wrap{grid-template-columns:1fr 85px;gap:9px 8px}
+  .origin-feature img{grid-area:1/2;align-self:center}
+  .origin-feature .wrap>div{display:contents}
+  .origin-feature h2{font-size:clamp(22px,6vw,29px);grid-area:1/1}
+  .origin-feature p,.origin-feature .more{grid-column:1/-1;margin:0}
+  .findings-lead h1{font-size:clamp(44px,11vw,55px)}
+  .findings-lead .eyebrow{line-height:1.6;letter-spacing:.06em}
+  .findings-lead .eyebrow:before{display:none}
+  .findings-lead p{font-size:18px}
+  .discoveries .article aside{margin-bottom:1.5em}
+  .discoveries .article{padding-top:16px}
+  .discoveries .article aside nav{gap:5px}
+  .discoveries .article aside a{font-size:15px;padding:6px 8px}
+  .discoveries .prose table{font-size:clamp(14px,3.82vw,16px);line-height:1.3}
+  .discoveries .prose td,.discoveries .prose th{padding:10px 5px}
+  .discoveries .prose td{overflow-wrap:normal}
+  .discoveries .prose details{padding:0 13px;font-size:16px}
+  .arena label{font-size:clamp(14px,3.8vw,16px);padding:10px 8px}
+  .arena .pins text{font-size:17px}
+  .arena figcaption,.arena .chart-note{font-size:15px}
+}
+@media print{
+  .findings-lead>.wrap{display:block;padding:0}
+  .findings-lead figure,.discoveries .more,.arena input,.arena label,.arena legend{display:none}
+  .findings-lead h1{font-size:30pt}
+  .findings-lead p,.discoveries .prose{font-size:12pt}
+  .discoveries .prose h2{font-size:22pt}
+  .discoveries .prose h3{font-size:16pt}
+  .discoveries .prose article:not(.cols article){padding-top:1em;margin-top:1em}
+  .discoveries .prose details{border:0;padding:0;font-size:10pt}
+  .discoveries .prose summary{display:none}
+  .discoveries .prose table{font-size:11pt}
+  .discoveries .prose th,.discoveries .prose td{padding:4px}
+  .discoveries .prose table,.arena,.file-quote,.discoveries .prose tr{break-inside:avoid}
+  .arena svg{max-height:92mm}
+  .arena .pins text{stroke:white}
+  .arena .pins circle{stroke:black}
+  .arena .chart-note{border:0;font-size:10pt}
+  .arena figcaption{font-size:10pt}
+}

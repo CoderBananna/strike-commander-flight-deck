@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 244" fill="none">
+  <title>F-117 seen from above</title>
+  <defs>
+    <linearGradient id="paint" x2=".8" y2="1">
+      <stop stop-color="#356f7c"/><stop offset="1" stop-color="#0c293b"/>
+    </linearGradient>
+    <g id="wing" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M0 2 168 189 80 173 56 153 24 178 0 161" fill="url(#paint)"/>
+      <path d="M0 2 44 99 168 189 56 153Z" fill="#245865"/>
+      <path d="M0 2 15 66 56 153 44 99Z" fill="#32707c"/>
+      <path d="M44 99 81 173 56 153 24 178 15 66Z" fill="#134052"/>
+      <path d="M0 2 15 66 0 74M0 109 56 153M0 161 23 142 24 178M0 121 23 142" fill="#1a4759"/>
+      <path d="M0 34 13 59 0 68" fill="#081928"/>
+      <path d="M11 131 45 114 52 123 24 161Z" fill="#0b2739"/>
+      <path d="M11 131 24 161 45 114M18 88 37 96 21 109Z"/>
+      <path d="M71 168 145 182 168 189M90 102 99 127 113 127M25 66 45 85" stroke-width=".8"/>
+    </g>
+  </defs>
+  <g stroke="#75c7c4" opacity=".45">
+    <circle cx="196" cy="118" r="107"/><circle cx="196" cy="118" r="85" stroke-dasharray="1 5"/>
+    <path d="M4 118H388M196 0V244" stroke-dasharray="6 6"/>
+    <path d="M26 54V34H46M346 34H366V54M26 190V210H46M346 210H366V190"/>
+  </g>
+  <g transform="translate(196 14) scale(.93 1.08)" stroke="#92f5e5">
+    <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/><path d="M0 2V161"/>
+  </g>
+  <g stroke="#ffbf53" stroke-width="1.4"><path d="M196 78H257L278 57H345"/><circle cx="196" cy="78" r="3" fill="#ffbf53"/></g>
+  <text x="280" y="49" font-family="monospace" font-size="15" letter-spacing="3" fill="#ffce7e">F-117</text>
+</svg>
