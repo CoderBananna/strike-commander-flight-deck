@@ -1,10 +1,14 @@
+[![Strike Commander • Flight Deck. Just want to play? Click here for downloads and setup.](docs/flight-deck-start.jpg)](https://coderbananna.github.io/strike-commander-flight-deck/)
+
+**[Head straight to the Flight Deck website](https://coderbananna.github.io/strike-commander-flight-deck/)** for the Windows, SteamOS and Linux downloads. Pick your system and we’ll walk you through the setup, right down to which button fires the missiles. You’ll need your own copy of *Strike Commander*.
+
+You can skip the rest of this page unless you’re curious how a fix for the Sidewinders turned into a launcher, a mission editor and a music player. :)
+
 # Strike Commander • Flight Deck
 
 Flight Deck lets you fly *Strike Commander* and *Tactical Operations* with modern controllers, the community missile fix and optional longer-range scenery. Practise any of the 76 missions with a separate pilot or have a go at writing your own.
 
-**[Visit Flight Deck](https://coderbananna.github.io/strike-commander-flight-deck/)** · [Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
-
-**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows-Setup.exe?download=1)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
+[Pilot’s manual](https://coderbananna.github.io/strike-commander-flight-deck/manual.html) · [Controller cards](https://coderbananna.github.io/strike-commander-flight-deck/controls.html) · [Mission index](https://coderbananna.github.io/strike-commander-flight-deck/missions.html) · [Engineering notes](https://coderbananna.github.io/strike-commander-flight-deck/engine.html)
 
 Community project by **GraveGambit**. Thanks to [the GOG community and everyone who helped](https://coderbananna.github.io/strike-commander-flight-deck/history.html#credits), Fabien Sanglard, [Rémi Léonard and the libRealSpace team](#rebuilding-realspace), Frank Savage and the original team at Origin.
 
@@ -90,7 +94,9 @@ Open **Campaigns** and fly *Silent Relay II* on Windows. Win and you’ll be fly
 
 All 147 paired graphics tests kept the same launch ticks, tracks, damage records and outcomes as standard Flight Deck. All 76 practice missions reached flight on Windows. These tests cover mission starts and selected encounters. Full campaigns and physical Steam Deck use remain unverified.
 
-## Start here
+## Installation reference
+
+**[Windows Setup](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows-Setup.exe?download=1)** · **[Windows ZIP](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows.zip)** · **[Download for SteamOS and Linux](https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Steam-Deck.zip)** · [All releases](https://github.com/CoderBananna/strike-commander-flight-deck/releases) · [Printable controls](docs/Flight-Deck-Controls.pdf)
 
 On Windows, import a compatible original CD or use the CD edition from [Steam](https://store.steampowered.com/app/3067110/) or [GOG](https://www.gog.com/en/game/strike_commander). For the store editions, run the game once and close it. Allow about 600 MB for the launcher and profile, plus about 650 MB if you fly Studio missions. No floppy disks required. Leave **Experimental manoeuvres** off for normal play.
 
