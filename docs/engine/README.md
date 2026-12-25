@@ -5,6 +5,7 @@ We ran and inspected our own copies of the DOS game. These notes cover the parts
 | Start here | What you can reproduce |
 |---|---|
 | [Flight executable and objects](#locating-the-flight-code) | Translate an MZ address and walk the live aircraft and weapon lists |
+| [Who flew the MiG?](https://github.com/CoderBananna/strike-commander-flight-deck/blob/main/docs/engine/history/network/README.md) | Follow `NETWORK` through pilot selection in both editions and compare two aircraft on one keyboard |
 | [Saves and mission handoff](saves.md) | Identify campaign records, inventory, funds and mission results |
 | [Radio calls through the grips](grip-radio.md) | Distinguish a cached voice from a playing call and check a Studio recording |
 | [Flare and chaff counters](countermeasures.md) | Follow F-16 and F-22 stores and observe a confirmed release |

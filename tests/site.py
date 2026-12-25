@@ -73,6 +73,16 @@ assert {'pilots','team','map','floppies','moscow','outtakes','network','research
 assert 'hidden-history.html' in (out / 'sitemap.xml').read_text('utf-8')
 assert all('missions.html#' + code in story.links for code in ('CY','A2','3B'))
 assert 'strike-commander-history.csv' in story.links
+network = ROOT / 'docs/engine/history/network'
+network_url = 'https://github.com/CoderBananna/strike-commander-flight-deck/blob/main/docs/engine/history/network/'
+network_links = {link[len(network_url):] for link in story.links if link.startswith(network_url)}
+assert {'README.md#the-attack-order', 'README.md#one-keyboard', 'pilot-checks.csv',
+        'cast-lists.csv', 'mission-runs.csv', 'lowercase.png'} <= network_links
+for link in network_links:
+    filename, _, heading = link.partition('#')
+    assert (network / filename).is_file(), link
+    if heading:
+        assert '## ' + heading.replace('-', ' ') in (network / filename).read_text('utf-8').lower(), link
 sheet = out / 'strike-commander-history.csv'
 assert sheet.read_bytes() == (ROOT / 'docs/engine/history/observations.csv').read_bytes()
 rows = list(csv.DictReader(sheet.read_text('utf-8').splitlines()))

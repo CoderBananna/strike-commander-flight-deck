@@ -1,0 +1,19 @@
+build,synthetic name,type,allocation request (bytes),pilot method table (file offset),aircraft +0x55
+CD,JACKAL1,1,505,0x748b4,populated (fixture heap)
+CD,PLAYER,2,190,0x74a16,populated (fixture heap)
+CD,NETWORK,3,none,none,NULL
+CD,network,1,505,0x748b4,populated (fixture heap)
+CD,NETWORKX,1,505,0x748b4,populated (fixture heap)
+CD,PLAYER2,1,505,0x748b4,populated (fixture heap)
+CD,NETWORK\0X,3,none,none,NULL
+CD,TEAM0,1,505,0x748b4,populated (fixture heap)
+CD,NULL,1,505,0x748b4,populated (fixture heap)
+Floppy F1.4,JACKAL1,1,654,0x74fc0,populated (fixture heap)
+Floppy F1.4,PLAYER,2,189,0x7521c,populated (fixture heap)
+Floppy F1.4,NETWORK,3,none,none,NULL
+Floppy F1.4,network,1,654,0x74fc0,populated (fixture heap)
+Floppy F1.4,NETWORKX,1,654,0x74fc0,populated (fixture heap)
+Floppy F1.4,PLAYER2,1,654,0x74fc0,populated (fixture heap)
+Floppy F1.4,NETWORK\0X,3,none,none,NULL
+Floppy F1.4,TEAM0,1,654,0x74fc0,populated (fixture heap)
+Floppy F1.4,NULL,1,654,0x74fc0,populated (fixture heap)
