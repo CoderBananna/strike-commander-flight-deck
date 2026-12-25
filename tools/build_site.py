@@ -106,6 +106,54 @@ def arena_labels(evidence):
     return '\n'.join(labels)
 
 
+def strike_history():
+    """Keep the article, citations and recorded flights usable on a static mirror."""
+    sources = list(csv.DictReader(read(SITE / 'strike-sources.csv').splitlines()))
+    links = {r['ID']: html.escape(r['URL']) for r in sources}
+    parts = []
+    for r in sources:
+        meta = ' Â· '.join(filter(None, (r['Date'], r['Market'], r['Type'], r['Evidence'])))
+        location = ' Â· '.join(filter(None, (r['Issue'], r['Location'], r['Edition'], r['Score'])))
+        parts.append(
+            f'<li data-group="{html.escape(r["Collection"])}" data-kind="{html.escape(r["Evidence"])}">'
+            f'<small>{html.escape(meta)}</small>'
+            f'<a href="{links[r["ID"]]}">{html.escape(r["Source"])} @external</a>'
+            f'<span>{html.escape(location)}</span><p>{html.escape(r["Notes"])}</p></li>')
+    groups = ''.join(f'<option>{html.escape(g)}</option>' for g in sorted({r['Collection'] for r in sources}))
+    plates = {}
+    for r in csv.DictReader(read(SITE / 'strike-clippings.csv').splitlines()):
+        path = 'strike-history/' + r['Name'] + '.webp'
+        credit = html.escape(r['Credit'])
+        url = html.escape(r['Link']) if r['Link'] else links[r['ID']]
+        plates['fig_' + r['Name']] = (
+            f'<figure class="plate"><a class="scan" href="{path}" aria-label="Enlarge {credit}">'
+            f'<img loading="lazy" width="{r["Width"]}" height="{r["Height"]}" src="{path}" '
+            f'alt="{html.escape(r["Alt"])}"><span aria-hidden="true">+</span></a>'
+            f'<figcaption><a href="{url}">{credit} @external</a></figcaption></figure>')
+
+    # Only compare like-for-like runs, with a normal C-130 pilot in the same mission.
+    directory = DOCS / 'engine/history/network'
+    flights = {}
+    for r in csv.DictReader(read(directory / 'mission-runs.csv').splitlines()):
+        if (r['replicate'] != '1' or r['aircraft'] != 'MIG21' or r['C-130 cast'] != 'C-130'
+                or r['MiG cast'] not in ('NETWORK', 'MIG-21R')):
+            continue
+        key = r['MiG cast'] + ('-attack' if r['MiG attack order assigned'] == 'True' else '-free')
+        sample = {k: int(r[k]) for k in ('emulator frame', 'mission clock', 'x', 'y', 'z', 'role at +34')}
+        sample['pilot'] = r['pilot present'] == 'True'
+        flights.setdefault(key, []).append(sample)
+    keys = {}
+    for r in csv.DictReader(read(directory / 'flight-traces.csv').splitlines()):
+        if r['run'] == '1' and r['tick'] == '100' and r['MiG role'] in ('PLAYER', 'MIG-21R'):
+            key = r['MiG role'] + '-' + r['key from tick 60']
+            keys.setdefault(key, {})[r['aircraft']] = int(r['m02'])
+    return slots(read(SITE / 'strike-history.html'), sources='\n'.join(parts), groups=groups,
+                 count=str(len(sources)), scans=str(len(plates)),
+                 runs=json.dumps(dict(flights=flights, keys=keys)), **links, **plates)
+
+
+
+
 def build(out):
     if out.exists() and any(out.iterdir()):
         raise SystemExit('Please choose an empty output directory.')
@@ -127,6 +175,9 @@ def build(out):
         desc = desc or 'The community launcher for Strike Commander. Missile fixes, modern controls, 76 practice missions and optional enhanced scenery on Windows and Steam Deck.'
         story_style = ('<link rel="stylesheet" href="hidden-history.css">'
                        if name in ('index.html', 'hidden-history.html') else '')
+        if name == 'strike-history.html':
+            story_style = ('<link rel="stylesheet" href="strike-history.css">'
+                           '<script src="strike-history.js" defer></script>')
         raw = slots(layout, body=body, group=group, title=html.escape(full), extra_styles=story_style,
                     url=WEB + ('' if name == 'index.html' else name), description=html.escape(desc))
         html_page = icons(slots(raw, version=version, repo=REPO))
@@ -200,6 +251,12 @@ def build(out):
     page('hidden-history.html', 'archive discoveries', 'Hidden development history in the code',
          slots(read(SITE / 'hidden-history.html'), landmarks=arena_labels(evidence)),
          'Who put Bruce Wayne in an F-117? GraveGambit goes through the original Strike Commander floppies and CD, from the pilots over Siberia to two missions left off the CD.')
+    for filename in ['strike-history.css', 'strike-history.js', 'strike-sources.csv']:
+        copy(SITE / filename)
+    for clip in (SITE / 'strike-history').glob('*.webp'):
+        copy(clip, 'strike-history/' + clip.name)
+    page('strike-history.html', 'archive chronicle', 'The history of Strike Commander', strike_history(),
+         'From a Christmas 1991 advert to the NETWORK pilot inside the game. Open the clippings, compare reviews and follow the flight tests with Flight Deck.')
     intro = manual.split('</h1>')[1].split('<nav>')[0].strip()[3:-4]
     page('manual.html', 'manual', 'Pilot’s manual',
          section('Pilot reference &nbsp; / &nbsp; v' + version, 'Pilot’s manual', intro,
@@ -263,7 +320,7 @@ def build(out):
 
     page('history.html', 'archive', 'Project story',
          section('Project archive &nbsp; / &nbsp; GraveGambit', 'The story of Flight Deck',
-                 actions='<div class="links"><a href="hidden-history.html">What we found in the original Strike Commander files @arrow</a></div>') +
+                 actions='<div class="links"><a href="strike-history.html">The history of Strike Commander @arrow</a><a href="hidden-history.html">What we found in the original Strike Commander files @arrow</a></div>') +
          article(chapters(['journey', 'history', 'early', 'scenery', 'credits'])))
     page('investigation.html', 'archive', 'Missile investigation',
          report('Missiles', 'Why did my Sidewinder miss?', article(chapters(['fixes', 'testing', 'ai']) +

@@ -68,6 +68,35 @@ assert not problems, '\n'.join(problems)
 front = (out / 'index.html').read_text('utf-8')
 assert front.index('class="hero"') < front.index('class="origin-feature"') < front.index('class="features"')
 assert 'href="hidden-history.html"' in front.split('class="origin-feature"')[1].split('</section>')[0]
+# The game, launcher and code discoveries have independent URLs.
+history = pages['strike-history.html']
+assert 'strike-history.html' in (out / 'sitemap.xml').read_text('utf-8')
+assert {'austin', 'australia', 'launch', 'reviews', 'network', 'sources', 'reader'} <= history.ids
+assert 'href="strike-history.html"' in front.split('paper-feature')[1].split('</section>')[0]
+assert 'strike-history.html#network' in pages['hidden-history.html'].links
+assert 'strike-history.html' in pages['history.html'].links
+assert {'strike-history.js', 'strike-history.css', 'strike-sources.csv'} <= set(history.links)
+register = list(csv.DictReader((out / 'strike-sources.csv').read_text('utf-8').splitlines()))
+citations = {r['ID']: r['URL'] for r in register}
+assert len(register) == len(citations) >= 270
+assert set(citations.values()) <= set(history.links)
+clippings = list(csv.DictReader((ROOT / 'site/strike-clippings.csv').read_text('utf-8').splitlines()))
+assert {r['Name'] for r in clippings} == {f.stem for f in (out / 'strike-history').glob('*.webp')}
+for clip in clippings:
+    assert history.links.count('strike-history/' + clip['Name'] + '.webp') == 2
+    assert (clip['Link'] or citations[clip['ID']]) in history.links
+    assert clip['Alt'] and clip['Credit']
+article = (out / 'strike-history.html').read_text('utf-8')
+assert article.count('<li data-group=') == len(register)
+recordings = json.loads(re.search(r'id="recordings">(.*?)</script>', article, re.S)[1])
+for name, tick in [('NETWORK-attack', 0), ('NETWORK-free', 466), ('MIG-21R-attack', 305), ('MIG-21R-free', 456)]:
+    run = recordings['flights'][name]
+    assert run[-1]['mission clock'] == tick
+    assert all(s['pilot'] == name.startswith('MIG-21R') for s in run)
+    assert all(b['emulator frame'] > a['emulator frame'] for a, b in zip(run, run[1:]))
+assert recordings['keys']['PLAYER-left'] == {'F-16DES': 158, 'MIG21': 50}
+assert recordings['keys']['PLAYER-right'] == {'F-16DES': -118, 'MIG21': -49}
+
 story = pages['hidden-history.html']
 assert {'pilots','team','map','floppies','moscow','outtakes','network','research'} <= story.ids
 assert 'hidden-history.html' in (out / 'sitemap.xml').read_text('utf-8')
