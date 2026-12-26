@@ -28,7 +28,7 @@ I had to turn the sound down and put my ear up to the Steam Deck to work out whe
 
 ## [Watch Flight Deck 2.1.2 in action · 1:31](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html)
 
-I reckon I’ve got my 30 lawns’ worth. Billy now yells “Incoming missile!” through the grips of my Steam Controller. :)
+Now you can hear radio calls through your Steam Controller’s haptics!
 
 | [Radio and rumble · 0:56](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=56) | [Roland music · 1:12](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=72) | [Cinema · 1:21](https://coderbananna.github.io/strike-commander-flight-deck/trailer.html?t=80.8) |
 | --- | --- | --- |
@@ -305,7 +305,7 @@ To play the original game, choose its usual Steam entry. If you encounter a prob
 
 ## How this started
 
-I mowed about thirty lawns to buy Strike Commander as a kid. Years later, the copy I’d kept on floppy turned out to be the perfect way to answer a question about the CD game. Was it just me, or had those MiGs got very good at dodging Sidewinders?
+I could’ve sworn the MiGs were a lot better at dodging Sidewinders in the CD version. Luckily I still had my old floppies, so we flew the same intercept in both versions to see what was going on.
 
 [Read the story](docs/JOURNEY.md) · [The original GOG discussion](https://www.gog.com/forum/strike_commander/missile_gullibility/page1) · [Fabien Sanglard interviews Frank Savage](https://www.fabiensanglard.net/sc_podcast/index.html)
 
